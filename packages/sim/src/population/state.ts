@@ -819,6 +819,7 @@ export function createPopulationWorld(
       nextShipmentId: 1,
       lastDispatchDay: null,
       lastDay: null,
+      freightOwed: [],
     },
     priceIndex: {
       basket: [],
@@ -842,6 +843,7 @@ export function createPopulationWorld(
       nextWarId: 1,
       nextOfferId: 1,
       lastPhaseDay: null,
+      armamentsGoodId: null,
     },
     provinces: emptyProvinceState(),
     diagnostics: {

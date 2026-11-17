@@ -52,11 +52,12 @@ describe("P7 protocol 24 labour-market snapshot (D-156)", () => {
   });
 
   // D-169: protocol 25 adds the player's country to the mobility report; the protocol-24 fields are unchanged.
-  test("the snapshot is protocol 25, passes the event validator and leaves the world unchanged", () => {
+  // Statecraft S1 (F1): protocol 26 replaces a project type's money upkeep by its maintenance.
+  test("the snapshot is protocol 26, passes the event validator and leaves the world unchanged", () => {
     const before = hashWorld(world);
     const snapshot = snapshotOf(world, scenario, countryProvinceIds(world, M5_COUNTRY_A)[0] ?? null);
-    expect(PROTOCOL_VERSION).toBe(25);
-    expect(snapshot.protocolVersion).toBe(25);
+    expect(PROTOCOL_VERSION).toBe(26);
+    expect(snapshot.protocolVersion).toBe(26);
     expect(() => parseWorkerEvent(JSON.parse(JSON.stringify({ protocolVersion: PROTOCOL_VERSION, type: "SNAPSHOT", commandId: null, snapshot })))).not.toThrow();
     expect(hashWorld(world)).toBe(before);
   });

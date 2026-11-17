@@ -359,6 +359,10 @@ function assertBuilding(
     const elasticity = requireFiniteNumber(item.outputElasticity, `${at}.outputElasticity`);
     if (!(elasticity > 0 && elasticity < 1)) throw new RangeError(`${at}.outputElasticity must be in (0, 1)`);
   }
+  // S1 F1: upkeep is bought as maintenance goods and services; a money upkeep is stale data.
+  if (record.dailyUpkeepRUSDAtLevelOne !== undefined) {
+    throw new RangeError(`${path}.dailyUpkeepRUSDAtLevelOne was removed (S1 F1): upkeep is maintenanceInputs`);
+  }
   const maintenanceInputs =
     record.maintenanceInputs === undefined
       ? undefined
@@ -416,10 +420,6 @@ function assertBuilding(
       1_000_000,
     ),
     constructionMaterials: materials as BuildingDef["constructionMaterials"],
-    dailyUpkeepRUSDAtLevelOne: assertNonNegative(
-      record.dailyUpkeepRUSDAtLevelOne,
-      `${path}.dailyUpkeepRUSDAtLevelOne`,
-    ),
     storageCapacityByGood: storage as BuildingDef["storageCapacityByGood"],
     resourceRequirements: [],
     requiredTechnologyId,
@@ -525,7 +525,7 @@ export function assertValidEconomyDefinitions(definitions: EconomyDefinitions): 
 
   // P5b (D-146 A4): goods that cannot be stored get no storage; their producers run in
   // the first production wave, so they may not need such a good themselves; optional
-  // and maintenance purchases come from stock, so they must be storable.
+  // purchases come from stock, so they must be storable.
   const nonStorable = new Set(goods.filter((good) => good.storable === false).map((good) => good.id));
   if (nonStorable.size > 0) {
     for (let index = 0; index < buildings.length; index += 1) {
@@ -540,9 +540,17 @@ export function assertValidEconomyDefinitions(definitions: EconomyDefinitions): 
       if (makesNonStorable && building.inputs.some((input) => nonStorable.has(input.goodId))) {
         throw new RangeError(`${path} makes a non-storable good from a non-storable input`);
       }
-      for (const item of [...(building.optionalInputs ?? []), ...(building.maintenanceInputs ?? [])]) {
+      for (const item of building.optionalInputs ?? []) {
         if (nonStorable.has(item.goodId)) {
-          throw new RangeError(`${path} buys non-storable good ${String(item.goodId)} as an optional or maintenance input`);
+          throw new RangeError(`${path} buys non-storable good ${String(item.goodId)} as an optional input`);
+        }
+      }
+      // S1 F1: a service (non-storable) may be maintenance for a building of the second
+      // production wave, which buys it from the same day's output (Pass A2); a producer of
+      // a non-storable good produces in the first wave and cannot.
+      for (const item of building.maintenanceInputs ?? []) {
+        if (makesNonStorable && nonStorable.has(item.goodId)) {
+          throw new RangeError(`${path} makes a non-storable good and buys non-storable good ${String(item.goodId)} as maintenance`);
         }
       }
     }

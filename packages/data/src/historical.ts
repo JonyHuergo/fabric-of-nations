@@ -68,7 +68,6 @@ import {
   type PopulationScenarioDef,
   type ProfessionDef,
   type ProvinceEconomyInitialDef,
-  type SystemAccountInitialDef,
   type TerritoryMetaDef,
   type TechnologyDefinitions,
   type TradeRouteInitialDef,
@@ -89,8 +88,6 @@ export const HISTORICAL_HOUSEHOLD_ACCOUNT_BASE = 1_000;
 export const HISTORICAL_BUILDING_ACCOUNT_BASE = 100_000;
 /** Country treasury account-id floor (plus the numeric country id). */
 export const HISTORICAL_TREASURY_ACCOUNT_BASE = 200_000;
-/** Single system-reserve account id. */
-export const HISTORICAL_SYSTEM_ACCOUNT_ID = 300_000;
 
 export interface HistoricalSource {
   readonly id: string;
@@ -2683,14 +2680,6 @@ export function buildM5HistoricalScenario(data: HistoricalData): EconomyScenario
       immigrationOpen: country.immigrationOpen,
     }));
 
-  const systemAccounts: SystemAccountInitialDef[] = [
-    {
-      id: HISTORICAL_SYSTEM_ACCOUNT_ID,
-      accountKind: "system-reserve",
-      balanceRUSD: 0,
-    },
-  ];
-
   const population: PopulationScenarioDef = {
     dataVersion: data.meta.dataVersion,
     scenarioId: data.meta.scenarioId,
@@ -2721,7 +2710,6 @@ export function buildM5HistoricalScenario(data: HistoricalData): EconomyScenario
     buildingInstances,
     markets,
     tradeRoutes,
-    systemAccounts,
     employment,
     countries,
     playerCountryId: playerCountry.id,

@@ -19,7 +19,6 @@
   ],
   "constructionCostRUSD": 3429750,
   "constructionWorkers": 3,
-  "dailyUpkeepRUSDAtLevelOne": 281.9,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -35,6 +34,7 @@
     "quantity": 20
    }
   ],
+  "dailyUpkeepRUSDAtLevelOne": 281.9,
   "landUse": "cropland"
  },
  {
@@ -61,7 +61,6 @@
   ],
   "constructionCostRUSD": 6859510,
   "constructionWorkers": 3,
-  "dailyUpkeepRUSDAtLevelOne": 563.8,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -81,6 +80,7 @@
     "quantity": 5
    }
   ],
+  "dailyUpkeepRUSDAtLevelOne": 563.8,
   "landUse": "cropland"
  },
  {
@@ -107,7 +107,6 @@
   ],
   "constructionCostRUSD": 3429750,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 281.9,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -127,6 +126,7 @@
     "quantity": 133.333333
    }
   ],
+  "dailyUpkeepRUSDAtLevelOne": 281.9,
   "landUse": "pasture"
  },
  {
@@ -149,7 +149,6 @@
   ],
   "constructionCostRUSD": 3429750,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 281.9,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -164,7 +163,8 @@
     "goodId": 5,
     "quantity": 8
    }
-  ]
+  ],
+  "dailyUpkeepRUSDAtLevelOne": 281.9
  },
  {
   "id": 4,
@@ -191,7 +191,6 @@
   ],
   "constructionCostRUSD": 6859510,
   "constructionWorkers": 5,
-  "dailyUpkeepRUSDAtLevelOne": 563.8,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -210,7 +209,8 @@
     "goodId": 5,
     "quantity": 5
    }
-  ]
+  ],
+  "dailyUpkeepRUSDAtLevelOne": 563.8
  },
  {
   "id": 5,
@@ -241,7 +241,6 @@
   ],
   "constructionCostRUSD": 6859510,
   "constructionWorkers": 5,
-  "dailyUpkeepRUSDAtLevelOne": 563.8,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -260,7 +259,8 @@
     "goodId": 4,
     "quantity": 16.666667
    }
-  ]
+  ],
+  "dailyUpkeepRUSDAtLevelOne": 563.8
  },
  {
   "id": 6,
@@ -291,7 +291,6 @@
   ],
   "constructionCostRUSD": 9898736.67,
   "constructionWorkers": 5,
-  "dailyUpkeepRUSDAtLevelOne": 813.59,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -306,7 +305,8 @@
     "goodId": 5,
     "quantity": 66.666667
    }
-  ]
+  ],
+  "dailyUpkeepRUSDAtLevelOne": 813.59
  },
  {
   "id": 7,
@@ -318,7 +318,6 @@
   "jobs": [],
   "constructionCostRUSD": 6859510,
   "constructionWorkers": 40,
-  "dailyUpkeepRUSDAtLevelOne": 563.8,
   "storageCapacityByGood": [
    {
     "goodId": 0,
@@ -361,7 +360,8 @@
   ],
   "isEssentialInfrastructure": true,
   "sector": "storage",
-  "constructionMaterials": []
+  "constructionMaterials": [],
+  "dailyUpkeepRUSDAtLevelOne": 563.8
  },
  {
   "id": 8,
@@ -387,7 +387,6 @@
   ],
   "constructionCostRUSD": 3429750,
   "constructionWorkers": 3,
-  "dailyUpkeepRUSDAtLevelOne": 281.9,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -407,6 +406,7 @@
     "quantity": 5
    }
   ],
+  "dailyUpkeepRUSDAtLevelOne": 281.9,
   "landUse": "cropland"
  },
  {
@@ -438,7 +438,6 @@
   ],
   "constructionCostRUSD": 7612230,
   "constructionWorkers": 5,
-  "dailyUpkeepRUSDAtLevelOne": 625.66,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -453,7 +452,8 @@
     "goodId": 5,
     "quantity": 66.666667
    }
-  ]
+  ],
+  "dailyUpkeepRUSDAtLevelOne": 625.66
  },
  {
   "id": 10,
@@ -475,7 +475,6 @@
   ],
   "constructionCostRUSD": 6859510,
   "constructionWorkers": 13,
-  "dailyUpkeepRUSDAtLevelOne": 563.8,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": 1,
@@ -495,6 +494,7 @@
     "quantity": 26.666667
    }
   ],
+  "dailyUpkeepRUSDAtLevelOne": 563.8,
   "landUse": "cropland"
  },
  {
@@ -526,7 +526,6 @@
   ],
   "constructionCostRUSD": 6859510,
   "constructionWorkers": 12,
-  "dailyUpkeepRUSDAtLevelOne": 563.8,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": 9,
@@ -545,6 +544,7 @@
     "goodId": 4,
     "quantity": 50
    }
-  ]
+  ],
+  "dailyUpkeepRUSDAtLevelOne": 563.8
  }
 ]

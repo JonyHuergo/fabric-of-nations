@@ -157,9 +157,8 @@ describe("M4a-1 opening balances", () => {
       const equity = accountOf(world, "building", building.id, "owner-equity");
       expect(equity.balanceRUSD).toBeCloseTo(cash.balanceRUSD, 9);
     }
-    const systemCash = accountOf(world, "system", null, "system-reserve-cash");
-    const systemEquity = accountOf(world, "system", null, "owner-equity");
-    expect(systemEquity.balanceRUSD).toBeCloseTo(systemCash.balanceRUSD, 9);
+    // S1 F1: there is no system-reserve account any more.
+    expect(listAccounts(world.finance.accounts).some((account) => account.ownerKind === "system")).toBe(false);
   });
 
   test("rejects an unbalanced or negative-asset opening set without mutating state", () => {
@@ -313,7 +312,6 @@ describe("M4a-1 invariants", () => {
     expect(CASH_SUBTYPES).toEqual([
       "household-cash",
       "operating-cash",
-      "system-reserve-cash",
       "treasury-cash",
       "monetary-reserve-cash",
       "external-cash",
@@ -506,23 +504,25 @@ describe("M4a-1 recognition preserves M3 cash behaviour", () => {
     expect(income.balanceRUSD).toBeCloseTo(settlement.settlement.totals.wagesPaidRUSD, 9);
   });
 
-  test("upkeep recognizes operating expense and system income without changing aggregate cash", () => {
+  test("upkeep is maintenance bought: each producer's upkeep expense is what it bought", () => {
+    // S1 F1: no money upkeep and no system income; the purchase rule itself, with
+    // sellers, is covered by economy/upkeep-purchases.test.ts.
     const { scenario, world } = createSettlementWorld({
       buildingIds: [0],
       activeBuildingIds: [0, 7],
       lots: [{ goodId: GRAIN_ID, ownerBuildingId: 0, quantity: 10 }],
     });
     const cashBefore = totalCash(world);
-    const upkeepExpense = accountOf(world, "building", 0, "upkeep-expense");
-    const systemIncome = accountOf(world, "system", null, "system-income");
     const settlement = runSettlement(scenario, world);
-    expect(settlement.settlement.totals.upkeepPaidRUSD).toBeGreaterThan(0);
     expect(totalCash(world)).toBeCloseTo(cashBefore, 9);
-    const farmUpkeep = settlement.settlement.upkeep.find((entry) => entry.buildingId === 0);
-    if (farmUpkeep === undefined) throw new Error("missing farm upkeep settlement");
-    expect(upkeepExpense.balanceRUSD).toBeCloseTo(farmUpkeep.paidRUSD, 9);
-    expect(systemIncome.balanceRUSD).toBeCloseTo(
-      settlement.settlement.totals.upkeepPaidRUSD,
+    for (const producer of settlement.settlement.producers) {
+      expect(accountOf(world, "building", producer.buildingId, "upkeep-expense").balanceRUSD).toBeCloseTo(
+        producer.upkeepPaidRUSD,
+        9,
+      );
+    }
+    expect(settlement.settlement.totals.upkeepPaidRUSD).toBeCloseTo(
+      settlement.settlement.producers.reduce((total, producer) => total + producer.upkeepPaidRUSD, 0),
       9,
     );
   });

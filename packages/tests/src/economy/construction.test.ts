@@ -8,6 +8,7 @@
  */
 
 import {
+  dailyMaintenanceRUSDAtLevelOne,
   CAMPAIGN_TERMINAL_DAY_INDEX,
   applyCountryAction,
   asRusdPerCurrencyUnit,
@@ -94,6 +95,12 @@ function fixture(): Fixture {
     stateRemittanceRate: 1,
   };
   scenario.playerCountryId = COUNTRY;
+  // S1 F1: the farm's former money upkeep (20 RUSD a day per level) as maintenance
+  // textiles at reference prices, so its working-capital target is still 30 days of it.
+  const farm = scenario.definitions.buildings.find((definition) => definition.id === FARM)!;
+  farm.maintenanceInputs = [
+    { goodId: 5, quantityPerLevelPerDay: 20 / scenario.definitions.goods[5]!.basePrice1900RUSD },
+  ];
   const world = createEconomyWorld(scenario, { seed: SEED });
   const context: TickContext = {
     population: { definitions: scenario.population.definitions },
@@ -186,7 +193,8 @@ describe("E3 construction selection and authorization", () => {
     const definition = f.scenario.definitions.buildings[FARM]!;
     expect(created.status).toBe("authorized");
     expect(created.totalCostRUSD).toBe(definition.constructionCostRUSD);
-    expect(created.workingCapitalRUSD).toBe(definition.dailyUpkeepRUSDAtLevelOne * 30);
+    // S1 F1: 30 days of the definition's maintenance at reference prices.
+    expect(created.workingCapitalRUSD).toBeCloseTo(dailyMaintenanceRUSDAtLevelOne(definition, f.scenario.definitions.goods) * 30, 9);
     expect(created.spentRUSD).toBe(0);
     expect(created.buildingId).toBeNull();
     expect(f.world.construction.nextProjectId).toBe(projectId + 1);

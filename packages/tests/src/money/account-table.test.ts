@@ -19,7 +19,7 @@ const base: AccountRecord[] = [
   { id: 10, ownerKind: "popBlock", ownerId: 1, subtype: "household-cash", balanceRUSD: 5 },
   { id: 11, ownerKind: "popBlock", ownerId: 1, subtype: "owner-equity", balanceRUSD: 5 },
   { id: 12, ownerKind: "building", ownerId: 7, subtype: "operating-cash", balanceRUSD: 2 },
-  { id: 13, ownerKind: "system", ownerId: null, subtype: "system-reserve-cash", balanceRUSD: 0 },
+  { id: 13, ownerKind: "system", ownerId: null, subtype: "external-cash", balanceRUSD: 0 },
 ];
 
 describe("D-158 account table", () => {

@@ -38,7 +38,8 @@
  *     level) is sized so that a level at US 1900 wages and reference prices earns its
  *     wage bill / labour share + upkeep (D-135 A3): technique 1 in the United States.
  *     Construction cost = one year of the reference wage bill per level; upkeep = 3 %
- *     a year (P2b rows); half of it is bought as maintenance goods (A6).
+ *     a year (P2b rows); placement sizes the world with half of it bought as maintenance
+ *     goods (A6); the written definitions buy all of it as goods and services (S1 F1).
  *  3. Needs. The P2b tiers are kept; the 1901 budget's non-food, non-apparel, non-rent
  *     categories become comfort and luxury items (half each, as P2b split the extra
  *     food), at reference prices per person per day. Dairy, produce, sugar and coffee,
@@ -145,6 +146,35 @@ const round = (value, digits) => {
 };
 /** Six significant digits: prices span 1e-1 to 1e5 RUSD. */
 const sig = (value) => Number(value.toPrecision(6));
+
+/**
+ * S1 F1 (plan §10.2): a definition whose whole upkeep, `constructionCostRUSD x
+ * depreciation-rate / 365` per level and day, is bought as maintenance goods and services
+ * by the split `upkeepSplit1900` of the P5b sources (every share provisional). A
+ * producer of a non-storable good (services, electricity) produces in the first wave and
+ * cannot buy services: it buys goods only, by its own catalogue mix or MAINTENANCE_MIX. A
+ * good the building makes or uses is dropped and the rest renormalised. The money upkeep
+ * field is removed. Throws when no maintenance good is left.
+ */
+function f1UpkeepDefinition(definition, { goods, goodByKey, gid, priceRusd, depreciation, src }) {
+  const keyById = new Map(goods.map((good) => [good.id, good.key]));
+  const split = Object.fromEntries(src.upkeepSplit1900.rows.map((row) => [row.goodKey, row.share]));
+  const outputKeys = definition.outputs.map((output) => keyById.get(output.goodId));
+  const usedKeys = [...definition.inputs, ...(definition.optionalInputs ?? [])].map((input) => keyById.get(input.goodId));
+  const makesNonStorable = outputKeys.some((key) => goodByKey.get(key)?.storable === false);
+  const spec = BUILDINGS.find((entry) => entry.key === definition.key);
+  const base = spec?.maintenanceMix ?? (makesNonStorable ? MAINTENANCE_MIX : split);
+  const mix = maintenanceMixWithout(base, [...outputKeys, ...usedKeys]);
+  if (mix.length === 0) throw new Error(`${definition.key}: no maintenance good left for its upkeep`);
+  const upkeepDay = (definition.constructionCostRUSD * depreciation) / 365;
+  const { dailyUpkeepRUSDAtLevelOne: _money, ...rest } = definition;
+  return {
+    ...rest,
+    maintenanceInputs: mix
+      .map(([key, share]) => ({ goodId: gid(key), quantityPerLevelPerDay: sig((upkeepDay * share) / priceRusd(key)) }))
+      .sort((left, right) => left.goodId - right.goodId),
+  };
+}
 
 /**
  * A maintenance mix without the goods the building makes (the validator forbids buying
@@ -648,9 +678,15 @@ function build() {
     budgetCategoryGoods: CATEGORY_GOODS,
   };
   const stageB = placeAndCalibrate({ goods, definitions, needs, oldNeeds, professions, p5Definitions, p2b, p2bRow, technology, src, calibration, gid });
+  // S1 F1 (plan §10.2, designer's Q36): the simulation buys the whole upkeep as goods and
+  // services, but placement above still sizes the 1900 world (levels, technique, opening
+  // cash) on the D-146 A6 basis (half the upkeep as goods, half money), so the opening
+  // world is unchanged; its calibration is taken up in F7. Only the written definitions
+  // carry the F1 upkeep.
+  const f1Definitions = definitions.map((definition) => f1UpkeepDefinition(definition, { goods, goodByKey, gid, priceRusd, depreciation, src }));
   return {
     "goods_1900.json": json(goods),
-    "buildings_definitions_1900.json": json(definitions),
+    "buildings_definitions_1900.json": json(f1Definitions),
     "needs_1900.json": json(needs),
     "calibration_1900.json": json(calibration),
     ...stageB.outputs,
@@ -1202,6 +1238,16 @@ function goodsProvenance(goods, calibration, sources, hydroMeta) {
   lines.push("World level from modelled demand (D-146 A5); territory shares as below (D-148).");
   lines.push("");
   for (const [key, entry] of Object.entries(calibration.placement.goods)) if (entry.basis) lines.push(`- ${key}: ${entry.basis}`);
+  lines.push("");
+  // S1 F1 (plan §10.2): the split of the whole upkeep into maintenance goods and services.
+  const split = sources.upkeepSplit1900;
+  lines.push("## Upkeep (Statecraft S1 F1)");
+  lines.push("");
+  lines.push(`${split.note} Status: **${split.status}**. Locator: ${split.locator}. Placement still sizes the 1900 world on the D-146 A6 basis (half the upkeep as goods, half money), so the opening world is unchanged (designer's Q36); only the written definitions carry this split.`);
+  lines.push("");
+  lines.push("| Good | Share of the upkeep | Status | Note |");
+  lines.push("|---|---:|---|---|");
+  for (const row of split.rows) lines.push(`| ${row.goodKey} | ${row.share} | ${row.status} | ${row.note} |`);
   lines.push("");
   // C-12 (D-146 A8): attribution and licence of the hydro dataset, as its licence requires.
   lines.push("## Hydro potential (C-12)");

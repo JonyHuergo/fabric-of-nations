@@ -226,6 +226,7 @@ export {
   constructionProjectProgress,
   constructionProjectRemaining,
   constructionWorkingCapital,
+  dailyMaintenanceRUSDAtLevelOne,
   summarizeConstructionProject,
   type ConstructionProjectSummary,
 } from "./constructionModel.js";

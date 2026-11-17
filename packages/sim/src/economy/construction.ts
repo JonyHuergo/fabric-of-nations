@@ -1102,7 +1102,7 @@ export function validateConstructionStart(
   const index = buildFinanceIndex(world.finance);
   const treasury = index.get("country", country.id, "treasury-cash");
   const required =
-    definition.constructionCostRUSD + constructionWorkingCapital(definition);
+    definition.constructionCostRUSD + constructionWorkingCapital(definition, definitions.goods);
   if (treasury.balanceRUSD + toleranceMoney(treasury.balanceRUSD, required) < required) {
     throw new RangeError(
       `treasury cash ${String(treasury.balanceRUSD)} does not cover the project cost and working capital ${String(required)}`,
@@ -1133,7 +1133,7 @@ export function startConstruction(
     completedDay: null,
     cancelledDay: null,
     totalCostRUSD: definition.constructionCostRUSD,
-    workingCapitalRUSD: constructionWorkingCapital(definition),
+    workingCapitalRUSD: constructionWorkingCapital(definition, definitions.goods),
     workingCapitalPaidRUSD: 0,
     spentRUSD: 0,
     materialsSpentRUSD: 0,

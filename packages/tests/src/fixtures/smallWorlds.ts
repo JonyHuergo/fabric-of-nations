@@ -41,7 +41,6 @@ import {
   type PopulationDefinitions,
   type PopulationScenarioDef,
   type ProfessionDef,
-  type SystemAccountInitialDef,
 } from "@century/sim";
 
 import { withCurrentModel } from "./currentModel.js";
@@ -84,7 +83,6 @@ interface RawM3Scenario {
   popBlocks: PopulationScenarioDef["popBlocks"];
   buildingInstances: BuildingInstanceInitialDef[];
   markets: MarketInitialDef[];
-  systemAccounts: SystemAccountInitialDef[];
   employment: EmploymentAssignmentInitialDef[];
 }
 
@@ -193,7 +191,6 @@ export function loadM3SmallEconomy(): EconomyScenarioDef {
     } as unknown as EconomyDefinitions,
     buildingInstances: raw.buildingInstances,
     markets: raw.markets,
-    systemAccounts: raw.systemAccounts,
     employment: raw.employment,
   };
   const converted = withCurrentModel(scenario);

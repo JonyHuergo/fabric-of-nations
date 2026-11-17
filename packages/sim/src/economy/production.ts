@@ -11,6 +11,7 @@
  */
 
 import { buildingJobs } from "./buildingJobs.js";
+import { freightGoodId } from "./purchaseGoods.js";
 import { QUANTITY_TOLERANCE } from "../population/constants.js";
 import { assertValidWorldForTick, type World } from "../world.js";
 import { assertValidEconomyDefinitions } from "./definitions.js";
@@ -992,10 +993,12 @@ export function runProductionCore(
     if (buyerDefinition === undefined) {
       throw new RangeError(`${reservationPath(index)} buyer has no definition`);
     }
-    if (buyerDefinition.outputs.length === 0) {
+    // S1 F1: a warehouse reserves maintenance only; a shipper reserves freight services.
+    const role = purchaseRole(buyerDefinition, goodId) ?? (goodId === freightGoodId(definitions) ? "freight" : null);
+    if (buyerDefinition.outputs.length === 0 && role !== "maintenance") {
       throw new RangeError(`${reservationPath(index)} buyer has no production recipe`);
     }
-    if (purchaseRole(buyerDefinition, goodId) === null) {
+    if (role === null) {
       throw new RangeError(`${reservationPath(index)}.goodId is not an input of the buyer recipe`);
     }
     if (!marketProvinceIdSet.has(buyer.provinceId)) {
@@ -1055,6 +1058,52 @@ export function runProductionCore(
   // output cannot be stored), so one call sees all of them.
   const hydroLeft = new Map<number, number>();
 
+  const freightGood = freightGoodId(definitions);
+  /**
+   * Use `used` of a buyer's reservations of one good (the group's lots in reservation
+   * order, pro rata; whole when `used` covers the group), record each use for payment,
+   * take it from the seller lots and count it in the good's use. Returns what was used.
+   */
+  const consumeReserved = (buyerId: number, buyerIndex: number, goodId: number, used: number): number => {
+    const group = buyerIndex * goodCount + goodId;
+    let actualUsed = 0;
+    const head = groupHead[group] ?? -1;
+    if (head >= 0) {
+      let totalReserved = 0;
+      for (let item = head; item >= 0; item = groupNext[item] ?? -1) totalReserved += reservations.quantity[item] ?? 0;
+      for (let item = head; item >= 0; item = groupNext[item] ?? -1) {
+        const quantity = reservations.quantity[item] ?? 0;
+        const sellerId = reservations.seller[item] ?? 0;
+        let reservationUsed: number;
+        if (used <= tolerance(totalReserved)) reservationUsed = 0;
+        else if (used >= totalReserved - tolerance(totalReserved, used)) reservationUsed = quantity;
+        else reservationUsed = (used * quantity) / totalReserved;
+        reservationUsed = Math.min(quantity, Math.max(0, reservationUsed));
+        actualUsed += reservationUsed;
+        uses.buyer.push(buyerId);
+        uses.good.push(goodId);
+        uses.seller.push(sellerId);
+        uses.reserved.push(quantity);
+        uses.used.push(reservationUsed);
+        const cell = goodId * ownerCount + (next.slotOf.get(sellerId) ?? 0);
+        if (next.present[cell] !== 1) throw new RangeError(`missing seller lot ${lotKey(goodId, sellerId)}`);
+        const current = next.quantity[cell] ?? 0;
+        const remaining = current - reservationUsed;
+        if (remaining < -tolerance(current, reservationUsed, reservedByGood[goodId] ?? 0)) {
+          throw new RangeError(`seller lot ${lotKey(goodId, sellerId)} would become negative`);
+        }
+        if (remaining <= 0) {
+          next.present[cell] = 0;
+          next.quantity[cell] = 0;
+        } else {
+          next.quantity[cell] = remaining;
+        }
+      }
+    }
+    usedByGood[goodId] = (usedByGood[goodId] ?? 0) + actualUsed;
+    return actualUsed;
+  };
+
   for (let buyerIndex = 0; buyerIndex < buildingIds.length; buyerIndex += 1) {
     const buildingId = buildingIds[buyerIndex] ?? 0;
     if (onlyBuildings !== undefined && !onlyBuildings.has(buildingId)) continue;
@@ -1063,7 +1112,15 @@ export function runProductionCore(
     const definition = definitionsById.get(building.definitionId);
     if (definition === undefined) throw new RangeError(`building ${String(building.id)} has no definition`);
     const capacity = lookups.capacityOf(building.id);
-    if (!capacity.isProductionBuilding) continue;
+    if (!capacity.isProductionBuilding) {
+      // S1 F1: a building with no recipe (a warehouse) buys maintenance only; its
+      // reservations are used whole. It has no production row.
+      for (const purchase of lookups.extraPurchasesOf?.(definition) ?? extraPurchaseSpecs(definition)) {
+        const reserved = reservedByBuyerGood[buyerIndex * goodCount + purchase.goodId] ?? 0;
+        if (reserved > 0) consumeReserved(building.id, buyerIndex, purchase.goodId, reserved);
+      }
+      continue;
+    }
 
     let executedTU = capacity.capacityTU;
     const sortedInputs = sortedByGood(definition.inputs);
@@ -1175,49 +1232,23 @@ export function runProductionCore(
     for (const purchase of extraPurchases) {
       const wanted =
         purchase.perThroughputUnit === null ? Number.POSITIVE_INFINITY : purchase.perThroughputUnit * executedTU;
-      const group = buyerIndex * goodCount + purchase.goodId;
-      const reserved = reservedByBuyerGood[group] ?? 0;
+      const reserved = reservedByBuyerGood[buyerIndex * goodCount + purchase.goodId] ?? 0;
       const used = Math.min(reserved, wanted);
       if (purchase.elasticity > 0) {
         const fill = wanted > 0 ? Math.min(1, used / wanted) : 1;
         optionalFactor *= 1 - purchase.elasticity + purchase.elasticity * fill;
       }
-      let actualUsed = 0;
-      const head = groupHead[group] ?? -1;
-      if (head >= 0) {
-        let totalReserved = 0;
-        for (let item = head; item >= 0; item = groupNext[item] ?? -1) totalReserved += reservations.quantity[item] ?? 0;
-        for (let item = head; item >= 0; item = groupNext[item] ?? -1) {
-          const quantity = reservations.quantity[item] ?? 0;
-          const sellerId = reservations.seller[item] ?? 0;
-          let reservationUsed: number;
-          if (used <= tolerance(totalReserved)) reservationUsed = 0;
-          else if (used >= totalReserved - tolerance(totalReserved, used)) reservationUsed = quantity;
-          else reservationUsed = (used * quantity) / totalReserved;
-          reservationUsed = Math.min(quantity, Math.max(0, reservationUsed));
-          actualUsed += reservationUsed;
-          uses.buyer.push(building.id);
-          uses.good.push(purchase.goodId);
-          uses.seller.push(sellerId);
-          uses.reserved.push(quantity);
-          uses.used.push(reservationUsed);
-          const cell = purchase.goodId * ownerCount + (next.slotOf.get(sellerId) ?? 0);
-          if (next.present[cell] !== 1) throw new RangeError(`missing seller lot ${lotKey(purchase.goodId, sellerId)}`);
-          const current = next.quantity[cell] ?? 0;
-          const remaining = current - reservationUsed;
-          if (remaining < -tolerance(current, reservationUsed, reservedByGood[purchase.goodId] ?? 0)) {
-            throw new RangeError(`seller lot ${lotKey(purchase.goodId, sellerId)} would become negative`);
-          }
-          if (remaining <= 0) {
-            next.present[cell] = 0;
-            next.quantity[cell] = 0;
-          } else {
-            next.quantity[cell] = remaining;
-          }
-        }
-      }
+      const actualUsed = consumeReserved(building.id, buyerIndex, purchase.goodId, used);
       pushProductionInput(resultColumns, purchase.goodId, reserved, actualUsed, Math.max(0, reserved - actualUsed));
-      usedByGood[purchase.goodId] = (usedByGood[purchase.goodId] ?? 0) + actualUsed;
+    }
+    // S1 F1: freight owed, bought as transport services by a shipper whose definition does
+    // not otherwise buy them, is used whole (a service bought for yesterday's dispatches).
+    if (freightGood !== null && purchaseRole(definition, freightGood) === null) {
+      const reserved = reservedByBuyerGood[buyerIndex * goodCount + freightGood] ?? 0;
+      if (reserved > 0) {
+        const actualUsed = consumeReserved(building.id, buyerIndex, freightGood, reserved);
+        pushProductionInput(resultColumns, freightGood, reserved, actualUsed, Math.max(0, reserved - actualUsed));
+      }
     }
 
     const sortedOutputs = sortedByGood(definition.outputs);

@@ -213,7 +213,8 @@ describe("M14 monetary equivalence and determinism", () => {
     // P5 (D-143): schema 32 adds the deposits and the monthly closing balances.
     // P5b (D-146): schema 33 adds the deposit link, province latitude and three sectors.
     // P6 (D-153) 34, P7 (D-154) 35; the P7 close (D-169) 36: the monthly labour report by country.
-    expect(envelope.schemaVersion).toBe(36);
+    // Statecraft S1 (F1) 37: freight owed and the armaments good id; no system reserve.
+    expect(envelope.schemaVersion).toBe(37);
     expect(hasLegacyMonetaryKey(envelope.payload)).toBe(false);
     expect(save).toContain("balanceRUSD");
     expect(save).not.toMatch(/SUSD|Susd|susd/);
@@ -245,7 +246,8 @@ describe("M14 current documentation and protocol", () => {
     // 24: labour-market section, profession groups, province unemployment column, focused
     //     province labour rows and the monthly mobility report (P7, D-156).
     // 25: the player's country in the monthly mobility report (P7 close, D-169).
-    expect(PROTOCOL_VERSION).toBe(25);
+    // 26: a project type's maintenance replaces its money upkeep (Statecraft S1 F1).
+    expect(PROTOCOL_VERSION).toBe(26);
   });
 
   test("the monetary terminology audit passes", () => {

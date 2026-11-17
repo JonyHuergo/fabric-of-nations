@@ -67,7 +67,6 @@ function makeBuildingsProfitable(scenario: EconomyScenarioDef): void {
   if (grain === undefined) throw new Error("fixture has no goods");
   for (const building of scenario.definitions.buildings) {
     building.inputs = [];
-    building.dailyUpkeepRUSDAtLevelOne = 0;
     building.outputs = [{ goodId: grain.id, quantityPerThroughputUnit: 1_000 }];
   }
 }

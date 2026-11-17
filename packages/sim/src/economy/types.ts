@@ -256,7 +256,6 @@ export interface BuildingDef {
    * by construction. Empty for project types with no modeled material requirement.
    */
   constructionMaterials: ConstructionMaterialDef[];
-  dailyUpkeepRUSDAtLevelOne: MoneyRUSD;
   storageCapacityByGood: StorageCapacityDef[];
   /** M3 requires this list to be empty; provincial resource limits are deferred. */
   resourceRequirements: GoodQuantityDef[];
@@ -279,7 +278,14 @@ export interface BuildingDef {
   extracts?: ResourceKind;
   /** P5b: optional yield inputs (fertiliser). Absent: none. */
   optionalInputs?: OptionalInputDef[];
-  /** P5b: maintenance goods bought per level per day. Absent: none. */
+  /**
+   * P5b (D-146 A6), S1 F1: the building's whole upkeep, bought per level per day as goods
+   * and services in its own market by every operational building, staffed or not, and
+   * booked as `upkeep-expense`. Its value at reference prices is the definition's
+   * depreciation (the generator's `constructionCostRUSD × depreciation-rate / 365`).
+   * A service (non-storable) is allowed only for a building that makes storable goods.
+   * Absent: none.
+   */
   maintenanceInputs?: MaintenanceInputDef[];
   /**
    * P5b (C-8): the highest absolute latitude, in degrees, of a province where this
@@ -451,7 +457,6 @@ export type AccountCategory = (typeof ACCOUNT_CATEGORIES)[number];
 export const ACCOUNT_SUBTYPES = [
   "household-cash",
   "operating-cash",
-  "system-reserve-cash",
   "treasury-cash",
   "construction-in-progress",
   "public-capital",
@@ -459,7 +464,6 @@ export const ACCOUNT_SUBTYPES = [
   "retained-profit",
   "wage-income",
   "sales-revenue",
-  "system-income",
   "income-tax-revenue",
   "business-tax-revenue",
   "subsidy-revenue",
@@ -1740,6 +1744,19 @@ export interface TradeState {
   lastDispatchDay: Day | null;
   /** Last processed day's summary, or null before the first processed day. */
   lastDay: TradeDayReport | null;
+  /**
+   * S1 F1: transport services each shipper owes for the freight of its dispatches, in
+   * service units, bought on the origin market's next market day and then cleared (the
+   * part that could not be bought is cancelled; the money stays with the shipper).
+   * Ascending building id, one entry per shipper, quantities finite and positive.
+   */
+  freightOwed: FreightOwed[];
+}
+
+/** S1 F1: one shipper's transport services owed for freight (service units). */
+export interface FreightOwed {
+  buildingId: Id;
+  serviceUnits: number;
 }
 
 export interface ElectionResult {
@@ -2091,12 +2108,6 @@ export interface MarketInitialDef {
   customsCountryId?: Id | null;
 }
 
-export interface SystemAccountInitialDef {
-  id: Id;
-  accountKind: "system-reserve";
-  balanceRUSD: MoneyRUSD;
-}
-
 export interface EmploymentAssignmentInitialDef {
   id: Id;
   popBlockId: Id;
@@ -2205,6 +2216,12 @@ export interface MilitaryState {
   nextOfferId: Id;
   /** Last day the military phase ran; the phase is idempotent per day. */
   lastPhaseDay: Day | null;
+  /**
+   * S1 F1: the armaments good that procurement buys in the home market (the catalogue's
+   * `armaments`), fixed at world creation; null when the catalogue has none, in which
+   * case nothing can be bought and the treasury keeps the money.
+   */
+  armamentsGoodId: Id | null;
 }
 
 /** Scenario input for one initial army. */
@@ -2306,7 +2323,6 @@ export interface EconomyScenarioDef {
   definitions: EconomyDefinitions;
   buildingInstances: BuildingInstanceInitialDef[];
   markets: MarketInitialDef[];
-  systemAccounts: SystemAccountInitialDef[];
   employment: EmploymentAssignmentInitialDef[];
   /** M4a-2 country identity plus M4c treasury/fiscal initial state. */
   countries?: CountryInitialDef[];

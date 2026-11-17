@@ -129,39 +129,21 @@ describe("Batch 6 integrated multi-country economic run", () => {
       // No modelled money creation/destruction: every flow is a transfer.
       expect(cashConserved(cashBefore, designatedCashTotal(world.finance))).toBe(true);
 
-      // Wages/upkeep are once-per-day obligations across all markets: one
-      // settlement entry per building, and every obligation reconciles with its
-      // paid/unpaid split. Bounded audit postings may evict older entries, so the
-      // transient settlement result is the authoritative evidence here.
+      // Wages are once-per-day obligations across all markets: one settlement entry per
+      // building, and every obligation reconciles with its paid/unpaid split. Bounded audit
+      // postings may evict older entries, so the transient settlement result is the
+      // authoritative evidence here. S1 F1: upkeep is maintenance bought in the market
+      // (this fixture's definitions list none), and no system account exists.
       const wageIds = economy.settlement.wages.map((wage) => wage.buildingId);
-      const upkeepIds = economy.settlement.upkeep.map((upkeep) => upkeep.buildingId);
       expect(uniqueIds(wageIds)).toBe(true);
-      expect(uniqueIds(upkeepIds)).toBe(true);
       expect(wageIds.length).toBeGreaterThan(0);
-      expect(upkeepIds.length).toBeGreaterThan(0);
+      expect(economy.settlement.totals.upkeepPaidRUSD).toBeGreaterThanOrEqual(0);
       for (const wage of economy.settlement.wages) {
         expect(wage.paidRUSD + wage.unpaidRUSD).toBeCloseTo(wage.obligationRUSD, 6);
         // P5 (D-143 §2): an owner's wage at its own farm may be paid wholly in kind, so
         // the cash obligation can be zero; cash + in kind is always positive.
         const inKind = wage.payments.reduce((total, payment) => total + (payment.paidInKindRUSD ?? 0), 0);
         expect(wage.obligationRUSD + inKind).toBeGreaterThan(0);
-      }
-      const definitionById = new Map(
-        scenario.definitions.buildings.map((definition) => [definition.id, definition]),
-      );
-      const expectedUpkeep = new Map<number, number>();
-      for (const building of world.buildings) {
-        const definition = definitionById.get(building.definitionId);
-        if (definition === undefined || !building.operational) continue;
-        const obligation = definition.dailyUpkeepRUSDAtLevelOne * building.level;
-        if (obligation > 0) expectedUpkeep.set(building.id, obligation);
-      }
-      expect(upkeepIds.sort((left, right) => left - right)).toEqual(
-        [...expectedUpkeep.keys()].sort((left, right) => left - right),
-      );
-      for (const upkeep of economy.settlement.upkeep) {
-        expect(upkeep.obligationRUSD).toBeCloseTo(expectedUpkeep.get(upkeep.buildingId) ?? -1, 6);
-        expect(upkeep.paidRUSD + upkeep.unpaidRUSD).toBeCloseTo(upkeep.obligationRUSD, 6);
       }
       expect(economy.settlement.marketIds).toEqual([0, 1, 2, 3, 4]);
       // Monthly close ordering: the close is recorded on the civil month-end and

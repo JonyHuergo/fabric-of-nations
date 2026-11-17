@@ -282,7 +282,7 @@ describe("M10 sovereignty and military control", () => {
 });
 
 describe("M10 recruitment, movement, and combat", () => {
-  test("recruitment draws real people and money, and equipment is purchased", () => {
+  test("recruitment draws real people and money; with no armaments to buy, the treasury keeps the equipment money", () => {
     const { world } = buildMilitary();
     const popBefore = peopleTotal(world);
     const treasuryBefore = accountBalance(world, "country", M5_COUNTRY_A, "treasury-cash");
@@ -296,11 +296,13 @@ describe("M10 recruitment, movement, and combat", () => {
       treasuryBefore,
     );
     expect(accountBalance(world, "country", M5_COUNTRY_A, "military-expense")).toBeGreaterThan(0);
+    // S1 F1: procurement buys armaments in the home market; this catalogue has none, so
+    // nothing is bought (economy/upkeep-purchases.test.ts covers a market with stock).
     expect(
       world.finance.postings.some(
         (posting) => posting.transactionKind === "military-procurement",
       ),
-    ).toBe(true);
+    ).toBe(false);
     assertValidWorld(world);
   });
 

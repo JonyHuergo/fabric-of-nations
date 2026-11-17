@@ -31,12 +31,13 @@ const DAILY_PEASANT_WAGE = 180 / 365;
 const DAILY_LABORER_WAGE = 250 / 365;
 const FARM_WAGE = 45 * DAILY_PEASANT_WAGE;
 const PROCESSOR_WAGE = 50 * DAILY_LABORER_WAGE;
-const FARM_UPKEEP = 20;
-const COMMERCIAL_FARM_UPKEEP = 40;
-const PROCESSOR_UPKEEP = 35;
-const MILL_UPKEEP = 50;
-const WAREHOUSE_UPKEEP = 10;
-const SYSTEM_ACCOUNT_ID = 20;
+// S1 F1: upkeep is maintenance bought in the market, and the M3 fixture's definitions list
+// none, so no building pays any upkeep here (it paid 20, 40, 35, 50 and 10 RUSD a day to a
+// system reserve before). The purchase rule is tested in economy/upkeep-purchases.test.ts.
+const FARM_UPKEEP = 0;
+const COMMERCIAL_FARM_UPKEEP = 0;
+const PROCESSOR_UPKEEP = 0;
+const WAREHOUSE_UPKEEP = 0;
 
 describe("M3e market settlement", () => {
   test("debits a household buyer and credits the attributed seller", () => {
@@ -49,7 +50,6 @@ describe("M3e market settlement", () => {
     const sellerId = buildingAccountId(world, 0);
     const startHousehold = accountBalance(world, householdId);
     const startSeller = accountBalance(world, sellerId);
-    const startSystem = accountBalance(world, SYSTEM_ACCOUNT_ID);
 
     const { marketDay, settlement } = runSettlement(scenario, world, [
       household(0, 1, GRAIN_ID, 10),
@@ -69,10 +69,6 @@ describe("M3e market settlement", () => {
     expect(accountBalance(world, householdId)).toBeCloseTo(startHousehold - 0.5, 9);
     expect(accountBalance(world, sellerId)).toBeCloseTo(
       startSeller + 0.5 - FARM_UPKEEP,
-      9,
-    );
-    expect(accountBalance(world, SYSTEM_ACCOUNT_ID)).toBeCloseTo(
-      startSystem + FARM_UPKEEP + WAREHOUSE_UPKEEP,
       9,
     );
     expect(marketDay.settled).toBe(true);
@@ -172,7 +168,6 @@ describe("M3e wages", () => {
     const employerId = buildingAccountId(world, 0);
     const startHousehold = accountBalance(world, householdId);
     const startEmployer = accountBalance(world, employerId);
-    const startSystem = accountBalance(world, SYSTEM_ACCOUNT_ID);
 
     const { settlement } = runSettlement(scenario, world);
     expect(settlement.wages).toHaveLength(1);
@@ -185,10 +180,6 @@ describe("M3e wages", () => {
     expect(accountBalance(world, householdId)).toBeCloseTo(startHousehold + FARM_WAGE, 9);
     expect(accountBalance(world, employerId)).toBeCloseTo(
       startEmployer - FARM_WAGE - FARM_UPKEEP,
-      9,
-    );
-    expect(accountBalance(world, SYSTEM_ACCOUNT_ID)).toBeCloseTo(
-      startSystem + FARM_UPKEEP + WAREHOUSE_UPKEEP,
       9,
     );
     expect(settlement.producers.find((producer) => producer.buildingId === 0)?.profitRUSD).toBeCloseTo(
@@ -211,7 +202,6 @@ describe("M3e wages", () => {
     const startHousehold = accountBalance(world, householdId);
     const startWorker = accountBalance(world, workerHouseholdId);
     const startSeller = accountBalance(world, sellerId);
-    const startSystem = accountBalance(world, SYSTEM_ACCOUNT_ID);
 
     const { settlement } = runSettlement(
       scenario,
@@ -233,18 +223,9 @@ describe("M3e wages", () => {
       9,
     );
     expect(accountBalance(world, millId)).toBeCloseTo(0, 9);
-    expect(accountBalance(world, SYSTEM_ACCOUNT_ID)).toBeCloseTo(
-      startSystem + FARM_UPKEEP + WAREHOUSE_UPKEEP,
-      9,
-    );
     const millWage = settlement.wages.find((wage) => wage.buildingId === 5);
     expect(millWage?.paidRUSD).toBeCloseTo(1.75, 9);
     expect(millWage?.unpaidRUSD).toBeCloseTo(PROCESSOR_WAGE - 1.75, 9);
-    expect(settlement.upkeep.find((entry) => entry.buildingId === 5)).toMatchObject({
-      obligationRUSD: MILL_UPKEEP,
-      paidRUSD: 0,
-      unpaidRUSD: MILL_UPKEEP,
-    });
     expect(settlement.producers.find((producer) => producer.buildingId === 5)?.profitRUSD).toBeCloseTo(
       0,
       9,
@@ -274,12 +255,6 @@ describe("M3e wages", () => {
     expect(accountBalance(world, employerId)).toBeCloseTo(0, 9);
     expect(accountBalance(world, householdId)).toBeCloseTo(startHousehold + 10, 9);
     expect(settlement.totals.unpaidWagesRUSD).toBeCloseTo(FARM_WAGE - 10, 9);
-    expect(settlement.upkeep.find((entry) => entry.buildingId === 0)).toMatchObject({
-      obligationRUSD: FARM_UPKEEP,
-      paidRUSD: 0,
-      unpaidRUSD: FARM_UPKEEP,
-    });
-    expect(settlement.totals.unpaidUpkeepRUSD).toBeCloseTo(FARM_UPKEEP, 9);
     expect(settlement.producers.find((producer) => producer.buildingId === 0)?.profitRUSD).toBeCloseTo(
       -10,
       9,
@@ -287,8 +262,8 @@ describe("M3e wages", () => {
   });
 });
 
-describe("M3e upkeep", () => {
-  test("charges operational buildings daily upkeep scaled by level to the system reserve", () => {
+describe("S1 F1: no money upkeep in settlement", () => {
+  test("no building pays upkeep without maintenance, and no system account exists", () => {
     const { scenario, world } = createSettlementWorld({
       buildingIds: [],
       activeBuildingIds: [0, 7],
@@ -296,83 +271,11 @@ describe("M3e upkeep", () => {
     world.buildings.find((building) => building.id === 0)!.level = 2;
     const startFarm = accountBalance(world, buildingAccountId(world, 0));
     const startWarehouse = accountBalance(world, buildingAccountId(world, 7));
-    const startSystem = accountBalance(world, SYSTEM_ACCOUNT_ID);
-
-    const { settlement } = runSettlement(scenario, world);
-
-    expect(settlement.upkeep).toHaveLength(2);
-    expect(settlement.upkeep.find((entry) => entry.buildingId === 0)).toMatchObject({
-      obligationRUSD: FARM_UPKEEP * 2,
-      paidRUSD: FARM_UPKEEP * 2,
-      unpaidRUSD: 0,
-      systemAccountId: SYSTEM_ACCOUNT_ID,
-    });
-    expect(settlement.upkeep.find((entry) => entry.buildingId === 7)).toMatchObject({
-      obligationRUSD: WAREHOUSE_UPKEEP,
-      paidRUSD: WAREHOUSE_UPKEEP,
-      unpaidRUSD: 0,
-    });
-    expect(accountBalance(world, buildingAccountId(world, 0))).toBeCloseTo(
-      startFarm - FARM_UPKEEP * 2,
-      9,
-    );
-    expect(accountBalance(world, buildingAccountId(world, 7))).toBeCloseTo(
-      startWarehouse - WAREHOUSE_UPKEEP,
-      9,
-    );
-    expect(accountBalance(world, SYSTEM_ACCOUNT_ID)).toBeCloseTo(
-      startSystem + FARM_UPKEEP * 2 + WAREHOUSE_UPKEEP,
-      9,
-    );
-    expect(settlement.totals.upkeepPaidRUSD).toBeCloseTo(
-      FARM_UPKEEP * 2 + WAREHOUSE_UPKEEP,
-      9,
-    );
-    expect(settlement.producers.find((producer) => producer.buildingId === 0)?.profitRUSD).toBeCloseTo(
-      -FARM_UPKEEP * 2,
-      9,
-    );
-  });
-
-  test("does not charge upkeep for a non-operational building", () => {
-    const { scenario, world } = createSettlementWorld({
-      buildingIds: [],
-      activeBuildingIds: [0],
-    });
-    const startSystem = accountBalance(world, SYSTEM_ACCOUNT_ID);
-    const { settlement } = runSettlement(scenario, world);
-    expect(settlement.upkeep.map((entry) => entry.buildingId)).toEqual([0]);
-    expect(accountBalance(world, SYSTEM_ACCOUNT_ID)).toBeCloseTo(
-      startSystem + FARM_UPKEEP,
-      9,
-    );
-  });
-
-  test("partially pays upkeep without overdrawing an underfunded building", () => {
-    const { scenario, world } = createSettlementWorld({
-      buildingIds: [],
-      activeBuildingIds: [0, 7],
-    });
-    const farmId = buildingAccountId(world, 0);
-    setCashBalance(world, farmId, 5);
-    const startSystem = accountBalance(world, SYSTEM_ACCOUNT_ID);
-    const { settlement } = runSettlement(scenario, world);
-    const upkeep = settlement.upkeep.find((entry) => entry.buildingId === 0);
-    expect(upkeep).toMatchObject({
-      obligationRUSD: FARM_UPKEEP,
-      paidRUSD: 5,
-      unpaidRUSD: FARM_UPKEEP - 5,
-    });
-    expect(accountBalance(world, farmId)).toBeCloseTo(0, 9);
-    expect(accountBalance(world, SYSTEM_ACCOUNT_ID)).toBeCloseTo(
-      startSystem + 5 + WAREHOUSE_UPKEEP,
-      9,
-    );
-    expect(settlement.totals.unpaidUpkeepRUSD).toBeCloseTo(FARM_UPKEEP - 5, 9);
-    expect(settlement.producers.find((producer) => producer.buildingId === 0)?.profitRUSD).toBeCloseTo(
-      -5,
-      9,
-    );
+    const settlement = runSettlement(scenario, world).settlement;
+    expect(settlement.totals.upkeepPaidRUSD).toBe(0);
+    expect(accountBalance(world, buildingAccountId(world, 7))).toBeCloseTo(startWarehouse, 9);
+    expect(accountBalance(world, buildingAccountId(world, 0))).toBeLessThanOrEqual(startFarm);
+    expect(listAccounts(world.finance.accounts).some((account) => account.ownerKind === "system")).toBe(false);
   });
 });
 
@@ -390,7 +293,6 @@ describe("M3e producer profit and household cash", () => {
     const startHousehold = accountBalance(world, householdId);
     const startOther = accountBalance(world, otherHouseholdId);
     const startOwner = accountBalance(world, ownerId);
-    const startSystem = accountBalance(world, SYSTEM_ACCOUNT_ID);
 
     const { settlement } = runSettlement(
       scenario,
@@ -429,10 +331,6 @@ describe("M3e producer profit and household cash", () => {
       9,
     );
     expect(accountBalance(world, ownerId)).toBeCloseTo(startOwner, 9);
-    expect(accountBalance(world, SYSTEM_ACCOUNT_ID)).toBeCloseTo(
-      startSystem + FARM_UPKEEP + PROCESSOR_UPKEEP + WAREHOUSE_UPKEEP,
-      9,
-    );
     expect(totalCash(world)).toBeCloseTo(start, 9);
     expect(settlement.totals.marketPurchasesRUSD).toBeCloseTo(0.5, 9);
     expect(settlement.totals.producerRevenueRUSD).toBeCloseTo(0.5, 9);
@@ -504,30 +402,29 @@ describe("M3e validation, atomicity, and duplicate protection", () => {
     expect(marketDay.settled).toBe(false);
   });
 
-  test("rolls back market and wage postings when upkeep routing fails", () => {
+  test("rolls back market postings when wage routing fails", () => {
     const { scenario, world } = createSettlementWorld({
       buildingIds: [0],
       activeBuildingIds: [0, 7],
       lots: [{ goodId: GRAIN_ID, ownerBuildingId: 0, quantity: 10 }],
     });
-    // Remove the complete system account set. The system owner may not keep a
-    // revenue account without an equity account (D-047), and the identity stays
-    // balanced because every system balance is zero. Upkeep routing then fails
-    // because no system-reserve account exists.
-    world.finance.accounts = accountsTable(listAccounts(world.finance.accounts).filter(
-      (account) => account.ownerKind !== "system",
-    ));
+    // S1 F1: there is no system account to remove any more. Removing the zero-balance
+    // wage-expense accounts after the market day makes wage routing fail after the market
+    // postings were staged.
     const marketDay = runMarketDay(
       world,
       scenario.definitions,
       marketInput(scenario, world, [household(0, 1, GRAIN_ID, 5)]),
     );
+    world.finance.accounts = accountsTable(listAccounts(world.finance.accounts).filter(
+      (account) => account.subtype !== "wage-expense",
+    ));
     const balances = listAccounts(world.finance.accounts).map((account) => ({ ...account }));
     const postings = [...world.finance.postings];
     const nextPostingId = world.finance.nextPostingId;
 
     expect(() => settleMarketDay(world, scenario.definitions, marketDay)).toThrow(
-      /system-reserve/i,
+      /wage-expense/i,
     );
     expect(accountRecords(world.finance.accounts)).toEqual(balances);
     expect(world.finance.postings).toEqual(postings);
@@ -640,7 +537,6 @@ describe("M3e conservation, determinism, and inventory separation", () => {
     const lotsBefore = lotRecords(world.markets[0]!.stockLots).map((lot) => ({ ...lot }));
     const pricesBefore = [...world.markets[0]!.priceRUSD];
     const before = totalCash(world);
-    const systemBefore = accountBalance(world, SYSTEM_ACCOUNT_ID);
     const settlement = settleMarketDay(world, scenario.definitions, marketDay);
 
     expect(marketLots(world.markets[0])).toEqual(lotsBefore);
@@ -666,8 +562,8 @@ describe("M3e conservation, determinism, and inventory separation", () => {
         total + householdResult.endingCashAfterSettlementRUSD - householdResult.initialCashRUSD,
       0,
     );
-    const systemChange = accountBalance(world, SYSTEM_ACCOUNT_ID) - systemBefore;
-    expect(producerProfit + householdChange + systemChange).toBeCloseTo(0, 9);
+    // S1 F1: no system account; producers and households hold all the cash.
+    expect(producerProfit + householdChange).toBeCloseTo(0, 9);
   });
 
   test("settled balances and postings survive the existing save codec", () => {

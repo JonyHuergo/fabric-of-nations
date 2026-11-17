@@ -19,7 +19,6 @@
   ],
   "constructionCostRUSD": 3429750,
   "constructionWorkers": 3,
-  "dailyUpkeepRUSDAtLevelOne": 140.95,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -39,11 +38,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 0.983683
+    "quantityPerLevelPerDay": 1.37714
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0402227
+    "quantityPerLevelPerDay": 0.0563112
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 33.8277
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 33.8277
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 16.9138
    }
   ]
  },
@@ -67,7 +78,6 @@
   ],
   "constructionCostRUSD": 6859510,
   "constructionWorkers": 3,
-  "dailyUpkeepRUSDAtLevelOne": 281.9,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -98,11 +108,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.96737
+    "quantityPerLevelPerDay": 2.75429
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0804454
+    "quantityPerLevelPerDay": 0.112623
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 33.8277
    }
   ]
  },
@@ -134,7 +156,6 @@
   ],
   "constructionCostRUSD": 3429750,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 140.95,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -158,11 +179,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 0.983683
+    "quantityPerLevelPerDay": 1.37714
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0402227
+    "quantityPerLevelPerDay": 0.0563112
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 33.8277
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 33.8277
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 16.9138
    }
   ]
  },
@@ -190,7 +223,6 @@
   ],
   "constructionCostRUSD": 3429750,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 140.95,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -209,11 +241,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 0.983683
+    "quantityPerLevelPerDay": 1.37714
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0402227
+    "quantityPerLevelPerDay": 0.0563112
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 33.8277
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 33.8277
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 16.9138
    }
   ]
  },
@@ -242,7 +286,6 @@
   ],
   "constructionCostRUSD": 6859510,
   "constructionWorkers": 5,
-  "dailyUpkeepRUSDAtLevelOne": 281.9,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -265,11 +308,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.96737
+    "quantityPerLevelPerDay": 2.75429
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0804454
+    "quantityPerLevelPerDay": 0.112623
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 33.8277
    }
   ]
  },
@@ -302,7 +357,6 @@
   ],
   "constructionCostRUSD": 6859510,
   "constructionWorkers": 5,
-  "dailyUpkeepRUSDAtLevelOne": 281.9,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -332,11 +386,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.96737
+    "quantityPerLevelPerDay": 2.75429
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0804454
+    "quantityPerLevelPerDay": 0.112623
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 33.8277
    }
   ]
  },
@@ -369,7 +435,6 @@
   ],
   "constructionCostRUSD": 9898736.67,
   "constructionWorkers": 5,
-  "dailyUpkeepRUSDAtLevelOne": 406.8,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -388,11 +453,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.839
+    "quantityPerLevelPerDay": 3.97463
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.116087
+    "quantityPerLevelPerDay": 0.162522
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 97.6314
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 97.6314
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 48.8157
    }
   ]
  },
@@ -406,7 +483,6 @@
   "jobs": [],
   "constructionCostRUSD": 6859510,
   "constructionWorkers": 40,
-  "dailyUpkeepRUSDAtLevelOne": 281.9,
   "storageCapacityByGood": [
    {
     "goodId": 0,
@@ -641,11 +717,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.96737
+    "quantityPerLevelPerDay": 2.75429
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0804454
+    "quantityPerLevelPerDay": 0.112623
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 33.8277
    }
   ]
  },
@@ -669,7 +757,6 @@
   ],
   "constructionCostRUSD": 3429750,
   "constructionWorkers": 3,
-  "dailyUpkeepRUSDAtLevelOne": 140.95,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -700,11 +787,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 0.983683
+    "quantityPerLevelPerDay": 1.37714
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0402227
+    "quantityPerLevelPerDay": 0.0563112
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 33.8277
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 33.8277
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 16.9138
    }
   ]
  },
@@ -733,7 +832,6 @@
   ],
   "constructionCostRUSD": 7612230,
   "constructionWorkers": 5,
-  "dailyUpkeepRUSDAtLevelOne": 312.83,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -752,11 +850,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.18323
+    "quantityPerLevelPerDay": 3.05653
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0892719
+    "quantityPerLevelPerDay": 0.124981
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 75.0795
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 75.0795
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 37.5398
    }
   ]
  },
@@ -780,7 +890,6 @@
   ],
   "constructionCostRUSD": 6859510,
   "constructionWorkers": 13,
-  "dailyUpkeepRUSDAtLevelOne": 281.9,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": 1,
@@ -811,11 +920,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.96737
+    "quantityPerLevelPerDay": 2.75429
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0804454
+    "quantityPerLevelPerDay": 0.112623
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 33.8277
    }
   ]
  },
@@ -848,7 +969,6 @@
   ],
   "constructionCostRUSD": 6859510,
   "constructionWorkers": 12,
-  "dailyUpkeepRUSDAtLevelOne": 281.9,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": 9,
@@ -871,11 +991,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.96737
+    "quantityPerLevelPerDay": 2.75429
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0804454
+    "quantityPerLevelPerDay": 0.112623
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 33.8277
    }
   ]
  },
@@ -908,7 +1040,6 @@
   ],
   "constructionCostRUSD": 3429750,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 140.95,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -931,11 +1062,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 0.983674
+    "quantityPerLevelPerDay": 1.37714
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0402223
+    "quantityPerLevelPerDay": 0.0563112
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 33.8277
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 33.8277
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 16.9138
    }
   ],
   "landUse": "pasture"
@@ -964,7 +1107,6 @@
   ],
   "constructionCostRUSD": 3429750,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 140.95,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -987,11 +1129,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 0.983674
+    "quantityPerLevelPerDay": 1.37714
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0402223
+    "quantityPerLevelPerDay": 0.0563112
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 33.8277
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 33.8277
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 16.9138
    }
   ],
   "landUse": "cropland"
@@ -1016,7 +1170,6 @@
   ],
   "constructionCostRUSD": 4115702,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 169.14,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -1039,11 +1192,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.18041
+    "quantityPerLevelPerDay": 1.65257
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0482668
+    "quantityPerLevelPerDay": 0.0675735
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 40.5932
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 40.5932
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 20.2966
    }
   ],
   "landUse": "cropland",
@@ -1074,7 +1239,6 @@
   ],
   "constructionCostRUSD": 5144630,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 211.42,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -1097,11 +1261,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.47551
+    "quantityPerLevelPerDay": 2.06572
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0603335
+    "quantityPerLevelPerDay": 0.0844669
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 50.7416
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 50.7416
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 25.3708
    }
   ],
   "landUse": "cropland"
@@ -1126,7 +1302,6 @@
   ],
   "constructionCostRUSD": 3429750,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 140.95,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -1149,11 +1324,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 0.983674
+    "quantityPerLevelPerDay": 1.37714
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0402223
+    "quantityPerLevelPerDay": 0.0563112
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 33.8277
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 33.8277
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 16.9138
    }
   ],
   "landUse": "cropland",
@@ -1183,7 +1370,6 @@
   ],
   "constructionCostRUSD": 3429750,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 140.95,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -1206,11 +1392,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 0.983674
+    "quantityPerLevelPerDay": 1.37714
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0402223
+    "quantityPerLevelPerDay": 0.0563112
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 33.8277
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 33.8277
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 16.9138
    }
   ],
   "landUse": "cropland"
@@ -1239,7 +1437,6 @@
   ],
   "constructionCostRUSD": 3429750,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 140.95,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -1262,11 +1459,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 0.983674
+    "quantityPerLevelPerDay": 1.37714
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0402223
+    "quantityPerLevelPerDay": 0.0563112
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 33.8277
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 33.8277
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 16.9138
    }
   ],
   "landUse": "cropland",
@@ -1313,7 +1522,6 @@
   ],
   "constructionCostRUSD": 8683046,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 356.84,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -1336,11 +1544,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.49035
+    "quantityPerLevelPerDay": 3.48649
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.10183
+    "quantityPerLevelPerDay": 0.142562
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 85.641
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 85.641
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 42.8205
    }
   ]
  },
@@ -1364,7 +1584,6 @@
   ],
   "constructionCostRUSD": 3429750,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 140.95,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -1387,11 +1606,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 0.983674
+    "quantityPerLevelPerDay": 1.37714
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0402223
+    "quantityPerLevelPerDay": 0.0563112
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 33.8277
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 33.8277
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 16.9138
    }
   ],
   "maxAbsLatitudeDeg": 15
@@ -1433,7 +1664,6 @@
   ],
   "constructionCostRUSD": 8683046,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 356.84,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": 47,
@@ -1456,11 +1686,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.49035
+    "quantityPerLevelPerDay": 3.48649
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.10183
+    "quantityPerLevelPerDay": 0.142562
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 85.641
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 85.641
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 42.8205
    }
   ]
  },
@@ -1484,7 +1726,6 @@
   ],
   "constructionCostRUSD": 6859510,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 281.9,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -1507,11 +1748,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.96735
+    "quantityPerLevelPerDay": 2.75429
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0804447
+    "quantityPerLevelPerDay": 0.112623
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 33.8277
    }
   ],
   "extracts": "timber"
@@ -1553,7 +1806,6 @@
   ],
   "constructionCostRUSD": 7771278,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 319.37,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -1576,11 +1828,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.22885
+    "quantityPerLevelPerDay": 3.12039
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0911375
+    "quantityPerLevelPerDay": 0.127592
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 76.6482
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 76.6482
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 38.3241
    }
   ]
  },
@@ -1604,7 +1868,6 @@
   ],
   "constructionCostRUSD": 6859510,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 281.9,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -1627,11 +1890,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.96735
+    "quantityPerLevelPerDay": 2.75429
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0804447
+    "quantityPerLevelPerDay": 0.112623
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 33.8277
    }
   ],
   "extracts": "coal"
@@ -1656,7 +1931,6 @@
   ],
   "constructionCostRUSD": 6859510,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 281.9,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -1679,11 +1953,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.96735
+    "quantityPerLevelPerDay": 2.75429
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0804447
+    "quantityPerLevelPerDay": 0.112623
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 33.8277
    }
   ],
   "extracts": "oil"
@@ -1708,7 +1994,6 @@
   ],
   "constructionCostRUSD": 6859510,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 281.9,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -1731,11 +2016,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.96735
+    "quantityPerLevelPerDay": 2.75429
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0804447
+    "quantityPerLevelPerDay": 0.112623
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 33.8277
    }
   ],
   "extracts": "gas"
@@ -1760,7 +2057,6 @@
   ],
   "constructionCostRUSD": 6859510,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 281.9,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -1783,11 +2079,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.96735
+    "quantityPerLevelPerDay": 2.75429
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0804447
+    "quantityPerLevelPerDay": 0.112623
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 33.8277
    }
   ],
   "extracts": "iron"
@@ -1817,7 +2125,6 @@
   ],
   "constructionCostRUSD": 6859510,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 281.9,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -1840,11 +2147,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.96735
+    "quantityPerLevelPerDay": 2.75429
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0804447
+    "quantityPerLevelPerDay": 0.112623
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 33.8277
    }
   ],
   "extracts": "copper"
@@ -1869,7 +2188,6 @@
   ],
   "constructionCostRUSD": 6859510,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 281.9,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -1892,11 +2210,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.96735
+    "quantityPerLevelPerDay": 2.75429
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0804447
+    "quantityPerLevelPerDay": 0.112623
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 33.8277
    }
   ],
   "extracts": "bauxite"
@@ -1926,7 +2256,6 @@
   ],
   "constructionCostRUSD": 6859510,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 281.9,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -1949,11 +2278,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.96735
+    "quantityPerLevelPerDay": 2.75429
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0804447
+    "quantityPerLevelPerDay": 0.112623
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 33.8277
    }
   ],
   "extracts": "nitrate"
@@ -1978,7 +2319,6 @@
   ],
   "constructionCostRUSD": 6859510,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 281.9,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": 124,
@@ -2001,11 +2341,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.96735
+    "quantityPerLevelPerDay": 2.75429
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0804447
+    "quantityPerLevelPerDay": 0.112623
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 33.8277
    }
   ],
   "extracts": "uranium"
@@ -2035,7 +2387,6 @@
   ],
   "constructionCostRUSD": 6859510,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 281.9,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -2058,11 +2409,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.96735
+    "quantityPerLevelPerDay": 2.75429
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0804447
+    "quantityPerLevelPerDay": 0.112623
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 33.8277
    }
   ],
   "extracts": "tin"
@@ -2092,7 +2455,6 @@
   ],
   "constructionCostRUSD": 6859510,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 281.9,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -2115,11 +2477,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.96735
+    "quantityPerLevelPerDay": 2.75429
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0804447
+    "quantityPerLevelPerDay": 0.112623
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 33.8277
    }
   ],
   "extracts": "gold"
@@ -2149,7 +2523,6 @@
   ],
   "constructionCostRUSD": 6859510,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 281.9,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -2172,11 +2545,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.96735
+    "quantityPerLevelPerDay": 2.75429
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0804447
+    "quantityPerLevelPerDay": 0.112623
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 33.8277
    }
   ],
   "extracts": "silver"
@@ -2222,7 +2607,6 @@
   ],
   "constructionCostRUSD": 7771278,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 319.37,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -2245,11 +2629,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.22885
+    "quantityPerLevelPerDay": 3.12039
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0911375
+    "quantityPerLevelPerDay": 0.127592
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 76.6482
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 76.6482
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 38.3241
    }
   ]
  },
@@ -2286,7 +2682,6 @@
   ],
   "constructionCostRUSD": 8683046,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 356.84,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": 15,
@@ -2309,15 +2704,15 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.24518
+    "quantityPerLevelPerDay": 2.49035
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0509151
+    "quantityPerLevelPerDay": 0.10183
    },
    {
     "goodId": 39,
-    "quantityPerLevelPerDay": 0.0236483
+    "quantityPerLevelPerDay": 0.0472966
    }
   ]
  },
@@ -2354,7 +2749,6 @@
   ],
   "constructionCostRUSD": 8683046,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 356.84,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": 15,
@@ -2377,15 +2771,15 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.24518
+    "quantityPerLevelPerDay": 2.49035
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0509151
+    "quantityPerLevelPerDay": 0.10183
    },
    {
     "goodId": 39,
-    "quantityPerLevelPerDay": 0.0236483
+    "quantityPerLevelPerDay": 0.0472966
    }
   ]
  },
@@ -2422,7 +2816,6 @@
   ],
   "constructionCostRUSD": 8683046,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 356.84,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": 15,
@@ -2445,15 +2838,15 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.24518
+    "quantityPerLevelPerDay": 2.49035
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0509151
+    "quantityPerLevelPerDay": 0.10183
    },
    {
     "goodId": 39,
-    "quantityPerLevelPerDay": 0.0236483
+    "quantityPerLevelPerDay": 0.0472966
    }
   ]
  },
@@ -2485,7 +2878,6 @@
   ],
   "constructionCostRUSD": 8683046,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 356.84,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": 15,
@@ -2508,15 +2900,15 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.24518
+    "quantityPerLevelPerDay": 2.49035
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0509151
+    "quantityPerLevelPerDay": 0.10183
    },
    {
     "goodId": 39,
-    "quantityPerLevelPerDay": 0.0236483
+    "quantityPerLevelPerDay": 0.0472966
    }
   ],
   "usesHydroPotential": true
@@ -2554,7 +2946,6 @@
   ],
   "constructionCostRUSD": 8331904,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 342.41,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": 124,
@@ -2577,15 +2968,15 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.19482
+    "quantityPerLevelPerDay": 2.38964
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0488561
+    "quantityPerLevelPerDay": 0.0977122
    },
    {
     "goodId": 39,
-    "quantityPerLevelPerDay": 0.022692
+    "quantityPerLevelPerDay": 0.045384
    }
   ]
  },
@@ -2626,7 +3017,6 @@
   ],
   "constructionCostRUSD": 7315394,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 300.63,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": 6,
@@ -2649,11 +3039,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.0981
+    "quantityPerLevelPerDay": 2.93734
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0857911
+    "quantityPerLevelPerDay": 0.120108
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 72.1518
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 72.1518
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 36.0759
    }
   ]
  },
@@ -2694,7 +3096,6 @@
   ],
   "constructionCostRUSD": 7315394,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 300.63,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -2717,11 +3118,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.0981
+    "quantityPerLevelPerDay": 2.93734
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0857911
+    "quantityPerLevelPerDay": 0.120108
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 72.1518
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 72.1518
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 36.0759
    }
   ]
  },
@@ -2766,7 +3179,6 @@
   ],
   "constructionCostRUSD": 7771278,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 319.37,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": 15,
@@ -2789,11 +3201,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.22885
+    "quantityPerLevelPerDay": 3.12039
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0911375
+    "quantityPerLevelPerDay": 0.127592
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 76.6482
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 76.6482
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 38.3241
    }
   ]
  },
@@ -2830,7 +3254,6 @@
   ],
   "constructionCostRUSD": 7683492.5,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 315.76,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -2853,11 +3276,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.20367
+    "quantityPerLevelPerDay": 3.08514
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.090108
+    "quantityPerLevelPerDay": 0.126151
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 75.7824
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 75.7824
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 37.8912
    }
   ],
   "optionalInputs": [
@@ -2901,7 +3336,6 @@
   ],
   "constructionCostRUSD": 7595707,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 312.15,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": 47,
@@ -2924,11 +3358,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.1785
+    "quantityPerLevelPerDay": 3.04989
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0890785
+    "quantityPerLevelPerDay": 0.12471
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 74.9166
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 74.9166
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 37.4583
    }
   ]
  },
@@ -2969,7 +3415,6 @@
   ],
   "constructionCostRUSD": 7771278,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 319.37,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": 7,
@@ -2992,11 +3437,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.22885
+    "quantityPerLevelPerDay": 3.12039
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0911375
+    "quantityPerLevelPerDay": 0.127592
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 76.6482
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 76.6482
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 38.3241
    }
   ]
  },
@@ -3037,7 +3494,6 @@
   ],
   "constructionCostRUSD": 7595707,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 312.15,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": 26,
@@ -3060,11 +3516,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.1785
+    "quantityPerLevelPerDay": 3.04989
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0890785
+    "quantityPerLevelPerDay": 0.12471
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 74.9166
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 74.9166
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 37.4583
    }
   ]
  },
@@ -3105,7 +3573,6 @@
   ],
   "constructionCostRUSD": 7595707,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 312.15,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": 31,
@@ -3128,11 +3595,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.1785
+    "quantityPerLevelPerDay": 3.04989
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0890785
+    "quantityPerLevelPerDay": 0.12471
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 74.9166
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 74.9166
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 37.4583
    }
   ]
  },
@@ -3161,7 +3640,6 @@
   ],
   "constructionCostRUSD": 6859510,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 281.9,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -3184,7 +3662,19 @@
   "maintenanceInputs": [
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.160889
+    "quantityPerLevelPerDay": 0.173266
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 104.085
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 104.085
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 52.0426
    }
   ]
  },
@@ -3221,7 +3711,6 @@
   ],
   "constructionCostRUSD": 7595707,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 312.15,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": 51,
@@ -3244,11 +3733,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.1785
+    "quantityPerLevelPerDay": 3.04989
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0890785
+    "quantityPerLevelPerDay": 0.12471
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 74.9166
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 74.9166
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 37.4583
    }
   ]
  },
@@ -3289,7 +3790,6 @@
   ],
   "constructionCostRUSD": 8227162,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 338.1,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -3312,7 +3812,19 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 4.7192
+    "quantityPerLevelPerDay": 5.08222
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 124.838
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 124.838
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 62.4189
    }
   ],
   "optionalInputs": [
@@ -3365,7 +3877,6 @@
   ],
   "constructionCostRUSD": 8139376.5,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 334.49,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": 15,
@@ -3388,11 +3899,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.33442
+    "quantityPerLevelPerDay": 3.26819
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0954543
+    "quantityPerLevelPerDay": 0.133636
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 80.2788
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 80.2788
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 40.1394
    }
   ],
   "optionalInputs": [
@@ -3449,7 +3972,6 @@
   ],
   "constructionCostRUSD": 8331904,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 342.41,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": 41,
@@ -3472,11 +3994,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.38964
+    "quantityPerLevelPerDay": 3.3455
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0977122
+    "quantityPerLevelPerDay": 0.136797
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 82.1777
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 82.1777
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 41.0888
    }
   ]
  },
@@ -3529,7 +4063,6 @@
   ],
   "constructionCostRUSD": 8227162,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 676.21,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": 16,
@@ -3549,7 +4082,20 @@
     "quantity": 375.644
    }
   ],
-  "maintenanceInputs": []
+  "maintenanceInputs": [
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 270.482
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 270.482
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 135.241
+   }
+  ]
  },
  {
   "id": 55,
@@ -3592,7 +4138,6 @@
   ],
   "constructionCostRUSD": 7963805.5,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 327.28,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": 27,
@@ -3615,7 +4160,19 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 4.56814
+    "quantityPerLevelPerDay": 4.91953
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 120.842
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 120.842
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 60.4209
    }
   ]
  },
@@ -3660,7 +4217,6 @@
   ],
   "constructionCostRUSD": 7771278,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 319.37,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -3683,7 +4239,19 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 4.4577
+    "quantityPerLevelPerDay": 4.8006
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 117.92
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 117.92
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 58.9602
    }
   ]
  },
@@ -3728,7 +4296,6 @@
   ],
   "constructionCostRUSD": 8227162,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 338.1,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -3751,7 +4318,19 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 4.7192
+    "quantityPerLevelPerDay": 5.08222
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 124.838
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 124.838
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 62.4189
    }
   ]
  },
@@ -3788,7 +4367,6 @@
   ],
   "constructionCostRUSD": 7771278,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 319.37,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -3811,11 +4389,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.22885
+    "quantityPerLevelPerDay": 3.12039
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0911375
+    "quantityPerLevelPerDay": 0.127592
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 76.6482
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 76.6482
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 38.3241
    }
   ],
   "optionalInputs": [
@@ -3868,7 +4458,6 @@
   ],
   "constructionCostRUSD": 8227162,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 338.1,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": 17,
@@ -3891,11 +4480,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.3596
+    "quantityPerLevelPerDay": 3.30344
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0964838
+    "quantityPerLevelPerDay": 0.135077
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 81.1446
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 81.1446
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 40.5723
    }
   ]
  },
@@ -3932,7 +4533,6 @@
   ],
   "constructionCostRUSD": 8683046,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 356.84,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": 23,
@@ -3955,11 +4555,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.49035
+    "quantityPerLevelPerDay": 3.48649
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.10183
+    "quantityPerLevelPerDay": 0.142562
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 85.641
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 85.641
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 42.8205
    }
   ]
  },
@@ -3996,7 +4608,6 @@
   ],
   "constructionCostRUSD": 8683046,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 356.84,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": 46,
@@ -4019,11 +4630,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.49035
+    "quantityPerLevelPerDay": 3.48649
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.10183
+    "quantityPerLevelPerDay": 0.142562
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 85.641
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 85.641
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 42.8205
    }
   ]
  },
@@ -4064,7 +4687,6 @@
   ],
   "constructionCostRUSD": 8331904,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 342.41,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": 80,
@@ -4087,11 +4709,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.38964
+    "quantityPerLevelPerDay": 3.3455
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0977122
+    "quantityPerLevelPerDay": 0.136797
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 82.1777
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 82.1777
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 41.0888
    }
   ]
  },
@@ -4132,7 +4766,6 @@
   ],
   "constructionCostRUSD": 8331904,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 342.41,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": 81,
@@ -4155,11 +4788,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.38964
+    "quantityPerLevelPerDay": 3.3455
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0977122
+    "quantityPerLevelPerDay": 0.136797
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 82.1777
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 82.1777
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 41.0888
    }
   ]
  },
@@ -4196,7 +4841,6 @@
   ],
   "constructionCostRUSD": 8683046,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 356.84,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -4219,11 +4863,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.49035
+    "quantityPerLevelPerDay": 3.48649
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.10183
+    "quantityPerLevelPerDay": 0.142562
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 85.641
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 85.641
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 42.8205
    }
   ]
  },
@@ -4260,7 +4916,6 @@
   ],
   "constructionCostRUSD": 8331904,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 342.41,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -4283,11 +4938,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.38964
+    "quantityPerLevelPerDay": 3.3455
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0977122
+    "quantityPerLevelPerDay": 0.136797
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 82.1777
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 82.1777
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 41.0888
    }
   ]
  },
@@ -4320,7 +4987,6 @@
   ],
   "constructionCostRUSD": 12330118,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 506.72,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -4343,11 +5009,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 3.53635
+    "quantityPerLevelPerDay": 7.07271
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.144601
+    "quantityPerLevelPerDay": 0.289202
    }
   ]
  },
@@ -4380,7 +5046,6 @@
   ],
   "constructionCostRUSD": 8683046,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 356.84,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -4403,15 +5068,15 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 0.996141
+    "quantityPerLevelPerDay": 1.99228
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0814642
+    "quantityPerLevelPerDay": 0.162928
    },
    {
     "goodId": 43,
-    "quantityPerLevelPerDay": 0.233652
+    "quantityPerLevelPerDay": 0.467305
    }
   ],
   "optionalInputs": [
@@ -4446,7 +5111,6 @@
   ],
   "constructionCostRUSD": 13241886,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 544.19,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -4469,15 +5133,15 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.89893
+    "quantityPerLevelPerDay": 3.79786
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0776469
+    "quantityPerLevelPerDay": 0.155294
    },
    {
     "goodId": 39,
-    "quantityPerLevelPerDay": 0.0360643
+    "quantityPerLevelPerDay": 0.0721287
    }
   ]
  },
@@ -4510,7 +5174,6 @@
   ],
   "constructionCostRUSD": 14346181.5,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 589.57,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -4533,11 +5196,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 4.11457
+    "quantityPerLevelPerDay": 8.22915
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.168244
+    "quantityPerLevelPerDay": 0.336489
    }
   ]
  },
@@ -4565,7 +5228,6 @@
   ],
   "constructionCostRUSD": 9594814,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 394.31,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -4588,11 +5250,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.75185
+    "quantityPerLevelPerDay": 5.5037
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.112523
+    "quantityPerLevelPerDay": 0.225046
    }
   ]
  },
@@ -4620,7 +5282,6 @@
   ],
   "constructionCostRUSD": 3429750,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 140.95,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -4643,11 +5304,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 0.983674
+    "quantityPerLevelPerDay": 1.37714
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0402223
+    "quantityPerLevelPerDay": 0.0563112
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 33.8277
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 33.8277
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 16.9138
    }
   ],
   "landUse": "cropland",
@@ -4694,7 +5367,6 @@
   ],
   "constructionCostRUSD": 7771278,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 319.37,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -4717,7 +5389,19 @@
   "maintenanceInputs": [
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.182275
+    "quantityPerLevelPerDay": 0.196296
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 117.92
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 117.92
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 58.9602
    }
   ]
  },
@@ -4750,7 +5434,6 @@
   ],
   "constructionCostRUSD": 12330118,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 506.72,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -4773,11 +5456,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 3.53635
+    "quantityPerLevelPerDay": 7.07271
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.144601
+    "quantityPerLevelPerDay": 0.289202
    }
   ]
  },
@@ -4822,7 +5505,6 @@
   ],
   "constructionCostRUSD": 6734808.5,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 276.77,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -4845,11 +5527,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.93159
+    "quantityPerLevelPerDay": 3.86317
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0789823
+    "quantityPerLevelPerDay": 0.157965
    }
   ]
  },
@@ -4877,7 +5559,6 @@
   ],
   "constructionCostRUSD": 5454942,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 224.18,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -4900,11 +5581,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.56451
+    "quantityPerLevelPerDay": 3.12902
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0639727
+    "quantityPerLevelPerDay": 0.127945
    }
   ]
  },
@@ -4932,7 +5613,6 @@
   ],
   "constructionCostRUSD": 3429750,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 140.95,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -4955,11 +5635,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 0.983674
+    "quantityPerLevelPerDay": 1.37714
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0402223
+    "quantityPerLevelPerDay": 0.0563112
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 33.8277
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 33.8277
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 16.9138
    }
   ],
   "landUse": "cropland"
@@ -4989,7 +5681,6 @@
   ],
   "constructionCostRUSD": 6859510,
   "constructionWorkers": 4,
-  "dailyUpkeepRUSDAtLevelOne": 281.9,
   "storageCapacityByGood": [],
   "resourceRequirements": [],
   "requiredTechnologyId": null,
@@ -5012,11 +5703,23 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.96735
+    "quantityPerLevelPerDay": 2.75429
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0804447
+    "quantityPerLevelPerDay": 0.112623
+   },
+   {
+    "goodId": 52,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 53,
+    "quantityPerLevelPerDay": 67.6554
+   },
+   {
+    "goodId": 55,
+    "quantityPerLevelPerDay": 33.8277
    }
   ]
  }

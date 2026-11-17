@@ -68,7 +68,6 @@ export function m9TechnologyGatedBuilding(): BuildingDef {
     constructionCostRUSD: 1_000,
     constructionWorkers: 8,
     constructionMaterials: [],
-    dailyUpkeepRUSDAtLevelOne: 10,
     storageCapacityByGood: [],
     resourceRequirements: [],
     requiredTechnologyId: M9_MECHANIZED_AGRICULTURE,

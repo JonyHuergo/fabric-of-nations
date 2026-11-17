@@ -48,6 +48,7 @@ import { dayIndexToCivilDate, daysInMonth, daysInYear } from "../calendar.js";
 import { inIdOrder } from "../ordering.js";
 import { assertValidWorld, assertValidWorldForTick, type World } from "../world.js";
 import type { DayIndex, Id } from "../types.js";
+import { freightGoodId } from "./purchaseGoods.js";
 import type { DayPhaseObserver, DayResultDetail } from "../population/types.js";
 import { buildBuildingCapacityIndex, computeBuildingCapacity } from "./production.js";
 import { runCountryAIPhase, type CountryAIPhaseResult } from "./ai.js";
@@ -456,7 +457,7 @@ function buildProductionDemands(
   // the good, exactly the order the per-building list and sort produced.
   interface PurchaseSpec {
     readonly goodId: number;
-    /** 0 = recipe input (per TU), 1 = optional input (per TU), 2 = maintenance (per level). */
+    /** 0 = recipe input (per TU), 1 = optional input (per TU), 2 = maintenance (per level); 3 = freight (rows only). */
     readonly kind: 0 | 1 | 2;
     readonly perUnit: number;
   }
@@ -482,6 +483,13 @@ function buildProductionDemands(
   const balances = index.accounts.balance;
   const records: ProductionDemandRecord[] = [];
   const quantities: number[] = [];
+  const goods: number[] = [];
+  const kinds: number[] = [];
+  // S1 F1: transport services each shipper owes for yesterday's freight, bought today in
+  // its own (the origin) market at tier 5, with its other purchases and the same cash ratio.
+  const freightGood = freightGoodId(definitions);
+  const owedByBuilding = new Map<Id, number>();
+  for (const entry of world.trade.freightOwed) owedByBuilding.set(entry.buildingId, entry.serviceUnits);
 
   for (const building of inIdOrder(world.buildings)) {
     if (!building.operational) continue;
@@ -493,19 +501,46 @@ function buildProductionDemands(
     }
     const market = marketById.get(marketId);
     if (market === undefined) throw new RangeError(`missing market ${String(marketId)}`);
-    const capacity = capacityOf(building.id);
-    if (!capacity.isProductionBuilding || capacity.capacityTU <= 0) continue;
     const specs = specsOf(definition);
-    if (specs.length === 0) continue;
+    const owedFreight = freightGood === null ? 0 : (owedByBuilding.get(building.id) ?? 0);
+    if (specs.length === 0 && !(owedFreight > 0)) continue;
+    // S1 F1: maintenance is the building's upkeep, bought per level by every operational
+    // building, staffed or not (Q29); recipe and optional inputs follow today's capacity,
+    // so an idle or recipe-less building (a warehouse) buys maintenance only.
+    const capacity = capacityOf(building.id);
+    const capacityTU = capacity.isProductionBuilding && capacity.capacityTU > 0 ? capacity.capacityTU : 0;
     // P5b (D-146): optional inputs (fertiliser) for today's capacity and maintenance goods
     // for the building's levels, both at the non-critical producer tier 5.
-    quantities.length = specs.length;
+    quantities.length = 0;
+    goods.length = 0;
+    kinds.length = 0;
+    let freightPlaced = !(owedFreight > 0);
     let desiredCost = 0;
     for (let item = 0; item < specs.length; item += 1) {
       const spec = specs[item] as PurchaseSpec;
-      const quantity = spec.kind === 2 ? spec.perUnit * building.level : spec.perUnit * capacity.capacityTU;
-      quantities[item] = quantity;
-      desiredCost += quantity * (market.priceRUSD[spec.goodId] ?? 0);
+      if (!freightPlaced && (freightGood ?? 0) < spec.goodId) {
+        goods.push(freightGood ?? 0);
+        kinds.push(3);
+        quantities.push(owedFreight);
+        freightPlaced = true;
+      }
+      let quantity = spec.kind === 2 ? spec.perUnit * building.level : spec.perUnit * capacityTU;
+      // A shipper that also buys transport services as maintenance buys both in one row.
+      if (!freightPlaced && spec.goodId === freightGood) {
+        quantity += owedFreight;
+        freightPlaced = true;
+      }
+      goods.push(spec.goodId);
+      kinds.push(spec.kind);
+      quantities.push(quantity);
+    }
+    if (!freightPlaced) {
+      goods.push(freightGood ?? 0);
+      kinds.push(3);
+      quantities.push(owedFreight);
+    }
+    for (let item = 0; item < goods.length; item += 1) {
+      desiredCost += (quantities[item] ?? 0) * (market.priceRUSD[goods[item] ?? 0] ?? 0);
     }
     let ratio = 1;
     if (mode === "cash") {
@@ -517,15 +552,14 @@ function buildProductionDemands(
       if (ratio < 1) cap.cappedBuildings += 1;
     }
     const tier = productionTier(definition, critical);
-    for (let item = 0; item < specs.length; item += 1) {
-      const spec = specs[item] as PurchaseSpec;
+    for (let item = 0; item < goods.length; item += 1) {
       const quantity = quantities[item] ?? 0;
       const funded = quantity * ratio;
       if (!(funded > 0)) continue;
       records.push({
         buyerBuildingId: building.id,
-        tier: spec.kind === 0 ? tier : 5,
-        goodId: spec.goodId,
+        tier: kinds[item] === 0 ? tier : 5,
+        goodId: goods[item] ?? 0,
         desiredQuantity: quantity,
         fundedQuantity: funded,
       });

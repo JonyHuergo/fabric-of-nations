@@ -12,11 +12,11 @@
   "territories": "c2058b13e6cbd3241d7c3b3fa8f76230405b386feca7e34dcfd18fc0f7d7d82a",
   "calibrationTargets": "8140fdd8680f6ff51317560d1e0406b72d663c3ef8d61cb77325e1619cc10aba",
   "goods": "9c9a4ab6b0116c9196441609c8fa8aaf56a81f8ab997ae4e950fe019ca604d62",
-  "buildingDefinitions": "30b978c0628c2be08a06ff2f898e684f7faa1156753dd214ee1ef2bad5f06fde",
+  "buildingDefinitions": "7683e994533ae6309edeb982091093e4ea4ddb261c9ba1f72cdcf2364fe369b3",
   "professions": "da52e8a5b74b1b0e08547f0359e609d00ffb0a53ea5c265d7db8b31c7510a71f",
   "needs": "e6ccbfe89d66b3884e785bcf63008c65d8ddb5c5e1f288a104a848a99e6b3751",
-  "technology": "adc92db5cbeeafd5642078fa8fc7ecca1cd512ab3cc799115c53271b6548046c",
-  "scenario": "c56ca14872bc48efbd1591378e0674fa6a54693d32283dc5242123f58872ca36"
+  "technology": "86723cc38cc73f0afe8ad4196f23ace5d5a983efcbb9c68a59815f2eb364cfe0",
+  "scenario": "44880bb75f54f60c6b6fbb83c6c84edfd7ab90b4fb7162d4d121dd736ac57e9d"
  },
  "outputs": {
   "calibration_targets_1900.json": "70006392f0e4d005b9f6957c0b790a8aa8fb3f8129ed2db3dabdb53e765539aa",
@@ -30,7 +30,7 @@
   "money_coefficients_1900.json": "a2232c0a1e3009436d76728104a016a06a1b31afe8061346ff6ed33f69cf9778",
   "calibration_1900.json": "5905a508c60c03359120f6a57311739d2d79abf6c90c9bcbc39f2f5cc97f0f0e",
   "historical_1900_goods.json": "8cab27a9a9b2690ff3474695c7760b1927cf6a7eb38f25349c3fdb26f397242a",
-  "historical_1900_buildings.json": "5e62b41ef5937491165a68a29176dc61fe8f270644a2c1dbd337f0d529be3ae1",
+  "historical_1900_buildings.json": "9bd6710b7ef6b1aef0afc92b83cb33d9222af5bea20cc9dd9f595893f8702a71",
   "historical_1900_professions.json": "516bf9f8b0b9809bb3e3a8aca41309d3b34df876662b925a0444c74ff7496d49",
   "historical_1900_needs.json": "5849dd4764a59a6b5e69173cee57ab826d75f98001b9d96236858c60c054e56c"
  },

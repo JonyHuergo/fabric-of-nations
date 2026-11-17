@@ -28,7 +28,8 @@ describe("M3a world state and relationships", () => {
     expect(world.markets).toHaveLength(1);
     expect(province.marketId).toBe(0);
     expect(province.buildingInstanceIds).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
-    expect(world.finance.accounts.count).toBe(67);
+    // S1 F1: 64, without the system reserve, its equity and its income (67 before).
+    expect(world.finance.accounts.count).toBe(64);
     expect(market.priceRUSD).toHaveLength(8);
     expect(lotRecords(market.stockLots).length).toBeGreaterThan(0);
 
@@ -59,7 +60,6 @@ describe("M3a world state and relationships", () => {
     const scenario = cloneM3Scenario();
     scenario.buildingInstances = [];
     scenario.markets = [];
-    scenario.systemAccounts = [];
     scenario.employment = [];
 
     const world = createEconomyWorld(scenario, { seed: 9 });

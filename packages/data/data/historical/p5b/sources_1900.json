@@ -4869,5 +4869,44 @@
     "status": "provisional"
    }
   ]
+ },
+ "upkeepSplit1900": {
+  "sourceId": "s1-provisional",
+  "locator": "Statecraft S1 plan §10.2 (F1, designer's answers Q24 and Q27 of 2026-11-17)",
+  "unit": "share of a building's whole upkeep value at reference prices",
+  "status": "provisional",
+  "note": "A building's upkeep is its depreciation, construction cost x the P2b depreciation-rate (0.03 a year, provisional) / 365, per level and day. All of it is bought in the building's own market: materials and parts, their carriage and trade margin, and insurance of the property. Repair labour is the building's own workforce, already paid as wages. A producer of a non-storable good (services, electricity) produces in the first wave and cannot buy services, so it buys goods only (MAINTENANCE_MIX or its own mix in scripts/p5b/catalogue.mjs). A good the building makes or uses is dropped and the rest renormalised. No source splits 1900 upkeep this way; the 1900 Census of Manufactures reports miscellaneous expenses (1.03 bn USD against products of 13.06 bn, P2b) without a breakdown. Candidates to search in F7: its breakdown, and Barger (1955) for distribution margins.",
+  "rows": [
+   {
+    "goodKey": "construction-materials",
+    "share": 0.35,
+    "status": "provisional",
+    "note": "Repair of structures; the goods keep the 1 : 1 mix of D-146 A6."
+   },
+   {
+    "goodKey": "machinery",
+    "share": 0.35,
+    "status": "provisional",
+    "note": "Spare parts and replacement of equipment."
+   },
+   {
+    "goodKey": "transport-services",
+    "share": 0.12,
+    "status": "provisional",
+    "note": "Carriage of the maintenance goods."
+   },
+   {
+    "goodKey": "commerce",
+    "share": 0.12,
+    "status": "provisional",
+    "note": "Merchants' margin on the maintenance goods."
+   },
+   {
+    "goodKey": "finance-services",
+    "share": 0.06,
+    "status": "provisional",
+    "note": "Property (fire) insurance."
+   }
+  ]
  }
 }

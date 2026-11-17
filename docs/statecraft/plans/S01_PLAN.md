@@ -52,6 +52,29 @@ recommended:
 | Q33 | Regenerate the placement, show the diff, stop if any level changes |
 | Q34 | Rewrite the listed tests and fixtures to the purchase rule; no band or tolerance changes |
 | Q35 | A purchase-kind column: maintenance to `upkeep-expense`, freight to `freight-expense` |
+| Q36 (asked during F1: the Q33 stop fired, placement levels moved: 19,513 → 20,678 buildings, 5,883 levels) | Keep the 1900 data for F1: placement sizes levels, technique and opening cash on the D-146 A6 basis; only the written definitions carry the F1 upkeep; the opening calibration is taken up in F7 |
+
+**How F1 was built** (differences from §10, for the report):
+
+- Q35 needed no new column through the market: a definition may not buy one good in two
+  roles, so settlement books each purchase by (definition, good) from a new `inputGood` flow
+  column. A shipper whose maintenance includes transport services buys them and its freight in
+  one row, split by the requested quantities.
+- Military procurement needs the armaments good id where no catalogue is passed
+  (`applyMilitaryAction`), so `MilitaryState.armamentsGoodId` is fixed at world creation (saved).
+- `TradeState.freightOwed` is a list ascending by building id, like the shipment list, not a
+  typed column: a few hundred shippers a day, cleared daily (CONTRACTS §14 asks for a column
+  per building; noted as a deviation).
+- In a catalogue without transport services (the M3 and M5 fixtures), freight is still costed
+  at its reference value in the shipper's decision and its cash stays committed, but nothing is
+  owed: nobody can sell it.
+- `ProducerSettlement.inputCostsRUSD` includes freight bought; the upkeep obligation and
+  shortfall fields are removed (only tests read them).
+- More tests encoded the reserve than Q34 listed: also `money/settlement`, `period-close`,
+  `accounts`, `account-table`, `fiscal`, `monetary-authority`, `economy/economic-day`,
+  `multi-market`, `world-state` and `trade/trade`. Each was rewritten to the purchase rule;
+  three rollback tests that forced a failure by deleting the reserve now delete the
+  `wage-expense` accounts instead.
 
 **Progress (2026-11-17, for the next session):**
 
@@ -69,6 +92,10 @@ recommended:
   test and a 24-month run against E0.
 - 2026-11-17, F1 step 1 (no code): the F1 design is §10 of this plan, with questions Q24 and
   Q27 to Q35, all answered as recommended the same day (§0). Next: F1's tests, then its code.
+- 2026-11-17, F1 implemented (tests first; versions bumped once for the stage: simulation
+  0.33.0, schema 37, data v17, protocol 26). 24-month run and timing: diagnosis §9. The
+  ordinary day is 1,023.8 ms against the 1,042.6 ms ceiling: about 19 ms left for F2 to F7.
+  Hash pins fail until the re-recording commit (Q6). Next: F2.
 
 ---
 

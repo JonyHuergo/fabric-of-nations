@@ -24,7 +24,11 @@
  * 25 (D-169, P7 close): the monthly mobility report gains the player's country
  * (`LabourMobilitySnapshot.country`), shown above the world total.
  */
-export const PROTOCOL_VERSION = 25 as const;
+/**
+ * 26 (Statecraft S1 F1): a project type's money upkeep is replaced by its maintenance at
+ * reference prices (`SnapshotProjectType.dailyMaintenanceRUSDAtLevelOne`).
+ */
+export const PROTOCOL_VERSION = 26 as const;
 export const MAX_PROTOCOL_ID_LENGTH = 128;
 export const MAX_STEP_TICKS = 1_000;
 export const MAX_LOAD_SAVE_LENGTH = 64 * 1024 * 1024;
@@ -478,7 +482,8 @@ export interface SnapshotProjectType {
   readonly constructionCostRUSD: number;
   readonly constructionWorkers: number;
   readonly plannedJobs: number;
-  readonly dailyUpkeepRUSDAtLevelOne: number;
+  /** S1 F1: the type's upkeep per level and day, its maintenance at reference prices (RUSD). */
+  readonly dailyMaintenanceRUSDAtLevelOne: number;
   readonly workingCapitalRUSD: number;
   readonly outputs: readonly SnapshotProjectOutput[];
   readonly materials: readonly SnapshotConstructionMaterialRequirement[];
@@ -2950,7 +2955,7 @@ function isProjectType(value: unknown): value is SnapshotProjectType {
     isFiniteNumber(value.constructionCostRUSD) &&
     isIntegerIn(value.constructionWorkers, 1, 1_000_000) &&
     isFiniteNumber(value.plannedJobs) &&
-    isFiniteNumber(value.dailyUpkeepRUSDAtLevelOne) &&
+    isFiniteNumber(value.dailyMaintenanceRUSDAtLevelOne) &&
     isFiniteNumber(value.workingCapitalRUSD) &&
     typeof value.usesHydroPotential === "boolean" &&
     value.outputs.every((output) => isProjectOutput(output)) &&

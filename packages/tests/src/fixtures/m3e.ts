@@ -56,8 +56,7 @@ export function setCashBalance(world: World, accountId: number, balanceRUSD: num
   if (account === undefined) throw new Error(`missing account ${String(accountId)}`);
   if (
     account.subtype !== "household-cash" &&
-    account.subtype !== "operating-cash" &&
-    account.subtype !== "system-reserve-cash"
+    account.subtype !== "operating-cash"
   ) {
     throw new Error(`account ${String(accountId)} is not a designated cash account`);
   }

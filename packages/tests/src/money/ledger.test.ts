@@ -10,7 +10,6 @@ import {
 import {
   M3_BUILDING_ACCOUNT_FIRST_ID,
   M3_HOUSEHOLD_ACCOUNT_IDS,
-  M3_SYSTEM_ACCOUNT_ID,
   m3World,
   totalCash,
 } from "../fixtures/m3a.js";
@@ -75,14 +74,15 @@ describe("M3a minimal cash ledger", () => {
     expect(balanceOf(finance, SELLER_BUILDING)).toBeCloseTo(beforeBuilding - 15, 9);
   });
 
-  test("upkeep debits the system reserve and credits the building", () => {
+  test("upkeep debits the seller of maintenance and credits the buying building", () => {
+    // S1 F1: upkeep is a purchase from a producer; there is no system reserve.
     const finance = financeOf();
-    const beforeBuilding = balanceOf(finance, SELLER_BUILDING);
-    const beforeSystem = balanceOf(finance, M3_SYSTEM_ACCOUNT_ID);
-    transfer(finance, "upkeep", SELLER_BUILDING, M3_SYSTEM_ACCOUNT_ID, 3);
+    const beforeSeller = balanceOf(finance, SELLER_BUILDING);
+    const beforeBuyer = balanceOf(finance, BUYER_BUILDING);
+    transfer(finance, "upkeep", BUYER_BUILDING, SELLER_BUILDING, 3);
 
-    expect(balanceOf(finance, M3_SYSTEM_ACCOUNT_ID)).toBeCloseTo(beforeSystem + 3, 9);
-    expect(balanceOf(finance, SELLER_BUILDING)).toBeCloseTo(beforeBuilding - 3, 9);
+    expect(balanceOf(finance, SELLER_BUILDING)).toBeCloseTo(beforeSeller + 3, 9);
+    expect(balanceOf(finance, BUYER_BUILDING)).toBeCloseTo(beforeBuyer - 3, 9);
   });
 
   test("profit distribution requires the M5a retained-profit structure", () => {

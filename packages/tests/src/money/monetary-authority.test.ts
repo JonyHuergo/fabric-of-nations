@@ -125,7 +125,7 @@ function balance(world: World, ownerKind: string, ownerId: number | null, subtyp
 function designatedCash(world: World): number {
   return listAccounts(world.finance.accounts)
     .filter((account) =>
-      ["household-cash", "operating-cash", "system-reserve-cash", "treasury-cash", "monetary-reserve-cash", "external-cash"].includes(
+      ["household-cash", "operating-cash", "treasury-cash", "monetary-reserve-cash", "external-cash"].includes(
         account.subtype,
       ),
     )

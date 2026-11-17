@@ -37,8 +37,10 @@
  * The P7 close (0.32.0, D-165) adds one rule for lot remainders (no dust lots), servants
  * paid from the cash held before today's wages exactly, and an exact income-tax check;
  * later steps of that stage (the fibre good, data v16) keep this version.
+ * Statecraft S1 (0.33.0): the money sink is closed (F1): upkeep, freight and military
+ * procurement are purchases from producers; later S1 fixes keep this version.
  */
-export const SIM_VERSION = "0.32.0";
+export const SIM_VERSION = "0.33.0";
 
 /**
  * Version of the serialized world schema. M5 added `Country.immigrationOpen`;
@@ -106,8 +108,10 @@ export const SIM_VERSION = "0.32.0";
  * The P7 close (schema 36, D-169) adds each country's part of the monthly labour report
  * (`LabourMonthReport.countries`). Saves of earlier schemas are rejected, never migrated
  * (D-155).
+ * Statecraft S1 (schema 37): `TradeState.freightOwed` (transport services owed by
+ * shippers) and no system-reserve account (F1). Schema-36 saves are rejected.
  */
-export const WORLD_SCHEMA_VERSION = 36;
+export const WORLD_SCHEMA_VERSION = 37;
 
 /** Version of the save envelope itself. */
 export const SAVE_FORMAT_VERSION = 2;
@@ -139,9 +143,10 @@ export const SAVE_FORMAT_VERSION = 2;
  * the content version to `m3-economy-v12` (D-086/D-088). P5b replaces the eight goods
  * with the 57-good catalogue (goods, buildings, need items, two technologies), so it
  * bumps the content version to `m3-economy-v13` (D-146, D-148); P6 to `m3-economy-v14` (D-153);
- * P7 to `m3-economy-v15` (D-154); the P7 close (the fibre good, good 60) to `m3-economy-v16` (D-166).
+ * P7 to `m3-economy-v15` (D-154); the P7 close (the fibre good, good 60) to `m3-economy-v16` (D-166);
+ * Statecraft S1 to `m3-economy-v17` (F1: the whole upkeep bought as goods and services).
  */
-export const DEFAULT_DATA_VERSION = "m3-economy-v16";
+export const DEFAULT_DATA_VERSION = "m3-economy-v17";
 
 /** Scenario identifier used by a world created without an explicit scenario. */
 export const DEFAULT_SCENARIO_ID = "m3-empty";

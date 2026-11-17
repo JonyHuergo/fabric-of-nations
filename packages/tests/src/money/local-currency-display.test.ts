@@ -572,7 +572,8 @@ describe("P3 month-end closing valuations", () => {
     // province latitude, three sectors), P6 (D-153) to 34 (demand and housing state) and
     // P7 (D-154) to 35 (labour market) and the P7 close (D-169) to 36 (the monthly labour
     // report by country); the closing valuations are unchanged.
-    expect(WORLD_SCHEMA_VERSION).toBe(36);
+    // Statecraft S1 (F1) to 37.
+    expect(WORLD_SCHEMA_VERSION).toBe(37);
     const { world } = runToFirstClose();
     const summary = world.finance.periodSummaries[0];
     expect(summary?.closingValuations).toEqual([

@@ -755,6 +755,8 @@ export type SerializedTradeState = {
   readonly nextShipmentId: number;
   readonly lastDispatchDay: number | null;
   readonly lastDay: SerializedTradeDayReport | null;
+  /** S1 F1: transport services owed by shippers, ascending building id. */
+  readonly freightOwed: readonly { readonly buildingId: number; readonly serviceUnits: number }[];
 };
 
 /** Encoded E6b price-index observation. */
@@ -870,6 +872,7 @@ export type SerializedMilitaryState = {
   readonly nextWarId: number;
   readonly nextOfferId: number;
   readonly lastPhaseDay: number | null;
+  readonly armamentsGoodId: number | null;
 };
 
 /** Encoded E6b monetary state. */
@@ -1870,6 +1873,9 @@ export function encodeWorld(world: World): SerializedWorld {
                 reason: entry.reason,
               })),
             },
+      freightOwed: [...world.trade.freightOwed]
+        .sort((left, right) => left.buildingId - right.buildingId)
+        .map((entry) => ({ buildingId: entry.buildingId, serviceUnits: entry.serviceUnits })),
     },
     demography: encodeDemographyReport(world.demography),
     resources: encodeResourceState(world.resources),
@@ -1951,6 +1957,7 @@ export function encodeWorld(world: World): SerializedWorld {
       nextWarId: world.military.nextWarId,
       nextOfferId: world.military.nextOfferId,
       lastPhaseDay: world.military.lastPhaseDay,
+      armamentsGoodId: world.military.armamentsGoodId,
     },
     provinces: {
       enabled: world.provinces.enabled,
@@ -2987,6 +2994,14 @@ function decodeTradeState(value: unknown, path: string): TradeState {
             CAMPAIGN_TERMINAL_DAY_INDEX,
           ),
     lastDay,
+    freightOwed: requireArray(record.freightOwed, `${path}.freightOwed`).map((entry, index) => {
+      const entryPath = `${path}.freightOwed[${String(index)}]`;
+      const item = requireRecord(entry, entryPath);
+      return {
+        buildingId: requireUint32(item.buildingId, `${entryPath}.buildingId`),
+        serviceUnits: requireFiniteNumber(item.serviceUnits, `${entryPath}.serviceUnits`),
+      };
+    }),
   };
 }
 
@@ -3298,6 +3313,8 @@ function decodeMilitaryState(value: unknown, path: string): MilitaryState {
             0,
             CAMPAIGN_TERMINAL_DAY_INDEX,
           ),
+    armamentsGoodId:
+      record.armamentsGoodId === null ? null : requireUint32(record.armamentsGoodId, `${path}.armamentsGoodId`),
   };
 }
 

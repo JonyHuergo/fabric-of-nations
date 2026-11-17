@@ -295,7 +295,7 @@ export function ConstructionScreen({
                     `${formatQuantity(output.dailyCapacityAtLevelOne)} ${output.unitLabel} ${output.goodName}/day`,
                 )
                 .join(" · ")}
-              detail={`Daily upkeep ${money.format(selectedType.dailyUpkeepRUSDAtLevelOne)}; the completed building then uses ordinary production, employment, market, and state-remittance rules.`}
+              detail={`Daily upkeep ${money.format(selectedType.dailyMaintenanceRUSDAtLevelOne)}, bought as maintenance goods and services; the completed building then uses ordinary production, employment, market, and state-remittance rules.`}
             />
             {preview === null ? null : (
               <>

@@ -39,7 +39,6 @@ export const M5_FOOD_PLANT = 1;
 export const M5_WORKSHOP = 2;
 export const M5_WAREHOUSE = 3;
 
-export const M5_SYSTEM_ACCOUNT = 300;
 
 export const M5_HOUSEHOLD_ACCOUNTS: readonly Id[] = [
   100, 101, 102, 103, 104, 105, 106,
@@ -47,7 +46,7 @@ export const M5_HOUSEHOLD_ACCOUNTS: readonly Id[] = [
 
 export function m5EconomyDefinitions(): EconomyDefinitions {
   return {
-    dataVersion: "m3-economy-v16",
+    dataVersion: "m3-economy-v17",
     scenarioId: "m5-fixture",
     goods: [
       {
@@ -127,7 +126,6 @@ export function m5EconomyDefinitions(): EconomyDefinitions {
         constructionWorkers: 20,
         sector: "agriculture",
         constructionMaterials: [{ goodId: M5_GRAIN, quantity: 500 }],
-        dailyUpkeepRUSDAtLevelOne: 10,
         storageCapacityByGood: [],
         resourceRequirements: [],
         requiredTechnologyId: null,
@@ -149,7 +147,6 @@ export function m5EconomyDefinitions(): EconomyDefinitions {
           { goodId: M5_GRAIN, quantity: 5000 },
           { goodId: M5_CLOTHING, quantity: 100 },
         ],
-        dailyUpkeepRUSDAtLevelOne: 20,
         storageCapacityByGood: [],
         resourceRequirements: [],
         requiredTechnologyId: null,
@@ -168,7 +165,6 @@ export function m5EconomyDefinitions(): EconomyDefinitions {
         constructionWorkers: 20,
         sector: "manufacturing",
         constructionMaterials: [{ goodId: M5_CLOTHING, quantity: 1000 }],
-        dailyUpkeepRUSDAtLevelOne: 10,
         storageCapacityByGood: [],
         resourceRequirements: [],
         requiredTechnologyId: null,
@@ -187,7 +183,6 @@ export function m5EconomyDefinitions(): EconomyDefinitions {
         constructionWorkers: 10,
         sector: "storage",
         constructionMaterials: [],
-        dailyUpkeepRUSDAtLevelOne: 1,
         storageCapacityByGood: [
           { goodId: M5_GRAIN, quantity: 2_000_000 },
           { goodId: M5_FOOD, quantity: 2_000_000 },
@@ -219,7 +214,7 @@ function mortalityRates(): {
 
 export function m5PopulationDefinitions(): PopulationDefinitions {
   return {
-    dataVersion: "m3-economy-v16",
+    dataVersion: "m3-economy-v17",
     scenarioId: "m5-fixture",
     needs: [
       {
@@ -375,7 +370,7 @@ function m5BaseScenario(options: M5FixtureOptions): EconomyScenarioDef {
   const definitions = m5EconomyDefinitions();
   return {
     population: {
-      dataVersion: "m3-economy-v16",
+      dataVersion: "m3-economy-v17",
       scenarioId: "m5-fixture",
       professions: definitions.professions.map((profession) => ({
         id: profession.id,
@@ -419,7 +414,6 @@ function m5BaseScenario(options: M5FixtureOptions): EconomyScenarioDef {
         stockLots: [],
       },
     ],
-    systemAccounts: [{ id: M5_SYSTEM_ACCOUNT, accountKind: "system-reserve", balanceRUSD: 0 }],
     employment: options.employment ?? [],
     countries: [
       {

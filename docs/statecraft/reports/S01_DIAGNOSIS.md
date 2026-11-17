@@ -205,6 +205,7 @@ All at 24 months (1 January 1901 and 1902). Cash at the close of month 24, bn RU
 | E8 | E4 + E9 | 5.8 % / 7.9 % | 63.9 % / 85.2 % | 3,783,275 / 2,227,884 | 359 / 278 | 47.8 / 28.2 / 29.6 / 4.5 / 0.0 / 0.0 | 1,574.2 |
 | E9 | no payments into the system reserve | 9.0 % / 14.0 % | 65.7 % / 86.0 % | 3,238,146 / 936,619 | 302 / 190 | 60.8 / 24.7 / 20.9 / 3.7 / 0.0 / 0.0 | 1,566.1 |
 | E10 | payouts only from cash above one month of costs | 9.1 % / 14.9 % | 80.5 % / 89.1 % | 2,323,961 / 104,693 | 283 / 156 | 63.0 / 23.9 / 7.2 / 2.8 / 0.0 / 13.2 | 1,549.9 |
+| **F1** | **fix: the sink closed (upkeep, freight and procurement are purchases; §9)** | 8.1 % / 13.8 % | 77.2 % / 92.0 % | 3,356,392 / 423,080 | 298 / 163 | 64.0 / 24.3 / 19.6 / 2.2 / 0.0 / 0.0 | 1,555.9 |
 
 "Below subsistence" in this table is the P7 measure (its 1900 value is the artefact of §2.1; the
 12- and 24-month values are correct). Textile output in year 1 is the mean of 1900, in year 2 of
@@ -322,3 +323,36 @@ added only if the evidence still asks for it.
 | `node dist/longRun.js --years 2 --out out/e0 --funds --checkpoints` (packages/bench) | 730 days, no failure; 519 s for the first year; hash `4c0c967ac24784a4` |
 | The same for E1 to E10 from their worktrees (E7 with `--ai off`, E0b with the phase probe) | all 730 days, no failure |
 | Scratch, `out/*.mjs` (git-ignored): `checkpoint-blocks`, `cash-by-country`, `planned-vs-actual`, `unmet-by-good` (7 days at full detail), `quarter-prices` (90 days), `subsistence-by-profession` | the tables of §2 |
+
+## 9. Fix results
+
+### F1 — the sink closed (2026-11-17)
+
+Design and answers: plan §10 and §0 (Q24, Q27 to Q36). Run: `node --max-old-space-size=4096
+dist/longRun.js --years 2 --out out/f1 --funds` in `packages/bench`, simulation 0.33.0, data v17,
+730 days, no failure, 923 s; final hash `342db259323a6c93`. The same run on the final code (after the table-driven booking below) gives the same hash and table (919 s).
+
+- **The money stays in circulation.** The system reserve is gone; designated cash is 111.17 bn
+  RUSD at every month end, as in E0. Buildings bought 20.54 bn of maintenance in 24 months
+  (E0: 13.44 bn paid as money to the reserve, plus maintenance goods booked as inputs), and
+  0.145 bn of freight.
+- **Better than E0, short of E9.** Unemployment 13.8 % at 24 months (E0 14.7 %, E9 14.0 %);
+  textile output in year 2 is 3.7 times E0's (423,080 against 114,511 kg a day) but under
+  half of E9's; product per head 163 RUSD (E0 142, E9 190); population 1,555.9 M (E0 1,551.5,
+  E9 1,566.1); below subsistence 92.0 % (E0 92.8 %, E9 86.0 %). E9 was not a fix: its payers
+  kept the money and paid no real cost for half their upkeep. In F1 buildings pay all of it
+  to producers, so their cash still drains; the purchases fall from 1.31 bn in month 1 to
+  0.27 bn in month 24 as the cash ratio bites. The remaining collapse is that of §2.3 to §2.5
+  (F2 to F5).
+- **What upkeep asks for.** At reference prices the 1900 buildings ask for 4.07 bn of upkeep
+  a month (machinery 40.9 %, construction materials 27.5 %, commerce and transport services
+  11.7 % each, finance services 5.8 %, ships 2.1 %, electrical equipment 0.3 %). Opening
+  prices are about 0.4 of reference, so the 1.31 bn bought in month 1 is most of it. Machine
+  works exist in only 10 of 63 markets; the per-good fill is a question for F7.
+- **The ordinary day.** `perfPhases 2 12`, three runs, after the settlement booking was made
+  table-driven: 1,017.7, 1,023.8, 1,038.7 ms, median **1,023.8 ms**, under the stage ceiling
+  of 1,042.6 ms (+7.5 % on 952.4 ms, the median of the unchanged code measured the same
+  afternoon: 952.4, 941.4, 967.3). Before that change the median was 1,088.9 ms. The cost is in
+  market clearing (+60 ms: the second production wave in every market and more purchase
+  rows), settlement (+7 ms) and production demand (+14 ms). **F2 to F7 have about 19 ms of the
+  stage's budget left.**

@@ -1590,15 +1590,6 @@ function assertOwnerAccountSets(world: World, index: ReturnType<typeof buildFina
       }
     }
   }
-  const accountTable = world.finance.accounts;
-  const systemRow = accountRowScratch();
-  for (let position = 0; position < accountTable.count; position += 1) {
-    const account = readAccountRow(accountTable, position, systemRow);
-    if (account.ownerKind !== "system" || account.subtype !== "system-reserve-cash") continue;
-    for (const subtype of ["owner-equity", "system-income"] as const) {
-      index.get("system", null, subtype);
-    }
-  }
 }
 
 /**

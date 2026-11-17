@@ -1,6 +1,6 @@
 {
   "scenarioId": "m3-small-economy",
-  "dataVersion": "m3-economy-v16",
+  "dataVersion": "m3-economy-v17",
   "status": "provisional",
   "description": "Synthetic single-region, single-market M3 structural fixture. Population and recipe values are provisional test inputs, not historical observations.",
   "professionsFile": "professions.json",
@@ -378,13 +378,6 @@
           "quantity": 2000
         }
       ]
-    }
-  ],
-  "systemAccounts": [
-    {
-      "id": 20,
-      "accountKind": "system-reserve",
-      "balanceRUSD": 0
     }
   ],
   "employment": [

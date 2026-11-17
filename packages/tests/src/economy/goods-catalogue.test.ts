@@ -102,10 +102,12 @@ describe("P5b definitions (D-146)", () => {
     const extras = base();
     extras.definitions.goods[LIVESTOCK_ID]!.storable = false;
     setBuildingStorage(extras, 7, [{ goodId: GRAIN_ID, quantity: 2000 }]);
-    extras.definitions.buildings.find((entry) => entry.id === 5)!.maintenanceInputs = [
-      { goodId: LIVESTOCK_ID, quantityPerLevelPerDay: 1 },
+    // S1 F1: a service may be maintenance for a maker of storable goods (Pass A2;
+    // economy/upkeep-purchases.test.ts); an optional input must still be storable.
+    extras.definitions.buildings.find((entry) => entry.id === 5)!.optionalInputs = [
+      { goodId: LIVESTOCK_ID, quantityPerThroughputUnit: 1, outputElasticity: 0.2 },
     ];
-    expect(() => assertValidEconomyDefinitions(extras.definitions)).toThrow(/optional or maintenance/);
+    expect(() => assertValidEconomyDefinitions(extras.definitions)).toThrow(/as an optional input/);
   });
 
   test("extraction kinds, optional elasticities and maintenance quantities are validated", () => {

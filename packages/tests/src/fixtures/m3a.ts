@@ -11,7 +11,6 @@ export const M3A_SEED = 20_261_023;
 
 export const M3_HOUSEHOLD_ACCOUNT_IDS = [0, 1, 2, 3] as const;
 export const M3_BUILDING_ACCOUNT_FIRST_ID = 10;
-export const M3_SYSTEM_ACCOUNT_ID = 20;
 
 export function m3Scenario(): EconomyScenarioDef {
   return loadM3SmallEconomy();

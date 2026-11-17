@@ -10,6 +10,7 @@
  */
 
 import type { MintStandingOffer } from "./mint.js";
+import { freightGoodId } from "./purchaseGoods.js";
 import { assertValidDayIndex, isTerminalDayIndex } from "../calendar.js";
 import { QUANTITY_TOLERANCE } from "../population/constants.js";
 import { lotRemainder, settledRemainder } from "./lotQuantity.js";
@@ -494,17 +495,20 @@ function validateMarketDayInput(
     }
     const definition = buildingById.get(building.definitionId);
     if (definition === undefined) throw new RangeError(`${path} buyer has no definition`);
-    if (definition.outputs.length === 0) {
+    // S1 F1: freight is bought as transport services by a shipper whose definition does
+    // not otherwise buy them; a building with no recipe (a warehouse) buys maintenance only.
+    const role =
+      purchaseRole(definition, demand.goodId) ?? (demand.goodId === freightGoodId(definitions) ? "freight" : null);
+    if (definition.outputs.length === 0 && role !== "maintenance") {
       throw new RangeError(`${path} buyer has no production recipe`);
     }
-    const role = purchaseRole(definition, demand.goodId);
     if (role === null) {
       throw new RangeError(`${path}.goodId is not an input of the buyer recipe`);
     }
     if (!isProductionTier(demand.tier)) {
       throw new RangeError(`${path}.tier must be 2 or 5`);
     }
-    // P5b: optional and maintenance purchases are always non-critical (tier 5).
+    // P5b: optional, maintenance and freight purchases are always non-critical (tier 5).
     const expectedTier = role === "input" ? productionInputTier(definition, criticalGoods) : 5;
     if (demand.tier !== expectedTier) {
       throw new RangeError(
@@ -618,6 +622,8 @@ export interface MarketFlowColumns {
   readonly inputBuyer: number[];
   readonly inputSeller: number[];
   readonly inputAmount: number[];
+  /** S1 F1: the good of each input purchase, so settlement books upkeep and freight. */
+  readonly inputGood: number[];
 }
 
 /** Transient columnar companions of a market-day result (D-139). */
@@ -1483,6 +1489,7 @@ export function runMarketDay(
     const inputBuyer: number[] = [];
     const inputSeller: number[] = [];
     const inputAmount: number[] = [];
+    const inputGood: number[] = [];
     for (let index = 0; index < uses.buyer.length; index += 1) {
       const used = uses.used[index] ?? 0;
       if (!(used > 0)) continue;
@@ -1494,6 +1501,7 @@ export function runMarketDay(
       inputBuyer.push(buyerId);
       inputSeller.push(sellerId);
       inputAmount.push(used * (openingPrices[goodId] ?? 0));
+      inputGood.push(goodId);
       if (storeHouseholdPieces) {
         const unitPrice = openingPrices[goodId] ?? 0;
         transactions.kind.push(1);
@@ -1645,6 +1653,7 @@ export function runMarketDay(
       inputBuyer,
       inputSeller,
       inputAmount,
+      inputGood,
     };
     Object.defineProperty(result, "columns", {
       value: { transactions, householdFulfilled, flows } satisfies MarketDayColumns,

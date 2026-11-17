@@ -833,7 +833,7 @@ describe("M4c accounting, close, and summaries", () => {
       transactionKind: "welfare-transfer",
       lines: [
         { accountId: account(world, "country", 0, "treasury-cash").id, side: "debit", amountRUSD: 1 },
-        { accountId: account(world, "system", null, "system-income").id, side: "credit", amountRUSD: 1 },
+        { accountId: account(world, "country", 0, "income-tax-revenue").id, side: "credit", amountRUSD: 1 },
       ],
       sourceEntityId: null,
       targetEntityId: null,

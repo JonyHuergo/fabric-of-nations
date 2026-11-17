@@ -90,9 +90,29 @@ export function constructionPlannedJobs(definition: BuildingDef): number {
   return jobs;
 }
 
-/** Documented completion working-capital target: 30 days of daily upkeep. */
-export function constructionWorkingCapital(definition: BuildingDef): number {
-  return definition.dailyUpkeepRUSDAtLevelOne * CONSTRUCTION_WORKING_CAPITAL_DAYS;
+/**
+ * S1 F1: a definition's daily upkeep per level at reference prices: its maintenance goods
+ * and services (`maintenanceInputs`) valued at each good's `basePrice1900RUSD`. RUSD per
+ * level per day; 0 for a definition with no maintenance.
+ */
+export function dailyMaintenanceRUSDAtLevelOne(
+  definition: BuildingDef,
+  goods: readonly { readonly id: number; readonly basePrice1900RUSD: number }[],
+): number {
+  let total = 0;
+  for (const item of definition.maintenanceInputs ?? []) {
+    const good = goods.find((entry) => entry.id === item.goodId);
+    total += item.quantityPerLevelPerDay * (good?.basePrice1900RUSD ?? 0);
+  }
+  return total;
+}
+
+/** Documented completion working-capital target: 30 days of daily upkeep (maintenance at reference prices). */
+export function constructionWorkingCapital(
+  definition: BuildingDef,
+  goods: readonly { readonly id: number; readonly basePrice1900RUSD: number }[],
+): number {
+  return dailyMaintenanceRUSDAtLevelOne(definition, goods) * CONSTRUCTION_WORKING_CAPITAL_DAYS;
 }
 
 /**

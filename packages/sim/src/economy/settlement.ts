@@ -9,9 +9,9 @@
  * 3. Pay daily wage obligations from each building operating account, after
  *    market settlement. If an employer is short, pay pro-rata and record the
  *    shortfall; no debt or negative balance is created.
- * 4. Pay daily upkeep from each operational building operating account to the
- *    single system-reserve account, after wages. Shortfalls are reported, not
- *    financed.
+ * 4. (S1 F1) Upkeep is not a payment here: every operational building buys its
+ *    maintenance goods and services in the market (step 2), booked as
+ *    `upkeep-expense`, and freight owed is bought there as `trade-freight`.
  * 5. Compute cash-basis producer revenue, input costs, wages paid, upkeep paid,
  *    and retained profit. No dividends, taxes, interest, or credit are created.
  *
@@ -21,6 +21,7 @@
  */
 
 import { DOMESTIC_WAGE_RATIO } from "./constants.js";
+import { freightGoodId } from "./purchaseGoods.js";
 import type { DayScratch } from "./dayScratch.js";
 import { buildLabourWageTable, jobIsCovered, type MinimumWageCoverage } from "./labourMarket.js";
 import {
@@ -45,7 +46,6 @@ import {
 import {
   buildFinanceIndex,
   designatedCashTotal,
-  findAccountsBySubtype,
   type FinanceIndex,
 } from "./accounts.js";
 import { assertValidEconomyDefinitions } from "./definitions.js";
@@ -111,15 +111,6 @@ export interface WageSettlement {
   readonly payments: readonly WagePayment[];
 }
 
-export interface UpkeepSettlement {
-  readonly buildingId: Id;
-  readonly operatingAccountId: Id;
-  readonly systemAccountId: Id;
-  readonly obligationRUSD: number;
-  readonly paidRUSD: number;
-  readonly unpaidRUSD: number;
-}
-
 export interface ProducerSettlement {
   readonly buildingId: Id;
   readonly ownerAccountId: Id;
@@ -130,9 +121,8 @@ export interface ProducerSettlement {
   readonly wagesPaidRUSD: number;
   readonly wageObligationRUSD: number;
   readonly unpaidWagesRUSD: number;
+  /** S1 F1: maintenance bought today (`upkeep-expense`); freight bought is in input costs. */
   readonly upkeepPaidRUSD: number;
-  readonly upkeepObligationRUSD: number;
-  readonly unpaidUpkeepRUSD: number;
   readonly profitRUSD: number;
   /** Building cash after market/wages/upkeep settlement (fiscal does not touch it). */
   readonly endingCashAfterSettlementRUSD: number;
@@ -155,9 +145,8 @@ export interface SettlementTotals {
   readonly wageObligationRUSD: number;
   readonly wagesPaidRUSD: number;
   readonly unpaidWagesRUSD: number;
-  readonly upkeepObligationRUSD: number;
+  /** S1 F1: maintenance bought by all buildings today. */
   readonly upkeepPaidRUSD: number;
-  readonly unpaidUpkeepRUSD: number;
   readonly producerRevenueRUSD: number;
   readonly producerInputCostsRUSD: number;
   readonly producerWagesRUSD: number;
@@ -192,7 +181,6 @@ export interface MarketSettlementResult {
   fiscalApplied: boolean;
   readonly transactions: readonly SettledMarketTransaction[];
   readonly wages: readonly WageSettlement[];
-  readonly upkeep: readonly UpkeepSettlement[];
   readonly producers: readonly ProducerSettlement[];
   readonly households: readonly HouseholdSettlement[];
   readonly totals: SettlementTotals;
@@ -376,6 +364,7 @@ function flowsOfTransactions(prepared: PreparedColumns): MarketFlowColumns {
   const inputBuyer: number[] = [];
   const inputSeller: number[] = [];
   const inputAmount: number[] = [];
+  const inputGood: number[] = [];
   for (let item = 0; item < prepared.count; item += 1) {
     const position = prepared.order[item] ?? 0;
     const buyer = prepared.buyer[position] ?? 0;
@@ -390,6 +379,7 @@ function flowsOfTransactions(prepared: PreparedColumns): MarketFlowColumns {
       inputBuyer.push(buyer);
       inputSeller.push(seller);
       inputAmount.push(total);
+      inputGood.push(prepared.good[position] ?? 0);
     }
   }
   return {
@@ -400,6 +390,7 @@ function flowsOfTransactions(prepared: PreparedColumns): MarketFlowColumns {
     inputBuyer,
     inputSeller,
     inputAmount,
+    inputGood,
   };
 }
 
@@ -1032,6 +1023,7 @@ function marketFlowEntries(
   index: FinanceIndex,
   marketDays: readonly MarketDayResult[],
   flows: readonly MarketFlowColumns[],
+  booking: PurchaseBooking,
   scratch?: DayScratch,
 ): { readonly entries: JournalColumnEntry[]; readonly lines: JournalLineColumns } {
   const householdIds = index.ownerAccountIds("popBlock", "household-cash");
@@ -1039,6 +1031,8 @@ function marketFlowEntries(
   const operatingIds = index.ownerAccountIds("building", "operating-cash");
   const revenueIds = index.ownerAccountIds("building", "sales-revenue");
   const inputExpenseIds = index.ownerAccountIds("building", "input-expense");
+  const upkeepExpenseIds = index.ownerAccountIds("building", "upkeep-expense");
+  const freightExpenseIds = index.ownerAccountIds("building", "freight-expense");
   const accountOf = (table: Int32Array, ownerId: number, what: string): number => {
     const id = tableAccount(table, ownerId);
     if (id < 0) throw new RangeError(`missing ${what} account for ${String(ownerId)}`);
@@ -1057,7 +1051,7 @@ function marketFlowEntries(
   const push = (accountId: number, debit: number, amount: number): void => {
     pushJournalLine(lines, accountId, debit, amount);
   };
-  const close = (kind: "goods-purchase" | "input-purchase", start: number): void => {
+  const close = (kind: "goods-purchase" | PurchaseEntryKind, start: number): void => {
     if (lines.count > start) {
       entries.push({ transactionKind: kind, start, end: lines.count, sourceEntityId: null, targetEntityId: null });
     }
@@ -1113,32 +1107,128 @@ function marketFlowEntries(
     }
     flushSellers();
     close("goods-purchase", start);
-    // Producers' inputs.
-    start = lines.count;
-    const buyerList: number[] = [];
+    // Producers' purchases (S1 F1): recipe and optional inputs as `input-purchase`;
+    // maintenance as `upkeep`; freight services as `trade-freight`. A shipper's merged
+    // transport-services row splits by `booking` (its freight share of the row).
+    const shares = new Float64Array(flow.inputBuyer.length);
     for (let item = 0; item < flow.inputBuyer.length; item += 1) {
-      const amount = flow.inputAmount[item] ?? 0;
-      if (!(amount > 0)) continue;
-      const buyerId = flow.inputBuyer[item] ?? 0;
-      if (!(Number.isInteger(buyerId) && buyerId >= 0 && buyerId <= maxBuilding)) {
-        throw new RangeError(`input purchase by unknown building ${String(buyerId)}`);
+      shares[item] = booking(flow.inputBuyer[item] ?? 0, flow.inputGood[item] ?? 0);
+    }
+    for (const kind of PURCHASE_ENTRY_KINDS) {
+      start = lines.count;
+      const expenseIds = kind === "input-purchase" ? inputExpenseIds : kind === "upkeep" ? upkeepExpenseIds : freightExpenseIds;
+      const expenseName = kind === "input-purchase" ? "input-expense" : kind === "upkeep" ? "upkeep-expense" : "freight-expense";
+      const buyerList: number[] = [];
+      for (let item = 0; item < flow.inputBuyer.length; item += 1) {
+        const amount = (flow.inputAmount[item] ?? 0) * purchaseShare(kind, shares[item] ?? -1);
+        if (!(amount > 0)) continue;
+        const buyerId = flow.inputBuyer[item] ?? 0;
+        if (!(Number.isInteger(buyerId) && buyerId >= 0 && buyerId <= maxBuilding)) {
+          throw new RangeError(`input purchase by unknown building ${String(buyerId)}`);
+        }
+        if (buyerAmount[buyerId] === 0) buyerList.push(buyerId);
+        buyerAmount[buyerId] = (buyerAmount[buyerId] ?? 0) + amount;
       }
-      if (buyerAmount[buyerId] === 0) buyerList.push(buyerId);
-      buyerAmount[buyerId] = (buyerAmount[buyerId] ?? 0) + amount;
+      for (const buyerId of buyerList) {
+        const amount = buyerAmount[buyerId] ?? 0;
+        push(accountOf(expenseIds, buyerId, expenseName), 1, amount);
+        push(accountOf(operatingIds, buyerId, "operating-cash"), 0, amount);
+        buyerAmount[buyerId] = 0;
+      }
+      for (let item = 0; item < flow.inputBuyer.length; item += 1) {
+        addSeller(
+          flow.inputSeller[item] ?? 0,
+          (flow.inputAmount[item] ?? 0) * purchaseShare(kind, shares[item] ?? -1),
+        );
+      }
+      flushSellers();
+      close(kind, start);
     }
-    for (const buyerId of buyerList) {
-      const amount = buyerAmount[buyerId] ?? 0;
-      push(accountOf(inputExpenseIds, buyerId, "input-expense"), 1, amount);
-      push(accountOf(operatingIds, buyerId, "operating-cash"), 0, amount);
-      buyerAmount[buyerId] = 0;
-    }
-    for (let item = 0; item < flow.inputBuyer.length; item += 1) {
-      addSeller(flow.inputSeller[item] ?? 0, flow.inputAmount[item] ?? 0);
-    }
-    flushSellers();
-    close("input-purchase", start);
   }
   return { entries, lines };
+}
+
+/** S1 F1: the three journal kinds of producers' market purchases, in posting order. */
+const PURCHASE_ENTRY_KINDS = ["input-purchase", "upkeep", "trade-freight"] as const;
+type PurchaseEntryKind = (typeof PURCHASE_ENTRY_KINDS)[number];
+
+/**
+ * S1 F1: how a producer's purchase of a good is booked. Returns -1 for a recipe or
+ * optional input; otherwise the freight share in [0, 1] of a maintenance or freight
+ * purchase (0: all maintenance, 1: all freight). A shipper that buys transport services
+ * both as maintenance and for freight owed bought them in one row; the row splits by the
+ * requested quantities (freight owed against maintenance per level).
+ */
+export type PurchaseBooking = (buyerId: number, goodId: number) => number;
+
+/** Per-definition purchase roles by good (1 input or optional, 2 maintenance) and maintenance per level. */
+interface BookingTables {
+  readonly goodCount: number;
+  readonly roles: Map<number, { readonly role: Int8Array; readonly maintenance: Float64Array }>;
+}
+
+const bookingTableCache = new WeakMap<readonly BuildingDefLike[], BookingTables>();
+
+type BuildingDefLike = EconomyDefinitions["buildings"][number];
+
+function bookingTables(definitions: EconomyDefinitions): BookingTables {
+  const cached = bookingTableCache.get(definitions.buildings);
+  if (cached !== undefined) return cached;
+  let goodCount = 0;
+  for (const good of definitions.goods) if (good.id + 1 > goodCount) goodCount = good.id + 1;
+  const roles = new Map<number, { readonly role: Int8Array; readonly maintenance: Float64Array }>();
+  for (const definition of definitions.buildings) {
+    const role = new Int8Array(goodCount);
+    const maintenance = new Float64Array(goodCount);
+    for (const input of definition.inputs) role[input.goodId] = 1;
+    for (const item of definition.optionalInputs ?? []) role[item.goodId] = 1;
+    for (const item of definition.maintenanceInputs ?? []) {
+      role[item.goodId] = 2;
+      maintenance[item.goodId] = item.quantityPerLevelPerDay;
+    }
+    roles.set(definition.id, { role, maintenance });
+  }
+  const tables = { goodCount, roles };
+  bookingTableCache.set(definitions.buildings, tables);
+  return tables;
+}
+
+export function purchaseBooking(world: World, definitions: EconomyDefinitions): PurchaseBooking {
+  // D-160 style: typed tables by building id (definition roles, level, freight owed),
+  // built once per day; the per-definition role tables are cached (derived, discardable).
+  const tables = bookingTables(definitions);
+  let maxBuilding = 0;
+  for (const building of world.buildings) if (building.id > maxBuilding) maxBuilding = building.id;
+  const roleOf: (Int8Array | undefined)[] = new Array<Int8Array | undefined>(maxBuilding + 1);
+  const maintenanceOf: (Float64Array | undefined)[] = new Array<Float64Array | undefined>(maxBuilding + 1);
+  const level = new Float64Array(maxBuilding + 1);
+  for (const building of world.buildings) {
+    const entry = tables.roles.get(building.definitionId);
+    if (entry === undefined) continue;
+    roleOf[building.id] = entry.role;
+    maintenanceOf[building.id] = entry.maintenance;
+    level[building.id] = building.level;
+  }
+  const freightGood = freightGoodId(definitions);
+  const owed = new Float64Array(maxBuilding + 1);
+  for (const entry of world.trade.freightOwed) if (entry.buildingId <= maxBuilding) owed[entry.buildingId] = entry.serviceUnits;
+  return (buyerId, goodId) => {
+    const roles = buyerId >= 0 && buyerId <= maxBuilding ? roleOf[buyerId] : undefined;
+    if (roles === undefined) return -1;
+    const role = roles[goodId] ?? 0;
+    if (role === 1) return -1;
+    if (goodId !== freightGood) return role === 2 ? 0 : -1;
+    const freight = owed[buyerId] ?? 0;
+    if (role === 0) return freight > 0 ? 1 : -1;
+    const maintenance = (maintenanceOf[buyerId]?.[goodId] ?? 0) * (level[buyerId] ?? 0);
+    return freight > 0 ? freight / (freight + maintenance) : 0;
+  };
+}
+
+function purchaseShare(kind: PurchaseEntryKind, freightShare: number): number {
+  if (kind === "input-purchase") return freightShare < 0 ? 1 : 0;
+  if (freightShare < 0) return 0;
+  return kind === "trade-freight" ? freightShare : 1 - freightShare;
 }
 
 function settleMarketDaysInternal(
@@ -1221,7 +1311,11 @@ function settleMarketDaysInternal(
     // below only if they can still be among the newest postings.
     let marketPostings: DeferredPostings | null = null;
     void goodCount;
-    const market = marketFlowEntries(world, index, marketDays, flows, scratch);
+    // S1 F1: yesterday's freight owed is booked as freight now, then cleared (what could
+    // not be bought is cancelled; the shipper keeps the money). Dispatch adds today's.
+    const booking = purchaseBooking(world, definitions);
+    const market = marketFlowEntries(world, index, marketDays, flows, booking, scratch);
+    world.trade.freightOwed = [];
     if (market.entries.length > 0) {
       marketPostings = postJournalColumns(world.finance, dayIndex, market.entries, market.lines);
     }
@@ -1612,107 +1706,26 @@ function settleMarketDaysInternal(
       householdPostings = postJournalColumns(world.finance, dayIndex, householdEntries, householdLines);
     }
 
-    const upkeepSettlements: UpkeepSettlement[] = [];
-    // D-158: upkeep entries in journal columns (same lines and order, one batch as before).
-    const upkeepEntries: JournalColumnEntry[] = [];
-    const upkeepLines = createJournalLines(4 * world.buildings.length, scratch, "settlement.upkeepLines");
-    const upkeepExpenseTable = index.ownerAccountIds("building", "upkeep-expense");
-    // D-160: per-building upkeep by id (0 for a building without upkeep, as the maps' `?? 0`)
-    // and the totals summed in settlement order; the objects are built in full detail only.
-    const upkeepPaidByBuilding = new Float64Array(maxBuildingId + 1);
-    const upkeepObligationByBuilding = new Float64Array(maxBuildingId + 1);
-    const unpaidUpkeepByBuilding = new Float64Array(maxBuildingId + 1);
-    // D-160: obligation, paid and unpaid totals in settlement order (typed, see `producerSums`).
-    const upkeepSums = new Float64Array(3);
-    let systemAccount: FinancialAccount | undefined;
-    let systemIncome: FinancialAccount | undefined;
-    const settleUpkeep = (building: World["buildings"][number]): void => {
-      if (!building.operational) return;
-      const definition = buildingDefinitions.get(building.definitionId);
-      if (definition === undefined) {
-        throw new RangeError(`building ${String(building.id)} has no definition`);
-      }
-      const obligation = definition.dailyUpkeepRUSDAtLevelOne * building.level;
-      if (!Number.isFinite(obligation) || obligation < 0) {
-        throw new RangeError(`invalid upkeep obligation for building ${String(building.id)}`);
-      }
-      if (obligation <= 0) return;
-      if (systemAccount === undefined) {
-        const systemAccounts = findAccountsBySubtype(world.finance.accounts, "system-reserve-cash");
-        if (systemAccounts.length !== 1) {
-          throw new RangeError("M3e upkeep requires exactly one system-reserve account");
-        }
-        systemAccount = systemAccounts[0];
-        if (systemAccount === undefined) {
-          throw new RangeError("M3e upkeep requires a system-reserve account");
-        }
-        systemIncome = index.get("system", null, "system-income");
-      }
-      const employerId = operatingCashId(index, operatingTable, building.id);
-      const employer = { id: employerId, balanceRUSD: balanceOfId(employerId) };
-      const paid = Math.min(employer.balanceRUSD, obligation);
-      const unpaid = Math.max(0, obligation - paid);
-      if (paid > 0) {
-        const start = upkeepLines.count;
-        const upkeepExpenseId = ownerAccountOrThrow(upkeepExpenseTable, building.id, "upkeep-expense", "building");
-        pushJournalLine(upkeepLines, systemAccount.id, 1, paid);
-        pushJournalLine(upkeepLines, upkeepExpenseId, 1, paid);
-        pushJournalLine(upkeepLines, employer.id, 0, paid);
-        pushJournalLine(upkeepLines, systemIncome!.id, 0, paid);
-        upkeepEntries.push({
-          transactionKind: "upkeep",
-          start,
-          end: upkeepLines.count,
-          sourceEntityId: building.id,
-          targetEntityId: systemAccount.id,
-        });
-      }
-      if (detail === "full") {
-        upkeepSettlements.push({
-          buildingId: building.id,
-          operatingAccountId: employer.id,
-          systemAccountId: systemAccount.id,
-          obligationRUSD: obligation,
-          paidRUSD: paid,
-          unpaidRUSD: unpaid,
-        });
-      }
-      upkeepSums[0] = (upkeepSums[0] ?? 0) + obligation;
-      upkeepSums[1] = (upkeepSums[1] ?? 0) + paid;
-      upkeepSums[2] = (upkeepSums[2] ?? 0) + unpaid;
-      upkeepPaidByBuilding[building.id] = paid;
-      upkeepObligationByBuilding[building.id] = obligation;
-      unpaidUpkeepByBuilding[building.id] = unpaid;
-    };
-    const upkeepBuildings = inIdOrder(world.buildings);
-    for (let buildingIndex = 0; buildingIndex < upkeepBuildings.length; buildingIndex += 1) {
-      const building = upkeepBuildings[buildingIndex]!;
-      settleUpkeep(building);
-    }
-    const upkeepObligationTotal = upkeepSums[0] ?? 0;
-    const upkeepPaidTotal = upkeepSums[1] ?? 0;
-    const upkeepUnpaidTotal = upkeepSums[2] ?? 0;
-    let upkeepPostings: DeferredPostings | null = null;
-    if (upkeepEntries.length > 0) {
-      upkeepPostings = postJournalColumns(world.finance, dayIndex, upkeepEntries, upkeepLines);
-    }
+    // S1 F1: upkeep is no longer a money payment after wages; it is the maintenance bought
+    // in the market (booked as `upkeep-expense` above), and nothing goes to a system account.
     if (marketPostings !== null) {
-      retainDeferredPostings(world.finance, marketPostings, wageEntries.length + householdEntries.length + upkeepEntries.length);
+      retainDeferredPostings(world.finance, marketPostings, wageEntries.length + householdEntries.length);
     }
     if (wagePostings !== null) {
-      retainDeferredPostings(world.finance, wagePostings, householdEntries.length + upkeepEntries.length);
+      retainDeferredPostings(world.finance, wagePostings, householdEntries.length);
     }
     if (householdPostings !== null) {
-      retainDeferredPostings(world.finance, householdPostings, upkeepEntries.length);
+      retainDeferredPostings(world.finance, householdPostings, 0);
     }
-    if (upkeepPostings !== null) retainDeferredPostings(world.finance, upkeepPostings, 0);
 
     // D-139: per-owner sums in canonical transaction order, in id-indexed tables. A
     // table entry starts at 0 and adds each amount, as the former `get ?? 0` maps did.
     // D-158: the same per-owner sums from the markets' flows, in market and flow order.
     const revenueByBuilding = new Float64Array(maxBuildingId + 1);
     const inputCostsByBuilding = new Float64Array(maxBuildingId + 1);
+    const upkeepPaidByBuilding = new Float64Array(maxBuildingId + 1);
     const purchasesByBlock = new Float64Array(maxBlockId + 1);
+    let upkeepPaidTotal = 0;
     let householdPurchasesTotal = 0;
     let inputPurchasesTotal = 0;
     for (let flowIndex = 0; flowIndex < flows.length; flowIndex += 1) {
@@ -1732,7 +1745,11 @@ function settleMarketDaysInternal(
         const amount = flow.inputAmount[item] ?? 0;
         const buyerId = flow.inputBuyer[item] ?? 0;
         const sellerId = flow.inputSeller[item] ?? 0;
-        inputCostsByBuilding[buyerId] = (inputCostsByBuilding[buyerId] ?? 0) + amount;
+        // S1 F1: the maintenance part is upkeep; inputs and freight are input costs.
+        const upkeep = amount * purchaseShare("upkeep", booking(buyerId, flow.inputGood[item] ?? 0));
+        inputCostsByBuilding[buyerId] = (inputCostsByBuilding[buyerId] ?? 0) + (amount - upkeep);
+        upkeepPaidByBuilding[buyerId] = (upkeepPaidByBuilding[buyerId] ?? 0) + upkeep;
+        upkeepPaidTotal += upkeep;
         revenueByBuilding[sellerId] = (revenueByBuilding[sellerId] ?? 0) + amount;
         inputPurchasesTotal += amount;
       }
@@ -1772,8 +1789,6 @@ function settleMarketDaysInternal(
         wageObligationRUSD: wageObligationOfBuilding[building.id] ?? 0,
         unpaidWagesRUSD: wageUnpaidByBuilding[building.id] ?? 0,
         upkeepPaidRUSD: upkeepPaid,
-        upkeepObligationRUSD: upkeepObligationByBuilding[building.id] ?? 0,
-        unpaidUpkeepRUSD: unpaidUpkeepByBuilding[building.id] ?? 0,
         profitRUSD: profit,
         endingCashAfterSettlementRUSD: currentBalance,
       });
@@ -1842,9 +1857,7 @@ function settleMarketDaysInternal(
       wageObligationRUSD: wageObligationTotal,
       wagesPaidRUSD: wagePaidTotal,
       unpaidWagesRUSD: wageUnpaidTotal,
-      upkeepObligationRUSD: upkeepObligationTotal,
       upkeepPaidRUSD: upkeepPaidTotal,
-      unpaidUpkeepRUSD: upkeepUnpaidTotal,
       producerRevenueRUSD: producerRevenueTotal,
       producerInputCostsRUSD: producerInputCostsTotal,
       producerWagesRUSD: producerWagesTotal,
@@ -1855,7 +1868,7 @@ function settleMarketDaysInternal(
 
     // D-160: the posting ids in one list (the same ids, in batch order).
     const postingIds: number[] = [];
-    for (const batch of [marketPostings, wagePostings, householdPostings, upkeepPostings]) {
+    for (const batch of [marketPostings, wagePostings, householdPostings]) {
       if (batch === null) continue;
       for (let offset = 0; offset < batch.count; offset += 1) postingIds.push(batch.firstId + offset);
     }
@@ -1872,7 +1885,6 @@ function settleMarketDaysInternal(
       fiscalApplied: false,
       transactions: transactions === null ? [] : settledTransactions(transactions),
       wages: wageSettlements,
-      upkeep: upkeepSettlements,
       producers,
       households,
       totals,

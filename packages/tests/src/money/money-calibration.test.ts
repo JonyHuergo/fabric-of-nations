@@ -352,7 +352,8 @@ describe("P2b 1900 world", () => {
     // P6 (D-153) raised it to 34 (demand and housing state); the P2b fields are unchanged.
     // P7 (D-154) raised it to 35 (labour market); legacy worlds keep the P2b fields.
     // The P7 close (D-169) raised it to 36 (the monthly labour report by country).
-    expect(WORLD_SCHEMA_VERSION).toBe(36);
+    // Statecraft S1 (F1) to 37.
+    expect(WORLD_SCHEMA_VERSION).toBe(37);
     const restored = deserializeWorld(serializeWorld(world));
     expect(hashWorld(restored)).toBe(hashWorld(world));
     expect(restored.moneyCoefficients).toEqual(world.moneyCoefficients);

@@ -466,10 +466,8 @@ describe("M4b monthly periodic close", () => {
         summaryTotal(summary, accountOf(world, "popBlock", household.popBlockId, "wage-income").id),
       ).toBeCloseTo(household.wagesReceivedRUSD, 9);
     }
-    expect(summaryTotal(summary, accountOf(world, "system", null, "system-income").id)).toBeCloseTo(
-      settlement.totals.upkeepPaidRUSD,
-      9,
-    );
+    // S1 F1: upkeep is maintenance bought from producers; no system account exists.
+    expect(listAccounts(world.finance.accounts).some((account) => account.ownerKind === "system")).toBe(false);
 
     // Opening balance-sheet balances remain in the pre-close trial balance. Cash
     // is not changed by a close, so its presence must match the live balance.
@@ -507,10 +505,6 @@ describe("M4b monthly periodic close", () => {
         9,
       );
     }
-    expect(summaryTotal(summary, accountOf(world, "system", null, "owner-equity").id)).toBeCloseTo(
-      accountOf(world, "system", null, "owner-equity").balanceRUSD - settlement.totals.upkeepPaidRUSD,
-      9,
-    );
     for (const key of Object.keys(summary.accountTotals)) {
       expect(Number(key)).toBeGreaterThanOrEqual(0);
       expect(summary.accountTotals[Number(key)]).not.toBe(0);
@@ -684,26 +678,22 @@ describe("M4b monthly periodic close", () => {
     expect(world.finance.closedThroughDay).toBeNull();
   });
 
-  test("missing owner equity fails safely, including the system owner without a reserve", () => {
+  test("missing owner equity fails safely for a building with revenue and expense accounts", () => {
+    // S1 F1: the system owner (and its reserve) no longer exists; a building stands in.
     const scenario = marketScenario();
     const world = createEconomyWorld(scenario, { seed: SEED });
     world.dayIndex = FIRST_MONTH_END;
-    world.finance.accounts = accountsTable(listAccounts(world.finance.accounts).filter(
-      (account) =>
-        !(
-          account.ownerKind === "system" &&
-          (account.subtype === "system-reserve-cash" || account.subtype === "owner-equity")
-        ),
-    ));
-    expect(
-      listAccounts(world.finance.accounts).some(
-        (account) => account.ownerKind === "system" && account.subtype === "system-income",
-      ),
-    ).toBe(true);
+    const buildingId = world.buildings[0]!.id;
+    const equity = listAccounts(world.finance.accounts).find(
+      (account) => account.ownerKind === "building" && account.ownerId === buildingId && account.subtype === "owner-equity",
+    )!;
+    const cash = listAccounts(world.finance.accounts).find(
+      (account) => account.ownerKind === "building" && account.ownerId === buildingId && account.subtype === "operating-cash",
+    )!;
+    setCashBalance(world, cash.id, 0);
+    world.finance.accounts = accountsTable(listAccounts(world.finance.accounts).filter((account) => account.id !== equity.id));
     const snapshot = financeSnapshot(world);
-    expect(() => closeFinancePeriod(world)).toThrow(
-      /system owner has revenue or expense accounts but no owner-equity/i,
-    );
+    expect(() => closeFinancePeriod(world)).toThrow(/owner-equity/i);
     expect(financeSnapshot(world)).toBe(snapshot);
     expect(() => assertValidWorld(world)).toThrow(/owner-equity/i);
     expect(() => tick(world, economyTickContext(scenario))).toThrow(/owner-equity/i);

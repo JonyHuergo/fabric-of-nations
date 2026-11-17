@@ -43,7 +43,6 @@ const FULL_LOTS = [
   { goodId: CLOTHING_ID, ownerBuildingId: 6, quantity: 100 },
 ];
 
-const SYSTEM_ACCOUNT_ID = 20;
 const TERMINAL_DAY = 36_524;
 
 function fullScenario(): EconomyScenarioDef {
@@ -92,7 +91,8 @@ describe("M3f integrated economic day", () => {
     expect(result.economy?.market.settled).toBe(true);
     expect(result.economy?.market.pendingTransactions.length).toBeGreaterThan(0);
     expect(result.economy?.settlement.wages.length).toBeGreaterThan(0);
-    expect(result.economy?.settlement.upkeep.length).toBeGreaterThan(0);
+    // S1 F1: upkeep is maintenance bought in the market; no system account exists.
+    expect(listAccounts(world.finance.accounts).some((account) => account.ownerKind === "system")).toBe(false);
     expect(result.economy?.settlement.transactions.length).toBeGreaterThan(0);
     expect(
       new Set(result.economy?.settlement.transactions.map((transaction) => transaction.sellerBuildingId))
@@ -284,7 +284,7 @@ describe("M3f integrated economic day", () => {
     expect(result.economy?.settlement.transactions.length).toBeGreaterThan(0);
   });
 
-  test("pays partial wages and upkeep without negative balances", () => {
+  test("pays partial wages and buys no maintenance without cash, without negative balances", () => {
     const scenario = fullScenario();
     const world = worldFor(scenario);
     for (const building of world.buildings) {
@@ -295,7 +295,8 @@ describe("M3f integrated economic day", () => {
     }
     const result = tick(world, contextFor(scenario));
     expect(result.economy?.settlement.totals.unpaidWagesRUSD).toBeGreaterThan(0);
-    expect(result.economy?.settlement.totals.unpaidUpkeepRUSD).toBeGreaterThan(0);
+    // S1 F1: a building with no cash buys no maintenance; nothing is owed.
+    expect(result.economy?.settlement.totals.upkeepPaidRUSD).toBe(0);
     for (const account of listAccounts(world.finance.accounts)) {
       expect(account.balanceRUSD).toBeGreaterThanOrEqual(0);
     }
@@ -338,11 +339,16 @@ describe("M3f integrated economic day", () => {
   });
 
   test("rolls the whole day back when settlement routing fails", () => {
-    const scenario = fullScenario();
+    // S1 F1: the former failure (a missing system-reserve account in the upkeep step) no
+    // longer exists, and every account the day needs is checked before it starts. Settlement
+    // routing is made to fail instead: fish stands for the freight good, and the workshop
+    // owes freight in this world without trade, where buildings have no freight-expense
+    // account. Settlement fails when it books the freight, after the day's earlier phases.
+    const scenario = JSON.parse(
+      JSON.stringify(fullScenario()).split('"fish"').join('"transport-services"'),
+    ) as EconomyScenarioDef;
     const world = worldFor(scenario);
-    world.finance.accounts = accountsTable(listAccounts(world.finance.accounts).filter(
-      (account) => account.id !== SYSTEM_ACCOUNT_ID,
-    ));
+    world.trade.freightOwed = [{ buildingId: 6, serviceUnits: 1 }];
     const beforeHash = hashWorld(world);
     const beforeSerialized = serializeWorld(world);
     const beforeDay = world.dayIndex;
@@ -360,7 +366,7 @@ describe("M3f integrated economic day", () => {
       wealth: block.wealthLevel,
     }));
 
-    expect(() => tick(world, contextFor(scenario))).toThrow(/system-reserve/i);
+    expect(() => tick(world, contextFor(scenario))).toThrow(/freight-expense/);
 
     expect(world.dayIndex).toBe(beforeDay);
     expect(world.finance.nextPostingId).toBe(beforePostingId);

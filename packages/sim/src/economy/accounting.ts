@@ -314,7 +314,7 @@ function validatePostingLines(
   ) {
     assertIndustrialPostingStructure(transactionKind, lines, accounts);
   }
-  if (transactionKind === "trade-freight" || transactionKind === "customs-duty") {
+  if (transactionKind === "customs-duty") {
     assertTradePostingStructure(transactionKind, lines, accounts);
   }
   if (transactionKind === "owner-capital-injection") {
@@ -711,6 +711,7 @@ function needsLineObjects(kind: TransactionKind): boolean {
     kind === "input-purchase" ||
     kind === "wages" ||
     kind === "upkeep" ||
+    kind === "trade-freight" ||
     kind === "domestic-service"
   );
 }

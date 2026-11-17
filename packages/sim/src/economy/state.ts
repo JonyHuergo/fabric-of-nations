@@ -66,6 +66,7 @@ import { createLaborPolicyState } from "./labor.js";
 import { createTradePolicyState, createTradeState } from "./trade.js";
 import { createPriceIndexState } from "./monetary.js";
 import { createMilitaryState } from "./military.js";
+import { armamentsGoodId } from "./purchaseGoods.js";
 import { asRusdPerCurrencyUnit } from "./currency.js";
 import {
   assertValidCountryPoliticsInput,
@@ -136,12 +137,6 @@ function assertInitialAccountIds(scenario: EconomyScenarioDef): Set<number> {
       );
     }
     ids.add(building.operatingCashAccountId);
-  }
-  for (const account of scenario.systemAccounts) {
-    if (ids.has(account.id)) {
-      throw new RangeError(`duplicate system account id ${String(account.id)}`);
-    }
-    ids.add(account.id);
   }
   for (const country of scenario.countries ?? []) {
     if (ids.has(country.treasuryAccountId)) {
@@ -927,7 +922,6 @@ export function createEconomyWorld(
   const declaredIds = [
     ...scenario.population.popBlocks.map((block) => block.financialAccountId),
     ...scenario.buildingInstances.map((instance) => instance.operatingCashAccountId),
-    ...scenario.systemAccounts.map((account) => account.id),
     ...(scenario.countries ?? []).map((country) => country.treasuryAccountId),
   ];
   const accountIdFloor = declaredIds.reduce((max, id) => Math.max(max, id), 0) + 1;
@@ -1108,27 +1102,6 @@ export function createEconomyWorld(
     opening.push({ accountId: equityId, balanceRUSD: savings });
   }
 
-  for (const account of scenario.systemAccounts) {
-    createdAccounts.push({
-      id: account.id,
-      ownerKind: "system",
-      ownerId: null,
-      category: "asset",
-      subtype: "system-reserve-cash",
-      balanceRUSD: 0,
-    });
-  }
-  if (scenario.systemAccounts.length > 0) {
-    const equityId = allocate("system", null, "owner-equity");
-    allocate("system", null, "system-income");
-    let systemTotal = 0;
-    for (const account of scenario.systemAccounts) {
-      systemTotal += account.balanceRUSD;
-      opening.push({ accountId: account.id, balanceRUSD: account.balanceRUSD });
-    }
-    opening.push({ accountId: equityId, balanceRUSD: systemTotal });
-  }
-
   // M4c government accounts. The treasury cash id is scenario-declared; the
   // owner equity, tax revenue, and welfare expense accounts are allocated
   // deterministically. Opening treasury cash is balance-sheet state, not period
@@ -1231,7 +1204,7 @@ export function createEconomyWorld(
     for (const block of [...world.popBlocks].sort((left, right) => left.id - right.id)) {
       allocate("popBlock", block.id, "military-income");
     }
-    world.military = createMilitaryState(world, scenario.military, world.startDayIndex);
+    world.military = createMilitaryState(world, scenario.military, world.startDayIndex, armamentsGoodId(scenario.definitions));
   }
 
   // E6b monetary authorities and external counterparty accounts. Allocated for every

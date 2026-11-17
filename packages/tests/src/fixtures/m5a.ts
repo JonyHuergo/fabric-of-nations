@@ -29,7 +29,6 @@ export function m5aScenario(): EconomyScenarioDef {
   const farm = scenario.definitions.buildings.find((building) => building.key === "farm");
   if (farm === undefined) throw new Error("M5a fixture requires the farm definition");
   farm.jobs = [{ professionId: 0, workersPerThroughputUnit: 100 }];
-  farm.dailyUpkeepRUSDAtLevelOne = 1;
   farm.ownershipAllowed = ["private", "state"];
   scenario.markets = scenario.markets.map((market) => ({
     ...market,

@@ -84,7 +84,8 @@ import {
 } from "../population/constants.js";
 
 import { clonePopulationTable, restorePopulationTable } from "../population/blockTable.js";
-import { cloneLotList } from "./lotList.js";
+import { cloneLotList, filterLots, firstLotOfGood } from "./lotList.js";
+import { lotRemainder } from "./lotQuantity.js";
 /** Minimum working age for recruitment. */
 const RECRUIT_MIN_AGE = 18;
 /** Maximum working age for recruitment. */
@@ -287,10 +288,12 @@ export function createMilitaryState(
   world: World,
   input: MilitarySystemInput | undefined,
   dayIndex: Day,
+  armamentsGood: Id | null = null,
 ): MilitaryState {
   if (input === undefined) return emptyMilitaryState();
   const state = emptyMilitaryState();
   state.enabled = true;
+  state.armamentsGoodId = armamentsGood;
   const relations = input.relations ?? [];
   if (relations.length > MAX_MILITARY_RELATIONS) {
     throw new RangeError("military.relations exceeds the bound");
@@ -785,42 +788,70 @@ function postMilitaryPay(
   return sum;
 }
 
+/**
+ * S1 F1: military procurement buys armaments in the home market. The treasury pays at
+ * the market's posted price, up to `amount` RUSD, from the market's armaments lots in
+ * canonical (owner ascending) order, as construction buys materials: each purchase is a
+ * real sale (the lot shrinks; the seller gets operating cash and sales revenue). With no
+ * armaments in the market, or no armaments good in the catalogue, nothing is bought and
+ * the treasury keeps the money (an army's equipment units are still set by the existing
+ * rule, so equipment from nothing remains a goods gap until S19). Returns the RUSD spent.
+ */
 function postMilitaryProcurement(
   world: World,
   dayIndex: Day,
   countryId: Id,
+  provinceId: Id,
   amount: number,
-): void {
-  if (!(amount > 0)) return;
-  postJournalBatch(world.finance, dayIndex, [
-    {
+): number {
+  if (!(amount > 0)) return 0;
+  const goodId = world.military.armamentsGoodId;
+  if (goodId === null) return 0;
+  const marketId = world.provinceEconomies.find((province) => province.id === provinceId)?.marketId ?? null;
+  const market = marketId === null ? undefined : world.markets.find((candidate) => candidate.id === marketId);
+  if (market === undefined) return 0;
+  const price = market.priceRUSD[goodId] ?? 0;
+  if (!(Number.isFinite(price) && price > 0)) return 0;
+  const stock = market.stockLots;
+  const entries: JournalEntryInput[] = [];
+  const removed = new Set<number>();
+  let budget = Math.min(amount, Math.max(0, treasuryCash(world, countryId)));
+  let spent = 0;
+  for (let index = firstLotOfGood(stock, goodId); index < stock.count; index += 1) {
+    if (stock.good[index] !== goodId) break;
+    if (!(budget > MONEY_TOLERANCE_RUSD)) break;
+    const available = stock.quantity[index] ?? 0;
+    if (!(available > 0)) continue;
+    const quantity = Math.min(available, budget / price);
+    const cost = quantity * price;
+    if (!(cost > 0)) continue;
+    const sellerId = stock.owner[index] ?? 0;
+    const remaining = lotRemainder(available, quantity);
+    stock.quantity[index] = remaining;
+    if (remaining === 0) removed.add(index);
+    budget -= cost;
+    spent += cost;
+    entries.push({
       transactionKind: "military-procurement",
       sourceEntityId: countryId,
-      targetEntityId: null,
+      targetEntityId: sellerId,
       lines: [
-        {
-          accountId: accountId(world, "country", countryId, "military-expense"),
-          side: "debit",
-          amountRUSD: amount,
-        },
-        {
-          accountId: accountId(world, "country", countryId, "treasury-cash"),
-          side: "credit",
-          amountRUSD: amount,
-        },
-        {
-          accountId: accountId(world, "system", null, "system-reserve-cash"),
-          side: "debit",
-          amountRUSD: amount,
-        },
-        {
-          accountId: accountId(world, "system", null, "system-income"),
-          side: "credit",
-          amountRUSD: amount,
-        },
+        { accountId: accountId(world, "country", countryId, "military-expense"), side: "debit", amountRUSD: cost },
+        { accountId: accountId(world, "country", countryId, "treasury-cash"), side: "credit", amountRUSD: cost },
+        { accountId: buildingAccountId(world, sellerId, "operating-cash"), side: "debit", amountRUSD: cost },
+        { accountId: buildingAccountId(world, sellerId, "sales-revenue"), side: "credit", amountRUSD: cost },
       ],
-    },
-  ]);
+    });
+  }
+  if (removed.size > 0) filterLots(stock, (index) => !removed.has(index));
+  if (entries.length > 0) postJournalBatch(world.finance, dayIndex, entries);
+  return spent;
+}
+
+function buildingAccountId(world: World, buildingId: Id, subtype: AccountSubtype): Id {
+  const account = findAccountByOwner(world.finance.accounts, "building", buildingId, subtype);
+  if (account === undefined) throw new RangeError(`missing building ${String(buildingId)} ${subtype} account`);
+  return account.id;
 }
 
 /**
@@ -1555,7 +1586,7 @@ function executeMilitaryAction(
         });
       }
       postMilitaryPay(world, dayIndex, action.countryId, signingShares);
-      postMilitaryProcurement(world, dayIndex, action.countryId, equipmentCost);
+      const equipmentSpent = postMilitaryProcurement(world, dayIndex, action.countryId, province.id, equipmentCost);
       const armyId = world.military.nextArmyId;
       world.military.nextArmyId += 1;
       world.military.armies.push({
@@ -1587,7 +1618,8 @@ function executeMilitaryAction(
         provinceId: province.id,
         personnel: action.personnel,
         equipmentUnits,
-        spentRUSD: recruitmentCost + equipmentCost,
+        // S1 F1: what the treasury paid: signing costs and the armaments it could buy.
+        spentRUSD: recruitmentCost + equipmentSpent,
       };
     }
     case "deploy-army": {
@@ -1832,9 +1864,10 @@ function payUpkeep(
   // paid (the treasury's whole balance when it is short), so the procurement posting takes
   // at most what the pay posting left; the difference stays in the shortfall.
   paidEquipment = Math.min(paidEquipment, Math.max(0, treasuryCash(world, army.countryId)));
-  postMilitaryProcurement(world, dayIndex, army.countryId, paidEquipment);
-  const paidTotal = paidPay + paidEquipment;
-  return { paid: paidTotal, shortfall: required - paidTotal };
+  // S1 F1: the equipment part buys armaments at home; what cannot be bought stays in the
+  // treasury. The supply rule above used the treasury's ability to pay, as before.
+  const spentEquipment = postMilitaryProcurement(world, dayIndex, army.countryId, army.homeProvinceId, paidEquipment);
+  return { paid: paidPay + spentEquipment, shortfall: required - (paidPay + paidEquipment) };
 }
 
 function shouldAiAccept(

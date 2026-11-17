@@ -45,6 +45,7 @@ import {
   constructionProjectProgress,
   constructionProjectRemaining,
   constructionWorkingCapital,
+  dailyMaintenanceRUSDAtLevelOne,
   dayIndexToCivilDate,
   daysInYear,
   debtOutstandingPrincipal,
@@ -425,8 +426,8 @@ function projectTypeSnapshots(definitions: EconomyDefinitions): readonly Snapsho
       plannedJobs: roundDisplay(constructionPlannedJobs(definition), 2),
       sector: definition.sector,
       usesHydroPotential: definition.usesHydroPotential === true,
-      dailyUpkeepRUSDAtLevelOne: roundDisplay(definition.dailyUpkeepRUSDAtLevelOne, 6),
-      workingCapitalRUSD: roundDisplay(constructionWorkingCapital(definition), 6),
+      dailyMaintenanceRUSDAtLevelOne: roundDisplay(dailyMaintenanceRUSDAtLevelOne(definition, definitions.goods), 6),
+      workingCapitalRUSD: roundDisplay(constructionWorkingCapital(definition, definitions.goods), 6),
       outputs: definition.outputs
         .map((output) => {
           const good = goods.get(output.goodId);

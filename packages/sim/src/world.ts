@@ -302,6 +302,7 @@ export function createInitialWorld(options: CreateWorldOptions = {}): World {
       nextShipmentId: 1,
       lastDispatchDay: null,
       lastDay: null,
+      freightOwed: [],
     },
     priceIndex: {
       basket: [],

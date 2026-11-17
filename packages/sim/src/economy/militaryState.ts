@@ -33,6 +33,7 @@ export function emptyMilitaryState(): MilitaryState {
     nextWarId: 1,
     nextOfferId: 1,
     lastPhaseDay: null,
+    armamentsGoodId: null,
   };
 }
 
@@ -229,6 +230,10 @@ export function assertValidMilitaryState(world: World, path = "world.military"):
   }
   for (const id of [state.nextArmyId, state.nextWarId, state.nextOfferId]) {
     requireInteger(id, `${path}.nextId`, 1, 0xffff_ffff);
+  }
+  if (state.armamentsGoodId !== null) {
+    const goodCount = world.markets[0]?.priceRUSD.length ?? 0;
+    requireInteger(state.armamentsGoodId, `${path}.armamentsGoodId`, 0, Math.max(0, goodCount - 1));
   }
   const armyIds = new Set<Id>();
   let previousArmyId = -1;

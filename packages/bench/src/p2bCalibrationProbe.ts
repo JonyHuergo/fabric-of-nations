@@ -141,10 +141,8 @@ function main(): void {
       acc.inputCosts += producer.inputCostsRUSD;
       acc.wagesPaid += producer.wagesPaidRUSD;
       acc.wageObligation += producer.wageObligationRUSD;
-    }
-    for (const upkeep of economy.settlement.upkeep) {
-      const acc = buildingCountry.get(upkeep.buildingId);
-      if (acc !== undefined) acc.upkeepPaid += upkeep.paidRUSD;
+      // S1 F1: upkeep is the maintenance each producer bought.
+      acc.upkeepPaid += producer.upkeepPaidRUSD;
     }
     for (const wage of economy.settlement.wages) {
       for (const payment of wage.payments) {

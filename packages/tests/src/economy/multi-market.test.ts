@@ -248,11 +248,8 @@ describe("M5 multi-market clearing and conservation", () => {
     expect(results.every((result) => result.settled)).toBe(true);
 
     const wageBuildingIds = settlement.wages.map((wage) => wage.buildingId);
-    const upkeepBuildingIds = settlement.upkeep.map((upkeep) => upkeep.buildingId);
     expect(wageBuildingIds.length).toBeGreaterThan(0);
     expect(new Set(wageBuildingIds).size).toBe(wageBuildingIds.length);
-    expect(upkeepBuildingIds.length).toBeGreaterThan(0);
-    expect(new Set(upkeepBuildingIds).size).toBe(upkeepBuildingIds.length);
     expect(new Set(settlement.producers.map((producer) => producer.buildingId)).size).toBe(
       settlement.producers.length,
     );
@@ -260,18 +257,15 @@ describe("M5 multi-market clearing and conservation", () => {
       settlement.wages.reduce((total, wage) => total + wage.paidRUSD, 0),
       8,
     );
+    // S1 F1: upkeep is the maintenance producers bought (this fixture lists none).
     expect(settlement.totals.upkeepPaidRUSD).toBeCloseTo(
-      settlement.upkeep.reduce((total, upkeep) => total + upkeep.paidRUSD, 0),
+      settlement.producers.reduce((total, producer) => total + producer.upkeepPaidRUSD, 0),
       8,
     );
     const wagesPostings = world.finance.postings.filter(
       (posting) => posting.transactionKind === "wages" && posting.dayIndex === day,
     );
-    const upkeepPostings = world.finance.postings.filter(
-      (posting) => posting.transactionKind === "upkeep" && posting.dayIndex === day,
-    );
     expect(wagesPostings).toHaveLength(settlement.wages.filter((wage) => wage.paidRUSD > 0).length);
-    expect(upkeepPostings).toHaveLength(settlement.upkeep.filter((upkeep) => upkeep.paidRUSD > 0).length);
     assertAccountingIdentity(world.finance);
     assertValidEmploymentState(world, scenario.definitions);
     assertValidWorld(world);
@@ -280,17 +274,18 @@ describe("M5 multi-market clearing and conservation", () => {
   test("a failed multi-market settlement leaves finance unchanged", () => {
     const scenario = m5Scenario();
     const world = createEconomyWorld(scenario, { seed: 20_261_023 });
-    // Build unsettled market days before removing the account so no persisted
-    // posting references it. Settlement then fails inside the upkeep phase after
-    // market and wage work has already been staged.
+    // Build unsettled market days before removing the accounts so no persisted
+    // posting references them. Settlement then fails inside the wage phase after
+    // market work has already been staged (S1 F1: the former failure, a missing
+    // system-reserve account in the upkeep phase, no longer exists).
     const results = emptyMarketDays(scenario, world);
     world.finance.accounts = accountsTable(listAccounts(world.finance.accounts).filter(
-      (account) => account.subtype !== "system-reserve-cash",
+      (account) => account.subtype !== "wage-expense",
     ));
     const before = JSON.stringify(world.finance);
     const cashBefore = designatedCashTotal(world.finance);
     expect(() => settleMarketDays(world, scenario.definitions, results)).toThrow(
-      /system-reserve/,
+      /wage-expense/,
     );
     expect(JSON.stringify(world.finance)).toBe(before);
     expect(designatedCashTotal(world.finance)).toBe(cashBefore);

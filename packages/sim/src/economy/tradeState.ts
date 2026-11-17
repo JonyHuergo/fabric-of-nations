@@ -215,6 +215,7 @@ export function createTradeState(routes: readonly TradeRouteInitialDef[] | undef
       nextShipmentId: 1,
       lastDispatchDay: null,
       lastDay: null,
+      freightOwed: [],
     };
   }
   const pairs = new Set<string>();
@@ -262,6 +263,7 @@ export function createTradeState(routes: readonly TradeRouteInitialDef[] | undef
     nextShipmentId: 1,
     lastDispatchDay: null,
     lastDay: null,
+    freightOwed: [],
   };
 }
 
@@ -408,6 +410,25 @@ export function assertValidTradeState(world: World, path = "world.trade"): void 
     }
     if (trade.lastDispatchDay > world.dayIndex) {
       throw new RangeError(`${path}.lastDispatchDay must not be after the world day`);
+    }
+  }
+
+  // S1 F1: freight owed, ascending building id, one positive finite entry per shipper.
+  if (!Array.isArray(trade.freightOwed)) throw new TypeError(`${path}.freightOwed must be an array`);
+  let previousOwer = -1;
+  for (let index = 0; index < trade.freightOwed.length; index += 1) {
+    const entry = trade.freightOwed[index];
+    const entryPath = `${path}.freightOwed[${String(index)}]`;
+    if (typeof entry !== "object" || entry === null) throw new TypeError(`${entryPath} must be an object`);
+    if (!Number.isInteger(entry.buildingId) || !buildingById.has(entry.buildingId)) {
+      throw new RangeError(`${entryPath}.buildingId must reference a building`);
+    }
+    if (entry.buildingId <= previousOwer) {
+      throw new RangeError(`${entryPath} must be in ascending building id order without repeats`);
+    }
+    previousOwer = entry.buildingId;
+    if (!Number.isFinite(entry.serviceUnits) || !(entry.serviceUnits > 0)) {
+      throw new RangeError(`${entryPath}.serviceUnits must be finite and positive`);
     }
   }
 

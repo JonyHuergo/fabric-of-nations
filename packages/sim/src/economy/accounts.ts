@@ -72,7 +72,6 @@ import {
 export const CASH_SUBTYPES: readonly AccountSubtype[] = [
   "household-cash",
   "operating-cash",
-  "system-reserve-cash",
   "treasury-cash",
   "monetary-reserve-cash",
   "external-cash",
@@ -83,7 +82,6 @@ const CASH_SUBTYPE_SET: ReadonlySet<string> = new Set<string>(CASH_SUBTYPES);
 const SUBTYPE_CATEGORY: Readonly<Record<AccountSubtype, AccountCategory>> = {
   "household-cash": "asset",
   "operating-cash": "asset",
-  "system-reserve-cash": "asset",
   "treasury-cash": "asset",
   "construction-in-progress": "asset",
   "public-capital": "asset",
@@ -91,7 +89,6 @@ const SUBTYPE_CATEGORY: Readonly<Record<AccountSubtype, AccountCategory>> = {
   "retained-profit": "equity",
   "wage-income": "revenue",
   "sales-revenue": "revenue",
-  "system-income": "revenue",
   "income-tax-revenue": "revenue",
   "business-tax-revenue": "revenue",
   "subsidy-revenue": "revenue",
@@ -135,15 +132,13 @@ const SUBTYPE_OWNER_KINDS: Readonly<
 > = {
   "household-cash": ["popBlock"],
   "operating-cash": ["building"],
-  "system-reserve-cash": ["system"],
   "treasury-cash": ["country"],
   "construction-in-progress": ["country"],
   "public-capital": ["country"],
-  "owner-equity": ["popBlock", "building", "country", "system"],
+  "owner-equity": ["popBlock", "building", "country"],
   "retained-profit": ["building"],
   "wage-income": ["popBlock"],
   "sales-revenue": ["building"],
-  "system-income": ["system"],
   "income-tax-revenue": ["country"],
   "business-tax-revenue": ["country"],
   "subsidy-revenue": ["building"],
@@ -260,7 +255,8 @@ export interface SemanticLineRule {
  * - `goods-purchase`: debit `consumption-expense`, credit `sales-revenue`
  * - `input-purchase`: debit `input-expense`, credit `sales-revenue`
  * - `wages`: debit `wage-expense`, credit `wage-income`
- * - `upkeep`: debit `upkeep-expense`, credit `system-income`
+ * - `upkeep` (S1 F1): debit `upkeep-expense`, credit `sales-revenue` (maintenance bought)
+ * - `trade-freight` (S1 F1): debit `freight-expense`, credit `sales-revenue` (freight bought)
  * - `income-tax`: debit `income-tax-expense`, credit `income-tax-revenue`
  * - `welfare-transfer`: debit `welfare-expense`, credit `welfare-income`
  *
@@ -289,7 +285,7 @@ export const SEMANTIC_LINE_RULES: Readonly<
   ],
   upkeep: [
     { subtype: "upkeep-expense", side: "debit" },
-    { subtype: "system-income", side: "credit" },
+    { subtype: "sales-revenue", side: "credit" },
   ],
   "income-tax": [
     { subtype: "income-tax-expense", side: "debit" },
@@ -332,7 +328,7 @@ export const SEMANTIC_LINE_RULES: Readonly<
   ],
   "trade-freight": [
     { subtype: "freight-expense", side: "debit" },
-    { subtype: "system-income", side: "credit" },
+    { subtype: "sales-revenue", side: "credit" },
   ],
   "customs-duty": [
     { subtype: "customs-duty-expense", side: "debit" },
@@ -353,7 +349,7 @@ export const SEMANTIC_LINE_RULES: Readonly<
   ],
   "military-procurement": [
     { subtype: "military-expense", side: "debit" },
-    { subtype: "system-income", side: "credit" },
+    { subtype: "sales-revenue", side: "credit" },
   ],
   "public-enterprise-capital-contribution": [],
   "migration-transfer": [],
@@ -1053,12 +1049,9 @@ export function assertIndustrialPostingStructure(
 }
 
 /**
- * Enforce the required legs of the E6a trade kinds (D-079).
+ * Enforce the required legs of the E6a customs kind (D-079). Freight (`trade-freight`)
+ * is a market purchase since S1 F1 and is checked like `input-purchase` (semantic matrix).
  *
- * - `trade-freight`: one building pays freight from operating cash to the existing
- *   system transport provider. Four equal legs: building `freight-expense` debit,
- *   building `operating-cash` credit, a `system-reserve-cash` debit, and
- *   `system-income` credit.
  * - `customs-duty`: one building pays an import duty to the destination customs
  *   administration's treasury. Four equal legs: building `customs-duty-expense`
  *   debit, building `operating-cash` credit, the country `treasury-cash` debit, and
@@ -1342,7 +1335,7 @@ export function assertOwnerCapitalInjectionStructure(
 }
 
 export function assertTradePostingStructure(
-  kind: "trade-freight" | "customs-duty",
+  kind: "customs-duty",
   lines: readonly JournalLine[],
   accounts: AccountsById,
   path = "journal posting",
@@ -1379,9 +1372,9 @@ export function assertTradePostingStructure(
     );
   }
   const value = (key: string): number => totals.get(key) ?? 0;
-  const expenseSubtype = kind === "trade-freight" ? "freight-expense" : "customs-duty-expense";
-  const revenueSubtype = kind === "trade-freight" ? "system-income" : "customs-duty-revenue";
-  const providerCashSubtype = kind === "trade-freight" ? "system-reserve-cash" : "treasury-cash";
+  const expenseSubtype = "customs-duty-expense";
+  const revenueSubtype = "customs-duty-revenue";
+  const providerCashSubtype = "treasury-cash";
   const amount = value(`${expenseSubtype}:debit`);
   const legs = [
     `${expenseSubtype}:debit`,
@@ -1400,7 +1393,7 @@ export function assertTradePostingStructure(
   if (buildingIds.size !== 1) {
     throw new RangeError(`${path} ${kind} must reference exactly one paying building`);
   }
-  if (kind === "customs-duty" && countryIds.size !== 1) {
+  if (countryIds.size !== 1) {
     throw new RangeError(`${path} customs-duty must reference exactly one destination country`);
   }
 }
@@ -1410,7 +1403,9 @@ export function assertTradePostingStructure(
  *
  * - `military-pay`: treasury cash moves to the soldiers' province households, so the
  *   country `military-expense` and the pop block `military-income` are the P&L legs.
- * - `military-procurement`: treasury cash moves to the system supplier for equipment.
+ * - `military-procurement` (S1 F1): treasury cash buys armaments from one seller building
+ *   in the home market: country `military-expense` debit, `treasury-cash` credit, the
+ *   seller's `operating-cash` debit and `sales-revenue` credit.
  * Both are cash-conserving.
  */
 export function assertMilitaryPostingStructure(
@@ -1425,6 +1420,7 @@ export function assertMilitaryPostingStructure(
   const totals = new Map<string, number>();
   const countryIds = new Set<Id>();
   const popBlockIds = new Set<Id>();
+  const buildingIds = new Set<Id>();
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
     if (line === undefined) throw new RangeError(`${path}.lines[${String(index)}] is missing`);
@@ -1444,6 +1440,9 @@ export function assertMilitaryPostingStructure(
     }
     if (account.ownerKind === "popBlock" && account.ownerId !== null) {
       popBlockIds.add(account.ownerId);
+    }
+    if (account.ownerKind === "building" && account.ownerId !== null) {
+      buildingIds.add(account.ownerId);
     }
     totals.set(
       `${account.subtype}:${line.side}`,
@@ -1466,8 +1465,8 @@ export function assertMilitaryPostingStructure(
       : [
           "military-expense:debit",
           "treasury-cash:credit",
-          "system-reserve-cash:debit",
-          "system-income:credit",
+          "operating-cash:debit",
+          "sales-revenue:credit",
         ];
   for (const leg of legs) {
     if (Math.abs(amount - value(leg)) > toleranceMoney(amount, value(leg))) {
@@ -1479,6 +1478,9 @@ export function assertMilitaryPostingStructure(
   }
   if (kind === "military-pay" && popBlockIds.size !== 1) {
     throw new RangeError(`${path} military-pay must reference exactly one pop block`);
+  }
+  if (kind === "military-procurement" && buildingIds.size !== 1) {
+    throw new RangeError(`${path} military-procurement must reference exactly one seller building`);
   }
 }
 
@@ -2116,8 +2118,8 @@ export function assertOwnerEquityTallies(tallies: Iterable<OwnerEquityTally>): v
 /**
  * D-047 owner-equity invariant: every owner with at least one revenue or expense
  * account must have exactly one `owner-equity` account so the close can post the
- * net period result. System owners are covered independently of whether a
- * system-reserve cash account exists.
+ * net period result. System owners (the E6b external counterparties) are covered
+ * too; since S1 F1 there is no system-reserve account.
  *
  * The close calls this before staging any mutation. Published/staged economy
  * validation runs the same check from tallies collected in an existing account

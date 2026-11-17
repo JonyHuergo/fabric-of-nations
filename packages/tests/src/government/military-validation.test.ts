@@ -358,12 +358,12 @@ describe("AUDIT-011 zero-recipient military payments", () => {
     const payRequired = army.personnel * M10_SOLDIER_DAILY_PAY_RUSD;
     const garrisonRequired =
       army.personnel * M10_OCCUPATION_GARRISON_COST_PER_SOLDIER_RUSD;
-    expect(result.paidRUSD).toBeCloseTo(equipmentRequired, 6);
+    // S1 F1: the equipment part buys armaments at home; this catalogue has none, so the
+    // treasury keeps it. The shortfall (what the treasury could not pay) is unchanged.
+    expect(equipmentRequired).toBeGreaterThan(0);
+    expect(result.paidRUSD).toBeCloseTo(0, 6);
     expect(result.shortfallRUSD).toBeCloseTo(payRequired + garrisonRequired, 6);
-    expect(treasuryBefore - accountBalance(world, "country", M5_COUNTRY_A, "treasury-cash")).toBeCloseTo(
-      equipmentRequired,
-      6,
-    );
+    expect(treasuryBefore - accountBalance(world, "country", M5_COUNTRY_A, "treasury-cash")).toBeCloseTo(0, 6);
     expect(army.supply).toBeLessThan(supplyBefore);
     expect(army.organization).toBeLessThan(organizationBefore);
     for (const block of world.popBlocks.filter((entry) => entry.provinceId === M5_REGION_C1)) {

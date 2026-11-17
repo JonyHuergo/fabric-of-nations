@@ -295,7 +295,6 @@ describe("E6a dispatch, customs, and delivery", () => {
     const originBefore = clothingStock(world, 0);
     const treasuryBefore = accountBalance(world, "country", M5_COUNTRY_B, "treasury-cash");
     const customsBefore = accountBalance(world, "country", M5_COUNTRY_B, "customs-duty-revenue");
-    const systemBefore = accountBalance(world, "system", null, "system-reserve-cash");
 
     const result = runTradeDispatchPhase(world, scenario.definitions, world.dayIndex);
     expect(result.shipments.length).toBeGreaterThan(0);
@@ -324,17 +323,17 @@ describe("E6a dispatch, customs, and delivery", () => {
     expect(clothingStock(world, 0)).toBeCloseTo(originBefore - shipment.quantity, 6);
     // In transit is in no market's stock.
     expect(clothingStock(world, 1)).toBe(0);
-    // Duty and freight are real, once-per-shipment, balanced postings.
+    // Duty is a real, once-per-shipment, balanced posting. S1 F1: freight is not paid at
+    // dispatch; it is owed as transport services, and this catalogue has none, so nothing
+    // is owed and no freight is posted.
+    expect(world.trade.freightOwed).toEqual([]);
+    expect(result.postingIds.length).toBe(1);
     expect(accountBalance(world, "country", M5_COUNTRY_B, "treasury-cash")).toBeCloseTo(
       treasuryBefore + result.dutyPaidRUSD,
       6,
     );
     expect(accountBalance(world, "country", M5_COUNTRY_B, "customs-duty-revenue")).toBeCloseTo(
       customsBefore + result.dutyPaidRUSD,
-      6,
-    );
-    expect(accountBalance(world, "system", null, "system-reserve-cash")).toBeCloseTo(
-      systemBefore + result.freightPaidRUSD,
       6,
     );
     expect(world.countries.find((country) => country.id === M5_COUNTRY_B)!.trade.dutyReceivedMonthToDateRUSD).toBeCloseTo(
@@ -378,7 +377,9 @@ describe("E6a dispatch, customs, and delivery", () => {
       ownerBefore - result.ownerFundedRUSD,
       6,
     );
-    expect(accountBalance(world, "building", 8, "operating-cash")).toBeCloseTo(0, 6);
+    // S1 F1: the duty is paid now; the freight's cash stays with the shipper, committed
+    // to the transport services it buys on the next market day.
+    expect(accountBalance(world, "building", 8, "operating-cash")).toBeCloseTo(result.freightPaidRUSD, 6);
     assertValidWorld(world);
   });
 
@@ -710,9 +711,6 @@ describe("E6a construction procurement cannot bypass trade rules", () => {
   test("a duty posting requires a shipping building and a destination country", () => {
     const { scenario, world } = build({ tariff: 0.1 });
     runDay(world, scenario);
-    const systemAccount = listAccounts(world.finance.accounts).find(
-      (account) => account.subtype === "system-reserve-cash",
-    )!;
     const building = world.buildings.find((candidate) => candidate.id === 8)!;
     const customsRevenue = listAccounts(world.finance.accounts).find(
       (account) => account.subtype === "customs-duty-revenue" && account.ownerId === M5_COUNTRY_B,
@@ -728,7 +726,7 @@ describe("E6a construction procurement cannot bypass trade rules", () => {
     expect(() =>
       postJournalEntry(world.finance, world.dayIndex, "construction-material-purchase", [
         { accountId: building.operatingCashAccountId, side: "credit", amountRUSD: 5 },
-        { accountId: systemAccount.id, side: "debit", amountRUSD: 5 },
+        { accountId: treasury, side: "debit", amountRUSD: 5 },
         { accountId: dutyExpense.id, side: "debit", amountRUSD: 5 },
         { accountId: customsRevenue.id, side: "credit", amountRUSD: 5 },
       ]),

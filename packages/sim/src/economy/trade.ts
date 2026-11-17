@@ -10,15 +10,17 @@
  * 2. `runTradeDispatch` (after settlement, before the fiscal phase) lets a
  *    producing building ship its own post-clearing surplus to another market when
  *    the destination price covers origin value, freight, duty, and a provisional
- *    margin. Freight and duty are paid from real operating cash in one atomic
- *    posting batch.
+ *    margin. Duty is paid from real operating cash in one atomic posting batch;
+ *    freight is owed as transport services and bought from the origin market's
+ *    producers on its next market day (S1 F1).
  *
  * The model adds no merchant, no order book, and no goods or money: the only cash
- * flows are a real freight charge and a real import duty, and the only physical
+ * flows are a real purchase of freight services and a real import duty, and the only physical
  * movement is stock leaving one market and entering another once.
  */
 
 import { dayIndexToCivilDate } from "../calendar.js";
+import { freightGoodId } from "./purchaseGoods.js";
 import { MONEY_TOLERANCE_RUSD, QUANTITY_TOLERANCE } from "../population/constants.js";
 import type { DayIndex, Id } from "../types.js";
 import { assertValidWorldForTick, type PhaseValidationOptions, type World } from "../world.js";
@@ -45,7 +47,7 @@ import {
   type TradeState,
 } from "./types.js";
 import { lotRemainder } from "./lotQuantity.js";
-import { findAccountById, findAccountByOwner, findAccountsBySubtype } from "./accounts.js";
+import { findAccountById, findAccountByOwner } from "./accounts.js";
 
 import { cloneLotList, filterLots, lotListFromLots, type LotList } from "./lotList.js";
 export {
@@ -443,6 +445,15 @@ function dispatchTrade(
   const capacityUse: TradeCapacityUse[] = [];
   const entries: JournalEntryInput[] = [];
   let nextShipmentId = world.trade.nextShipmentId;
+  // S1 F1: freight is bought as transport services on the origin's next market day.
+  // `freightUnits` is the services a unit of cargo needs on a route (its reference freight
+  // over the services' reference price); it costs that quantity at the origin's posted
+  // price. Without the good in the catalogue nobody can sell it: the freight is still
+  // costed at its reference value in the shipper's decision, and nothing is owed.
+  const freightGood = freightGoodId(definitions);
+  const freightBase =
+    freightGood === null ? 1 : (definitions.goods.find((entry) => entry.id === freightGood)?.basePrice1900RUSD ?? 1);
+  const owedByBuilding = new Map<Id, number>();
   let freightPaidRUSD = 0;
   let dutyPaidRUSD = 0;
   let ownerFundedRUSD = 0;
@@ -601,7 +612,9 @@ function dispatchTrade(
           continue;
         }
 
-        const freightPerUnit = freightCostPerUnit(good, route);
+        const freightUnitsPerUnit = freightCostPerUnit(good, route) / freightBase;
+        const freightPrice = freightGood === null ? freightBase : (origin.priceRUSD[freightGood] ?? freightBase);
+        const freightPerUnit = freightUnitsPerUnit * freightPrice;
         const dutyRate = dutiable && destinationCountry !== undefined
           ? (destinationCountry.trade.tariffRates[goodId] ?? 0)
           : 0;
@@ -794,34 +807,10 @@ function dispatchTrade(
             }
           }
 
-          if (freightCost > 0) {
-            entries.push({
-              transactionKind: "trade-freight",
-              lines: [
-                {
-                  accountId: accountByOwner(world, "building", building.id, "freight-expense").id,
-                  side: "debit",
-                  amountRUSD: freightCost,
-                },
-                {
-                  accountId: building.operatingCashAccountId,
-                  side: "credit",
-                  amountRUSD: freightCost,
-                },
-                {
-                  accountId: systemCashAccount(world).id,
-                  side: "debit",
-                  amountRUSD: freightCost,
-                },
-                {
-                  accountId: accountByOwner(world, "system", null, "system-income").id,
-                  side: "credit",
-                  amountRUSD: freightCost,
-                },
-              ],
-              sourceEntityId: building.id,
-              targetEntityId: null,
-            });
+          // S1 F1: nothing is paid for freight now; the shipper owes the services and buys
+          // them tomorrow (the cash for them stays committed in this dispatch's funding).
+          if (freightCost > 0 && freightGood !== null) {
+            owedByBuilding.set(building.id, (owedByBuilding.get(building.id) ?? 0) + lotQuantity * freightUnitsPerUnit);
           }
           if (dutyCost > 0 && destinationCountry !== undefined) {
             entries.push({
@@ -882,8 +871,17 @@ function dispatchTrade(
     }
   }
 
-  // One atomic batch: either every freight/duty posting applies or none does.
+  // One atomic batch: either every duty posting applies or none does.
   const postings = entries.length === 0 ? [] : postJournalBatch(world.finance, dayIndex, entries);
+  if (owedByBuilding.size > 0) {
+    for (const entry of world.trade.freightOwed) {
+      owedByBuilding.set(entry.buildingId, (owedByBuilding.get(entry.buildingId) ?? 0) + entry.serviceUnits);
+    }
+    world.trade.freightOwed = [...owedByBuilding]
+      .filter(([, units]) => units > 0)
+      .sort((left, right) => left[0] - right[0])
+      .map(([buildingId, serviceUnits]) => ({ buildingId, serviceUnits }));
+  }
 
   world.trade.shipments = [...world.trade.shipments, ...shipments].sort(
     (left, right) => left.id - right.id,
@@ -942,18 +940,6 @@ function dispatchTrade(
     capacityUse,
     postingIds: postings.map((posting) => posting.id),
   };
-}
-
-function systemCashAccount(world: World): FinancialAccount {
-  const accounts = findAccountsBySubtype(world.finance.accounts, "system-reserve-cash");
-  if (accounts.length !== 1) {
-    throw new RangeError("E6a freight requires exactly one system-reserve account");
-  }
-  const account = accounts[0];
-  if (account === undefined) {
-    throw new RangeError("E6a freight requires a system-reserve account");
-  }
-  return account;
 }
 
 /**

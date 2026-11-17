@@ -218,6 +218,18 @@ World level from modelled demand (D-146 A5); territory shares as below (D-148).
 - dwelling: local demand (no sourced shares)
 - bast-fibre: sourced shares (flax p. 272 (1904-1906; Ireland 1897-1906), hemp p. 296 (1895-1906), jute p. 358 (1900-01 to 1902-03): see bastFibre1900.production)
 
+## Upkeep (Statecraft S1 F1)
+
+A building's upkeep is its depreciation, construction cost x the P2b depreciation-rate (0.03 a year, provisional) / 365, per level and day. All of it is bought in the building's own market: materials and parts, their carriage and trade margin, and insurance of the property. Repair labour is the building's own workforce, already paid as wages. A producer of a non-storable good (services, electricity) produces in the first wave and cannot buy services, so it buys goods only (MAINTENANCE_MIX or its own mix in scripts/p5b/catalogue.mjs). A good the building makes or uses is dropped and the rest renormalised. No source splits 1900 upkeep this way; the 1900 Census of Manufactures reports miscellaneous expenses (1.03 bn USD against products of 13.06 bn, P2b) without a breakdown. Candidates to search in F7: its breakdown, and Barger (1955) for distribution margins. Status: **provisional**. Locator: Statecraft S1 plan §10.2 (F1, designer's answers Q24 and Q27 of 2026-11-17). Placement still sizes the 1900 world on the D-146 A6 basis (half the upkeep as goods, half money), so the opening world is unchanged (designer's Q36); only the written definitions carry this split.
+
+| Good | Share of the upkeep | Status | Note |
+|---|---:|---|---|
+| construction-materials | 0.35 | provisional | Repair of structures; the goods keep the 1 : 1 mix of D-146 A6. |
+| machinery | 0.35 | provisional | Spare parts and replacement of equipment. |
+| transport-services | 0.12 | provisional | Carriage of the maintenance goods. |
+| commerce | 0.12 | provisional | Merchants' margin on the maintenance goods. |
+| finance-services | 0.06 | provisional | Property (fire) insurance. |
+
 ## Hydro potential (C-12)
 
 Province hydro potential (`historical/p5b/hydro_province_1900.json`, from `scripts/p5b/extract-hydro-riveratlas.mjs`) is derived from **HydroSHEDS RiverATLAS v1.0 (shapefile release)**: Linke, S., Lehner, B., Ouellet Dallaire, C., Ariwi, J., Grill, G., Anand, M., Beames, P., Burchard-Levine, V., Maxwell, S., Moidu, H., Tan, F., Thieme, M. (2019). Global hydro-environmental sub-basin and river reach characteristics at high spatial resolution. Scientific Data 6: 283. doi:10.1038/s41597-019-0300-6. Attributes: dis_m3_pyr: WaterGAP 2.2 (Döll, Kaspar & Lehner 2003, Journal of Hydrology 270: 105-134); ele_mt_cmn and sgr_dk_rav: EarthEnv-DEM90 (Robinson, Regetz & Guralnick 2014, ISPRS J. Photogramm. Remote Sens. 87: 57-67); HYRIV_ID, NEXT_DOWN, LENGTH_KM: HydroRIVERS (Lehner & Grill 2013, Hydrological Processes 27(15): 2171-2186). Source: https://www.hydrosheds.org/hydroatlas, RiverATLAS_Data_v10_shp.zip (figshare file 20087486, 2,418,581,202 bytes), accessed 2026-11-08. Licence: **Creative Commons Attribution 4.0 International (CC BY 4.0)**; the derived table is an adaptation (aggregated to the game's 1900 provinces), and the raw data are not redistributed.
