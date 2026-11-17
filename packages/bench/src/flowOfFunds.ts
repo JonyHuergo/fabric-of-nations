@@ -264,3 +264,95 @@ export function stockCoverDays(
   }
   return out;
 }
+
+/**
+ * Cash moved by each phase of the day, per holder class (bench only). Called through the
+ * tick context's `phaseObserver`, which names a phase as it begins: the change of every
+ * class's cash between two calls is the cash the earlier phase moved. Entries in kind
+ * (peasants' own consumption, booked as revenue and as a wage without cash) move no cash
+ * and do not appear. `take()` returns the month's totals and starts a new month.
+ */
+export interface PhaseCashTracker {
+  readonly observe: (phase: string) => void;
+  readonly take: () => Record<string, Record<string, number>>;
+}
+
+export function createPhaseCashTracker(world: World, defs: EconomyDefinitions): PhaseCashTracker {
+  let accountCount = -1;
+  let blockCount = -1;
+  let positions = new Int32Array(0);
+  let classOfPosition = new Int32Array(0);
+  const classNames: string[] = [];
+  const classIndex = new Map<string, number>();
+  let last: Float64Array = new Float64Array(0);
+  let byPhase = new Map<string, Float64Array>();
+  let phase = "start";
+
+  const indexOf = (name: string): number => {
+    let i = classIndex.get(name);
+    if (i === undefined) {
+      i = classNames.length;
+      classNames.push(name);
+      classIndex.set(name, i);
+    }
+    return i;
+  };
+  const rebuild = (): void => {
+    const table = world.finance.accounts;
+    const lookups = lookupsOf(world, defs);
+    const list: number[] = [];
+    const classes: number[] = [];
+    for (let p = 0; p < table.count; p += 1) {
+      const subtype = ACCOUNT_SUBTYPES[table.subtype[p] ?? 0] ?? "unknown";
+      if (!CASH.has(subtype)) continue;
+      const ownerKind = ACCOUNT_OWNER_KINDS[table.ownerKind[p] ?? 0] ?? "system";
+      list.push(p);
+      classes.push(indexOf(classOf(world, defs, ownerKind, table.ownerId[p] ?? 0, subtype, lookups)));
+    }
+    positions = Int32Array.from(list);
+    classOfPosition = Int32Array.from(classes);
+    accountCount = table.count;
+    blockCount = world.popBlocks.length;
+  };
+  const sums = (): Float64Array => {
+    const table = world.finance.accounts;
+    if (table.count !== accountCount || world.popBlocks.length !== blockCount) rebuild();
+    const out = new Float64Array(classNames.length);
+    for (let k = 0; k < positions.length; k += 1) {
+      const c = classOfPosition[k] ?? 0;
+      out[c] = (out[c] ?? 0) + (table.balance[positions[k] ?? 0] ?? 0);
+    }
+    return out;
+  };
+  last = sums();
+  return {
+    observe: (next: string): void => {
+      const now = sums();
+      let acc = byPhase.get(phase);
+      if (acc === undefined || acc.length < now.length) {
+        const grown = new Float64Array(now.length);
+        if (acc !== undefined) grown.set(acc);
+        acc = grown;
+        byPhase.set(phase, acc);
+      }
+      for (let c = 0; c < now.length; c += 1) acc[c] = (acc[c] ?? 0) + (now[c] ?? 0) - (last[c] ?? 0);
+      last = now;
+      phase = next;
+    },
+    take: (): Record<string, Record<string, number>> => {
+      const out: Record<string, Record<string, number>> = {};
+      for (const [name, acc] of byPhase) {
+        for (let c = 0; c < acc.length; c += 1) {
+          const amount = acc[c] ?? 0;
+          if (Math.abs(amount) < 0.005) continue;
+          const key = classNames[c] ?? String(c);
+          const row = out[key] ?? {};
+          row[name] = amount;
+          out[key] = row;
+        }
+      }
+      byPhase = new Map();
+      return out;
+    },
+  };
+}

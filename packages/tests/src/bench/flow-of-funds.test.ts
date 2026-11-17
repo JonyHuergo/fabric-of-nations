@@ -17,7 +17,7 @@ import {
   tick,
 } from "@century/sim";
 
-import { cashByClass, flowOfFundsMonth, stockCoverDays } from "../../../bench/src/flowOfFunds.js";
+import { cashByClass, createPhaseCashTracker, flowOfFundsMonth, stockCoverDays } from "../../../bench/src/flowOfFunds.js";
 import { economyTickContext } from "../fixtures/m3e.js";
 import { p7Scenario } from "../fixtures/p7.js";
 
@@ -76,5 +76,33 @@ describe("S1 flow of funds", () => {
     const people = world.popBlocks.reduce((total, block) => total + populationTotal(block), 0);
     expect(month.labour.reduce((total, row) => total + row.persons, 0)).toBe(people);
     expect(Object.keys(cover)).toHaveLength(defs.goods.length);
+  });
+
+  test("the cash each phase moved adds up to each class's change over the month", () => {
+    const scenario = p7Scenario();
+    const defs = scenario.definitions;
+    const world = createEconomyWorld(scenario);
+    const tracker = createPhaseCashTracker(world, defs);
+    // Phase mode, as the long-run tool runs: the staged mode swaps the day in after its last phase.
+    const context = { ...economyTickContext(scenario), integrity: "phase" as const, phaseObserver: tracker.observe };
+    const opening = cashByClass(world, defs);
+    do {
+      tick(world, context);
+    } while (dayIndexToCivilDate(world.dayIndex).day !== 1);
+    const closing = cashByClass(world, defs);
+    const byPhase = tracker.take();
+    const keys = new Set([...Object.keys(opening), ...Object.keys(closing)]);
+    let moved = 0;
+    for (const key of keys) {
+      const change = (closing[key] ?? 0) - (opening[key] ?? 0);
+      const phases = byPhase[key] ?? {};
+      expect(sum(phases)).toBeCloseTo(change, 1);
+      moved += Math.abs(change);
+    }
+    expect(moved).toBeGreaterThan(0);
+    // Household cash moves in the market's settlement (wages in, purchases out).
+    expect(Object.keys(byPhase["households.lower"] ?? {})).toContain("settlement");
+    // A second take starts a new, empty month.
+    expect(tracker.take()).toEqual({});
   });
 });

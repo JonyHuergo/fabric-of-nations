@@ -40,7 +40,7 @@ import {
 } from "@century/sim";
 import { countryLabourMarketSnapshot, labourSnapshotContext } from "@century/sim-worker/labour";
 
-import { cashByClass, flowOfFundsMonth, stockCoverDays, type FlowOfFundsMonth } from "./flowOfFunds.js";
+import { cashByClass, createPhaseCashTracker, flowOfFundsMonth, stockCoverDays, type FlowOfFundsMonth } from "./flowOfFunds.js";
 import {
   createBoundRuns,
   demographyYearTotals,
@@ -95,10 +95,13 @@ function main(): void {
   const defs = scenario.definitions;
   const world: World = createEconomyWorld(scenario, { seed: options.seed });
   if (!options.ai) world.countryAI.enabled = false;
+  // With --funds, the probe sums cash by holder class at every phase boundary (bench only).
+  const phaseCash = options.funds ? createPhaseCashTracker(world, defs) : null;
   const context: TickContext = {
     population: { definitions: scenario.population.definitions },
     economy: { definitions: defs },
     detail: "summary",
+    ...(phaseCash === null ? {} : { phaseObserver: phaseCash.observe }),
   };
   const goodId = (key: string): number => {
     const good = defs.goods.find((g) => g.key === key);
@@ -404,7 +407,11 @@ function main(): void {
     if (date.day === 1) {
       // The tick just processed the last day of a month, whose close has run.
       if (options.funds) {
-        const month = { ...flowOfFundsMonth(world, defs, openingCash), stockCoverDays: stockCoverDays(world, defs, monthUse, monthDays) };
+        const month = {
+          ...flowOfFundsMonth(world, defs, openingCash),
+          stockCoverDays: stockCoverDays(world, defs, monthUse, monthDays),
+          cashByPhase: phaseCash?.take() ?? {},
+        };
         writeFundsMonth(month);
         openingCash = cashByClass(world, defs);
       }

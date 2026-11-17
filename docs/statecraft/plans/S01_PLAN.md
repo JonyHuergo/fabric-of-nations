@@ -29,6 +29,14 @@ recommended:
 | Q15 | Yes: full `pnpm test` at the baseline and at the close |
 | Q16 | Yes: correct the brief and program §5.1 at the close |
 
+**Later questions** (asked during the work on 2026-11-17, answered the same day):
+
+| Q | Question | Answer |
+|---|---|---|
+| Q17 (QA) | The P4 data has no population after 1900: source for "the countries that grew historically" | The Maddison Project Database 2023 (CC BY 4.0), downloaded into a git-ignored `.cache-s1/` with provenance. The designer added: what happened historically need not happen in the game; 1900 to 1925 holds the Great War, the Spanish flu and other events the game does not model. So the list is taken from growth **1900 to 1913**, and 1925 figures are a reference, not a target |
+| Q18 (QB) | The data has no famine marker | A country-year is a famine when the country's farm-output-weighted harvest weather factor is below 0.85; such years are excluded and listed |
+| Q19 (QC) | An extra instrument E9 | Yes: upkeep, freight and military payments stay with the payer instead of going to the system reserve (which never spends) |
+
 ---
 
 ## 1. Orientation (handbook §5 step 1)
