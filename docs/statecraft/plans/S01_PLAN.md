@@ -38,6 +38,21 @@ recommended:
 | Q19 (QC) | An extra instrument E9 | Yes: upkeep, freight and military payments stay with the payer instead of going to the system reserve (which never spends) |
 | Q20 (QD) | An extra instrument E10 for a mechanism the brief does not name (H7: the monthly profit payout is capped only by all of a building's operating cash, while inputs are bought from that cash) | Yes ("You can run E10"): a payout may use only the cash above one month of the building's own input, wage and upkeep costs |
 
+**Progress (2026-11-17, for the next session):**
+
+- Done: steps 1 to 7. Plan and answers (`307592f`, `b9c32f7`); baseline, the long-run tool and
+  the flow-of-funds probe (`288f7bc`); cash by phase (`081d9d4`); the baseline test run
+  (`89c64c3`); the day-0 basket fix of the tool (`45b70d0`); the diagnosis
+  (`docs/statecraft/reports/S01_DIAGNOSIS.md`, this commit).
+- The designer read the diagnosis ("Good") and asked to start **F1 (close the sink)** in a new
+  session. Q21 to Q26 of the diagnosis are not yet answered one by one; F1's own design question
+  is Q24.
+- Outputs of every run (E0, E0b, E1 to E10) and the scratch scripts are in the git-ignored
+  `packages/bench/out/`; E0 and E9 are the comparison for F1. The experiment worktrees and their
+  branches were deleted (Q3); their patches are quoted in the diagnosis §3.
+- Next: F1, then F2 to F7 in the diagnosis's order; each fix a commit with its cause-isolating
+  test and a 24-month run against E0.
+
 ---
 
 ## 1. Orientation (handbook §5 step 1)

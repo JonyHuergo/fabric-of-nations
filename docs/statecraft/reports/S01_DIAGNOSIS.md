@@ -1,0 +1,324 @@
+# S1 diagnosis — why the 1900 world collapses
+
+**Stage:** S1 (brief method step 4). **Branch:** `statecraft/s1-stable-economy` at `45b70d0`.
+**Status:** written 2026-11-17; **waiting for the designer's approval** (§7). No simulation code
+has changed.
+
+Every run below: the 1900 world, seed 20261023, the default player, no player actions, summary
+detail, simulation 0.32.0, data v16, 24 months unless stated. Tools: `packages/bench/src/longRun.ts`
+and `flowOfFunds.ts` (tracked, step 4 and 5); outputs in the git-ignored `packages/bench/out/`.
+The experiments ran in scratch worktrees outside the repository, never committed; each patch is
+quoted in §3. Scratch analysis scripts are listed in §8.
+
+## 1. Summary
+
+The collapse is not one mechanism. In order of evidence, five structural faults combine:
+
+1. **Production does not respond to prices in the short run.** The textile chain fails in the
+   first quarter of 1900: textiles rise to six times their opening price in 50 days while
+   clothing barely moves, and the clothing workshops keep buying at a loss until their cash is
+   gone (day 70); the mills then lose their buyers. Only the monthly staffing ceiling reacts,
+   late and hard (E4). §2.4.
+2. **A money sink.** Building upkeep, trade freight and military procurement are paid into one
+   system account that never spends: 13.4 bn of the world's 111.2 bn RUSD (12 %) leaves
+   circulation in two years. Switching it off (E9) is the single change that improves incomes,
+   textiles and population together. §2.2.
+3. **The opening world is short of goods, so households cannot spend.** In the first week 30.8 %
+   of the household demand that households fund goes unmet (clothing 46 %, household goods 81 %,
+   sugar 63 %). The unspent money stays in household cash: in January households spend 23.3 bn
+   of the 36.3 bn they plan. This, not chosen saving, is why the lower stratum's cash rises from
+   36 to 65 bn (E1, no saving at all, changes nothing). Nothing turns that money or that unmet
+   demand into new capacity. §2.3.
+4. **The state runs out of money in nine months** in every run, AI on or off: income tax is its
+   only revenue, and administration pays every assigned bureaucrat at the market wage, so the
+   over-entry into the profession (H5) raises its payroll by 60 % in three months. Then schools
+   and administration stop paying, and the salaried middle stratum loses its income. §2.5.
+5. **The labour market amplifies the fall** (mobility, arrivals ahead of jobs, ceilings): E2, E3
+   and E4 each lower unemployment at 24 months from 14.7 % to 8.6 % – 9.9 %, but none of them
+   changes incomes. §2.6.
+
+Two findings change the acceptance discussion (§2.1):
+
+- **The P7 table's "0.1 % below subsistence" on 1 January 1900 is an artefact** of its script
+  (it priced the basket at smoothed prices that are empty until the first day). At posted
+  prices, **58.3 % of the lower stratum is below the committed basket on day 0**. The band
+  "under 15 %" cannot be met by fixing dynamics alone.
+- **The P7 price floor of 0.632** is every market sitting at the world bound
+  `0.25 × basePrice1900RUSD`: 0.25 ÷ the mean opening multiplier 0.3957 = 0.6318. Eight markets
+  open on that floor.
+
+Rejected by experiment: saving out of income (E1), the price floor (E5: removing it is much
+worse), the country AI (E7), asymmetric wages as a main cause (E6: modest), and the profit payout
+stripping working capital (E10, my added hypothesis H7: no effect).
+
+## 2. Evidence
+
+### 2.1 Reproduction and the measures
+
+The tracked tool reproduces the P7 table exactly for 1901 and 1902 (E0: population 1,581.1 and
+1,551.5 M; unemployment 8.8 % and 14.7 %; below subsistence 77.4 % and 92.8 %; laborers 130.2 M at
+14.5 % and 140.7 M at 24.5 %; peasants' labour force 181.6 and 164.2 M; grain and produce 0.66 /
+0.64 and 0.63 / 0.63; cotton 0.81 and 0.51). The final world hash of E0 and E0b (the same run
+with the cash-by-phase probe) is `4c0c967ac24784a4` in both: the probe changes nothing.
+
+**Below subsistence on day 0.** The P7 script passes `market.priceSmoothedRUSD` to the demand
+plan; on day 0 that array is empty, so the basket costs 0. Measured at posted prices (and after
+the first day, at the simulation's own smoothed prices, with the same result):
+
+| Lower-stratum profession | Income per head, day 0 → 1901 (RUSD a year) | Committed basket per head, day 0 → 1901 | Below, day 0 → 1901 |
+|---|---:|---:|---:|
+| Peasants | 76 → 47 | 51 → 52 | 82.4 % → 84.7 % |
+| Laborers | 254 → 149 | 75 → 100 | 28.3 % → 67.3 % |
+| Attendants | 169 → 114 | 122 → 437 | 78.9 % → 90.6 % |
+| **World lower stratum (1,237.4 M)** | | | **58.3 %** on day 0 |
+
+The tool is corrected (`45b70d0`). For comparison only (to verify before use): Bourguignon and
+Morrisson (2002) put about two-thirds of the world's population in extreme poverty around 1910.
+A world where most of the lower stratum is near the basket in 1900 is not implausible; a band of
+"under 15 %" for 1900 to 1925 is (Q22).
+
+**The price floor.** `updateMarketPrices` bounds prices to `[0.25, 4] × basePrice1900RUSD`, while
+a market opens at `basePrice1900RUSD × initialPriceMultiplier` (0.25 to 1.435, mean 0.3957, eight
+markets at exactly 0.25, the data validator's minimum). With every market at the floor the P7
+index is 0.25 ÷ 0.3957 = 0.6318. Market 4's cotton, wool and produce sit at the bound from day 0
+to the end of E0 (730 days).
+
+### 2.2 Flow of funds: where the money goes
+
+Designated cash is conserved to the cent in every month (111.17 bn RUSD). By holder class (E0,
+bn RUSD):
+
+| Class | Opening | 12 months | 24 months |
+|---|---:|---:|---:|
+| Households, lower | 36.4 | 61.0 | 65.4 |
+| Households, middle | 32.3 | 27.0 | 20.4 |
+| Households, upper | 1.5 | 6.7 | 8.7 |
+| Buildings' operating cash | 31.3 | 4.3 | 1.9 |
+| Treasuries | 8.6 | 0.0 | 0.0 |
+| **System reserve (never spends)** | 0.0 | 11.1 | **13.6** |
+
+**Cash moved by phase** (E0b, the probe sums cash by class at every phase boundary; first three
+months, bn RUSD):
+
+| Class | Market settlement | Month-end close (profit payouts) | Fiscal |
+|---|---:|---:|---:|
+| Farm buildings | +9.84 | −12.05 | |
+| Service buildings | +3.02 | −6.31 | |
+| Manufacturing | −7.50 | −1.15 | |
+| Households, lower | **+14.83** | +2.48 | −2.18 |
+| Households, middle | −17.18 | +13.38 | +3.16 |
+| Households, upper | −3.79 | +6.01 | |
+| System reserve | +4.93 (upkeep) | | |
+
+- **The sink.** `settlement.ts` pays building upkeep into the one `system-reserve-cash`
+  account; `trade.ts` pays freight and `military.ts` pays procurement into it; no code pays out
+  of it. 2.09 bn in January 1900 (1.9 % of all money), falling with activity.
+- **Lower-stratum cash is concentrated, not hoarded by the poor.** On 1 January 1901 laborers hold
+  51.7 bn (25.4 bn on day 0), but 54 % of laborers live in blocks with under 1 RUSD a head. US
+  laborers doubled their cash (9.2 → 18.0 bn, 445 RUSD a head, food sufficiency 0.96); the British
+  Empire's laborers (149.5 M, India included) are at food sufficiency 0.41. By profession (1901):
+  farmers 0.36, academics 0.22, attendants 0.48, clerks 0.50, laborers 0.69, peasants 0.91 (they
+  eat their own produce).
+
+### 2.3 Households cannot spend: the opening shortage
+
+January 1900, planned against spent (the demand plan of the day result against the month's
+consumption expense): lower 17.81 → 12.14 bn (68 %), middle 14.23 → 9.88 bn (69 %), upper
+4.21 → 1.28 bn (30 %). First week at full detail: of 8,173.7 M RUSD of funded household demand,
+2,516.2 M (30.8 %) is unmet. The largest gaps: clothing 561 M (46 % of its funded demand), food
+products 272 M (33 %), transport services 232 M (29 %), household goods 189 M (81 %), commerce
+178 M (21 %), dwellings 168 M (50 %), textiles 112 M (84 %), dairy 98 M (34 %), sugar 87 M (63 %),
+coffee, tea and cocoa 65 M (80 %).
+
+The plan funds a purchase; the market cannot fill it; the money stays in the household's cash
+and is not spent on anything else that day. Producers lose that revenue. The household's later
+spending follows its income, plus only 4 % a year of its cash above the reserve
+(`WEALTH_CONSUMPTION_RATE_PER_YEAR`), so money kept this way stays out of circulation. This is the
+brief's H1 in a different form: the saving is **forced by shortage**, not chosen, which is why E1
+(propensity 1) has no effect. The design intent's channel still applies: unmet demand and idle
+owners' cash should become capacity through investment.
+
+### 2.4 Production ignores prices: the textile chain
+
+World mean price ÷ the 1900 base (opening 0.40 everywhere), and the cash of the chain's
+buildings (E0 world, first quarter):
+
+| Day | Cotton | Textiles | Clothing | Workshops' cash | Peasant workshops' cash | Mills' cash |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 0.40 | 0.40 | 0.40 | 3,850 M | 356 M | 1,870 M |
+| 20 | 0.69 | 0.95 | 0.47 | 3,874 M | 292 M | 1,468 M |
+| 40 | 1.11 | 1.99 | 0.50 | 2,435 M | 166 M | 1,510 M |
+| 50 | 1.25 | 2.44 | 0.49 | 1,374 M | 59 M | 1,771 M |
+| 70 | 1.25 | 1.78 | 0.64 | 210 M | 9 M | 1,230 M |
+| 90 | 1.00 | 1.06 | 0.89 | 423 M | 40 M | 175 M |
+
+A workshop turns 866.7 kg of textiles into 1,733.3 units of clothing per throughput unit. When
+textiles cost six times their opening price and clothing 1.2 times, every unit loses money, yet
+the workshop keeps buying its full input as long as it has cash: input purchases are funded from
+operating cash (`day.ts`, `ratio = available / desiredCost`) with no test of the margin. The
+monthly staffing ceiling (`STAFFING_CEILING_RATE × (R − 1)`) is the only response, and by the time
+it acts the cash is gone. The mills' textile sales then fall from 3.76 bn in February to 1.06 bn
+in March and 0.32 bn in April, their ceilings fall to about 0.3, and mill workers lose their
+wages, which lowers demand again (H6). Textile output falls from 2.54 M to 0.11 M kg a day.
+
+H4 (supply ignores gluts) is the other face of the same fault: produce keeps flowing into stocks
+of 757 days by 1902 at the floor price.
+
+### 2.5 The treasuries
+
+| Month | Treasury cash (bn) | Income tax | Administration | Education | Welfare |
+|---:|---|---:|---:|---:|---:|
+| 1 | 8.57 → 8.26 | 0.98 | 0.89 | 0.36 | – |
+| 3 | 7.63 → 6.40 | 0.80 | 1.42 | 0.39 | 0.19 |
+| 6 | 3.50 → 2.06 | 0.47 | 1.37 | 0.38 | 0.13 |
+| 9 | 0.04 → 0.00 | 0.47 | 0.42 | 0.01 | 0.07 |
+| 24 | 0.00 | 0.32 | 0.26 | 0.00 | 0.06 |
+
+The same in E7 (AI off). Administration's payroll rises 60 % in three months while the tax base
+falls; the over-entry into bureaucracy (H5: 4.7 M → 30.5 M in P7) is the likely cause, to be
+confirmed in the fix step (institutions pay each assigned worker; I have not yet traced whether
+assignment is bounded by a budget).
+
+### 2.6 The labour market
+
+At 24 months: unemployment 14.7 % (E0) against 9.9 % without mobility (E2), 8.8 % without
+arrivals ahead of jobs (E3), 8.6 % with ceilings frozen (E4). E3 and E2 keep 24 M more people
+on the land (peasants' labour force 188.6 and 197.9 M against 164.2 M). None moves the share
+below subsistence (92.0 % to 92.4 %). H3 and H5 are confirmed as amplifiers, not as the cause of
+the income collapse. H2 (no income replaces a lost wage) is real in the broke blocks of §2.2, but
+the money exists in the world; it is in the wrong places.
+
+## 3. The experiment table
+
+All at 24 months (1 January 1901 and 1902). Cash at the close of month 24, bn RUSD.
+
+| Exp | Change | Unemployment 12 / 24 months | Below subsistence 12 / 24 | Textile output, kg a day, year 1 / year 2 | Product per head, 1900 RUSD, year 1 / 2 | Cash lower / middle / upper / buildings / treasuries / reserve | Population, 1902 (M) |
+|---|---|---|---|---|---|---|---:|
+| E0 | none | 8.8 % / 14.7 % | 77.4 % / 92.8 % | 2,543,472 / 114,511 | 290 / 142 | 65.4 / 20.4 / 8.7 / 1.9 / 0.0 / 13.6 | 1,551.5 |
+| E1 | propensity to consume 1 | 8.7 % / 14.9 % | 77.1 % / 91.8 % | 2,630,891 / 167,934 | 296 / 157 | 60.7 / 21.2 / 11.9 / 2.3 / 0.0 / 13.9 | 1,549.4 |
+| E2 | no mobility, no migration | 6.4 % / 9.9 % | 79.8 % / 92.0 % | 2,484,763 / 356,918 | 280 / 147 | 57.0 / 25.0 / 12.4 / 2.2 / 0.0 / 13.5 | 1,550.1 |
+| E3 | no arrivals ahead of jobs | 7.0 % / 8.8 % | 78.7 % / 92.4 % | 2,172,953 / 118,805 | 282 / 148 | 61.0 / 22.9 / 10.2 / 2.4 / 0.0 / 13.5 | 1,553.5 |
+| E4 | ceilings frozen after month 1 | 6.0 % / 8.6 % | 78.9 % / 92.2 % | 2,668,337 / 145,647 | 329 / 193 | 60.8 / 22.5 / 12.2 / 1.4 / 0.0 / 13.2 | 1,553.6 |
+| E5 | no price floor | 21.5 % / 27.2 % | 83.7 % / 78.1 % | 1,325,430 / 0 | 165 / 50 | 68.2 / 26.6 / 3.5 / 1.3 / 0.0 / 10.5 | 1,521.5 |
+| E6 | wages fall as fast as they rise | 7.9 % / 11.1 % | 78.9 % / 92.5 % | 2,415,393 / 206,114 | 294 / 166 | 60.8 / 22.6 / 10.8 / 2.1 / 0.0 / 13.8 | 1,553.3 |
+| E7 | country AI off | 8.8 % / 13.2 % | 76.5 % / 91.3 % | 2,758,410 / 252,730 | 293 / 162 | 63.9 / 19.9 / 9.3 / 2.4 / 0.0 / 14.7 | 1,552.5 |
+| E8 | E4 + E9 | 5.8 % / 7.9 % | 63.9 % / 85.2 % | 3,783,275 / 2,227,884 | 359 / 278 | 47.8 / 28.2 / 29.6 / 4.5 / 0.0 / 0.0 | 1,574.2 |
+| E9 | no payments into the system reserve | 9.0 % / 14.0 % | 65.7 % / 86.0 % | 3,238,146 / 936,619 | 302 / 190 | 60.8 / 24.7 / 20.9 / 3.7 / 0.0 / 0.0 | 1,566.1 |
+| E10 | payouts only from cash above one month of costs | 9.1 % / 14.9 % | 80.5 % / 89.1 % | 2,323,961 / 104,693 | 283 / 156 | 63.0 / 23.9 / 7.2 / 2.8 / 0.0 / 13.2 | 1,549.9 |
+
+"Below subsistence" in this table is the P7 measure (its 1900 value is the artefact of §2.1; the
+12- and 24-month values are correct). Textile output in year 1 is the mean of 1900, in year 2 of
+1901; the collapse begins in March 1900, so year 1 hides it. E8 combines the two switches that
+changed the most (E4 on employment and output, E9 on incomes and population).
+
+**Reading.** The combination E8 removes most of the unemployment and the textile collapse and
+lets population grow, but leaves 85 % below the basket and the treasuries empty: the switches
+treat symptoms. The remaining causes (production at a loss, the opening shortage, the fiscal
+drain) are not switched off by any of E1 to E10.
+
+**Patches** (each against `288f7bc`, one file or three):
+
+- E1 `population/constants.ts`: `MARGINAL_PROPENSITY_TO_CONSUME = { lower: 1, middle: 1, upper: 1 }`.
+- E2 `economy/mobility.ts`: `runMobility(...)` and `runLabourMigration(...)` in
+  `runLabourMonthPhase` guarded by `if (Number.NaN > 0)` (never run).
+- E3 `economy/constants.ts`: `MOBILITY_AHEAD_OF_JOBS_SHARE = 0`.
+- E4 `economy/labourMarket.ts`: `updateStaffingCeilings` called only while
+  `world.labourMarket.history.length === 0` (the first labour month).
+- E5 `economy/constants.ts`: `M3_PRICE_MIN_RATIO = 1e-6`.
+- E6 `economy/constants.ts`: `WAGE_FALL_PER_GAP = 0.1` (= `WAGE_RISE_PER_GAP`).
+- E7 no code change: `world.countryAI.enabled = false` before the first day (`longRun --ai off`).
+- E9 `settlement.ts` upkeep returns before posting; `trade.ts` freight posting skipped;
+  `military.ts` `postMilitaryProcurement` returns at once. The payer keeps the money.
+- E10 `economy/profit.ts`: `distributed = min(target, max(0, availableCash − (the month's input +
+  wage + upkeep expense)))`.
+
+## 4. The hypotheses
+
+| # | Hypothesis | Verdict |
+|---|---|---|
+| H1 | Saving has no way back into spending | **Confirmed in a different form**: the saving is forced by unmet demand (30.8 % in week 1), not chosen (E1 no effect); no channel turns it into capacity |
+| H2 | Nothing replaces a lost wage | **Real but secondary**: broke blocks go hungry (food sufficiency 0.22 to 0.69 outside peasants), while money sits elsewhere |
+| H3 | Mobility overshoots | **Confirmed as an amplifier** (E2, E3: −5 to −6 points of unemployment, 24 to 34 M more on the land); no effect on incomes |
+| H4 | Supply ignores gluts | **Confirmed, and wider**: production ignores prices altogether (§2.4); E5 shows that free prices alone make it worse |
+| H5 | Salaried professions over-entered | **Confirmed, with a fiscal effect** (§2.5); entry tests against vacancies |
+| H6 | The demand spiral through ceilings | **Confirmed as an amplifier** (E4: unemployment 8.6 %, product per head +36 %) |
+| H7 (added) | The payout strips working capital | **Rejected** (E10: no change) |
+| H8 (found) | The system reserve is a money sink | **Confirmed** (E9; 12 % of money in two years) |
+| H9 (found) | The opening world is short of goods | **Confirmed** (§2.3); a calibration question |
+| H10 (found) | No short-run supply response to margins | **Confirmed** (§2.4) |
+| H11 (found) | The treasuries empty in nine months | **Confirmed** (§2.5) |
+
+## 5. The mechanism in plain words
+
+The world opens with more money chasing goods than the workshops, mills and shops can supply.
+Households keep what they cannot spend. Prices of scarce inputs climb fast, but the producers who
+use them keep producing at a loss until their cash runs out, and then stop; their suppliers lose
+their buyers and stop too, and their workers lose their wages. The state, paying a growing number
+of clerks and bureaucrats from a shrinking income tax, runs dry and stops paying them. Meanwhile
+every repair bill and freight charge sends money into an account that never spends it. The money
+that remains collects in the households of the few places that still pay well, which cannot buy
+more because the goods are not there, and in a reserve nobody draws on. Elsewhere people have no
+cash, buy less food and die sooner. Labour mobility and the staffing ceilings make each step
+larger, but they do not start it.
+
+## 6. Proposed fixes (structural; in this order; each with a cause-isolating test)
+
+| # | Fix | What it changes | Cost |
+|---|---|---|---|
+| F1 | **Close the sink.** Upkeep becomes real purchases: the building buys the maintenance goods and services its upkeep stands for in its own market (the RUSD value of `dailyUpkeepRUSDAtLevelOne` split over goods and services in a data table, sourced or provisional), so the money reaches producers. Freight is bought as transport services from the origin market's transport producers. Military procurement buys armaments in the home market until S19 replaces it. The system reserve then receives nothing; its opening balance is zero | `settlement.ts`, `trade.ts`, `military.ts`; a data table; one more production-demand row per building and day at the existing tier 5 | Small; well inside 10 % of the day (one row per building, the maintenance-input path exists) |
+| F2 | **Producers respond to prices.** Each day a building's throughput is limited to the level at which its variable cost at today's prices (inputs, and wages at its paid wage) is covered by its output's price, with a stock-cover target per good and spoilage for perishable goods (produce, dairy, fish; sourced rates or provisional). Subsistence and own-consumption farms are exempt. This replaces the monthly ceiling's role as the only response; the ceiling stays for hiring | `day.ts` production demand, `production.ts`; constants; data (perishability) | Medium; the cost is computed today already (`desiredCost`); a margin test per building per day |
+| F3 | **The state lives within its means.** Administration (and the other institutions) hire up to what their budget funds; over-entry into bureaucracy then fills vacancies only (with F5). To be confirmed in code before the change | `labourMarket.ts` institution assignment, `fiscal.ts` | Small |
+| F4 | **Investment closure** (Q13, first slice of S10): an owner whose building has been profitable for twelve months, is staffed to its ceiling and faces unmet demand or a price above its cost orders an expansion at the month's close, paid from the owner's cash above the reserve, built by the construction system (materials and labour bought in the market) | `construction.ts`, `types.ts` (owner and payer on a project, an expansion project), schema 37 | Medium; a month-close pass over buildings (19,500), measured |
+| F5 | **Labour flows to jobs.** Entry into salaried professions against vacancies (H5); arrivals ahead of jobs small and stated; movers compare real incomes on one basis (in kind and local prices); a return flow to the land (H3) | `mobility.ts`, constants | Small (monthly) |
+| F6 | **Relief and informal work** (H2), only if F1 to F5 leave broke blocks hungry: the relief law of Q12 and the Lewis fallback of the brief | as the plan | as the plan |
+| F7 | **Opening calibration** (H9, the data items): measure, per good, day-0 funded household and input demand against supply and against the sourced 1900 consumption, and report which side is off; the eight markets opening at the price floor; the US first week (Q9); the Russian and Italian mills (Q10); fibre coverage (Q11) | data generators, v17 | Data work; no day cost |
+
+Not proposed: changing the propensity to consume, the wealth drawdown rate, wage speeds, the price
+bounds or the AI. If the 24-month runs after F1 to F5 show the cash still idle in households, a
+buffer-stock spending rule (spend cash above a target buffer over a stated time) would be the
+structural candidate, and I would bring it to you with its evidence rather than add it.
+
+After each fix: a 24-month run against E0 and the previous fix, reported in the commit and the
+report. Then the 10- and 25-year runs of the brief.
+
+## 7. Questions
+
+**Q21. Approve the diagnosis and the fixes F1 to F7 in this order?** **Recommended: yes.** F1, F2,
+F4 and F5 are the brief's design intent (investment, supply response, mobility on one basis); F3
+and the sink are new and structural.
+
+**Q22. The subsistence band.** On day 0, 58.3 % of the lower stratum is below the committed basket
+by the P7 measure, so "under 15 % for 1900 to 1925" cannot be met by stopping the collapse. Options:
+(a) keep the measure and the band, and make the 1900 incomes or the basket a data question (F7);
+(b) keep the measure, and change the band to "no rise of more than 5 points above the 1900 level
+outside war and famine, and falling by 1913"; (c) measure hunger rather than income: the share
+of lower-stratum persons whose food sufficiency is below 0.9, under 15 % outside war and famine.
+**Recommended: (b) and (c) together**: (b) because the start is the calibrated 1900 world and
+history is a reference, not a target (Q17), and (c) because it measures what the player would call
+subsistence (people fed), which the P7 measure does not (a household below the line still buys its
+basket from cash).
+
+**Q23. The opening shortage (F7).** If the per-good measurement shows the demand side too high
+(committed quantities or opening incomes) rather than supply too low, may the demand data change?
+Supply cannot rise by placing buildings beyond sourced output (your rule of 2026-11-10).
+**Recommended: measure first in F7, and bring the per-good table to you before any data change.**
+
+**Q24. F1's design.** Upkeep as purchases of maintenance goods and services in the building's
+market, freight as transport services, military procurement as armaments bought at home until
+S19. **Recommended: yes.** The alternative (the system account spends its receipts back as
+household income) would be a transfer with no payer in reality, which the brief forbids.
+
+**Q25. F2's design.** A daily margin test with a stock-cover target and spoilage, subsistence farms
+exempt. **Recommended: yes.** It is the supply curve the model lacks; the staffing ceiling stays
+for hiring and firing.
+
+**Q26. The relief law (F6) waits** until F1 to F5 are measured. **Recommended: yes**, so it is
+added only if the evidence still asks for it.
+
+## 8. Commands
+
+| Command | Result |
+|---|---|
+| `node dist/longRun.js --years 2 --out out/e0 --funds --checkpoints` (packages/bench) | 730 days, no failure; 519 s for the first year; hash `4c0c967ac24784a4` |
+| The same for E1 to E10 from their worktrees (E7 with `--ai off`, E0b with the phase probe) | all 730 days, no failure |
+| Scratch, `out/*.mjs` (git-ignored): `checkpoint-blocks`, `cash-by-country`, `planned-vs-actual`, `unmet-by-good` (7 days at full detail), `quarter-prices` (90 days), `subsistence-by-profession` | the tables of §2 |
