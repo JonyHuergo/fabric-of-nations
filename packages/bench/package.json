@@ -9,7 +9,8 @@
     "build": "tsc -p tsconfig.json",
     "start": "node ./dist/bench.js",
     "perf": "node --max-old-space-size=4096 ./dist/perfBench.js",
-    "typecheck": "tsc -p tsconfig.typecheck.json"
+    "typecheck": "tsc -p tsconfig.typecheck.json",
+    "longrun": "node --max-old-space-size=4096 ./dist/longRun.js"
   },
   "dependencies": {
     "@century/data": "workspace:*",

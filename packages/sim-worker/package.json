@@ -23,6 +23,10 @@
       "types": "./dist/snapshot.d.ts",
       "import": "./dist/snapshot.js"
     },
+    "./labour": {
+      "types": "./dist/labourSnapshot.d.ts",
+      "import": "./dist/labourSnapshot.js"
+    },
     "./node": {
       "types": "./dist/nodeWorkerEntry.d.ts",
       "import": "./dist/nodeWorkerEntry.js"

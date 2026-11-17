@@ -266,7 +266,28 @@ The bands are provisional (brief). These are my proposed definitions (Q7).
 
 ## 8. Baseline
 
-(To be filled in step 3.)
+Measured 2026-11-17 on `b9c32f7` (the code of `main` at `d1987d9`), handbook §6 protocol: AMD
+Ryzen 5 2600, 7.9 GB, Windows 11 Pro 10.0.26200, Node 24.22.1, `--max-old-space-size=4096`, quiet
+machine, three runs each.
+
+| Measurement | Run 1 | Run 2 | Run 3 | Median | D-166 |
+|---|---:|---:|---:|---:|---:|
+| perfPhases `2 12`, ordinary day (ms) | 947.8 | 937.7 | 992.9 | **947.8** | 928.8 |
+| perfPhases `0 32`, month mean (ms) | 1,103.1 | 1,085.2 | 1,091.2 | **1,091.2** | 1,082.3 |
+| perfPhases `0 32`, worst day (day 31, ms) | 4,125.0 | 4,116.5 | 4,285.7 | **4,125.0** | 4,167 |
+| perfBench `52`, host step mean (ms) | 1,364 | 1,375 | 1,331 | **1,364** | 1,358 |
+| perfBench `52`, snapshot build mean (ms) | 286 | 296 | 279 | 286 | about 285 |
+| perfBench `52`, save / load (ms) | 2,930 / 2,475 | 2,912 / 2,514 | 3,081 / 2,627 | 2,930 / 2,514 | — |
+
+perfBench's checks pass in all three runs (two independent runs identical; staged mode equals
+phase mode; save round trip hash equal). The save is 17.4 M characters (program §4.4 says about
+10.1 M; S2c's concern, noted only).
+
+**S1's day budget:** the ordinary day may be at most 10 % above 947.8 ms, i.e. **≤ 1,042.6 ms**
+(perfPhases `2 12` median, measured the same way at the close).
+
+**Full `pnpm test`:** running in the background on the branch (the code of `main` plus the new
+bench test of step 4); result below when it ends.
 
 ---
 

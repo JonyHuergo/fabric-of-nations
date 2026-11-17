@@ -19,3 +19,6 @@ dist-android/
 .cache-p5b/
 .cache-p6/
 .cache-p7/
+
+# S1: long-run and flow-of-funds outputs (bench)
+packages/bench/out/

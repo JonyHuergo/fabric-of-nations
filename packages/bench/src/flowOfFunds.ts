@@ -1,0 +1,266 @@
+/**
+ * S1 (brief, method step 2): the monthly flow of funds. Bench only: it reads the world
+ * after a month's close and never changes it; nothing here is part of a simulation result.
+ *
+ * For each holder class it reports opening and closing designated cash, income by source
+ * (the month's revenue accounts of the class, from the close's pre-close trial balance),
+ * spending by use (the month's expense accounts) and the rest of the cash movement
+ * (`otherRUSD`: closing − opening − income + spending, the movements that pass through
+ * equity, capital or debt accounts: profit payouts, dwelling purchases, construction,
+ * borrowing). The closing cash of all classes together must equal their opening cash plus
+ * any cash the money system itself created; `cashCheck` reports it.
+ *
+ * Holder classes: households by stratum (blocks retired by mobility kept apart); buildings'
+ * operating cash by owner (private or state) and sector; treasuries; every other country
+ * account; every system account by subtype (suppliers, the mint, foreign accounts, sinks).
+ *
+ * It also reports, per month: the lower stratum's income by source and the share of
+ * lower-stratum persons in blocks with no wage income in the month; labour force,
+ * employment and vacancies by profession; staffing ceilings below 1 by sector; the net
+ * people gained per profession by mobility and migration; the stock cover of each good in
+ * days; the market × good pairs at a price bound.
+ */
+
+import {
+  ACCOUNT_OWNER_KINDS,
+  ACCOUNT_SUBTYPES,
+  CASH_SUBTYPES,
+  M3_PRICE_MAX_RATIO,
+  M3_PRICE_MIN_RATIO,
+  populationTotal,
+  type EconomyDefinitions,
+  type World,
+} from "@century/sim";
+
+export interface ClassFlows {
+  openingCashRUSD: number;
+  closingCashRUSD: number;
+  incomeRUSD: Record<string, number>;
+  spendingRUSD: Record<string, number>;
+  otherRUSD: number;
+}
+
+export interface FlowOfFundsMonth {
+  readonly periodEndDay: number;
+  readonly classes: Record<string, ClassFlows>;
+  /** Σ closing − Σ opening over every class; 0 when the money system created nothing. */
+  readonly cashCheck: { readonly openingRUSD: number; readonly closingRUSD: number; readonly changeRUSD: number };
+  readonly lowerStratum: {
+    readonly persons: number;
+    readonly incomeBySourceRUSD: Record<string, number>;
+    readonly personsInBlocksWithoutWage: number;
+  };
+  readonly labour: readonly {
+    readonly profession: string;
+    readonly persons: number;
+    readonly netGainedByMobility: number;
+  }[];
+  readonly staffingCeilingsBySector: Record<string, { readonly buildings: number; readonly meanCeiling: number }>;
+  readonly stockCoverDays: Record<string, number | null>;
+  readonly pairsAtPriceBound: { readonly lower: number; readonly upper: number; readonly goods: Record<string, number> };
+}
+
+/** The class of an account, or null for an account that holds no designated cash and no flow. */
+function classOf(
+  world: World,
+  defs: EconomyDefinitions,
+  ownerKind: string,
+  ownerId: number,
+  subtype: string,
+  lookups: Lookups,
+): string {
+  switch (ownerKind) {
+    case "popBlock": {
+      const stratum = lookups.stratumOfBlock.get(ownerId);
+      return stratum === undefined ? "households.retired-blocks" : `households.${stratum}`;
+    }
+    case "building": {
+      const building = lookups.buildingById.get(ownerId);
+      if (building === undefined) return "buildings.unknown";
+      const sector = defs.buildings[building.definitionId]?.sector ?? "unknown";
+      return `buildings.${building.ownerKind}.${sector}`;
+    }
+    case "country":
+      return subtype === "treasury-cash" || subtype.endsWith("-revenue") || subtype.endsWith("-expense")
+        ? "treasuries"
+        : `countries.${subtype}`;
+    default:
+      void world;
+      return `system.${subtype}`;
+  }
+}
+
+interface Lookups {
+  readonly stratumOfBlock: Map<number, string>;
+  readonly buildingById: Map<number, { readonly definitionId: number; readonly ownerKind: string }>;
+}
+
+function lookupsOf(world: World, defs: EconomyDefinitions): Lookups {
+  const stratumOfProfession = new Map(defs.professions.map((p) => [p.id, p.stratum]));
+  return {
+    stratumOfBlock: new Map(world.popBlocks.map((b) => [b.id, stratumOfProfession.get(b.professionId) ?? "unknown"])),
+    buildingById: new Map(world.buildings.map((b) => [b.id, { definitionId: b.definitionId, ownerKind: b.ownerKind }])),
+  };
+}
+
+const CASH = new Set<string>(CASH_SUBTYPES);
+
+/** Designated cash by holder class now. */
+export function cashByClass(world: World, defs: EconomyDefinitions): Record<string, number> {
+  const lookups = lookupsOf(world, defs);
+  const table = world.finance.accounts;
+  const out: Record<string, number> = {};
+  for (let i = 0; i < table.count; i += 1) {
+    const subtype = ACCOUNT_SUBTYPES[table.subtype[i] ?? 0] ?? "unknown";
+    if (!CASH.has(subtype)) continue;
+    const ownerKind = ACCOUNT_OWNER_KINDS[table.ownerKind[i] ?? 0] ?? "system";
+    const key = classOf(world, defs, ownerKind, table.ownerId[i] ?? 0, subtype, lookups);
+    out[key] = (out[key] ?? 0) + (table.balance[i] ?? 0);
+  }
+  return out;
+}
+
+/**
+ * One month's flow of funds, read right after the month's close. `openingCash` is
+ * `cashByClass` taken after the previous close (or before the first day).
+ */
+export function flowOfFundsMonth(
+  world: World,
+  defs: EconomyDefinitions,
+  openingCash: Record<string, number>,
+): FlowOfFundsMonth {
+  const summary = world.finance.periodSummaries.at(-1);
+  if (summary === undefined) throw new RangeError("no closed period");
+  const lookups = lookupsOf(world, defs);
+  const table = world.finance.accounts;
+  const classes: Record<string, ClassFlows> = {};
+  const entry = (key: string): ClassFlows => {
+    let flows = classes[key];
+    if (flows === undefined) {
+      flows = { openingCashRUSD: openingCash[key] ?? 0, closingCashRUSD: 0, incomeRUSD: {}, spendingRUSD: {}, otherRUSD: 0 };
+      classes[key] = flows;
+    }
+    return flows;
+  };
+  for (const key of Object.keys(openingCash)) entry(key);
+
+  const lowerIncome: Record<string, number> = {};
+  const lowerWage = new Map<number, number>();
+  for (let i = 0; i < table.count; i += 1) {
+    const subtype = ACCOUNT_SUBTYPES[table.subtype[i] ?? 0] ?? "unknown";
+    const ownerKind = ACCOUNT_OWNER_KINDS[table.ownerKind[i] ?? 0] ?? "system";
+    const ownerId = table.ownerId[i] ?? 0;
+    const key = classOf(world, defs, ownerKind, ownerId, subtype, lookups);
+    if (CASH.has(subtype)) {
+      entry(key).closingCashRUSD += table.balance[i] ?? 0;
+      continue;
+    }
+    const isIncome = subtype.endsWith("-income") || subtype.endsWith("-revenue");
+    const isSpending = subtype.endsWith("-expense");
+    if (!isIncome && !isSpending) continue;
+    const amount = summary.accountTotals[table.id[i] ?? 0] ?? 0;
+    if (amount === 0) continue;
+    const flows = entry(key);
+    const bucket = isIncome ? flows.incomeRUSD : flows.spendingRUSD;
+    bucket[subtype] = (bucket[subtype] ?? 0) + amount;
+    if (key === "households.lower" && isIncome) {
+      lowerIncome[subtype] = (lowerIncome[subtype] ?? 0) + amount;
+      if (subtype === "wage-income") lowerWage.set(ownerId, (lowerWage.get(ownerId) ?? 0) + amount);
+    }
+  }
+  let opening = 0;
+  let closing = 0;
+  for (const flows of Object.values(classes)) {
+    const income = Object.values(flows.incomeRUSD).reduce((a, b) => a + b, 0);
+    const spending = Object.values(flows.spendingRUSD).reduce((a, b) => a + b, 0);
+    flows.otherRUSD = flows.closingCashRUSD - flows.openingCashRUSD - income + spending;
+    opening += flows.openingCashRUSD;
+    closing += flows.closingCashRUSD;
+  }
+
+  let lowerPersons = 0;
+  let withoutWage = 0;
+  const personsByProfession = new Map<number, number>();
+  for (const block of world.popBlocks) {
+    const persons = populationTotal(block);
+    personsByProfession.set(block.professionId, (personsByProfession.get(block.professionId) ?? 0) + persons);
+    if (lookups.stratumOfBlock.get(block.id) !== "lower") continue;
+    lowerPersons += persons;
+    if (!((lowerWage.get(block.id) ?? 0) > 0)) withoutWage += persons;
+  }
+  const lastMobility = world.labourMarket.history.at(-1);
+  const labour = defs.professions.map((p) => ({
+    profession: p.key,
+    persons: personsByProfession.get(p.id) ?? 0,
+    netGainedByMobility: lastMobility?.netByProfession[p.id] ?? 0,
+  }));
+
+  const ceilings: Record<string, { buildings: number; sum: number }> = {};
+  for (const ceiling of world.labourMarket.staffingCeilings) {
+    const building = lookups.buildingById.get(ceiling.buildingId);
+    const sector = building === undefined ? "unknown" : (defs.buildings[building.definitionId]?.sector ?? "unknown");
+    const e = ceilings[sector] ?? { buildings: 0, sum: 0 };
+    e.buildings += 1;
+    e.sum += ceiling.ceiling;
+    ceilings[sector] = e;
+  }
+  const staffingCeilingsBySector: Record<string, { buildings: number; meanCeiling: number }> = {};
+  for (const [sector, e] of Object.entries(ceilings)) {
+    staffingCeilingsBySector[sector] = { buildings: e.buildings, meanCeiling: e.buildings > 0 ? e.sum / e.buildings : 1 };
+  }
+
+  return {
+    periodEndDay: summary.periodEndDay,
+    classes,
+    cashCheck: { openingRUSD: opening, closingRUSD: closing, changeRUSD: closing - opening },
+    lowerStratum: { persons: lowerPersons, incomeBySourceRUSD: lowerIncome, personsInBlocksWithoutWage: withoutWage },
+    labour,
+    staffingCeilingsBySector,
+    stockCoverDays: {},
+    pairsAtPriceBound: pairsAtBound(world, defs),
+  };
+}
+
+function pairsAtBound(world: World, defs: EconomyDefinitions): FlowOfFundsMonth["pairsAtPriceBound"] {
+  let lower = 0;
+  let upper = 0;
+  const goods: Record<string, number> = {};
+  for (const market of world.markets) {
+    for (const good of defs.goods) {
+      const price = market.priceRUSD[good.id] ?? 0;
+      const atLower = price <= good.basePrice1900RUSD * M3_PRICE_MIN_RATIO * (1 + 1e-9);
+      const atUpper = price >= good.basePrice1900RUSD * M3_PRICE_MAX_RATIO * (1 - 1e-9);
+      if (atLower) lower += 1;
+      if (atUpper) upper += 1;
+      if (atLower || atUpper) goods[good.key] = (goods[good.key] ?? 0) + 1;
+    }
+  }
+  return { lower, upper, goods };
+}
+
+/**
+ * Stock cover in days: the world stock of each good at the close divided by its mean daily
+ * use (household purchases and use as an input) over the month. `use` is summed by the
+ * caller from the month's market inventory flows.
+ */
+export function stockCoverDays(
+  world: World,
+  defs: EconomyDefinitions,
+  useByGood: Float64Array,
+  days: number,
+): Record<string, number | null> {
+  const stock = new Float64Array(defs.goods.length);
+  for (const market of world.markets) {
+    const lots = market.stockLots;
+    for (let i = 0; i < lots.count; i += 1) {
+      const g = lots.good[i] ?? 0;
+      stock[g] = (stock[g] ?? 0) + (lots.quantity[i] ?? 0);
+    }
+  }
+  const out: Record<string, number | null> = {};
+  for (const good of defs.goods) {
+    const use = (useByGood[good.id] ?? 0) / Math.max(1, days);
+    out[good.key] = use > 0 ? (stock[good.id] ?? 0) / use : null;
+  }
+  return out;
+}
