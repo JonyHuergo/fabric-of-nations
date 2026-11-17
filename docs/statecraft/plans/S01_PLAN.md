@@ -38,6 +38,21 @@ recommended:
 | Q19 (QC) | An extra instrument E9 | Yes: upkeep, freight and military payments stay with the payer instead of going to the system reserve (which never spends) |
 | Q20 (QD) | An extra instrument E10 for a mechanism the brief does not name (H7: the monthly profit payout is capped only by all of a building's operating cash, while inputs are bought from that cash) | Yes ("You can run E10"): a payout may use only the cash above one month of the building's own input, wage and upkeep costs |
 
+**F1 questions** (§10.7; asked one at a time on 2026-11-17, all answered as recommended):
+
+| Q | Answer |
+|---|---|
+| Q24 (diagnosis) | Yes: upkeep, freight and procurement become real purchases; the reserve receives nothing |
+| Q27 | The §10.2 split as provisional now; the 1900 Census breakdown and Barger (1955) to be searched in F7 |
+| Q28 | (a) goods and services; fall back to goods only if the ordinary day exceeds 1,042.6 ms or the 24-month run shows households displaced |
+| Q29 | Idle buildings and warehouses buy maintenance per level |
+| Q30 | (a) freight owed, bought on the origin's next market day; the unfilled part cancelled, the money stays with the shipper; schema 37 |
+| Q31 | (a) buy armaments where the home market has them; otherwise the treasury keeps the money; the equipment rule unchanged; the goods gap recorded for S19 |
+| Q32 | Delete the system reserve and the money-upkeep field; protocol 26 |
+| Q33 | Regenerate the placement, show the diff, stop if any level changes |
+| Q34 | Rewrite the listed tests and fixtures to the purchase rule; no band or tolerance changes |
+| Q35 | A purchase-kind column: maintenance to `upkeep-expense`, freight to `freight-expense` |
+
 **Progress (2026-11-17, for the next session):**
 
 - Done: steps 1 to 7. Plan and answers (`307592f`, `b9c32f7`); baseline, the long-run tool and
@@ -52,6 +67,8 @@ recommended:
   branches were deleted (Q3); their patches are quoted in the diagnosis §3.
 - Next: F1, then F2 to F7 in the diagnosis's order; each fix a commit with its cause-isolating
   test and a 24-month run against E0.
+- 2026-11-17, F1 step 1 (no code): the F1 design is §10 of this plan, with questions Q24 and
+  Q27 to Q35, all answered as recommended the same day (§0). Next: F1's tests, then its code.
 
 ---
 
@@ -426,3 +443,274 @@ the baseline and once at the close. During the work I run single suites. **Recom
 **Q16. Document corrections.** At the close I would correct the brief's mechanism table (the
 location of the demand constants, F2; the true source of the 0.632 floor, F1) and program §5.1.
 **Recommended: yes.**
+
+---
+
+## 10. F1 design: close the sink (step 1 findings and proposal)
+
+Written 2026-11-17 on `1b5728a`. No code has changed. Diagnosis §2.2, §3 (E0, E9) and §6 F1.
+
+### 10.1 What the code says
+
+**What `dailyUpkeepRUSDAtLevelOne` is.** It is half of a building's depreciation, not all of it.
+
+- P2b (`scripts/p2b/build-money-calibration.mjs:335`) sets the whole upkeep to
+  `constructionCostRUSD × depreciation-rate / 365`. The rate is 0.03 a year, row
+  `depreciation-rate` of `historical/p2b/sources_1900.json`, status **provisional** ("Provisional
+  depreciation of structures and equipment"; no source).
+- P5b (`scripts/p5b/build-goods-1900.mjs:429`, D-146 A6) takes `MAINTENANCE_SHARE_OF_UPKEEP` = 0.5
+  of it as goods (`maintenanceInputs`, quantities per level per day at reference prices; mix
+  `MAINTENANCE_MIX` = machinery 0.5, construction materials 0.5, `scripts/p5b/catalogue.mjs:229`;
+  definition-specific mixes: power stations and post offices add electrical equipment, transport
+  companies add ships). The other half stays as `dailyUpkeepRUSDAtLevelOne`, the money that
+  `settlement.ts:1621` pays to the system reserve after wages. Example: a textile-mill level costs
+  6,859,510 RUSD, so 563.8 RUSD a day of upkeep: 281.9 in goods, 281.9 in money.
+- A definition that makes or uses one of the mix's goods drops it and renormalises; one with none
+  left keeps all its upkeep in money (motor works: 676.21 RUSD a day, no goods).
+
+**How `maintenanceInputs` work today** (`day.ts:470` to `530`). They are producer-demand rows at
+tier 5, `quantityPerLevelPerDay × level`, merged into the building's input list by good, and
+funded by the same cash ratio as the recipe inputs (`available ÷ desiredCost`, operating cash at
+the start of the day). They are bought in the clearing, consumed whole and posted as
+`input-expense`. An unfilled share keeps its cash in the building. Two limits matter for F1:
+
+1. **Only staffed production buildings buy them**: `day.ts:497` skips a building whose capacity is
+   zero or that is not a production building (warehouses). Such buildings still pay the money
+   upkeep today.
+2. **The validator forbids a non-storable maintenance good** (`definitions.ts:543`: "optional and
+   maintenance purchases come from stock, so they must be storable"). Services (goods 52 to 56)
+   and electricity are not storable. When any producer in a market has funded demand for a
+   non-storable good, that market runs two production waves (`market.ts:663`): the producers of
+   non-storable goods first; then Pass A2 gives their same-day output to producers' demand at
+   tiers 2 and 5, **before households buy** (Pass B); then the rest produce. A producer of a
+   non-storable good may not itself buy one (it produces in the first wave).
+
+**Freight** (`trade.ts:797`). Dispatch runs after settlement. Freight is
+`transportCostPerUnit × route distance × quantity`, paid at once from the shipper's operating cash
+(the owner funds a shortfall, D-079 §12a) to the system reserve. The day's market is already
+cleared, so freight cannot be a same-day purchase.
+
+**Military procurement** (`military.ts:788`) has two callers: the equipment of `recruit-army`
+(`equipmentUnits × equipmentPriceRUSD`) and the equipment part of an army's daily upkeep
+(`equipmentUnits × equipmentDailyUpkeepRUSD`, 7.83 RUSD). Both are paid from the treasury to the
+reserve. `equipmentPriceRUSD` (28,581.29) equals the armaments base price, so one equipment unit
+is one unit of armaments. Construction already buys from market lots outside the clearing
+(`construction.ts:235` `procureProjectMaterials`: a real sale; the lot shrinks, the seller gets
+cash and sales revenue), which is the pattern for a treasury purchase.
+
+**Size of each sink** (E0 flow of funds, 24 months): upkeep 13.44 bn RUSD, freight 0.136 bn,
+military **0** (no armies exist in 1900 and the planner never recruits). The reserve's whole
+income is 13.58 bn.
+
+**Sellers in 1900** (`historical/p5b/buildings_1900.json`, 19,513 rows):
+
+| Good | Producer | 1900 buildings, levels | Markets with one (of 63) |
+|---|---|---:|---:|
+| transport-services | transport-company | 1,209, 9,789 | **63** |
+| armaments | arsenal | **0, 0** | **0**, and no opening stock of armaments anywhere |
+| construction-materials | cement-and-brick-works | 946, 5,838 | 60 (not Andorra, New Zealand, Tonga) |
+| machinery | machine-works | 330, 979 | 10 (the rest import) |
+| commerce | trading-house, shop | levels 4,116 and 5,725 | to count per market in the data pass |
+| finance-services | bank-and-office, professional-practice | levels 312 and 466 | to count per market in the data pass |
+
+**Corrections to the diagnosis.** (a) F1's cost is not "one more row per building": services add
+up to three rows per building, unstaffed buildings and warehouses add maintenance rows, and every
+market would run the two-wave path every day (§10.6). (b) "Military procurement buys armaments in
+the home market": nobody sells armaments in 1900, so as written the purchase never fills (§10.3).
+
+### 10.2 Upkeep: the data table
+
+Upkeep stays `constructionCostRUSD × depreciation-rate / 365` per level and day (provisional,
+unchanged). F1 buys **all** of it; the money part and the field `dailyUpkeepRUSDAtLevelOne` go.
+The reasoning for the mix: repair labour is the building's own workforce (its jobs are already
+paid); what upkeep buys from others is materials and parts, their carriage and trade margin, and
+insurance of the property.
+
+| Share of the whole upkeep value at reference prices | Today | F1 | Status | Note |
+|---|---:|---:|---|---|
+| construction-materials (structures) | 0.25 | 0.35 | provisional | the goods keep their 1 : 1 mix |
+| machinery (parts, replacement) | 0.25 | 0.35 | provisional | |
+| transport-services (carriage of those goods) | — | 0.12 | provisional | |
+| commerce (merchants' margin on them) | — | 0.12 | provisional | |
+| finance-services (property insurance) | — | 0.06 | provisional | |
+| money to the system reserve | 0.50 | **0** | — | removed |
+
+Rules, applied by the generator as today's `maintenanceMixWithout` does:
+
+- **Producers of non-storable goods** (the eight service definitions and the five power stations)
+  cannot buy services (first wave). Their mix is goods only, scaled to the whole upkeep: the
+  existing electrical and ships mixes; the default goods 0.5 / 0.5 otherwise.
+- A definition drops a good it makes or uses and renormalises (cement works: machinery and the
+  services; machine works: construction materials and the services; motor works, which today
+  buys no maintenance goods: the three services).
+- A new generator check: every definition with a construction cost has a non-empty maintenance
+  list whose value at reference prices equals `constructionCostRUSD × 0.03 / 365` within rounding.
+
+**Where it lives.** The table goes into `historical/p5b/sources_1900.json` as `upkeepSplit1900`
+(one row per good: share, status, note), read by `scripts/p5b/build-goods-1900.mjs`, which writes
+`buildings_definitions_1900.json` and has `--check`. Provenance: a section of
+`docs/P5B_GOODS_PROVENANCE.md`. Every value is provisional. The only sourced figure near it is the
+P2b citation of the 1900 Census of Manufactures (miscellaneous expenses 1.03 bn USD against
+products 13.06 bn), with no breakdown in our files (Q27).
+
+**Placement.** `scripts/p5b/placement.mjs` uses upkeep in its cost target (line 228) and in the
+opening operating cash (line 990). The money share was a fixed RUSD figure; as goods and services
+it is valued at each market's prices (multipliers 0.25 to 1.435), so the regenerated 1900
+buildings' technique and opening cash change. Levels follow sourced output and must not change
+(Q33).
+
+### 10.3 Freight and procurement: who sells, and with no seller
+
+**Freight: a purchase on the origin's next market day** (recommended, Q30).
+
+- At dispatch, freight becomes a quantity of transport services:
+  `transportCostPerUnit × distance × quantity ÷ basePrice1900RUSD(transport-services)` (the base
+  price is 1, so at reference prices the charge is unchanged). Its cost for the dispatch's margin
+  and cash tests is that quantity at the origin's posted transport price. Duty is paid at dispatch
+  as now.
+- The quantity is recorded as the shipper's **freight owed** (new state, §10.4). On the origin
+  market's next clearing the shipper has a tier-5 producer-demand row for it, funded from its
+  operating cash like its other purchases, and bought from that market's transport companies.
+- Where the market has no seller, or not enough, the unfilled part is cancelled and the money
+  stays with the shipper, as an unfilled maintenance share does today. Every 1900 market has
+  transport companies.
+- The alternative (Q30 b): pay at dispatch from the transport companies' same-day unsold output
+  (otherwise lost as overflow). Physically neat, but trade would then depend on household demand
+  for transport, which is 29 % unmet in the first week; much trade would stop.
+
+**Military procurement: a treasury purchase of armaments in the home market** (Q31).
+
+- The home market is the market of the army's `homeProvinceId` (for recruitment, the recruiting
+  province). The treasury buys armaments from that market's lots at the posted price, in canonical
+  lot order, as construction buys materials; the seller gets operating cash and sales revenue; the
+  lot shrinks.
+- With no seller (all of 1900): nothing is bought and the money stays in the treasury. The army's
+  equipment units and the supply rule are unchanged (they depend on the treasury's ability to pay,
+  as now). So an army is still equipped from nothing: an existing gap in the conservation of
+  goods, now visible, recorded in `DECISIONS.md` for S19 to close. Stopping the equipment instead
+  would change the military rules, which are S19's system.
+- In the AI-only 1900 run this path does not run at all.
+
+**The system reserve** then receives nothing. Recommended (Q32): delete it (the scenario's system
+account, the `system-reserve-cash` subtype and its `system-income` and `owner-equity` legs, the
+upkeep step of settlement, the `UpkeepSettlement` result), per the no-legacy rule.
+
+### 10.4 State, save, data and protocol
+
+| Change | Where | Version |
+|---|---|---|
+| Upkeep table; every definition's `maintenanceInputs` regenerated; `dailyUpkeepRUSDAtLevelOne` removed from `BuildingDef`; the scenario's system account removed; placement regenerated (Q33) | data, `economy/types.ts`, `definitions.ts` | data `m3-economy-v16` → **v17** |
+| Validator: a non-storable maintenance good allowed for a building that makes storable goods; still forbidden as an optional input and for producers of non-storable goods | `definitions.ts:543` | (with v17) |
+| Maintenance rows for every operational building, staffed or not, per level (Q29) | `day.ts` | SIM 0.32.0 → **0.33.0** |
+| A purchase-kind column on producer demand (input, maintenance, freight), carried to settlement, so maintenance posts to `upkeep-expense` and freight to `freight-expense` (Q35) | `day.ts`, `market.ts`, `settlement.ts` | (with SIM) |
+| Freight owed: a `Float64Array` by building id in `TradeState`, canonical serialization, validation (finite, non-negative, known building) and hash | `tradeState.ts`, `serialization.ts` | schema 36 → **37** |
+| System reserve deleted; `trade-freight` and `military-procurement` legs changed (purchases from sellers); the `upkeep` money posting deleted; the leg checks of `accounts.ts` updated | `accounts.ts`, `settlement.ts`, `trade.ts`, `military.ts`, `state.ts`, `validation.ts` | (with schema 37) |
+| Snapshot: `dailyUpkeepRUSDAtLevelOne` replaced by `dailyMaintenanceRUSDAtLevelOne` (derived, reference prices); construction working capital becomes 30 days of it | `sim-worker/protocol.ts`, `snapshot.ts`, `constructionModel.ts`, `ConstructionScreen.tsx` | protocol 25 → **26** |
+
+These are the stage's single bumps (plan Q14); later fixes ride on them. Schema-36 saves are
+rejected. The Construction screen's text change goes to the phone with the export at the close.
+
+### 10.5 Tests (written first)
+
+A new suite, `packages/tests/src/economy/upkeep-purchases.test.ts`, on a small fixture (one
+market; a building that buys maintenance; a cement works, a machine works, a transport company, a
+trading house and a bank as sellers):
+
+1. **Cause isolation, upkeep.** After one day the sellers' operating cash and sales revenue rise by
+   exactly the maintenance purchases; the buyer's `upkeep-expense` equals them; no system account
+   receives anything (the reserve no longer exists). Remove the sellers: the buyer keeps its cash,
+   the unfilled quantity is reported, nothing else moves.
+2. **Unstaffed and storage buildings** buy maintenance per level (Q29).
+3. **Services through Pass A2.** A maintenance service row is filled from the same day's output;
+   the validator rejects a producer of a non-storable good that lists a service.
+4. **Freight.** Day d: a profitable route dispatches, duty is paid, freight owed is recorded. Day
+   d+1: the shipper buys that quantity of transport services in the origin market; the transport
+   company's revenue equals the freight; owed returns to zero. With no transport seller, owed is
+   cancelled and the shipper keeps the cash.
+5. **Procurement.** With armaments in the home market's lots, recruiting pays the seller exactly
+   and the lot shrinks; without, the treasury keeps the money and the army is raised as now.
+6. **Conservation.** Every day of the fixture and of a 7-day 1900-world run: designated cash total
+   exact; goods inventory identity (services produced = sold + overflow); people unchanged.
+7. **Determinism.** Two 7-day 1900-world runs, equal state hash.
+8. **Save round trip** with non-zero freight owed: encode, decode, equal hash; a schema-36 save is
+   rejected.
+9. **Data.** `build-goods-1900.mjs --check`; per definition, maintenance value at reference prices
+   equals the whole upkeep; no definition without maintenance; placement levels unchanged.
+
+Existing tests whose **expectations** change, not weaken (Q34): `economy/integration.test.ts`
+(upkeep obligation to the reserve), `economy/construction.test.ts` (working capital from money
+upkeep), `money/fiscal-management.test.ts` (sets money upkeep to 0), the fixtures with money
+upkeep (`fixtures/m5.ts`, `m5a.ts`, `m9.ts`, `fixtures/data/buildings.json`), the accounts leg
+tests of `trade-freight` and `military-procurement`, and `economy/goods-catalogue.test.ts`. Hash
+pins fail until the re-recording commit (Q6).
+
+**Measure.** `node --max-old-space-size=4096 dist/longRun.js --years 2 --out out/f1 --funds` in
+`packages/bench`, against `out/e0` and `out/e9`, reported in the diagnosis §3 columns, plus the fill
+rate of maintenance by good and the freight bought against freight owed. `perfPhases 2 12` three
+times against the 1,042.6 ms ceiling.
+
+### 10.6 Cost
+
+Producer-demand rows per day rise by up to three service rows per building that makes a storable
+good, and by the maintenance rows of unstaffed buildings and warehouses (of the order of 50,000 to
+60,000 rows on 19,513 buildings); and all 63 markets run the two-wave path every day (an extra
+production pass, copies of the reservation columns, Pass A2, a merge). The headroom is 94.8 ms
+(947.8 to 1,042.6 ms). I cannot estimate this reliably without measuring; if it exceeds the
+ceiling, the lever is fewer service goods (Q28).
+
+### 10.7 Questions
+
+**Q24 (diagnosis). F1's design.** Upkeep as purchases of maintenance goods and services in the
+building's market; freight as transport services from the origin market; procurement as armaments
+bought at home until S19. **Recommended: yes, with the details of Q27 to Q35.** The alternative
+(the reserve spends its receipts as household income) is a transfer with no payer.
+
+**Q27. The upkeep split.** The table of §10.2, every value provisional. **Recommended: approve it as
+provisional now.** If you want a source, the candidates are the breakdown of miscellaneous expenses
+in the 1900 Census of Manufactures and Barger (1955) for distribution margins; I would look for
+them in F7 and ask you to fetch a file if the site blocks scripted downloads.
+
+**Q28. Services in upkeep.** They need the D-146 rule relaxed (`definitions.ts:543`); they run the
+two-wave path in every market every day; and Pass A2 gives producers' service demand the same-day
+output before households, so in a market short of services (transport 29 % unmet in the first
+week) maintenance displaces household purchases and that household cash stays idle. (a) Goods and
+services as §10.2. (b) Goods only: the whole upkeep as construction materials and machinery; no
+rule change and no waves; the money reaches cement and machine works, and in the 53 markets
+without machine works it mostly stays with the payer until machinery is imported.
+**Recommended: (a)**, as you asked, with (b) as the fallback if `perfPhases` exceeds the ceiling or
+the 24-month run shows households displaced. Say if you prefer (b) from the start.
+
+**Q29. Unstaffed buildings and warehouses.** Today they pay money upkeep but buy no maintenance.
+**Recommended: they buy maintenance per level, staffed or not**, so idle capacity still costs its
+upkeep, as it does today. The alternative makes idle buildings free of upkeep, a change of
+behaviour beyond closing the sink.
+
+**Q30. Freight.** (a) A purchase on the origin's next market day, with freight owed as saved
+state. (b) Bought at dispatch from the transport companies' unsold same-day output.
+**Recommended: (a).** It needs schema 37; (b) would stop much trade in markets short of transport.
+
+**Q31. Procurement with no seller.** Armaments have no producer and no stock in 1900. (a) Buy when
+the home market has armaments; otherwise the treasury keeps the money and the army is equipped as
+now (the goods gap recorded for S19). (b) Equip only up to what is bought, so that in 1900 no army
+can be equipped. **Recommended: (a)**; (b) changes the military rules, which are S19's system.
+Whether the 1900 world needs arsenals (the state arsenals, the private gun makers) is a data
+question for F7 with a sourced 1900 armaments output; our data has none.
+
+**Q32. Delete the system reserve**, with the money-upkeep field, the upkeep step of settlement and
+the reserve's legs. **Recommended: yes.** The alternative keeps the account with an invariant that
+it never receives anything.
+
+**Q33. Placement.** Regenerating the 1900 buildings with the moved share valued at market prices
+changes each building's technique and opening operating cash; the levels must stay identical.
+**Recommended: regenerate, show the diff, and stop if any level changes.** The alternative (value
+the moved share at reference prices in placement only) keeps the data identical but gives
+placement a cost basis the simulation does not use.
+
+**Q34. Tests whose expectations change.** The suites and fixtures of §10.5 are rewritten to the
+purchase rule (the same quantities, now reaching sellers). **Recommended: approve.** No band or
+tolerance changes; hash pins as Q6.
+
+**Q35. Booking.** Maintenance posts to `upkeep-expense` and freight to `freight-expense` through a
+purchase-kind column, so profit, business tax, the Ledger's "Upkeep" line and the flow of funds
+keep their meaning. **Recommended: yes.** The alternative (all as `input-expense`) needs no column,
+but leaves the Ledger's upkeep line always empty and mixes upkeep into input cost.
