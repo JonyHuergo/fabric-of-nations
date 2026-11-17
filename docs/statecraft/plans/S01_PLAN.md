@@ -2,11 +2,32 @@
 
 **Stage:** S1 (Act I, `docs/statecraft/ACT_1_GROUND.md`).
 **Branch:** `statecraft/s1-stable-economy`, from `main` at `d1987d9`.
-**Status:** plan written 2026-11-17; **waiting for the designer's answers** (§9). No code changed.
+**Status:** plan written 2026-11-17 and **approved by the designer on 2026-11-17** ("As
+recommended"), with every question of §9 answered as recommended.
 
 ## 0. Answers
 
-(To be recorded here when the designer answers §9.)
+The designer answered on 2026-11-17 in the words "As recommended". Each question is answered as
+recommended:
+
+| Q | Answer |
+|---|---|
+| Q1 | Yes: seed 20261023, the default player, no player actions, country AI on, summary detail |
+| Q2 | E1 to E6 as defined in Q2, plus E7 (country AI off) and E8 (the two strongest switches together) |
+| Q3 | Yes: one throwaway `git worktree` per experiment outside the repository, never committed; at most two runs at a time |
+| Q4 | Yes: `longRun.ts` and `flowOfFunds.ts` tracked in `packages/bench/src`; outputs in a git-ignored `packages/bench/out/`; `packages/bench/scratch/` untouched |
+| Q5 | No decision on the bound now; the eight markets opening at the floor are checked in the P2b generator in S1 |
+| Q6 | Approved for hash pins only: one re-recording commit after the last fix with old and new hashes and the reason; bands, tolerances and expectations still need a question |
+| Q7 | The definitions of §7 as written |
+| Q8 | Yes: the demographic year closes at the end of the 31 December tick |
+| Q9 | Yes: opening stocks of imported goods equal to 1900 imports over the route's transit time |
+| Q10 | (b): keep the P2b cotton mills at their 1900 share; cut the bast mills instead |
+| Q11 | Yes: search the sources; no estimate where there is no source (no later-year provisional figure) |
+| Q12 | The shape approved: a relief law group, the welfare path, sourced or provisional defaults, the Politics law interface, one rule in `planCountryActions` |
+| Q13 | Approved as in scope for S1 if the diagnosis confirms H1 |
+| Q14 | Yes: one bump each of schema, simulation and data; protocol only if needed |
+| Q15 | Yes: full `pnpm test` at the baseline and at the close |
+| Q16 | Yes: correct the brief and program §5.1 at the close |
 
 ---
 
