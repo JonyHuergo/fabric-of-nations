@@ -36,6 +36,7 @@ recommended:
 | Q17 (QA) | The P4 data has no population after 1900: source for "the countries that grew historically" | The Maddison Project Database 2023 (CC BY 4.0), downloaded into a git-ignored `.cache-s1/` with provenance. The designer added: what happened historically need not happen in the game; 1900 to 1925 holds the Great War, the Spanish flu and other events the game does not model. So the list is taken from growth **1900 to 1913**, and 1925 figures are a reference, not a target |
 | Q18 (QB) | The data has no famine marker | A country-year is a famine when the country's farm-output-weighted harvest weather factor is below 0.85; such years are excluded and listed |
 | Q19 (QC) | An extra instrument E9 | Yes: upkeep, freight and military payments stay with the payer instead of going to the system reserve (which never spends) |
+| Q20 (QD) | An extra instrument E10 for a mechanism the brief does not name (H7: the monthly profit payout is capped only by all of a building's operating cash, while inputs are bought from that cash) | Yes ("You can run E10"): a payout may use only the cash above one month of the building's own input, wage and upkeep costs |
 
 ---
 

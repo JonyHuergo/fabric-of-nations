@@ -230,7 +230,9 @@ function main(): void {
           cash: 0,
           marginalPropensityToConsume: 0.9,
           urbanShare: block.urbanShare,
-          prices: market.priceSmoothedRUSD,
+          // Smoothed prices are filled on the first day; on day 0 they are empty, and the P7
+          // script then priced the basket at 0 (its 0.1 % on 1 January 1900; S1 diagnosis).
+          prices: market.priceSmoothedRUSD.length > 0 ? market.priceSmoothedRUSD : market.priceRUSD,
           available,
           taste: null,
           wealthConsumptionRatePerYear: 0,
