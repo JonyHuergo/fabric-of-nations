@@ -294,8 +294,9 @@ phase mode; save round trip hash equal). The save is 17.4 M characters (program 
 **S1's day budget:** the ordinary day may be at most 10 % above 947.8 ms, i.e. **≤ 1,042.6 ms**
 (perfPhases `2 12` median, measured the same way at the close).
 
-**Full `pnpm test`:** running in the background on the branch (the code of `main` plus the new
-bench test of step 4); result below when it ends.
+**Full `pnpm test`** (the simulation code of `main`, with the two new bench suites of steps 4
+and 5): **116 of 116 suites, 1,497 of 1,497 tests passed**, 7,213 s. The time is longer than P7's
+6,077 s because experiment runs shared the machine; it is not a measurement.
 
 ---
 
