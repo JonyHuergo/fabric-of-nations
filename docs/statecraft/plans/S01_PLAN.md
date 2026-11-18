@@ -71,6 +71,7 @@ recommended:
 | Q51 (F3) | Approved (2026-11-18): no save, data or protocol change; simulation 0.33.0, schema 37, data v17, protocol 26 stay |
 | Q52 (F3) | Fix it in S1 (2026-11-18): a reservation whose seller lot was emptied and removed earlier the same day takes nothing when its use is within float tolerance of zero (`QUANTITY_TOLERANCE × max(1, use)`), and its reservation is released; a larger use of a missing lot still fails. One helper (`takeFromSellerLot`) now takes every reservation's use from its lot in `runProductionCore`. E12's failed day 333 runs on the fixed build |
 | Q53 (F3) | Revert Q49 (b) (2026-11-18): the AI's solvency test no longer counts the institutions' payroll; its observation field is removed. The means share alone keeps the treasury solvent, and the 24-month run with (b) drove income tax to 25 % and welfare to zero |
+| Q54 (F3) | F5, then F7, then F4 (2026-11-18): labour flows to jobs and the wage floor first, then the opening state sized to its revenue, then investment. Each keeps its own step 1 (design and questions) before code |
 
 **How F1 was built** (differences from §10, for the report):
 
