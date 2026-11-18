@@ -699,8 +699,9 @@ export interface FinancePeriodSummary {
   flowTotalsByKind: Record<FlowTransactionKind, MoneyRUSD>;
   /**
    * Per-country fiscal totals retained after account-level compaction (D-065).
-   * Absent on detailed summaries. Reporting-only, exact values from the
-   * pre-close trial balance; not used by simulation decisions.
+   * Absent on detailed summaries. Exact values from the pre-close trial balance.
+   * Read through `governmentPeriodTotals` by the country AI's observation and, from
+   * S1 F3, by the institutions' means share (plan §12.3).
    */
   countryFiscalTotals?: Record<Id, FinancePeriodFiscalTotals>;
   /**

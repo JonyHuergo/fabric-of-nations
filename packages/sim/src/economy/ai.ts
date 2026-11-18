@@ -578,6 +578,12 @@ export interface CountryAIObservedPeriod {
   readonly incomeTaxRUSD: number;
   readonly welfarePaidRUSD: number;
   readonly interestExpenseRUSD: number;
+  /**
+   * S1 F3 (plan Q49 b): the institutions' payroll paid in the period (administration and
+   * health, education and research, training), RUSD. Part of the outlays the solvency test
+   * weighs against revenue.
+   */
+  readonly institutionPayrollRUSD: number;
 }
 
 /** Own-country debt exposure. Contracts held by others are not exposed. */
@@ -716,6 +722,8 @@ export function buildCountryAIObservation(
       incomeTaxRUSD: totals.incomeTaxRevenueRUSD,
       welfarePaidRUSD: totals.welfareExpenseRUSD,
       interestExpenseRUSD: totals.interestExpenseRUSD,
+      institutionPayrollRUSD:
+        (totals.administrationExpenseRUSD ?? 0) + (totals.educationExpenseRUSD ?? 0) + (totals.trainingExpenseRUSD ?? 0),
     };
   }
   return {
@@ -803,7 +811,13 @@ export function planCountryActions(observation: CountryAIObservation): CountryAI
     observation.fiscal.welfareBudgetRUSDPerYear,
     annualWelfarePaid,
   );
-  const annualOutlays = committedWelfare + annualInterest;
+  // S1 F3 (plan Q49 b): the institutions' payroll is an outlay too; without it the test saw
+  // under a tenth of the 1900 budgets.
+  const annualPayroll =
+    observation.lastClosedPeriod === null
+      ? 0
+      : annualize(observation.lastClosedPeriod.institutionPayrollRUSD, periodDays, yearDays);
+  const annualOutlays = committedWelfare + annualInterest + annualPayroll;
   const bufferTarget =
     (AI_TREASURY_BUFFER_MONTHS / 12) * annualOutlays;
   // Treasury reserves are a solvency buffer, not an ongoing spending target.

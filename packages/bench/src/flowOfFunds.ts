@@ -19,12 +19,23 @@
  * employment and vacancies by profession; staffing ceilings below 1 by sector; the net
  * people gained per profession by mobility and migration; the stock cover of each good in
  * days; the market × good pairs at a price bound.
+ *
+ * S1 F3: per institution its appropriations, its staff at the month's end and the posts the
+ * next refresh will offer (sized to the means of the month just closed); the countries' means
+ * shares; and the income-tax rates the countries have set.
  */
 
 import {
   ACCOUNT_OWNER_KINDS,
   ACCOUNT_SUBTYPES,
+  buildLabourWageTable,
   CASH_SUBTYPES,
+  INSTITUTION_KINDS,
+  institutionFundingRUSDPerYear,
+  institutionMeansShares,
+  institutionStaff,
+  measureLabourMarket,
+  planInstitutionSlots,
   M3_PRICE_MAX_RATIO,
   M3_PRICE_MIN_RATIO,
   populationTotal,
@@ -53,8 +64,27 @@ export interface FlowOfFundsMonth {
   readonly labour: readonly {
     readonly profession: string;
     readonly persons: number;
+    /** Labour force, workers employed and jobs offered (the labour market's own measure). */
+    readonly eligible: number;
+    readonly employed: number;
+    readonly offered: number;
     readonly netGainedByMobility: number;
   }[];
+  /** S1 F3: per institution, RUSD a year and persons. */
+  readonly institutions: Record<string, { readonly appropriatedRUSDPerYear: number; readonly staff: number; readonly postsNext: number }>;
+  /** S1 F3: the countries' means shares (plan §12.3), from the month just closed. */
+  readonly means: {
+    readonly countries: number;
+    readonly countriesBelowOne: number;
+    /** Σ s × A ÷ Σ A over countries with appropriations. */
+    readonly appropriationWeightedShare: number;
+    readonly revenueRUSDPerYear: number;
+    readonly drawdownRUSDPerYear: number;
+    readonly committedRUSDPerYear: number;
+    readonly appropriationsRUSDPerYear: number;
+  };
+  /** S1 F3 (Q49): the income-tax rates set, across countries. */
+  readonly incomeTaxRate: { readonly mean: number; readonly max: number; readonly atLeast20Percent: number };
   readonly staffingCeilingsBySector: Record<string, { readonly buildings: number; readonly meanCeiling: number }>;
   readonly stockCoverDays: Record<string, number | null>;
   readonly pairsAtPriceBound: { readonly lower: number; readonly upper: number; readonly goods: Record<string, number> };
@@ -189,11 +219,57 @@ export function flowOfFundsMonth(
     if (!((lowerWage.get(block.id) ?? 0) > 0)) withoutWage += persons;
   }
   const lastMobility = world.labourMarket.history.at(-1);
+  const meansByCountry = institutionMeansShares(world, defs);
+  const plan = planInstitutionSlots(world, defs, buildLabourWageTable(world, defs), world.dayIndex, meansByCountry);
+  const measured = measureLabourMarket(world, defs, plan);
+  const eligible = new Float64Array(measured.professionCount);
+  const employed = new Float64Array(measured.professionCount);
+  const offered = new Float64Array(measured.professionCount);
+  for (const counts of measured.byMarket.values()) {
+    for (let id = 0; id < measured.professionCount; id += 1) {
+      eligible[id] = (eligible[id] ?? 0) + (counts.eligible[id] ?? 0);
+      employed[id] = (employed[id] ?? 0) + (counts.employed[id] ?? 0);
+      offered[id] = (offered[id] ?? 0) + (counts.offered[id] ?? 0);
+    }
+  }
   const labour = defs.professions.map((p) => ({
     profession: p.key,
     persons: personsByProfession.get(p.id) ?? 0,
+    eligible: eligible[p.id] ?? 0,
+    employed: employed[p.id] ?? 0,
+    offered: offered[p.id] ?? 0,
     netGainedByMobility: lastMobility?.netByProfession[p.id] ?? 0,
   }));
+  const institutions: Record<string, { appropriatedRUSDPerYear: number; staff: number; postsNext: number }> = {};
+  for (const kind of INSTITUTION_KINDS) {
+    let appropriated = 0;
+    let staff = 0;
+    let posts = 0;
+    for (const country of world.countries) {
+      appropriated += institutionFundingRUSDPerYear(world, defs, country, kind);
+      staff += institutionStaff(world, country.id, kind);
+      posts += plan.byCountry.get(country.id)?.get(kind)?.slots ?? 0;
+    }
+    institutions[kind] = { appropriatedRUSDPerYear: appropriated, staff, postsNext: posts };
+  }
+  let countries = 0;
+  let below = 0;
+  let weighted = 0;
+  let revenue = 0;
+  let drawdown = 0;
+  let committed = 0;
+  let appropriations = 0;
+  for (const means of meansByCountry.values()) {
+    if (!(means.appropriationsRUSDPerYear > 0)) continue;
+    countries += 1;
+    if (means.share < 1) below += 1;
+    weighted += means.share * means.appropriationsRUSDPerYear;
+    revenue += means.revenueRUSDPerYear ?? 0;
+    drawdown += means.drawdownRUSDPerYear;
+    committed += means.committedRUSDPerYear;
+    appropriations += means.appropriationsRUSDPerYear;
+  }
+  const rates = world.countries.map((country) => country.fiscal.incomeTaxRate);
 
   const ceilings: Record<string, { buildings: number; sum: number }> = {};
   for (const ceiling of world.labourMarket.staffingCeilings) {
@@ -215,6 +291,21 @@ export function flowOfFundsMonth(
     cashCheck: { openingRUSD: opening, closingRUSD: closing, changeRUSD: closing - opening },
     lowerStratum: { persons: lowerPersons, incomeBySourceRUSD: lowerIncome, personsInBlocksWithoutWage: withoutWage },
     labour,
+    institutions,
+    means: {
+      countries,
+      countriesBelowOne: below,
+      appropriationWeightedShare: appropriations > 0 ? weighted / appropriations : 1,
+      revenueRUSDPerYear: revenue,
+      drawdownRUSDPerYear: drawdown,
+      committedRUSDPerYear: committed,
+      appropriationsRUSDPerYear: appropriations,
+    },
+    incomeTaxRate: {
+      mean: rates.length > 0 ? rates.reduce((a, b) => a + b, 0) / rates.length : 0,
+      max: rates.length > 0 ? Math.max(...rates) : 0,
+      atLeast20Percent: rates.filter((rate) => rate >= 0.2).length,
+    },
     staffingCeilingsBySector,
     stockCoverDays: {},
     pairsAtPriceBound: pairsAtBound(world, defs),

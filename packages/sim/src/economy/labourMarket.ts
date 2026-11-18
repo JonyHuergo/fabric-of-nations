@@ -38,6 +38,7 @@ import {
   PEASANT_ALTERNATIVE_MONTHLY_WEIGHT,
   STAFFING_CEILING_RATE,
   STAFFING_MARGINAL_FLOOR,
+  TREASURY_DRAWDOWN_YEARS,
   WAGE_DIFFERENTIAL_PER_GAP,
   WAGE_FALL_PER_GAP,
   WAGE_PRICE_PASS_THROUGH,
@@ -60,7 +61,8 @@ import {
   type ProfessionRole,
 } from "./types.js";
 
-import { ownerKindCode, subtypeCode, NO_ACCOUNT_OWNER } from "./accountTable.js";
+import { accountPosition, ownerKindCode, subtypeCode, NO_ACCOUNT_OWNER } from "./accountTable.js";
+import { countryPeriodMeansTotals } from "./countryPeriodMeans.js";
 import { workingAgeOfBlock, type BlockTotals } from "../population/blockTotals.js";
 /** Relative tolerance of the differentials' weighted mean of 1 (validation). */
 export const DIFFERENTIAL_MEAN_TOLERANCE = 1e-6;
@@ -336,6 +338,108 @@ export function institutionFundingRUSDPerYear(
   }
 }
 
+// ---------------------------------------------------------------------------
+// S1 F3: the state lives within its means (plan §12.3)
+// ---------------------------------------------------------------------------
+
+/** Inputs of one country's means share, all RUSD (a year, or a stock for the cash). */
+export interface InstitutionMeansInput {
+  /** R: the last closed period's revenue, a year; null before any period has closed. */
+  readonly revenueRUSDPerYear: number | null;
+  /** X: welfare budget + the last closed period's interest, a year; met before the posts (Q48). */
+  readonly committedRUSDPerYear: number;
+  /** C: treasury cash now. */
+  readonly cashRUSD: number;
+  /** Z: the treasury's reserve target. */
+  readonly reserveRUSD: number;
+  /** A: the five institutions' appropriations, a year. */
+  readonly appropriationsRUSDPerYear: number;
+}
+
+/** One country's means: the share of its appropriations its treasury can pay, and its parts. */
+export interface InstitutionMeans {
+  readonly share: number;
+  readonly revenueRUSDPerYear: number | null;
+  readonly committedRUSDPerYear: number;
+  /** D = max(0, C − Z) ÷ H, RUSD a year. */
+  readonly drawdownRUSDPerYear: number;
+  readonly appropriationsRUSDPerYear: number;
+}
+
+function requireMeansValue(value: number, name: string): number {
+  if (!Number.isFinite(value) || value < 0) throw new RangeError(`institution means: ${name} must be finite and non-negative`);
+  return value;
+}
+
+/**
+ * The means share s of a country (plan §12.3): the share of its institutions' appropriations
+ * that its treasury can pay.
+ *
+ *   s = clamp((R + max(0, C − Z) ÷ H − X) ÷ A, 0, 1)
+ *
+ * R the last closed period's revenue a year, X welfare and interest a year (met first), C the
+ * treasury cash, Z its reserve target, H = TREASURY_DRAWDOWN_YEARS, A the appropriations a
+ * year. s = 1 before any period has closed (revenue is unknown, not zero) and when A = 0.
+ * Dimensionless, 0..1, by construction: the bounds are the model's domain (a state cannot
+ * fund more than its appropriations, nor fewer than no posts), not a clamp of a stock.
+ * Recomputed at every employment refresh from saved state; it keeps no memory, so posts
+ * rise again as soon as revenue or cash recovers.
+ */
+export function institutionMeansShare(input: InstitutionMeansInput): number {
+  if (input.revenueRUSDPerYear !== null) requireMeansValue(input.revenueRUSDPerYear, "revenue");
+  requireMeansValue(input.committedRUSDPerYear, "committed claims");
+  if (!Number.isFinite(input.cashRUSD)) throw new RangeError("institution means: cash must be finite");
+  requireMeansValue(input.reserveRUSD, "reserve");
+  const appropriations = requireMeansValue(input.appropriationsRUSDPerYear, "appropriations");
+  if (input.revenueRUSDPerYear === null || !(appropriations > 0)) return 1;
+  const drawdown = Math.max(0, input.cashRUSD - input.reserveRUSD) / TREASURY_DRAWDOWN_YEARS;
+  const available = input.revenueRUSDPerYear + drawdown - input.committedRUSDPerYear;
+  return Math.min(1, Math.max(0, available / appropriations));
+}
+
+/**
+ * Every country's means (plan §12.3), from the latest closed period summary (revenue: income
+ * tax, business tax and customs duty; interest), the treasury cash, the reserve target and the
+ * policy values (welfare budget, appropriations). Countries in id order. Reads only each
+ * country's own accounts (`countryPeriodMeansTotals`): a few lookups per country.
+ */
+export function institutionMeansShares(world: World, definitions: EconomyDefinitions): Map<Id, InstitutionMeans> {
+  const summary = world.finance.periodSummaries.at(-1);
+  let annualise = 0;
+  if (summary !== undefined) {
+    const periodDays = summary.periodEndDay - summary.periodStartDay + 1;
+    if (!(periodDays > 0)) throw new RangeError("institution means: the latest period has no days");
+    annualise = daysInYear(dayIndexToCivilDate(summary.periodEndDay).year) / periodDays;
+  }
+  const accounts = world.finance.accounts;
+  const out = new Map<Id, InstitutionMeans>();
+  for (const country of [...world.countries].sort((left, right) => left.id - right.id)) {
+    let appropriations = 0;
+    for (const kind of INSTITUTION_KINDS) appropriations += institutionFundingRUSDPerYear(world, definitions, country, kind);
+    const totals = summary === undefined ? null : countryPeriodMeansTotals(world.finance, summary, country.id);
+    const revenue = totals === null ? null : totals.revenueRUSD * annualise;
+    const committed = country.fiscal.welfareBudgetRUSDPerYear + (totals === null ? 0 : totals.interestExpenseRUSD * annualise);
+    const position = accountPosition(accounts, country.treasuryAccountId);
+    if (position < 0) throw new RangeError(`institution means: country ${String(country.id)} has no treasury account`);
+    const cash = accounts.balance[position] ?? 0;
+    const input: InstitutionMeansInput = {
+      revenueRUSDPerYear: revenue,
+      committedRUSDPerYear: committed,
+      cashRUSD: cash,
+      reserveRUSD: country.fiscal.reserveTargetRUSD,
+      appropriationsRUSDPerYear: appropriations,
+    };
+    out.set(country.id, {
+      share: institutionMeansShare(input),
+      revenueRUSDPerYear: revenue,
+      committedRUSDPerYear: committed,
+      drawdownRUSDPerYear: Math.max(0, cash - country.fiscal.reserveTargetRUSD) / TREASURY_DRAWDOWN_YEARS,
+      appropriationsRUSDPerYear: appropriations,
+    });
+  }
+  return out;
+}
+
 export interface InstitutionSlotPlan {
   /** Province id → institution → slots. */
   readonly byProvince: ReadonlyMap<Id, ReadonlyMap<InstitutionKind, number>>;
@@ -348,12 +452,17 @@ export interface InstitutionSlotPlan {
  * the country's provinces, weighted by province population); spread over the provinces
  * by population with largest remainder and keyed ties (purpose `labour.institution-province`).
  * A fixed budget buys fewer staff when wages rise (plan §4.5 item 5).
+ *
+ * S1 F3 (plan §12.3): the funding is the appropriation × the country's means share, so a
+ * state hires only the staff its treasury can pay. `means` is `institutionMeansShares` of the
+ * same world, computed here when the caller does not pass it.
  */
 export function planInstitutionSlots(
   world: World,
   definitions: EconomyDefinitions,
   wages: LabourWageTable,
   dayIndex: DayIndex,
+  means: ReadonlyMap<Id, InstitutionMeans> = institutionMeansShares(world, definitions),
 ): InstitutionSlotPlan {
   const owners = buildProvinceOwnerMap(world);
   const populationByProvince = new Map<Id, number>();
@@ -377,10 +486,11 @@ export function planInstitutionSlots(
     const totalWeight = weights.reduce((sum, value) => sum + value, 0);
     if (!(totalWeight > 0)) continue;
     const countryPlan = new Map<InstitutionKind, { slots: number; professionId: Id; wageRUSDPerYear: number }>();
+    const share = means.get(country.id)?.share ?? 1;
     INSTITUTION_KINDS.forEach((institution, kindIndex) => {
       const profession = institutionProfession(definitions, institution);
       if (profession === undefined) return;
-      const funding = institutionFundingRUSDPerYear(world, definitions, country, institution);
+      const funding = share * institutionFundingRUSDPerYear(world, definitions, country, institution);
       if (!(funding > 0)) return;
       let weightedWage = 0;
       provinceIds.forEach((provinceId, index) => {

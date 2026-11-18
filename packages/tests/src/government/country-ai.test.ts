@@ -170,6 +170,7 @@ describe("M6 country AI and action validation", () => {
           incomeTaxRUSD: 100_000,
           welfarePaidRUSD: 0,
           interestExpenseRUSD: 0,
+          institutionPayrollRUSD: 0,
         },
       }),
     );
@@ -195,6 +196,7 @@ describe("M6 country AI and action validation", () => {
           incomeTaxRUSD: 1_000,
           welfarePaidRUSD: 5_000,
           interestExpenseRUSD: 0,
+          institutionPayrollRUSD: 0,
         },
       }),
     );
@@ -230,6 +232,7 @@ describe("M6 country AI and action validation", () => {
           incomeTaxRUSD: 100_000,
           welfarePaidRUSD: 10_000,
           interestExpenseRUSD: 0,
+          institutionPayrollRUSD: 0,
         },
       }),
     );

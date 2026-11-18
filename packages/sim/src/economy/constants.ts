@@ -908,3 +908,14 @@ export const STOCK_COVER_STOP_MULTIPLE = 2;
  * households' price smoothing, so producers and buyers look back as far. PROVISIONAL.
  */
 export const OFFTAKE_SMOOTHING_DAYS = 30;
+
+/**
+ * H, the treasury drawdown horizon (S1 F3, plan §12.3, Q47), years, > 0. At each employment
+ * refresh a country's institutions may spend, a year, its revenue plus (treasury cash above
+ * its reserve target) ÷ H, after welfare and interest. With revenue below the appropriations
+ * the cash then falls exponentially towards the reserve with time constant H and never
+ * crosses it; one year spends a twelfth of the cash above the reserve a month on top of
+ * revenue. Shorter empties the treasury on a falling revenue; longer cuts posts faster than
+ * the cash requires. PROVISIONAL.
+ */
+export const TREASURY_DRAWDOWN_YEARS = 1;
