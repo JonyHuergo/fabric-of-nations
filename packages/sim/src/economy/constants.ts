@@ -810,7 +810,7 @@ export const MINIMUM_WAGE_COMPLIANCE_EXPONENT = 1;
  *   E = wage × (1 − u) × H   (wage professions);  measured income per worker × H
  *   (self-employed and owners, whose wage only splits income from profit).
  *   Pressure P = ln(E_b ÷ E_a) − θ;  flow = min(gated movers, ρ·max(0, P)·N_A,
- *   (vacancies_b + β·labour force_b) in persons).
+ *   the room of FRICTIONAL_UNEMPLOYMENT_RATE below, in persons).
  */
 
 /** θ, log expected-income gap needed before anyone changes profession (moving cost and attachment). PROVISIONAL. */
@@ -819,8 +819,15 @@ export const MOBILITY_THRESHOLD = 0.1;
 /** ρ, monthly share of a block that moves per unit pressure, 1/month. PROVISIONAL. */
 export const MOBILITY_RATE_PER_PRESSURE = 0.02;
 
-/** β, share of the destination's labour force that may arrive ahead of jobs each month. PROVISIONAL. */
-export const MOBILITY_AHEAD_OF_JOBS_SHARE = 0.05;
+/**
+ * u_f, the frictional unemployment rate (S1 F5, plan §13.3 rule 1, Q55), dimensionless, in
+ * [0, 1). People may arrive in a profession ahead of jobs only while its unemployment is below
+ * this rate: room = vacancies + max(0, u_f × labour force − unemployed), in worker equivalents,
+ * for mobility and migration. Above it, only vacancies draw. Replaces the former share β of the
+ * labour force renewed every month whatever the unemployment. PROVISIONAL: a source to find in
+ * F7 (candidate: Lebergott (1964), United States unemployment 1900 to 1913).
+ */
+export const FRICTIONAL_UNEMPLOYMENT_RATE = 0.04;
 
 /**
  * Most of a block's population that may leave it by mobility in one month,

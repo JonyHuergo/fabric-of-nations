@@ -17,7 +17,8 @@
  *
  * Mobility: pressure P = ln(E_b ÷ E_a) − θ; a source block sends to each candidate
  * profession min(ρ·P·N_A scaled to the block's monthly cap, the destination's room
- * (vacancies + β·labour force, in worker equivalents), its gates). Opposite flows
+ * (vacancies + max(0, u_f·labour force − unemployed), in worker equivalents; S1 F5),
+ * its gates). Opposite flows
  * cannot both be positive (θ > 0), so netting is automatic. Gates (plan §5.3):
  * literacy (movers are literate working-age persons), training (monthly places from
  * the training instructors), capital (household cash per person ≥ the entry capital,
@@ -25,8 +26,9 @@
  *
  * Migration (plan §6.2): each block moves to the province of highest pressure
  * ln(E_d ÷ E_s) − θ_m within the D-052 border rule, at ρ_m·P of its population (at most
- * the M5 monthly fraction), within the M5 inflow cap; a destination block may be
- * created where the profession has vacancies. Migrants leave their dwellings behind.
+ * the M5 monthly fraction), within the M5 inflow cap and the destination's room for
+ * arrivals (S1 F5); a destination block may be created where the profession has room.
+ * Migrants leave their dwellings behind.
  *
  * Every move goes through `moveBlockPeople` (reclassify.ts), which conserves people,
  * cash, literate persons, dwellings and urban persons.
@@ -53,7 +55,7 @@ import {
   LABOUR_MIGRATION_THRESHOLD,
   MIGRATION_MONTHLY_INFLOW_CAP_FRACTION,
   MIGRATION_MONTHLY_MAX_FRACTION,
-  MOBILITY_AHEAD_OF_JOBS_SHARE,
+  FRICTIONAL_UNEMPLOYMENT_RATE,
   MOBILITY_MONTHLY_MAX_FRACTION,
   MOBILITY_ORDER_PURPOSE,
   MOBILITY_RATE_PER_PRESSURE,
@@ -155,6 +157,11 @@ interface PhaseIndex {
    * Grown on demand (a key beyond it is computed without the memo).
    */
   incomeByPair: Float64Array;
+  /**
+   * S1 F5 (Q55): worker equivalents already placed in each (province, profession)'s room for
+   * arrivals this month, by mobility and then by migration, so the two share one room.
+   */
+  readonly roomUsed: Map<string, number>;
 }
 
 function countsOf(index: PhaseIndex, provinceId: Id): LabourCounts | undefined {
@@ -243,12 +250,24 @@ function urbanFraction(index: PhaseIndex, provinceId: Id, profession: Profession
   return index.provinceUrban.get(provinceId) ?? 0;
 }
 
-/** Room for arrivals in worker equivalents: vacancies + β × labour force. */
+/**
+ * S1 F5 (plan §13.3 rule 1, Q55): room for arrivals in a profession, worker equivalents:
+ * vacancies + max(0, u_f × labour force − unemployed), u_f = FRICTIONAL_UNEMPLOYMENT_RATE.
+ * Inputs are the month-start measurement (workers). People arrive ahead of jobs only while the
+ * profession's unemployment is below the frictional rate; above it, only vacancies draw.
+ * Bounds: ≥ 0. Monthly, at the labour phase.
+ */
+export function arrivalRoomWorkers(eligible: number, employed: number, offered: number): number {
+  const vacancies = Math.max(0, offered - employed);
+  const unemployed = Math.max(0, eligible - employed);
+  return vacancies + Math.max(0, FRICTIONAL_UNEMPLOYMENT_RATE * eligible - unemployed);
+}
+
+/** Room for arrivals of a (province, profession), worker equivalents (`arrivalRoomWorkers`). */
 function roomOf(index: PhaseIndex, provinceId: Id, professionId: Id): number {
   const counts = countsOf(index, provinceId);
   if (counts === undefined) return 0;
-  const vacancies = Math.max(0, (counts.offered[professionId] ?? 0) - (counts.employed[professionId] ?? 0));
-  return vacancies + MOBILITY_AHEAD_OF_JOBS_SHARE * (counts.eligible[professionId] ?? 0);
+  return arrivalRoomWorkers(counts.eligible[professionId] ?? 0, counts.employed[professionId] ?? 0, counts.offered[professionId] ?? 0);
 }
 
 function buildPhaseIndex(world: World, definitions: EconomyDefinitions, dayIndex: DayIndex): PhaseIndex {
@@ -335,6 +354,7 @@ function buildPhaseIndex(world: World, definitions: EconomyDefinitions, dayIndex
     settlementSlots,
     incomeByBlock: new Map(),
     incomeByPair: new Float64Array(0),
+    roomUsed: new Map(),
   };
 }
 
@@ -401,7 +421,7 @@ function runMobility(index: PhaseIndex, context: ReclassifyContext, dayIndex: Da
   const { world, definitions } = index;
   const owners = buildProvinceOwnerMap(world);
   const places = trainingPlaces(world, definitions);
-  const roomUsed = new Map<string, number>();
+  const roomUsed = index.roomUsed;
   const sources = [...world.popBlocks]
     .map((block) => ({ block, draw: drawUint32({ seed: world.seed, day: dayIndex, entityId: block.id, purpose: MOBILITY_ORDER_PURPOSE, drawIndex: 0 }) }))
     .sort((left, right) => left.block.provinceId - right.block.provinceId || left.draw - right.draw || left.block.id - right.block.id);
@@ -489,7 +509,7 @@ function runLabourMigration(index: PhaseIndex, context: ReclassifyContext, dayIn
     }
   }
   for (const list of candidateProvinces.values()) list.sort((left, right) => left - right);
-  const roomUsed = new Map<string, number>();
+  const roomUsed = index.roomUsed;
   const sources = [...world.popBlocks]
     .map((block) => ({ block, draw: drawUint32({ seed: world.seed, day: dayIndex, entityId: block.id, purpose: LABOUR_MIGRATION_ORDER_PURPOSE, drawIndex: 0 }) }))
     .sort((left, right) => left.draw - right.draw || left.block.id - right.block.id);
@@ -537,12 +557,10 @@ function runLabourMigration(index: PhaseIndex, context: ReclassifyContext, dayIn
       // D-158: the room limit below only lowers `people`, so a province already below one
       // mover is skipped before its destination block is looked up (the same outcome).
       if (people < 1) continue;
-      const destination = context.blockByKey.get(blockKey(provinceId, profession.id));
-      if (destination === undefined || personsNow(destination) <= 0) {
-        // Toward jobs only where the profession has no people yet.
-        const room = roomOf(index, provinceId, profession.id) - (roomUsed.get(blockKey(provinceId, profession.id)) ?? 0);
-        people = Math.min(people, workerPerMover > 0 ? Math.floor(room / workerPerMover) : 0);
-      }
+      // S1 F5 (Q55): every destination, a block that exists or one to be created, takes
+      // migrants only within its room for arrivals.
+      const room = roomOf(index, provinceId, profession.id) - (roomUsed.get(blockKey(provinceId, profession.id)) ?? 0);
+      people = Math.min(people, workerPerMover > 0 ? Math.floor(room / workerPerMover) : 0);
       if (people < 1) continue;
       const draw = drawUint32({ seed: world.seed, day: dayIndex, entityId: source.id, purpose: LABOUR_MIGRATION_DESTINATION_PURPOSE, drawIndex: provinceId });
       if (best === null || pressure > best.pressure || draw < best.draw || (draw === best.draw && provinceId < best.provinceId)) {
