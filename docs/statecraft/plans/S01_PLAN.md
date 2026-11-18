@@ -192,6 +192,14 @@ recommended:
   revenue falls and the share with it (diagnosis §9, F3 final). Stopped before F4.
 - 2026-11-18, F5 step 1 (no code): §13 written from measurements on day 0 and day 333 of the
   final F3 run (`out/f5-*.mjs`). Q55 to Q60 answered (all as recommended; Q57 (b)).
+- 2026-11-18, F5 (`0234563`, `b293049`, `339491c`). Rules 1 to 3 built, each with its tests.
+  Rule 3 floored 15.7 M workers on day 0 (Q57's stop condition): Q61 keeps it and puts those
+  farms' data in F7; Q62 (a) changes the older day-0 wage test. The 24-month run (`out/f5`) has
+  unemployment 9.4 % / 11.3 % and 83.1 % below subsistence at 24 months (F3 final 17.4 % and
+  93.6 %); E13, E14 and E15 separate the rules, and rule 2 stays because with rule 3 it improves
+  every column (diagnosis §9, F5). Departures: mobility and migration share one tally of the
+  room used; a household mover uses room at the destination's earners per person; rule 3 was
+  built before its tests, to measure the stop condition. Stopped before F7.
 
 ---
 

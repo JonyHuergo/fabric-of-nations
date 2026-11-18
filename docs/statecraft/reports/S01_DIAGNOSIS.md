@@ -211,6 +211,10 @@ All at 24 months (1 January 1901 and 1902). Cash at the close of month 24, bn RU
 | **F3** | **fix: the state lives within its means (F2 + posts sized to the treasury's means; the AI's solvency test counts payroll, Q49 b; §9)** | 12.9 % / 17.0 % | 78.5 % / 90.8 % | 3,023,653 / 90,797 | 241 / 81 | 54.1 / 22.6 / 28.9 / 3.2 / 1.3 / 0.0 | 1,550.4 |
 | E12 | F3 without the AI change of Q49 b (§9) | **failed on day 333** (a defect from before F3, §9) | | | | | |
 | **F3 final** | **F3 with Q49 b reverted (Q53) and the emptied-lot fix (Q52); §9** | 12.9 % / 17.4 % | 78.0 % / 93.6 % | 3,271,226 / 196,963 | 250 / 83 | 60.2 / 26.6 / 18.6 / 3.7 / 0.9 / 0.0 | 1,551.7 |
+| E13 | F3 final + F5 rule 1 (room for arrivals, Q55; §9) | 11.5 % / 12.3 % | 78.2 % / 84.9 % | 3,459,334 / 537,132 | 251 / 104 | 58.0 / 20.5 / 26.0 / 4.6 / 1.0 / 0.0 | 1,557.0 |
+| E14 | E13 + F5 rule 2 (households compare income per person, Q56; §9) | 11.0 % / 12.0 % | 76.7 % / 89.3 % | 3,446,916 / 185,196 | 251 / 80 | 56.7 / 23.6 / 25.6 / 3.1 / 1.0 / 0.0 | 1,555.9 |
+| E15 | F5 without rule 2 (rules 1 and 3; §9) | 8.9 % / 12.1 % | 75.2 % / 84.8 % | 3,882,155 / 646,917 | 286 / 113 | 51.8 / 22.1 / 30.4 / 4.8 / 1.0 / 0.0 | 1,556.8 |
+| **F5** | **fix: labour flows to jobs (F3 final + room for arrivals, one basis for moves, the floor is what a worker earns on the land; §9)** | 9.4 % / 11.3 % | 75.6 % / 83.1 % | 3,962,789 / 786,487 | 286 / 130 | 51.5 / 23.0 / 29.1 / 5.4 / 1.0 / 0.0 | 1,559.3 |
 
 "Below subsistence" in this table is the P7 measure (its 1900 value is the artefact of §2.1; the
 12- and 24-month values are correct). Textile output in year 1 is the mean of 1900, in year 2 of
@@ -277,7 +281,7 @@ larger, but they do not start it.
 | F4 | **Investment closure** (Q13, first slice of S10): an owner whose building has been profitable for twelve months, is staffed to its ceiling and faces unmet demand or a price above its cost orders an expansion at the month's close, paid from the owner's cash above the reserve, built by the construction system (materials and labour bought in the market) | `construction.ts`, `types.ts` (owner and payer on a project, an expansion project), schema 37 | Medium; a month-close pass over buildings (19,500), measured |
 | F5 | **Labour flows to jobs.** Entry into salaried professions against vacancies (H5); arrivals ahead of jobs small and stated; movers compare real incomes on one basis (in kind and local prices); a return flow to the land (H3); and (plan Q45) the peasant alternative-income wage floor measured correctly: labour income per eligible worker, in kind at local prices, smoothed from a day-0 value, instead of the whole income ÷ assigned workers copied raw (plan §12.2; E11 shows that removing the floor is worse) | `mobility.ts`, `labourMarket.ts` (the floor), constants | Small (monthly) |
 | F6 | **Relief and informal work** (H2), only if F1 to F5 leave broke blocks hungry: the relief law of Q12 and the Lewis fallback of the brief. Evidence for its scope (plan Q60): at day 333 of the final F3 run the lower stratum holds 55.9 bn RUSD (36.4 on day 0), half of it in 4.7 % of its persons (laborer blocks of the high-wage provinces), while peasants' cash falls from 5.50 to 0.36 bn and 94 % of the stratum is below subsistence; with the buffer-stock question (§6, below), decided after F5's results | as the plan | as the plan |
-| F7 | **Opening calibration** (H9, the data items): measure, per good, day-0 funded household and input demand against supply and against the sourced 1900 consumption, and report which side is off; the eight markets opening at the price floor; the US first week (Q9); the Russian and Italian mills (Q10); fibre coverage (Q11); then reconsider F2's wage choice (plan Q37: (B) inputs-only daily rule chosen; (A) short time with a full-cost rule to revisit once opening prices are set against wages); and (plan Q50) the opening deficit: P2b sizes the appropriations from a GNP revenue share (7.8 %) of covered value added, but applies the same 7.8 % as an income tax on wages alone, so the 1900 appropriations are 1.9 times revenue (21.9 against 11.5 bn RUSD a year) | data generators, v17 | Data work; no day cost |
+| F7 | **Opening calibration** (H9, the data items). Added by plan Q61: the one subsistence farm of each of 17 UK and Australian provinces opens with 18,000 to 63,000 RUSD a year of value added per worker, which sets F5's floor far above laborers' wages there (80 % of the 101.5 bn a year it adds on day 0). Then: measure, per good, day-0 funded household and input demand against supply and against the sourced 1900 consumption, and report which side is off; the eight markets opening at the price floor; the US first week (Q9); the Russian and Italian mills (Q10); fibre coverage (Q11); then reconsider F2's wage choice (plan Q37: (B) inputs-only daily rule chosen; (A) short time with a full-cost rule to revisit once opening prices are set against wages); and (plan Q50) the opening deficit: P2b sizes the appropriations from a GNP revenue share (7.8 %) of covered value added, but applies the same 7.8 % as an income tax on wages alone, so the 1900 appropriations are 1.9 times revenue (21.9 against 11.5 bn RUSD a year) | data generators, v17 | Data work; no day cost |
 
 Not proposed: changing the propensity to consume, the wealth drawdown rate, wage speeds, the price
 bounds or the AI. If the 24-month runs after F1 to F5 show the cash still idle in households, a
@@ -618,3 +622,107 @@ Commit `301e672`. Run: `node --max-old-space-size=4096 dist/longRun.js --years 2
   route to other work (F5). F2 instead spent its 8.6 bn of cash within nine months and then
   paid out what it took in; that spending kept the tax base higher. Stock cover at month 24
   (F2): cotton 13,665 days (930), clothing 403 (27), timber 1,581 (86).
+
+### F5 — labour flows to jobs (2026-11-18)
+
+Design and answers: plan §13 and §0 (Q55 to Q62). Three commits, one per rule (Q59):
+`0234563` (rule 1), `b293049` (rule 2), `339491c` (rule 3). Run: `node --max-old-space-size=4096
+dist/longRun.js --years 2 --out out/f5 --funds` in `packages/bench`, on a scratch worktree whose
+simulation package equals `339491c` (checked with `git diff`), simulation 0.33.0, data v17,
+730 days, no failure, 1,090 s; final hash `f858afbe8c80ec14`. No version, save, data or protocol
+change (Q59).
+
+- **What changed.**
+  - *Rule 1 (Q55).* Arrivals into a profession, by mobility or by migration (including into a
+    block that exists), are limited to `vacancies + max(0, u_f × labour force − unemployed)`,
+    `u_f` = `FRICTIONAL_UNEMPLOYMENT_RATE` = 0.04 (PROVISIONAL). `MOBILITY_AHEAD_OF_JOBS_SHARE`
+    is deleted. Mobility and migration share one tally of the room used in a month.
+  - *Rule 2 (Q56).* A household move compares income per person:
+    `ln((E_b·e_b) ÷ (E_a·e_a)) − θ`, `e` the household's earners per person in each profession
+    (`e_a` its eligible workers ÷ persons; `e_b` its working-age persons × the destination's
+    participation ÷ persons). A literate individual's move still compares per worker. A household
+    uses room at `e_b` workers per mover.
+  - *Rule 3 (Q57 (b), Q61, Q62).* The wage professions' floor is what a worker earns on the land:
+    the value added of the province's family farms (buildings a subsistence block owns and
+    works) ÷ (the subsistence blocks' eligible workers + the hired workers on those farms).
+    Value added is the month's realised throughput (capacity × mean utilisation) × (outputs ×
+    technology factor − inputs) at smoothed prices, a year of days (`measureLandIncome`,
+    `landIncome.ts`). The world opens at the day-0 measure (farms at capacity); each labour month
+    moves it 1/12 of the way to the month's measure. The old measure (the subsistence blocks'
+    whole income ÷ their assigned workers, profit paid out included) is deleted.
+- **Outcomes, against F3 final** (§3): unemployment 9.4 % / **11.3 %** at 12 / 24 months (F3
+  final 12.9 % / 17.4 %); laborers 18.7 % / 22.5 % (23.9 % / 29.5 %); below subsistence 75.6 % /
+  83.1 % (78.0 % / 93.6 %); textile output 3,962,789 / 786,487 kg a day (3,271,226 / 196,963);
+  product per head 286 / 130 (250 / 83); population 1,559.3 M (1,551.7 M). The lower stratum's
+  wage income in month 24 is 2.23 bn (F3 final 1.86). F5 is the best of the fixes so far at
+  24 months on unemployment, the share below subsistence and population, and it ends F3's rise
+  in unemployment; it does not end the decline: product per head still halves in year 2 and
+  83 % of the lower stratum is below subsistence.
+- **The rules separated** (scratch instruments, each a 24-month run from a temporary worktree,
+  deleted after the run):
+
+  | Run | Rules | Unemployment 3 / 6 / 12 / 18 / 24 months | Laborers 12 / 24 | Clerks in the labour force, 24 months (M), unemployed | Hash |
+  |---|---|---|---|---|---|
+  | F3 final | none | 8.8 / 7.6 / 12.9 / 14.8 / 17.4 % | 23.9 / 29.5 % | 20.13, 68.7 % | `ed45ec874feb3291` |
+  | E13 (`0234563`) | 1 | 8.5 / 6.8 / 11.5 / 11.6 / 12.3 % | 25.2 / 24.7 % | 9.63, 35.1 % | `af708c3a39f74a24` |
+  | E14 (`b293049`) | 1, 2 | 8.5 / 6.8 / 11.0 / 11.2 / 12.0 % | 23.8 / 24.4 % | 9.63, 35.9 % | `ee645e2e355d2a90` |
+  | E15 (`339491c` with rule 2's mobility change reversed) | 1, 3 | 7.9 / 6.3 / 8.9 / 11.5 / 12.1 % | 17.8 / 24.2 % | 9.49, 33.1 % | `7116aef13691b13b` |
+  | F5 (`339491c`) | 1, 2, 3 | 7.9 / 6.4 / 9.4 / 10.3 / 11.3 % | 18.7 / 22.5 % | 9.48, 32.4 % | `f858afbe8c80ec14` |
+
+  - *Rule 1 does most of the work.* It halves the clerks' over-entry (H5) and cuts unemployment
+    at 24 months by five points. Bureaucrats and teachers stay mostly unemployed (87.6 % and
+    81.9 % at 24 months in F5): their posts shrink with revenue (F3), and nothing takes them out
+    of those professions faster than the pressure rule does.
+  - *Rule 2 depends on rule 3.* On F3's floor (E14 against E13) it cost year-2 textile output
+    (185,196 against 537,132 kg a day) and product per head (80 against 104) for 0.3 points of
+    unemployment. With rule 3 (F5 against E15) it is better on every column at 24 months:
+    unemployment 11.3 % against 12.1 %, below subsistence 83.1 % against 84.8 %, textile output
+    786,487 against 646,917, product per head 130 against 113. Rule 2 stays. Year-2 textile
+    output varies widely between runs of nearby rules, so the textile column is the weakest
+    evidence; one seed.
+  - *Rule 3 acts in year 1.* With it, unemployment at 12 months is 8.9 to 9.4 % against 11.0 to
+    11.5 % without it, and laborers' 17.8 to 18.7 % against 23.8 to 25.2 %. The old floor began
+    at 0 and, in the first labour month, would have floored 79 M workers (about +190 bn a year
+    of wage bill, measured on F3's day 0); the new one floors 15.7 M on day 0 (+101.5 bn), 80 %
+    of it in 17 UK and Australian provinces whose one subsistence farm adds 18,000 to 63,000
+    RUSD a year per worker (Q61: their opening data are F7's). Measured on day 333 of F3 final,
+    the new rule floors 0.18 M.
+- **Stock cover and bounds**, month 24, F5 against F3 final: cotton 785 days (13,665),
+  clothing 125 (403), timber 351 (1,581), sugar 373 (1,962); market-good pairs at a lower /
+  upper price bound 1,727 / 735 (1,627 / 815).
+- **Cost.** `perfPhases 2 12` and `perfPhases 0 32`, three runs each, alternated in one sitting with
+  F3's commit (`301e672`), both from temporary worktrees (`out/f5-perf.txt`).
+  - Ordinary days (2 to 11): F3 1,041.3 / 1,053.8 / 1,048.1 ms, median 1,048.1; F5 1,073.7 /
+    1,066.4 / 1,054.1 ms, median 1,066.4 (+1.7 %). None of F5's code runs on those days (the
+    labour phase runs on a labour month's first day). The difference is in market clearing
+    (+11.2 ms, mean of three runs) and trade dispatch (+7.3 ms): rule 3 opens the world with the
+    floor, so wages, and with them demand and trade, differ from day 0. F5's median is 2.3 %
+    above the 1,042.6 ms guide; F3's own is 0.5 % above it on this sitting.
+  - The labour month (days 0 to 31; day 31 is 1 February): mean day F3 1,186.3 / 1,154.6 /
+    1,156.6 ms, F5 1,163.2 / 1,159.5 / 1,155.4 ms; day 31 F3 4,179.3 / 4,147.8 / 4,188.7 ms
+    (median 4,179.3), F5 4,209.7 / 4,146.1 / 4,132.0 ms (median 4,146.1, −0.8 %). The phase that
+    holds the floor's measure (`labor-month-start`, mean over the 32 days) is 2.84 / 2.80 / 2.86
+    against 2.87 / 2.95 / 2.86 ms, about 1 ms on day 31; the labour phase (`migration`) is
+    74.4 / 74.9 / 74.3 against 73.7 / 72.7 / 73.0 ms. `measureLandIncome` visits every building
+    once a month, inside the labour phase; for S2 it is a monthly job of its own.
+- **Tests.** Added in `packages/tests/src/economy/labour-flows.test.ts`, 13 tests: rule 1 five
+    (the room formula, a profession above the frictional rate gains nobody while vacancies draw
+    movers, migration into an existing block, determinism), rule 2 two (the pressure formula,
+    households weigh their earners), rule 3 six (worked by hand on the M5 world, hired workers,
+    profit and cash do not enter while utilisation and prices do, what is a family farm, the
+    monthly smoothing, conservation and determinism). The rule 1 and rule 2 fixtures were checked
+    to fail with the old rule restored (19 migrants; 59 peasants leaving). Changed (Q62 (a)):
+    `money-calibration.test.ts`, the day-0 wage. The touched suites (15, 176 tests) pass. The
+    full suite (`pnpm test`, 6,405 s): 122 suites, 116 pass and 6 fail; 1,640 tests, 1,634 pass
+    and 6 fail. Each failure is a hash pin (Q6): `perf-hash-equality`, `naming-audits`,
+    `replay`, `tick-validation`, `economy-roundtrip` and `population/calibration`, the same six
+    as F3.
+- **Departures from the plan** (also in the plan's progress notes):
+  - Mobility and migration share one tally of the room used (`PhaseIndex.roomUsed`), so the
+    two cannot fill the same vacancies twice; §13.3 did not say.
+  - A household mover uses room at the destination's earners per person (`e_b`), not at the
+    participation rate.
+  - Rule 3 was implemented before its tests, to measure Q57's stop condition on day 0 (it
+    fired: Q61). Its six tests came after, against the built rule.
+  - Q62 (a) changes an older test, `money-calibration.test.ts`: the day-0 wage (base and paid)
+    is the larger of the table wage and the floor where the floor applies.
