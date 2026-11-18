@@ -209,6 +209,12 @@ export interface ProductionLookups {
   readonly technologyFactor?: (country: World["countries"][number], sector: BuildingDef["sector"]) => number;
   /** D-160: `extraPurchaseSpecs` of a definition, derived once per day. */
   readonly extraPurchasesOf?: (definition: BuildingDef) => readonly ExtraPurchaseSpec[];
+  /**
+   * S1 F2 (plan §11.2): the day's utilisation u in [0, 1] of each building's capacity, from
+   * its margin and its market's stock cover (`supplyResponse.ts`); production runs at most
+   * capacity × u. Absent means 1 (callers without the rule).
+   */
+  readonly utilisationOf?: (buildingId: number) => number;
 }
 
 export function buildProductionLookups(
@@ -1122,7 +1128,8 @@ export function runProductionCore(
       continue;
     }
 
-    let executedTU = capacity.capacityTU;
+    // S1 F2: the day's supply response limits throughput before inputs, deposit and river.
+    let executedTU = capacity.capacityTU * (lookups.utilisationOf?.(building.id) ?? 1);
     const sortedInputs = sortedByGood(definition.inputs);
     for (const input of sortedInputs) {
       const reserved = reservedByBuyerGood[buyerIndex * goodCount + input.goodId] ?? 0;

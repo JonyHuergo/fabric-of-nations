@@ -961,6 +961,8 @@ export type SerializedMarket = {
   readonly customsCountryId: number | null;
   /** P6 (D-153): present on every market of a world with a demand system; absent means empty. */
   readonly priceSmoothedRUSD?: readonly number[];
+  /** S1 F2 (plan §11.6): always present; empty until the market's first day. */
+  readonly offtakeSmoothed: readonly number[];
 };
 
 /** Encoded population block with explicit typed-array tags. */
@@ -1633,6 +1635,7 @@ export function encodeWorld(world: World): SerializedWorld {
         })),
         customsCountryId: market.customsCountryId,
         ...(encodeDemand ? { priceSmoothedRUSD: [...market.priceSmoothedRUSD] } : {}),
+        offtakeSmoothed: [...market.offtakeSmoothed],
       })),
     finance: {
       // D-158: the account table in position order, which is ascending id (the former
@@ -3861,6 +3864,10 @@ function decodeMarket(value: unknown, path: string): Market {
         : requireArray(record.priceSmoothedRUSD, `${path}.priceSmoothedRUSD`).map((price, index) =>
             requireFiniteNumber(price, `${path}.priceSmoothedRUSD[${String(index)}]`),
           ),
+    // S1 F2 (Q43): required; a save written before F2 lacks it and is rejected.
+    offtakeSmoothed: requireArray(record.offtakeSmoothed, `${path}.offtakeSmoothed`).map((value, index) =>
+      requireNonNegativeFinite(value, `${path}.offtakeSmoothed[${String(index)}]`),
+    ),
   };
 }
 

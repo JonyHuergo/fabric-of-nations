@@ -24,10 +24,17 @@ import {
   type LabourProvinceState,
   type LabourTerritoryState,
   type StaffingCeiling,
+  type UtilisationShortfall,
 } from "./types.js";
 
 /** Monthly labour reports kept (mirrors economy/constants.ts LABOUR_HISTORY_MONTHS). */
 const HISTORY_LIMIT = 12;
+
+/**
+ * S1 F2: relative float tolerance of a shortfall against its day count (a sum of daily
+ * shares 1 − u, each in [0, 1]); mirrors QUANTITY_TOLERANCE.
+ */
+const UTILISATION_TOLERANCE = 1e-9;
 
 export function emptyLabourMarketState(): LabourMarketState {
   return {
@@ -39,6 +46,8 @@ export function emptyLabourMarketState(): LabourMarketState {
     householdEmployment: [],
     nextHouseholdAssignmentId: 1,
     staffingCeilings: [],
+    utilisationDays: 0,
+    utilisationShortfall: [],
     nextPopBlockId: 0,
     retiredPopBlockIds: [],
     history: [],
@@ -64,6 +73,8 @@ export function cloneLabourMarketState(state: LabourMarketState): LabourMarketSt
     householdEmployment: state.householdEmployment.map((entry) => ({ ...entry })),
     nextHouseholdAssignmentId: state.nextHouseholdAssignmentId,
     staffingCeilings: state.staffingCeilings.map((entry) => ({ ...entry })),
+    utilisationDays: state.utilisationDays,
+    utilisationShortfall: state.utilisationShortfall.map((entry) => ({ ...entry })),
     nextPopBlockId: state.nextPopBlockId,
     retiredPopBlockIds: [...state.retiredPopBlockIds],
     history: state.history.map((entry) => ({ ...entry, netByProfession: [...entry.netByProfession], countries: entry.countries.map((country) => ({ ...country, netByProfession: [...country.netByProfession] })) })),
@@ -89,6 +100,7 @@ export function assertValidLabourMarketState(state: LabourMarketState, context: 
   if (typeof state.enabled !== "boolean") throw new TypeError("world.labourMarket.enabled must be a boolean");
   requireInteger(state.nextInstitutionAssignmentId, "world.labourMarket.nextInstitutionAssignmentId", 1, Number.MAX_SAFE_INTEGER);
   requireInteger(state.nextPopBlockId, "world.labourMarket.nextPopBlockId", 0, 0xffff_ffff);
+  requireInteger(state.utilisationDays, "world.labourMarket.utilisationDays", 0, Number.MAX_SAFE_INTEGER);
   if (state.history.length > HISTORY_LIMIT) throw new RangeError(`world.labourMarket.history must hold at most ${String(HISTORY_LIMIT)} reports`);
   if (!state.enabled) {
     if (
@@ -97,6 +109,8 @@ export function assertValidLabourMarketState(state: LabourMarketState, context: 
       state.institutionEmployment.length > 0 ||
       state.householdEmployment.length > 0 ||
       state.staffingCeilings.length > 0 ||
+      state.utilisationDays !== 0 ||
+      state.utilisationShortfall.length > 0 ||
       state.retiredPopBlockIds.length > 0 ||
       state.history.length > 0
     ) {
@@ -141,6 +155,18 @@ export function assertValidLabourMarketState(state: LabourMarketState, context: 
     if (!context.buildingIds.has(entry.buildingId)) throw new RangeError(`${path} references an unknown building`);
     const ceiling = requireFiniteNumber(entry.ceiling, `${path}.ceiling`);
     if (ceiling < 0 || ceiling >= 1) throw new RangeError(`${path}.ceiling must be in [0, 1)`);
+  }
+  // S1 F2 (Q38): each shortfall in (0, utilisationDays], ascending existing buildings.
+  previousBuilding = -1;
+  for (const [index, entry] of state.utilisationShortfall.entries()) {
+    const path = `world.labourMarket.utilisationShortfall[${String(index)}]`;
+    if (!(entry.buildingId > previousBuilding)) throw new RangeError(`${path} must be in ascending building id`);
+    previousBuilding = entry.buildingId;
+    if (!context.buildingIds.has(entry.buildingId)) throw new RangeError(`${path} references an unknown building`);
+    const shortfall = requireFiniteNumber(entry.shortfall, `${path}.shortfall`);
+    if (!(shortfall > 0) || shortfall > state.utilisationDays + UTILISATION_TOLERANCE * Math.max(1, state.utilisationDays)) {
+      throw new RangeError(`${path}.shortfall must be in (0, utilisationDays]`);
+    }
   }
   let previousAssignment = 0;
   for (const [index, entry] of state.institutionEmployment.entries()) {
@@ -212,6 +238,9 @@ export interface SerializedLabourMarket {
   readonly householdEmployment?: readonly [number, number, number, number][];
   readonly nextHouseholdAssignmentId?: number;
   readonly staffingCeilings: readonly [number, number][];
+  /** S1 F2 (Q38): days since the last labour month, and [building, shortfall] ascending. */
+  readonly utilisationDays: number;
+  readonly utilisationShortfall: readonly [number, number][];
   readonly nextPopBlockId: number;
   readonly retiredPopBlockIds: readonly number[];
   readonly history: readonly LabourMonthReport[];
@@ -237,6 +266,8 @@ export function encodeLabourMarket(state: LabourMarketState): SerializedLabourMa
           nextHouseholdAssignmentId: state.nextHouseholdAssignmentId,
         }),
     staffingCeilings: state.staffingCeilings.map((entry) => [entry.buildingId, entry.ceiling]),
+    utilisationDays: state.utilisationDays,
+    utilisationShortfall: state.utilisationShortfall.map((entry) => [entry.buildingId, entry.shortfall]),
     nextPopBlockId: state.nextPopBlockId,
     retiredPopBlockIds: [...state.retiredPopBlockIds],
     history: state.history.map((entry) => ({ ...entry, netByProfession: [...entry.netByProfession], countries: entry.countries.map((country) => ({ ...country, netByProfession: [...country.netByProfession] })) })),
@@ -289,6 +320,14 @@ export function decodeLabourMarket(value: unknown, path: string): LabourMarketSt
       ceiling: requireFiniteNumber(row[1], `${path}.staffingCeilings[${String(index)}][1]`),
     };
   });
+  // S1 F2 (Q43): required; a save written before F2 lacks them and is rejected.
+  const utilisationShortfall: UtilisationShortfall[] = requireArray(record.utilisationShortfall, `${path}.utilisationShortfall`).map((raw, index) => {
+    const row = requireArray(raw, `${path}.utilisationShortfall[${String(index)}]`);
+    return {
+      buildingId: requireInteger(row[0], `${path}.utilisationShortfall[${String(index)}][0]`, 0, 0xffff_ffff),
+      shortfall: requireFiniteNumber(row[1], `${path}.utilisationShortfall[${String(index)}][1]`),
+    };
+  });
   const history: LabourMonthReport[] = requireArray(record.history, `${path}.history`).map((raw, index) => {
     const entry = requireRecord(raw, `${path}.history[${String(index)}]`);
     return {
@@ -330,6 +369,8 @@ export function decodeLabourMarket(value: unknown, path: string): LabourMarketSt
     }),
     nextHouseholdAssignmentId: record.nextHouseholdAssignmentId === undefined ? 1 : requireInteger(record.nextHouseholdAssignmentId, `${path}.nextHouseholdAssignmentId`, 1, Number.MAX_SAFE_INTEGER),
     staffingCeilings,
+    utilisationDays: requireInteger(record.utilisationDays, `${path}.utilisationDays`, 0, Number.MAX_SAFE_INTEGER),
+    utilisationShortfall,
     nextPopBlockId: requireInteger(record.nextPopBlockId, `${path}.nextPopBlockId`, 0, 0xffff_ffff),
     retiredPopBlockIds: numberArray(record.retiredPopBlockIds, `${path}.retiredPopBlockIds`),
     history,

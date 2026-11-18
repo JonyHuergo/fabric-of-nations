@@ -14,7 +14,7 @@ import {
  * can reject an incompatible startup save before offering Continue; the worker
  * remains the authoritative validator when the save is loaded.
  */
-export const SUPPORTED_SAVE_SCHEMA_VERSION = 36;
+export const SUPPORTED_SAVE_SCHEMA_VERSION = 37;
 
 /**
  * P7b (D-170): saves live in their own database of the platform storage, IndexedDB on web

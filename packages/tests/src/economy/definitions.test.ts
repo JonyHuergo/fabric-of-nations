@@ -77,7 +77,7 @@ describe("M3a static economy definitions", () => {
       basePrice1900RUSD: 1,
       transportCostPerUnit: 0,
       priceElasticity: 1,
-      spoilageRateAnnual: 0,
+      spoilageRatePerDay: 0,
       unitLabel: "unit",
     });
     expect(() => assertValidEconomyDefinitions(definitions)).toThrow(/services|defer/i);

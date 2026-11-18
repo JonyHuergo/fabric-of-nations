@@ -206,6 +206,7 @@ All at 24 months (1 January 1901 and 1902). Cash at the close of month 24, bn RU
 | E9 | no payments into the system reserve | 9.0 % / 14.0 % | 65.7 % / 86.0 % | 3,238,146 / 936,619 | 302 / 190 | 60.8 / 24.7 / 20.9 / 3.7 / 0.0 / 0.0 | 1,566.1 |
 | E10 | payouts only from cash above one month of costs | 9.1 % / 14.9 % | 80.5 % / 89.1 % | 2,323,961 / 104,693 | 283 / 156 | 63.0 / 23.9 / 7.2 / 2.8 / 0.0 / 13.2 | 1,549.9 |
 | **F1** | **fix: the sink closed (upkeep, freight and procurement are purchases; §9)** | 8.1 % / 13.8 % | 77.2 % / 92.0 % | 3,356,392 / 423,080 | 298 / 163 | 64.0 / 24.3 / 19.6 / 2.2 / 0.0 / 0.0 | 1,555.9 |
+| **F2** | **fix: producers respond to prices (F1 + the daily margin and stock-cover rule, spoilage, the ceiling sees utilisation; §9)** | 11.5 % / 15.2 % | 76.2 % / 85.2 % | 3,377,079 / 910,098 | 256 / 126 | 54.2 / 22.4 / 27.9 / 5.5 / 0.0 / 0.0 | 1,555.5 |
 
 "Below subsistence" in this table is the P7 measure (its 1900 value is the artefact of §2.1; the
 12- and 24-month values are correct). Textile output in year 1 is the mean of 1900, in year 2 of
@@ -356,3 +357,112 @@ dist/longRun.js --years 2 --out out/f1 --funds` in `packages/bench`, simulation 
   market clearing (+60 ms: the second production wave in every market and more purchase
   rows), settlement (+7 ms) and production demand (+14 ms). **F2 to F7 have about 19 ms of the
   stage's budget left.**
+
+### F2 — producers respond to prices (2026-11-18)
+
+Design and answers: plan §11 and §0 (Q25, Q37 to Q43). Run: `node --max-old-space-size=4096
+dist/longRun.js --years 2 --out out/f2 --funds` in `packages/bench`, simulation 0.33.0, data v17,
+730 days, no failure, 955 s; final hash `a937da0eea9e2434`. Versions unchanged; the save gains
+fields within schema 37 (plan §11.6), the protocol is unchanged.
+
+- **What changed.** Each day, before the market clears, every production building runs at
+  `u = min(u_margin, u_cover)` of its capacity. `u_margin` ramps from 0 at `R = 1` to 1 at
+  `R = 1.1`, where `R` is output value ÷ input cost at the posted prices (Q37 (B), Q39).
+  `u_cover` stops output at twice a good's stock-cover target (Q40). It buys inputs for that
+  share only. An own-consumption farm still grows what its household keeps (Q42 (a)). Produce,
+  dairy and fish spoil, in markets and in transit (Q41). The labour month caps a ceiling at
+  `ceiling × ū` when the building ran below capacity (Q38).
+- **The gluts are gone.** Stock cover at month 24, world stock ÷ the month's use, F2 against F1:
+
+  | Good | F2 (days) | F1 (days) |
+  |---|---:|---:|
+  | produce | 4 | 567 |
+  | dairy | 4 | 192 |
+  | fish | 1 | 259 |
+  | livestock | 40 | 446 |
+  | sugar | 217 | 3,132 |
+  | clothing | 27 | 502 |
+  | textiles | 20 | 84 |
+  | cotton | 930 | 18,225 |
+
+  `produceStockDays` is 2.0. Cotton is still 15 times its 60-day target. It is stock made
+  before the rule bites, in markets that use little of it. It does not spoil, and trade does
+  not take it to the mills. That is not investigated here.
+- **Outcomes against F1, E0 and E9** (§3):
+  - Below subsistence at 24 months falls to **85.2 %** (F1 92.0 %, E9 86.0 %).
+  - Textile output in year 2 is **910,098 kg a day**, 2.2 times F1 and close to E9's 936,619.
+  - Population is 1,555.5 M, as in F1.
+  - Unemployment is **15.2 %** at 24 months (F1 13.8 %, E0 14.7 %): worse. Labourers' is
+    25.1 % (F1 22.5 %).
+  - Product per head falls to 126 RUSD (F1 163). The measure values output, not sales, and
+    F1's gluts counted in it.
+  - Buildings hold 5.5 bn of cash at the close (F1 2.2 bn).
+- **Where the released workers come from.** At month 24, 3,148 farms have a ceiling below 1,
+  at a mean of 0.25 (F1: 1,095 at 0.54). These are the farms the cover rule slows, and their
+  workers are released as Q38 intends. Nobody hires them. Demand is the cause, which is F3 to
+  F5's ground.
+- **Prices at a bound** barely move: lower / upper bound in 1,680 / 757 market-good pairs at
+  month 24 (F1 1,727 / 833). The rule removes oversupply, not the floor-priced goods that have
+  no local buyers.
+- **The §2.4 textile chain, first quarter** (`out/f2-quarter.txt`):
+  - Cotton rises to 1.06 of its 1900 price by day 60. Textiles reach 0.88, clothing 0.46.
+  - From about day 20, the workshops' clothing is worth less than their textiles. The margin
+    rule then holds them back: 2,167 workshop levels on day 30, 775 on day 90.
+  - Utilisation through the quarter: workshops 0.72 to 0.99, textile mills 0.53 to 0.99,
+    peasant workshops 0.24 to 0.91.
+  - Cash still falls over the quarter: workshops 3,850 M → 2,145 M, mills 1,870 M → 400 M.
+    Under (B) the rule weighs inputs only, and a building paid its wage bill until the next
+    labour month (Q37: reconsider in F7).
+- **Spoilage over the first quarter**, as a share of marketed production: fish 1.7 %, dairy
+  10.4 %, produce 4.6 %.
+- **A defect found and fixed.** The first 24-month run (`out/f2-ratchet`) applied Q38 literally,
+  `min(rule, ceiling × ū)`. At `ū = 1` that stopped every ceiling from rising, so it fell month
+  after month:
+  - unemployment 17.3 % / 22.4 % at 12 / 24 months;
+  - labourers 46.8 %;
+  - product per head 98;
+  - 4,194 farms at a mean ceiling of 0.18.
+
+  The cap now binds only when `ū < 1` (plan §11.4), and a regression test covers it.
+- **The ordinary day.** `perfPhases 2 12`, three runs each, F1's commit and F2 alternated in one
+  sitting (the per-phase medians differ only where shown):
+
+  | Phase | F1 (ms) | F2 (ms) |
+  |---|---:|---:|
+  | Runs | 997.2, 1,016.3, 1,037.5 | 1,037.0, 1,031.2, 1,012.3 |
+  | **Median** | **1,016.3** | **1,031.2** |
+  | market-supply-response (new) | 0.0 | 32.4 |
+  | market-production-demand | 48.6 | 23.4 |
+  | market-clearing | 271.3 | 266.0 |
+  | settlement | 147.6 | 141.6 |
+  | offtake (new) | 0.0 | 0.8 |
+  | spoilage (new) | 0.0 | 0.3 |
+
+  - The median day costs +14.9 ms (+1.5 %), under the stage's 1,042.6 ms guide. That is
+    within the runs' spread: F1's three span 40 ms.
+  - Most of the new phase is capacity computed earlier. It is cached for the day, and
+    production demand falls by 25 ms. The rule itself costs about 7 ms.
+  - One waste was removed: the technology factor is now cached per (definition, country)
+    with the rule, not computed per building.
+  - A first set of runs earlier that day gave 1,070.7 ms (1,092.7, 1,070.7, 1,069.2). The
+    unchanged phases were up as much as the new one, so that was the machine, not F2.
+  - **F3 to F7 have about 11 ms of the guide left** at today's F2 median.
+- **For S2.** The rule fits the market week unchanged (plan §11.5; the two-cadence test
+  passes). Three proposals:
+  1. Decide `u` once a round, not once a day.
+  2. Smooth offtake and spoil stocks per round.
+  3. Most of all, keep building capacities between rounds and recompute them only when
+     staffing or levels change. Capacity is most of the 32 ms, and today it is recomputed
+     every day.
+- **Tests.**
+  - Added: `packages/tests/src/economy/supply-response.test.ts`, 21 tests. They cover the
+    margin, the cover, the exemption, spoilage in markets and in transit, the ceiling (with
+    the regression), the two cadences, conservation, determinism, the save round trip and
+    rejection, the data and seven days of the 1900 world.
+  - The 1900 world's determinism is checked outside Jest: two 7-day runs give equal hashes,
+    `623a836b8eaaf095`. The suite's 900 MB heap holds only one 1900 world.
+  - Two older tests fail and need the designer (plan Q44). Their fixtures build producers
+    that lose money on inputs, which F2 now stops:
+    - M3f "releases unused production inputs";
+    - P5b "the consumer buys the same day's output".
+  - The hash pins fail until the re-recording commit (Q6).

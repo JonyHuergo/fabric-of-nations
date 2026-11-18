@@ -54,6 +54,13 @@ function assertRate(value: unknown, path: string): number {
   return number;
 }
 
+/** S1 F2: a daily spoilage share, 0 ≤ r < 1 (r = 1 would destroy a stock in one day). */
+function assertDailySpoilage(value: unknown, path: string): number {
+  const number = requireFiniteNumber(value, path);
+  if (number < 0 || number >= 1) throw new RangeError(`${path} must be in [0, 1)`);
+  return number;
+}
+
 function assertGood(value: unknown, path: string): GoodDef {
   const record = requireRecord(value, path);
   const good: GoodDef = {
@@ -67,9 +74,15 @@ function assertGood(value: unknown, path: string): GoodDef {
       `${path}.transportCostPerUnit`,
     ),
     priceElasticity: assertNonNegative(record.priceElasticity, `${path}.priceElasticity`),
-    spoilageRateAnnual: assertRate(record.spoilageRateAnnual, `${path}.spoilageRateAnnual`),
+    spoilageRatePerDay: assertDailySpoilage(record.spoilageRatePerDay, `${path}.spoilageRatePerDay`),
     unitLabel: requireString(record.unitLabel, `${path}.unitLabel`, { minLength: 1 }),
   };
+  // S1 F2 (plan §11.3): a positive, finite cover target, or none.
+  if (record.stockCoverTargetDays !== undefined) {
+    const target = requireFiniteNumber(record.stockCoverTargetDays, `${path}.stockCoverTargetDays`);
+    if (!(target > 0)) throw new RangeError(`${path}.stockCoverTargetDays must be positive`);
+    good.stockCoverTargetDays = target;
+  }
   if (!(GOOD_CATEGORIES as readonly string[]).includes(good.category)) {
     throw new RangeError(`${path}.category is not a valid good category`);
   }
@@ -108,6 +121,10 @@ function assertGood(value: unknown, path: string): GoodDef {
   // cannot be stored (D-146 A13, C-6), so a service must say so.
   if (good.category === "service" && good.storable !== false) {
     throw new RangeError(`${path}.category "service" requires storable: false (services cannot be stored)`);
+  }
+  // S1 F2: a good that cannot be held has no stock to cover and nothing to spoil.
+  if (good.storable === false && (good.stockCoverTargetDays !== undefined || good.spoilageRatePerDay > 0)) {
+    throw new RangeError(`${path}: a non-storable good has no stock-cover target or spoilage`);
   }
   if ((M3_DEFERRED_GOOD_KEYS as readonly string[]).includes(good.key)) {
     throw new RangeError(

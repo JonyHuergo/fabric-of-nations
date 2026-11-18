@@ -878,3 +878,33 @@ export const MOBILITY_ORDER_PURPOSE = "mobility.order";
 export const MOBILITY_AGE_REMAINDER_PURPOSE = "mobility.age-remainder";
 export const LABOUR_MIGRATION_ORDER_PURPOSE = "labour-migration.order";
 export const LABOUR_MIGRATION_DESTINATION_PURPOSE = "labour-migration.destination";
+
+// ---------------------------------------------------------------------------
+// S1 F2: producers respond to prices (plan §11, designer's answers Q25, Q37 to Q43)
+// ---------------------------------------------------------------------------
+
+/**
+ * ρ, width of the margin ramp (plan §11.2, Q39), dimensionless. A building's daily
+ * utilisation from its margin is clamp((R − 1) ÷ ρ, 0, 1), R = the value of its output per
+ * throughput unit ÷ the cost of its recipe and optional inputs per throughput unit, both at
+ * the posted prices as the day began (Q37 B: wages stay a monthly decision). Nothing is
+ * produced whose output is worth no more than its materials; full output from a 10 % margin.
+ * Chosen so that no 1900 building has R in [1, 1.1) at opening prices (plan §11.1), and wide
+ * enough that a building's supply moves smoothly with prices that change at most 5 % a day.
+ * PROVISIONAL.
+ */
+export const SUPPLY_MARGIN_RAMP = 0.1;
+
+/**
+ * M, the multiple of a good's stock-cover target at which its producers stop (plan §11.2,
+ * Q40), dimensionless, > 1. Utilisation from cover is 1 at or below the target and falls
+ * linearly to 0 at M × target. PROVISIONAL.
+ */
+export const STOCK_COVER_STOP_MULTIPLE = 2;
+
+/**
+ * τ, smoothing of a market's daily offtake of each good (plan §11.3, Q40), days: the exact
+ * exponential form s ← s + (x − s)(1 − exp(−Δ ÷ τ)) (CONTRACTS §1.4). Equal to the
+ * households' price smoothing, so producers and buyers look back as far. PROVISIONAL.
+ */
+export const OFFTAKE_SMOOTHING_DAYS = 30;

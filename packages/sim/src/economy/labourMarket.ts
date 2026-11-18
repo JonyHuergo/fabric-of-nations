@@ -25,6 +25,7 @@ import { populationTotal, } from "../population/state.js";
 import { WORKING_AGE_END, WORKING_AGE_START } from "../population/constants.js";
 import { drawUint32 } from "../rng.js";
 import type { DayIndex, Id } from "../types.js";
+import { takeMonthUtilisation } from "./utilisationRecord.js";
 import type { World } from "../world.js";
 import { farmLandFactor, landKey, landPerLevelByProvince } from "./land.js";
 import { buildProvinceOwnerMap } from "./country.js";
@@ -1507,6 +1508,8 @@ function updateStaffingCeilings(
   const landPerLevel = landPerLevelByProvince(world, definitionById);
   const yearDays = daysInYear(dayIndexToCivilDate(dayIndex).year);
   const current = ceilingMap(world);
+  // S1 F2 (plan §11.4, Q38): the month's mean utilisation, ū, and the record's reset.
+  const meanUtilisation = takeMonthUtilisation(world);
   const next: { buildingId: Id; ceiling: number }[] = [];
   let lowered = 0;
   let raised = 0;
@@ -1526,7 +1529,15 @@ function updateStaffingCeilings(
       professionById,
     });
     if (r === null) continue; // no ceiling for buildings without hired jobs
-    const after = Math.min(1, Math.max(0, before + STAFFING_CEILING_RATE * (r - 1)));
+    // S1 F2 (Q38): a building held below its capacity by its margin or its unsold stock
+    // keeps at most the share of its ceiling it used: min(the profitability rule, c × ū).
+    // The cap applies only when ū < 1 (plan §11.8 criterion 5: at u = 1 all month the ceiling
+    // follows the profitability rule exactly, up as well as down); `c × 1` would otherwise
+    // stop every ceiling from ever rising.
+    const fromProfit = Math.min(1, Math.max(0, before + STAFFING_CEILING_RATE * (r - 1)));
+    const meanU = meanUtilisation.get(building.id);
+    const used = meanU === undefined ? 1 : before * meanU;
+    const after = used < fromProfit ? used : fromProfit;
     if (after < before) lowered += 1;
     if (after > before) raised += 1;
     if (after < 1) next.push({ buildingId: building.id, ceiling: after });

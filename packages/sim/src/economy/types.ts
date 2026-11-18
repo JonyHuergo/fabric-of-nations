@@ -53,8 +53,19 @@ export interface GoodDef {
   transportCostPerUnit: MoneyRUSD;
   /** Responsiveness parameter. Not used by M3a; provisional. */
   priceElasticity: number;
-  /** Annual spoilage rate in 0..1. M3 uses 0 while spoilage is deferred. */
-  spoilageRateAnnual: Rate;
+  /**
+   * S1 F2 (plan §11.3): share of a stock of this good lost each day, 0 ≤ r < 1,
+   * dimensionless per day. A lot of Q loses Q(1 − (1 − r)^Δ) over Δ days, in a market
+   * and in transit. 0 for goods that keep.
+   */
+  spoilageRatePerDay: Rate;
+  /**
+   * S1 F2 (plan §11.2): stock-cover target, days of the market's smoothed offtake.
+   * Producers run as their margin allows while a market's stock is at most this many
+   * days of offtake and stop at STOCK_COVER_STOP_MULTIPLE times it. Absent: no cover
+   * rule (monetary metals, non-storable goods, the fixtures).
+   */
+  stockCoverTargetDays?: number;
   unitLabel: string;
   /** P5b: catalogue heading (presentation). Absent in the legacy definitions. */
   group?: GoodGroup;
@@ -430,6 +441,13 @@ export interface Market {
    * demand system.
    */
   priceSmoothedRUSD: number[];
+  /**
+   * S1 F2 (plan §11.3): the market's offtake of each good smoothed over
+   * OFFTAKE_SMOOTHING_DAYS, physical units a day, indexed by good id: what left its stock
+   * for input use, household purchases, exports, construction and procurement. Read by the
+   * producers' stock-cover rule. Empty until the end of the market's first day.
+   */
+  offtakeSmoothed: number[];
   /**
    * Administrator of the customs territory (D-119): the country whose tariff
    * schedule applies, or null in a countryless fixture. A shipment between two
@@ -2428,6 +2446,17 @@ export interface StaffingCeiling {
 }
 
 /**
+ * S1 F2 (plan §11.4, Q38): a building's utilisation shortfall since the last labour month,
+ * Σ (1 − u) over the days it was held below its capacity by its margin or its stock cover,
+ * days (0 < shortfall ≤ `LabourMarketState.utilisationDays`). The labour month reads the
+ * mean utilisation ū = 1 − shortfall ÷ days.
+ */
+export interface UtilisationShortfall {
+  buildingId: Id;
+  shortfall: number;
+}
+
+/**
  * D-169 (P7 close, step 6): one country's part of a month's mobility and migration, by the
  * owner of the province where it happened when the phase ran (reporting only).
  */
@@ -2475,6 +2504,10 @@ export interface LabourMarketState {
   nextHouseholdAssignmentId: Id;
   /** Ascending building id; buildings at ceiling 1 are absent. */
   staffingCeilings: StaffingCeiling[];
+  /** S1 F2 (Q38): market days since the last labour month, the denominator of ū. */
+  utilisationDays: number;
+  /** S1 F2 (Q38): ascending building id; buildings never held below capacity are absent. */
+  utilisationShortfall: UtilisationShortfall[];
   /** Persisted allocator for blocks created by mobility and migration (plan §5.4). */
   nextPopBlockId: Id;
   /** Blocks removed by retirement; their accounts are kept for the ledger. Ascending. */

@@ -215,7 +215,7 @@ function extraGood(id: Id, key: string, category: GoodDef["category"], storable:
     basePrice1900RUSD: 1,
     transportCostPerUnit: 0,
     priceElasticity: 1,
-    spoilageRateAnnual: 0,
+    spoilageRatePerDay: 0,
     unitLabel: "unit",
     ...(storable ? {} : { storable: false, tradeable: false }),
   };

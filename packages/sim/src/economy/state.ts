@@ -1436,6 +1436,8 @@ export function createEconomyWorld(
       customsCountryId: customsCountryByMarket.get(market.id) ?? null,
       // P6 (D-153): filled from the day's prices on the first day a demand system runs.
       priceSmoothedRUSD: [],
+      // S1 F2: filled from the first day's offtake (plan §11.3).
+      offtakeSmoothed: [],
     };
     world.markets.push(built);
   }

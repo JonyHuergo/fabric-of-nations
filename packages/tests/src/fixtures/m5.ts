@@ -57,7 +57,7 @@ export function m5EconomyDefinitions(): EconomyDefinitions {
         basePrice1900RUSD: 0.05,
         transportCostPerUnit: 0,
         priceElasticity: 1,
-        spoilageRateAnnual: 0,
+        spoilageRatePerDay: 0,
         unitLabel: "kg",
       },
       {
@@ -68,7 +68,7 @@ export function m5EconomyDefinitions(): EconomyDefinitions {
         basePrice1900RUSD: 0.1,
         transportCostPerUnit: 0,
         priceElasticity: 1,
-        spoilageRateAnnual: 0,
+        spoilageRatePerDay: 0,
         unitLabel: "kg",
       },
       {
@@ -79,7 +79,7 @@ export function m5EconomyDefinitions(): EconomyDefinitions {
         basePrice1900RUSD: 1,
         transportCostPerUnit: 0,
         priceElasticity: 1,
-        spoilageRateAnnual: 0,
+        spoilageRatePerDay: 0,
         unitLabel: "garment",
       },
     ],

@@ -109,6 +109,28 @@ recommended:
   scripts (`packages/bench/out/f2-opening-margins.mjs`, `f2-opening-cover.mjs`). All answered the same day (§0):
   as recommended, with Q37 (B) to revisit in F7 (recorded on the diagnosis's F7 row). Next: F2's
   tests, then its code.
+- 2026-11-18, F2 implemented (versions unchanged; the save gains fields inside schema 37; the
+  protocol is unchanged). Results, timing and the S2 proposals: diagnosis §9, F2. Departures from
+  §11:
+  - The code was written before most of its tests, against §11.7's order.
+  - Q38's cap applies only when `ū < 1`. The literal formula stopped every ceiling from rising
+    (correction in §11.4, regression test added).
+  - Offtake is counted from explicit outflows: clearing use, exports, construction materials
+    and procurement, passed to `updateOfftake`. A residual of the stock does not work, because
+    the mint and the province transfers also move lots.
+  - Spoilage is recorded in its own phase result, not in the market's flows.
+  - The utilisation record is in its own module (`utilisationRecord.ts`), so the labour market
+    does not import the rule's dependencies, which would form a runtime cycle.
+  - The 1900-world determinism check runs outside Jest (heap).
+  - Two fixes outside F2 were needed:
+    - the app's `SUPPORTED_SAVE_SCHEMA_VERSION` was still 36 after F1's bump to 37;
+    - the P2 build report's `buildingDefinitions` checksum was stale from before F2.
+
+    Both are regenerated or aligned.
+  - Q44 is open: two older fixtures make money-losing producers.
+  - Hash pins fail until the re-recording commit (Q6).
+
+  Next: the designer's review and Q44, then F3.
 
 ---
 
@@ -954,6 +976,12 @@ status.
   building held below capacity by unsold stock keeps, and pays, every worker indefinitely: the
   ceiling's `r` reads prices, not sales. It needs one saved column per building (the sum of `u_b`,
   reset at the labour month); the day count comes from the calendar.
+  *Correction found in implementation (2026-11-18):* read literally, `min(rule, ceiling × ū)` at
+  `ū = 1` is `min(rule, ceiling)`, so no ceiling could ever rise again, against criterion 5 of
+  §11.7 ("at `u = 1` the ceiling follows today's rule exactly") and the P7 test that a ceiling
+  recovers with prices. The code applies the cap only when `ū < 1`. The first 24-month run had
+  the literal form (diagnosis §9, F2). The saved state is sparse: the days counted and a list of
+  (building, Σ(1 − u)) for buildings that ran below capacity, not a column by building id.
 
 ### 11.5 Moving to the market week of S2a and S2b
 
@@ -1090,3 +1118,17 @@ grain surplus ignores prices; the families' own food is the same under both.
 (the spoilage field, the cover targets) inside the stage's schema 37 and data v17, with no second
 bump; saves written by the F1 build are rejected, not migrated. The protocol does not change.
 **Recommended: approve.**
+
+**Q44 (found in implementation, 2026-11-18). Two older fixtures make money-losing producers.**
+Two tests fail because their fixtures build a producer whose inputs cost more than its output is
+worth, and F2 now stops such a producer. Neither test is about profitability:
+
+- M3f "releases unused production inputs when another input limits throughput"
+  (`economic-day.test.ts`) adds 5 textiles a TU to the processor's recipe.
+- P5b "the consumer buys the same day's output" (`goods-catalogue.test.ts`) turns 5 livestock
+  into 2 food products.
+
+At the fixture's prices both run at `u = 0` on the margin. **Recommended:** set the output's
+posted price in each fixture high enough that `R ≥ 1.1`, leaving every assertion unchanged, so
+each test again isolates what it is about. The alternative is to keep the fixtures and assert
+the new behaviour, which would lose their original coverage.

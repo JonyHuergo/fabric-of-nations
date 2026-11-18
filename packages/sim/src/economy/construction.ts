@@ -122,6 +122,15 @@ export interface ConstructionPhaseResult {
   readonly spentRUSD: number;
   readonly materialsSpentRUSD: number;
   readonly postingIds: readonly number[];
+  /** S1 F2 (plan §11.3): materials taken from each market's lots today, physical units. */
+  readonly materialsTaken: readonly MarketTaking[];
+}
+
+/** S1 F2: a quantity of a good that left a market's lots outside its clearing. */
+export interface MarketTaking {
+  readonly marketId: Id;
+  readonly goodId: Id;
+  readonly quantity: number;
 }
 
 function emptyResult(dayIndex: DayIndex): ConstructionPhaseResult {
@@ -133,6 +142,7 @@ function emptyResult(dayIndex: DayIndex): ConstructionPhaseResult {
     spentRUSD: 0,
     materialsSpentRUSD: 0,
     postingIds: [],
+    materialsTaken: [],
   };
 }
 
@@ -239,6 +249,7 @@ function procureProjectMaterials(
   index: ReturnType<typeof buildFinanceIndex>,
   treasury: TreasuryInBatch,
   entries: JournalEntryInput[],
+  taken: MarketTaking[],
 ): {
   readonly spentRUSD: number;
   readonly blockedReason: "funds" | "materials" | null;
@@ -312,6 +323,7 @@ function procureProjectMaterials(
           material.requiredQuantity,
           material.deliveredQuantity + quantity,
         );
+        taken.push({ marketId: market.id, goodId: material.goodId, quantity });
         remaining = constructionMaterialRemaining(material);
         treasury.delta -= cost;
         spentRUSD += cost;
@@ -558,6 +570,7 @@ export function runConstructionPhase(
   const completions: ConstructionProject[] = [];
   let totalSpent = 0;
   let totalMaterialsSpent = 0;
+  const materialsTaken: MarketTaking[] = [];
 
   for (const project of [...stagedConstruction.projects].sort((left, right) => left.id - right.id)) {
     if (!constructionCanProgress(project, dayIndex)) continue;
@@ -598,6 +611,7 @@ export function runConstructionPhase(
         index,
         inBatch,
         entries,
+        materialsTaken,
       );
       totalMaterialsSpent += procurement.spentRUSD;
       project.materialsSpentRUSD += procurement.spentRUSD;
@@ -963,6 +977,7 @@ export function runConstructionPhase(
     spentRUSD: totalSpent,
     materialsSpentRUSD: totalMaterialsSpent,
     postingIds,
+    materialsTaken,
   };
 }
 

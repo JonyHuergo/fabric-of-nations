@@ -206,6 +206,14 @@ function build() {
   const p5Definitions = read(INPUTS.definitions);
   const technology = read(INPUTS.technology);
   const moneyCoefficients = read(INPUTS.moneyCoefficients);
+  // S1 F2 (plan §11.3): perishables' daily spoilage and every storable good's cover target.
+  const spoilageRows = new Map(src.spoilage1900.rows.map((row) => [row.goodKey, row.ratePerDay]));
+  const coverRows = new Map(src.stockCover1900.rows.map((row) => [row.goodKey, row.targetDays]));
+  for (const key of [...spoilageRows.keys(), ...coverRows.keys()]) {
+    if (!GOODS.some((entry) => entry[1] === key)) throw new Error(`spoilage or cover row for unknown good ${key}`);
+  }
+  const spoilageOf = (key) => spoilageRows.get(key) ?? 0;
+  const stockCoverOf = (key) => (coverRows.has(key) ? coverRows.get(key) : src.stockCover1900.defaultTargetDays);
 
   const p2bRow = (id) => {
     const row = p2b.rows.find((entry) => entry.id === id);
@@ -386,11 +394,15 @@ function build() {
       basePrice1900RUSD: price > 0 ? sig(price) : 1,
       transportCostPerUnit: price > 0 ? sig(price * p2bRow("freight-share-per-distance-unit")) : 0.005,
       priceElasticity: 1,
-      spoilageRateAnnual: 0,
+      // S1 F2 (plan §11.3): the daily spoilage of the P5b table `spoilage1900`; 0 if unlisted.
+      spoilageRatePerDay: spoilageOf(key),
       unitLabel,
       group,
       priceBasis: priceTrace[key].basis,
     };
+    // S1 F2 (plan §11.2): the stock-cover target of `stockCover1900`, storable goods only.
+    const coverTarget = storable ? stockCoverOf(key) : null;
+    if (coverTarget !== null) record.stockCoverTargetDays = coverTarget;
     if (!storable) record.storable = false;
     // D-149: monetary gold and silver open at their reference price in every market.
     if (key === "gold" || key === "silver") record.internationalPrice = true;
@@ -1248,6 +1260,25 @@ function goodsProvenance(goods, calibration, sources, hydroMeta) {
   lines.push("| Good | Share of the upkeep | Status | Note |");
   lines.push("|---|---:|---|---|");
   for (const row of split.rows) lines.push(`| ${row.goodKey} | ${row.share} | ${row.status} | ${row.note} |`);
+  lines.push("");
+  // S1 F2 (plan §11.2, §11.3): spoilage and the stock-cover targets.
+  const spoilage = sources.spoilage1900;
+  const cover = sources.stockCover1900;
+  lines.push("## Spoilage and stock cover (Statecraft S1 F2)");
+  lines.push("");
+  lines.push(`Spoilage (\`spoilageRatePerDay\`, ${spoilage.unit}): ${spoilage.note} Status: **${spoilage.status}**. Locator: ${spoilage.locator}.`);
+  lines.push("");
+  lines.push("| Good | Rate a day | Status | Note |");
+  lines.push("|---|---:|---|---|");
+  for (const row of spoilage.rows) lines.push(`| ${row.goodKey} | ${row.ratePerDay} | ${row.status} | ${row.note} |`);
+  lines.push("");
+  lines.push(`Stock cover (\`stockCoverTargetDays\`, ${cover.unit}): ${cover.note} Status: **${cover.status}**. Locator: ${cover.locator}.`);
+  lines.push("");
+  lines.push("| Good | Target (days) | Status | Note |");
+  lines.push("|---|---:|---|---|");
+  for (const row of cover.rows) lines.push(`| ${row.goodKey} | ${row.targetDays === null ? "none" : row.targetDays} | ${row.status} | ${row.note} |`);
+  lines.push(`| every other storable good | ${cover.defaultTargetDays} | ${cover.status} | ${cover.defaultNote} |`);
+  lines.push("| non-storable goods | none | | No stock. |");
   lines.push("");
   // C-12 (D-146 A8): attribution and licence of the hydro dataset, as its licence requires.
   lines.push("## Hydro potential (C-12)");

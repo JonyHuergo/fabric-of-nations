@@ -97,6 +97,8 @@ export function initialiseLabourMarket(world: World, definitions: EconomyDefinit
     householdEmployment: [],
     nextHouseholdAssignmentId: 1,
     staffingCeilings: [],
+    utilisationDays: 0,
+    utilisationShortfall: [],
     nextPopBlockId: world.popBlocks.reduce((max, block) => Math.max(max, block.id), -1) + 1,
     retiredPopBlockIds: [],
     history: [],

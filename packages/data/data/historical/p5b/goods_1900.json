@@ -7,10 +7,11 @@
   "basePrice1900RUSD": 0.406417,
   "transportCostPerUnit": 0.00203208,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "kg",
   "group": "food-agriculture",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 1,
@@ -20,10 +21,11 @@
   "basePrice1900RUSD": 1.77579,
   "transportCostPerUnit": 0.00887895,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "kg",
   "group": "food-agriculture",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 2,
@@ -33,10 +35,11 @@
   "basePrice1900RUSD": 1.77579,
   "transportCostPerUnit": 0.00887895,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0.03,
   "unitLabel": "kg",
   "group": "food-agriculture",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 3
  },
  {
   "id": 3,
@@ -46,10 +49,11 @@
   "basePrice1900RUSD": 3.33808,
   "transportCostPerUnit": 0.0166904,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "kg",
   "group": "fibres-forest",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 4,
@@ -59,10 +63,11 @@
   "basePrice1900RUSD": 22.8328,
   "transportCostPerUnit": 0.114164,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "kg",
   "group": "fibres-forest",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 5,
@@ -72,10 +77,11 @@
   "basePrice1900RUSD": 14.3552,
   "transportCostPerUnit": 0.071776,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "kg",
   "group": "industrial-materials",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 6,
@@ -85,10 +91,11 @@
   "basePrice1900RUSD": 14.3552,
   "transportCostPerUnit": 0.071776,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "garment",
   "group": "consumer-manufactures",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 7,
@@ -98,10 +105,11 @@
   "basePrice1900RUSD": 0.678591,
   "transportCostPerUnit": 0.00339296,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "kg",
   "group": "food-agriculture",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 8,
@@ -111,10 +119,11 @@
   "basePrice1900RUSD": 0.380324,
   "transportCostPerUnit": 0.00190162,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0.05,
   "unitLabel": "kg milk-eq.",
   "group": "food-agriculture",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 3
  },
  {
   "id": 9,
@@ -124,10 +133,11 @@
   "basePrice1900RUSD": 0.414453,
   "transportCostPerUnit": 0.00207227,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0.02,
   "unitLabel": "kg",
   "group": "food-agriculture",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 3
  },
  {
   "id": 10,
@@ -137,10 +147,11 @@
   "basePrice1900RUSD": 1.84601,
   "transportCostPerUnit": 0.00923006,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "kg",
   "group": "food-agriculture",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 11,
@@ -150,10 +161,11 @@
   "basePrice1900RUSD": 4.33806,
   "transportCostPerUnit": 0.0216903,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "kg",
   "group": "food-agriculture",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 12,
@@ -163,10 +175,11 @@
   "basePrice1900RUSD": 3.01206,
   "transportCostPerUnit": 0.0150603,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "kg",
   "group": "food-agriculture",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 13,
@@ -176,10 +189,11 @@
   "basePrice1900RUSD": 33.9878,
   "transportCostPerUnit": 0.169939,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "kg",
   "group": "fibres-forest",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 14,
@@ -189,10 +203,11 @@
   "basePrice1900RUSD": 121.085,
   "transportCostPerUnit": 0.605427,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "m³",
   "group": "fibres-forest",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 15,
@@ -202,10 +217,11 @@
   "basePrice1900RUSD": 972.861,
   "transportCostPerUnit": 4.86431,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "t",
   "group": "fibres-forest",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 16,
@@ -215,10 +231,11 @@
   "basePrice1900RUSD": 18.0128,
   "transportCostPerUnit": 0.0900641,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "t",
   "group": "mining",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 17,
@@ -228,10 +245,11 @@
   "basePrice1900RUSD": 137.619,
   "transportCostPerUnit": 0.688095,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "t",
   "group": "mining",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 18,
@@ -241,10 +259,11 @@
   "basePrice1900RUSD": 25.3514,
   "transportCostPerUnit": 0.126757,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "1,000 m³",
   "group": "mining",
   "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60,
   "tradeRequiresTechnologyId": 123
  },
  {
@@ -255,10 +274,11 @@
   "basePrice1900RUSD": 67.9164,
   "transportCostPerUnit": 0.339582,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "t Fe",
   "group": "mining",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 20,
@@ -268,10 +288,11 @@
   "basePrice1900RUSD": 2812.99,
   "transportCostPerUnit": 14.0649,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "t Cu",
   "group": "mining",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 21,
@@ -281,10 +302,11 @@
   "basePrice1900RUSD": 58.89,
   "transportCostPerUnit": 0.29445,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "t",
   "group": "mining",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 22,
@@ -294,10 +316,11 @@
   "basePrice1900RUSD": 4076.67,
   "transportCostPerUnit": 20.3833,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "t N",
   "group": "mining",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 23,
@@ -307,10 +330,11 @@
   "basePrice1900RUSD": 40816.7,
   "transportCostPerUnit": 204.084,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "t U",
   "group": "mining",
-  "priceBasis": "1990-producer"
+  "priceBasis": "1990-producer",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 24,
@@ -320,10 +344,11 @@
   "basePrice1900RUSD": 9427.41,
   "transportCostPerUnit": 47.137,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "t",
   "group": "mining",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 25,
@@ -333,7 +358,7 @@
   "basePrice1900RUSD": 10437.1,
   "transportCostPerUnit": 52.1856,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "kg",
   "group": "mining",
   "priceBasis": "1900-wholesale",
@@ -347,7 +372,7 @@
   "basePrice1900RUSD": 313.035,
   "transportCostPerUnit": 1.56518,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "kg",
   "group": "mining",
   "priceBasis": "1900-wholesale",
@@ -361,10 +386,11 @@
   "basePrice1900RUSD": 442.859,
   "transportCostPerUnit": 2.21429,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "t",
   "group": "energy",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 28,
@@ -374,10 +400,11 @@
   "basePrice1900RUSD": 528.494,
   "transportCostPerUnit": 2.64247,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "t",
   "group": "energy",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 29,
@@ -387,10 +414,11 @@
   "basePrice1900RUSD": 133.102,
   "transportCostPerUnit": 0.66551,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "t",
   "group": "energy",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 30,
@@ -400,7 +428,7 @@
   "basePrice1900RUSD": 238.124,
   "transportCostPerUnit": 1.19062,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "MWh",
   "group": "energy",
   "priceBasis": "1900-wholesale",
@@ -415,10 +443,11 @@
   "basePrice1900RUSD": 557.492,
   "transportCostPerUnit": 2.78746,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "t",
   "group": "industrial-materials",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 32,
@@ -428,10 +457,11 @@
   "basePrice1900RUSD": 5625.98,
   "transportCostPerUnit": 28.1299,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "t",
   "group": "industrial-materials",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 33,
@@ -441,10 +471,11 @@
   "basePrice1900RUSD": 11078.8,
   "transportCostPerUnit": 55.3942,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "t",
   "group": "industrial-materials",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 34,
@@ -454,10 +485,11 @@
   "basePrice1900RUSD": 463.927,
   "transportCostPerUnit": 2.31963,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "t",
   "group": "industrial-materials",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 35,
@@ -467,10 +499,11 @@
   "basePrice1900RUSD": 4076.67,
   "transportCostPerUnit": 20.3833,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "t nutrient",
   "group": "industrial-materials",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 36,
@@ -480,10 +513,11 @@
   "basePrice1900RUSD": 1300,
   "transportCostPerUnit": 6.5,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "t",
   "group": "industrial-materials",
-  "priceBasis": "1990-producer"
+  "priceBasis": "1990-producer",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 37,
@@ -493,10 +527,11 @@
   "basePrice1900RUSD": 71.644,
   "transportCostPerUnit": 0.35822,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "t",
   "group": "industrial-materials",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 38,
@@ -506,10 +541,11 @@
   "basePrice1900RUSD": 1752.12,
   "transportCostPerUnit": 8.76059,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "t",
   "group": "capital-equipment",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 39,
@@ -519,10 +555,11 @@
   "basePrice1900RUSD": 7544.67,
   "transportCostPerUnit": 37.7234,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "t",
   "group": "capital-equipment",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 40,
@@ -532,10 +569,11 @@
   "basePrice1900RUSD": 1,
   "transportCostPerUnit": 0.005,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "unit-eq.",
   "group": "capital-equipment",
-  "priceBasis": "defined-unit"
+  "priceBasis": "defined-unit",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 41,
@@ -545,10 +583,11 @@
   "basePrice1900RUSD": 11588.3,
   "transportCostPerUnit": 57.9417,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "vehicle",
   "group": "capital-equipment",
-  "priceBasis": "1990-producer"
+  "priceBasis": "1990-producer",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 42,
@@ -558,10 +597,11 @@
   "basePrice1900RUSD": 710653,
   "transportCostPerUnit": 3553.26,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "t airframe",
   "group": "capital-equipment",
-  "priceBasis": "1990-producer"
+  "priceBasis": "1990-producer",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 43,
@@ -571,10 +611,11 @@
   "basePrice1900RUSD": 610.886,
   "transportCostPerUnit": 3.05443,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "gross tonne",
   "group": "capital-equipment",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 44,
@@ -584,10 +625,11 @@
   "basePrice1900RUSD": 28581.3,
   "transportCostPerUnit": 142.906,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "equipment unit",
   "group": "capital-equipment",
-  "priceBasis": "defined-unit"
+  "priceBasis": "defined-unit",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 45,
@@ -597,10 +639,11 @@
   "basePrice1900RUSD": 15.704,
   "transportCostPerUnit": 0.07852,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "unit-eq.",
   "group": "consumer-manufactures",
-  "priceBasis": "defined-unit"
+  "priceBasis": "defined-unit",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 46,
@@ -610,10 +653,11 @@
   "basePrice1900RUSD": 415.493,
   "transportCostPerUnit": 2.07746,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "appliance",
   "group": "consumer-manufactures",
-  "priceBasis": "1990-producer"
+  "priceBasis": "1990-producer",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 47,
@@ -623,10 +667,11 @@
   "basePrice1900RUSD": 28.7265,
   "transportCostPerUnit": 0.143633,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "device",
   "group": "consumer-manufactures",
-  "priceBasis": "1990-producer"
+  "priceBasis": "1990-producer",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 48,
@@ -636,10 +681,11 @@
   "basePrice1900RUSD": 311.62,
   "transportCostPerUnit": 1.5581,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "device",
   "group": "consumer-manufactures",
-  "priceBasis": "1990-producer"
+  "priceBasis": "1990-producer",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 49,
@@ -649,10 +695,11 @@
   "basePrice1900RUSD": 3317.52,
   "transportCostPerUnit": 16.5876,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "device",
   "group": "consumer-manufactures",
-  "priceBasis": "1990-producer"
+  "priceBasis": "1990-producer",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 50,
@@ -662,10 +709,11 @@
   "basePrice1900RUSD": 617.021,
   "transportCostPerUnit": 3.08511,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "device",
   "group": "consumer-manufactures",
-  "priceBasis": "1990-producer"
+  "priceBasis": "1990-producer",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 51,
@@ -675,10 +723,11 @@
   "basePrice1900RUSD": 0.15704,
   "transportCostPerUnit": 0.0007852,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "dose-eq.",
   "group": "consumer-manufactures",
-  "priceBasis": "defined-unit"
+  "priceBasis": "defined-unit",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 52,
@@ -688,7 +737,7 @@
   "basePrice1900RUSD": 1,
   "transportCostPerUnit": 0.005,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "service unit",
   "group": "services",
   "priceBasis": "defined-unit",
@@ -703,7 +752,7 @@
   "basePrice1900RUSD": 1,
   "transportCostPerUnit": 0.005,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "service unit",
   "group": "services",
   "priceBasis": "defined-unit",
@@ -718,7 +767,7 @@
   "basePrice1900RUSD": 1,
   "transportCostPerUnit": 0.005,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "service unit",
   "group": "services",
   "priceBasis": "defined-unit",
@@ -733,7 +782,7 @@
   "basePrice1900RUSD": 1,
   "transportCostPerUnit": 0.005,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "service unit",
   "group": "services",
   "priceBasis": "defined-unit",
@@ -748,7 +797,7 @@
   "basePrice1900RUSD": 1,
   "transportCostPerUnit": 0.005,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "service unit",
   "group": "services",
   "priceBasis": "defined-unit",
@@ -763,10 +812,11 @@
   "basePrice1900RUSD": 15.704,
   "transportCostPerUnit": 0.07852,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "unit-eq.",
   "group": "consumer-manufactures",
-  "priceBasis": "defined-unit"
+  "priceBasis": "defined-unit",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 58,
@@ -776,10 +826,11 @@
   "basePrice1900RUSD": 137.101,
   "transportCostPerUnit": 0.685504,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "kg",
   "group": "fibres-forest",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  },
  {
   "id": 59,
@@ -789,10 +840,11 @@
   "basePrice1900RUSD": 36119.2,
   "transportCostPerUnit": 180.596,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "dwelling",
   "group": "capital-equipment",
   "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60,
   "tradeable": false
  },
  {
@@ -803,9 +855,10 @@
   "basePrice1900RUSD": 2.23808,
   "transportCostPerUnit": 0.0111904,
   "priceElasticity": 1,
-  "spoilageRateAnnual": 0,
+  "spoilageRatePerDay": 0,
   "unitLabel": "kg",
   "group": "fibres-forest",
-  "priceBasis": "1900-wholesale"
+  "priceBasis": "1900-wholesale",
+  "stockCoverTargetDays": 60
  }
 ]

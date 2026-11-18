@@ -1476,6 +1476,16 @@ function assertValidMarket(
   }
 
   assertValidLotList(record.stockLots, `${path}.stockLots`, buildingIds, rawPrices.length);
+
+  // S1 F2 (plan §11.6): empty, or one finite non-negative offtake per good.
+  const offtake = requireArray(record.offtakeSmoothed, `${path}.offtakeSmoothed`);
+  if (offtake.length !== 0 && offtake.length !== rawPrices.length) {
+    throw new RangeError(`${path}.offtakeSmoothed must be empty or have one entry per good`);
+  }
+  for (let index = 0; index < offtake.length; index += 1) {
+    const value = requireFiniteNumber(offtake[index], `${path}.offtakeSmoothed[${String(index)}]`);
+    if (value < 0) throw new RangeError(`${path}.offtakeSmoothed[${String(index)}] must be non-negative`);
+  }
 }
 
 /**

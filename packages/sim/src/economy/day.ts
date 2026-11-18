@@ -149,6 +149,9 @@ import { measureBlockTotals, personsOfBlock, workingAgeOfBlock, type BlockTotals
 import { createNeedsColumns, needsReader, NEED_TIER_COUNT } from "../population/needsColumns.js";
 import { populationFields, clonePopulationTable } from "../population/blockTable.js";
 import { cloneLotList } from "./lotList.js";
+import { computeSupplyResponse, updateOfftake, utilisationOf, type SupplyResponse } from "./supplyResponse.js";
+import { recordUtilisation } from "./utilisationRecord.js";
+import { runSpoilagePhase, type SpoilagePhaseResult } from "./spoilage.js";
 import { createDayScratch, scratchF64, scratchI32, scratchU8, type DayScratch } from "./dayScratch.js";
 /**
  * One day's household demand in columns (D-139): one row per (block, market tier,
@@ -225,6 +228,10 @@ export interface EconomyDayResult {
      * (block, building, good) order. Production's outputs are the marketed remainder.
      */
     readonly ownConsumption: readonly OwnConsumptionEntry[];
+    /** S1 F2 (plan §11.2): the day's utilisation of each building and what it withheld. */
+    readonly supply: SupplyResponse;
+    /** S1 F2 (plan §11.3): perishable stock lost in the markets today (transit: `tradeArrivals`). */
+    readonly spoilage: SpoilagePhaseResult;
     /** P5 (D-143 §4): deposits found by this month's prospecting (first civil day). */
     readonly discovery: DiscoveryPhaseResult;
     /** P6 (D-153): planned household spending by country and the day's housing; null on the tier path. */
@@ -267,6 +274,7 @@ export function cloneWorld(
       priceRUSD: [...market.priceRUSD],
       stockLots: cloneLotList(market.stockLots),
       priceSmoothedRUSD: [...market.priceSmoothedRUSD],
+      offtakeSmoothed: [...market.offtakeSmoothed],
     })),
     finance: cloneFinanceState(
       source.finance,
@@ -447,6 +455,8 @@ function buildProductionDemands(
     const capacityIndex = buildBuildingCapacityIndex(world, definitions);
     return (buildingId: Id) => computeBuildingCapacity(world, definitions, buildingId, capacityIndex);
   })(),
+  /** S1 F2: the day's utilisation of each building; absent means 1 (no supply rule). */
+  supply?: SupplyResponse,
 ): ProductionDemandRecord[] {
   const provinceToMarket = marketByProvince(world);
   const critical = criticalGoodIds(definitions, populationDefinitions.needs);
@@ -508,7 +518,9 @@ function buildProductionDemands(
     // building, staffed or not (Q29); recipe and optional inputs follow today's capacity,
     // so an idle or recipe-less building (a warehouse) buys maintenance only.
     const capacity = capacityOf(building.id);
-    const capacityTU = capacity.isProductionBuilding && capacity.capacityTU > 0 ? capacity.capacityTU : 0;
+    // S1 F2 (plan §11.2): recipe and optional inputs for capacity × the day's utilisation.
+    const utilisation = supply === undefined ? 1 : utilisationOf(supply, building.id);
+    const capacityTU = capacity.isProductionBuilding && capacity.capacityTU > 0 ? capacity.capacityTU * utilisation : 0;
     // P5b (D-146): optional inputs (fertiliser) for today's capacity and maintenance goods
     // for the building's levels, both at the non-critical producer tier 5.
     quantities.length = 0;
@@ -942,6 +954,8 @@ interface MarketAttempt {
   readonly ownConsumption: OwnConsumptionPlan;
   /** P6 (D-153): the demand-system rows and plans. */
   readonly les: LesHouseholdDemand;
+  /** S1 F2: the day's utilisation of each building. */
+  readonly supply: SupplyResponse;
 }
 
 /**
@@ -998,10 +1012,6 @@ function runMarketAttempt(
     baseLookups.production,
     index,
   );
-  const lookups =
-    ownConsumption.entries.length === 0
-      ? baseLookups
-      : { ...baseLookups, production: { ...baseLookups.production, ownConsumption } };
   // P6 (D-153): households buy by the demand system (D-155: the need-tier path was removed).
   const demandSystem = demandSystemOf(populationDefinitions, definitions);
   initialiseSmoothedPrices(world);
@@ -1019,6 +1029,19 @@ function runMarketAttempt(
   );
   const household: HouseholdDemandBuild = les;
   const cap = { cappedBuildings: 0 };
+  // S1 F2 (plan §11.2): each building's utilisation from its margin at the posted prices
+  // and its market's stock cover, before any market clears; production and its input
+  // demand both read it.
+  observe?.("market-supply-response");
+  const supply = computeSupplyResponse(world, definitions, baseLookups.production, ownConsumption);
+  const lookups = {
+    ...baseLookups,
+    production: {
+      ...baseLookups.production,
+      ...(ownConsumption.entries.length === 0 ? {} : { ownConsumption }),
+      utilisationOf: (buildingId: number) => utilisationOf(supply, buildingId),
+    },
+  };
   observe?.("market-production-demand");
   const production = buildProductionDemands(
     world,
@@ -1028,6 +1051,7 @@ function runMarketAttempt(
     index,
     cap,
     lookups.production.capacityOf,
+    supply,
   );
   observe?.("market-clearing");
   // D-137: each market's demand records in their day order, bucketed once instead of
@@ -1133,6 +1157,7 @@ function runMarketAttempt(
     fulfilledByRecord,
     ownConsumption,
     les,
+    supply,
   };
 }
 
@@ -1319,6 +1344,10 @@ export function runEconomicDay(
   // E6a pipeline step 2b: consignments whose transit time has elapsed are delivered
   // into their destination markets before that market clears. Delivery is exact-once
   // and the goods are not part of any market's stock while in transit.
+  // S1 F2 (plan §11.3): perishable stock decays once a day, before arrivals (charged for
+  // their days in transit as they arrive) and the market.
+  observe?.("spoilage");
+  const spoilage = runSpoilagePhase(world, economyDefinitions, dayIndex);
   observe?.("trade-arrivals");
   const tradeArrivals = runTradeArrivals(world, economyDefinitions, dayIndex, {
     validateWorld: false,
@@ -1352,6 +1381,8 @@ export function runEconomicDay(
     blockTotals,
     scratch,
   );
+  // S1 F2 (Q38): the day's utilisation enters the labour month's record.
+  recordUtilisation(world, attempt.supply);
   // P6 (D-153): bought dwellings join the buyers' stock; households read smoothed prices.
   const dwellingsBought = applyDwellingPurchases(world, demandSystem, attempt.les, attempt.fulfilledByRecord);
   updateSmoothedPrices(world);
@@ -1453,6 +1484,15 @@ export function runEconomicDay(
     settlement,
     { validateWorld: false, financeInPlace: true },
   );
+
+  // S1 F2 (plan §11.3): what left each market's stock today, after dispatch, procurement
+  // and construction, enters its smoothed offtake (the producers' cover rule tomorrow).
+  observe?.("offtake");
+  updateOfftake(world, economyDefinitions, marketResults, [
+    ...trade.shipments.map((shipment) => ({ marketId: shipment.originMarketId, goodId: shipment.goodId, quantity: shipment.quantity })),
+    ...construction.materialsTaken,
+    ...military.procurement,
+  ]);
 
   // M5b debt phase: accrue daily interest, service coupons/maturities, and on a
   // month-end finance the accrued fiscal deficit before the M4b close.
@@ -1559,6 +1599,8 @@ export function runEconomicDay(
       financeClose,
       profitDistribution,
       ownConsumption: attempt.ownConsumption.entries,
+      supply: attempt.supply,
+      spoilage,
       discovery,
       demand: { categoryKeys: attempt.les.categoryKeys, byCountry: [...attempt.les.byCountry.values()], housing },
     },

@@ -4908,5 +4908,73 @@
     "note": "Property (fire) insurance."
    }
   ]
+ },
+ "spoilage1900": {
+  "sourceId": "s1-provisional",
+  "locator": "Statecraft S1 plan §11.3 (F2, designer's answer Q41 of 2026-11-17)",
+  "unit": "share of a stock lost a day (0 <= r < 1); a lot of Q loses Q(1 - (1 - r)^days)",
+  "status": "provisional",
+  "note": "Lots carry no age, so spoilage is first-order decay of every lot of the good, in a market and in transit (charged on arrival for the days travelled). Each rate stands for the 1900 mix of the good: fresh and preserved, short and long keeping. Every good not listed keeps (rate 0); grain storage losses (rodents, insects, damp: a few per cent a year) are left at 0 for F2 and are to be considered in F7. Candidates to search in F7: FAO (Gustavsson et al. 2011, Global food losses and food waste) for losses by stage of the chain; USDA Agriculture Handbook 66 for storage life (refrigerated, so an upper bound for 1900).",
+  "rows": [
+   {
+    "goodKey": "produce",
+    "ratePerDay": 0.02,
+    "status": "provisional",
+    "note": "Half-life 35 days: greens and soft fruit last days, roots, onions and apples months."
+   },
+   {
+    "goodKey": "dairy",
+    "ratePerDay": 0.05,
+    "status": "provisional",
+    "note": "Half-life 14 days: fresh milk a day or two without refrigeration, butter and cheese months."
+   },
+   {
+    "goodKey": "fish",
+    "ratePerDay": 0.03,
+    "status": "provisional",
+    "note": "Half-life 23 days: fresh fish days; much of the 1900 catch was salted, dried or smoked."
+   }
+  ]
+ },
+ "stockCover1900": {
+  "sourceId": "s1-provisional",
+  "locator": "Statecraft S1 plan §11.2 and §11.3 (F2, designer's answer Q40 of 2026-11-17)",
+  "unit": "days of the market's smoothed offtake (input use, household purchases, exports, construction and procurement)",
+  "status": "provisional",
+  "note": "A producer runs as its margin allows while its market holds at most the target of days of offtake of its output, and stops at twice the target (STOCK_COVER_STOP_MULTIPLE). Every storable good not listed has the default target; non-storable goods (services, electricity) have none, nor have the monetary metals, whose mint purchases are not market offtake. Candidate to search in F7: Abramovitz (1950, Inventories and Business Cycles, NBER) on manufacturers' and distributors' stocks.",
+  "defaultTargetDays": 60,
+  "defaultNote": "About two months of sales for every other storable good.",
+  "rows": [
+   {
+    "goodKey": "produce",
+    "targetDays": 3,
+    "status": "provisional",
+    "note": "Perishables move from grower to table within days."
+   },
+   {
+    "goodKey": "dairy",
+    "targetDays": 3,
+    "status": "provisional",
+    "note": "Perishables move from farm to table within days."
+   },
+   {
+    "goodKey": "fish",
+    "targetDays": 3,
+    "status": "provisional",
+    "note": "Perishables move from the landing to the table within days."
+   },
+   {
+    "goodKey": "gold",
+    "targetDays": null,
+    "status": "provisional",
+    "note": "Monetary metal: the mints' standing purchases are not market offtake."
+   },
+   {
+    "goodKey": "silver",
+    "targetDays": null,
+    "status": "provisional",
+    "note": "Monetary metal: the mints' standing purchases are not market offtake."
+   }
+  ]
  }
 }

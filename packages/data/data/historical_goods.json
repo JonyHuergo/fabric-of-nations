@@ -7,7 +7,7 @@
     "basePrice1900RUSD": 0.25,
     "transportCostPerUnit": 0.00125,
     "priceElasticity": 1,
-    "spoilageRateAnnual": 0,
+    "spoilageRatePerDay": 0,
     "unitLabel": "kg"
   },
   {
@@ -18,7 +18,7 @@
     "basePrice1900RUSD": 0.5,
     "transportCostPerUnit": 0.0025,
     "priceElasticity": 1,
-    "spoilageRateAnnual": 0,
+    "spoilageRatePerDay": 0,
     "unitLabel": "kg"
   },
   {
@@ -29,7 +29,7 @@
     "basePrice1900RUSD": 0.5,
     "transportCostPerUnit": 0.0025,
     "priceElasticity": 1,
-    "spoilageRateAnnual": 0,
+    "spoilageRatePerDay": 0,
     "unitLabel": "kg"
   },
   {
@@ -40,7 +40,7 @@
     "basePrice1900RUSD": 0.15,
     "transportCostPerUnit": 0.00075,
     "priceElasticity": 1,
-    "spoilageRateAnnual": 0,
+    "spoilageRatePerDay": 0,
     "unitLabel": "kg"
   },
   {
@@ -51,7 +51,7 @@
     "basePrice1900RUSD": 0.25,
     "transportCostPerUnit": 0.00125,
     "priceElasticity": 1,
-    "spoilageRateAnnual": 0,
+    "spoilageRatePerDay": 0,
     "unitLabel": "kg"
   },
   {
@@ -62,7 +62,7 @@
     "basePrice1900RUSD": 2.8,
     "transportCostPerUnit": 0.014,
     "priceElasticity": 1,
-    "spoilageRateAnnual": 0,
+    "spoilageRatePerDay": 0,
     "unitLabel": "kg"
   },
   {
@@ -73,7 +73,7 @@
     "basePrice1900RUSD": 4,
     "transportCostPerUnit": 0.02,
     "priceElasticity": 1,
-    "spoilageRateAnnual": 0,
+    "spoilageRatePerDay": 0,
     "unitLabel": "garment"
   },
   {
@@ -84,7 +84,7 @@
     "basePrice1900RUSD": 1,
     "transportCostPerUnit": 0.005,
     "priceElasticity": 1,
-    "spoilageRateAnnual": 0,
+    "spoilageRatePerDay": 0,
     "unitLabel": "kg"
   }
 ]

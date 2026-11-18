@@ -115,6 +115,12 @@ export interface OwnConsumptionPlan {
   readonly byBlock: ReadonlyMap<Id, Float64Array>;
   /** Owner block of every building in the plan. */
   readonly ownerBlockOf: ReadonlyMap<Id, Id>;
+  /**
+   * S1 F2 (plan §11.4, Q42): per building in the plan, the largest share of its sure
+   * output (capacity, fill 0) that its household keeps, in (0, 1]. Its utilisation is never
+   * below it, so the price and cover rule acts on the surplus only.
+   */
+  readonly keptShare: ReadonlyMap<Id, number>;
   readonly entries: readonly OwnConsumptionEntry[];
 }
 
@@ -123,6 +129,7 @@ export const EMPTY_OWN_CONSUMPTION: OwnConsumptionPlan = {
   byBuilding: new Map(),
   byBlock: new Map(),
   ownerBlockOf: new Map(),
+  keptShare: new Map(),
   entries: [],
 };
 
@@ -210,6 +217,7 @@ export function planOwnConsumption(
   const byBuilding = new Map<Id, Float64Array>();
   const byBlock = new Map<Id, Float64Array>();
   const ownerBlockOf = new Map<Id, Id>();
+  const keptShare = new Map<Id, number>();
   const entries: OwnConsumptionEntry[] = [];
   const blockIds = [...buildingsOfBlock.keys()].sort((left, right) => left - right);
   for (const blockId of blockIds) {
@@ -241,6 +249,7 @@ export function planOwnConsumption(
         }
         row[goodId] = quantity;
         kept[goodId] = (kept[goodId] ?? 0) + quantity;
+        if (share > (keptShare.get(entry.buildingId) ?? 0)) keptShare.set(entry.buildingId, share);
       }
     }
     let anyKept = false;
@@ -257,7 +266,7 @@ export function planOwnConsumption(
       }
     }
   }
-  return { goodCount, byBuilding, byBlock, ownerBlockOf, entries };
+  return { goodCount, byBuilding, byBlock, ownerBlockOf, keptShare, entries };
 }
 
 /** Calendar year of a world day (harvest weather key). */

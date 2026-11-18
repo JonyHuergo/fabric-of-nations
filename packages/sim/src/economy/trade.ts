@@ -47,6 +47,7 @@ import {
   type TradeState,
 } from "./types.js";
 import { lotRemainder } from "./lotQuantity.js";
+import { afterSpoilage } from "./spoilage.js";
 import { findAccountById, findAccountByOwner } from "./accounts.js";
 
 import { cloneLotList, filterLots, lotListFromLots, type LotList } from "./lotList.js";
@@ -116,7 +117,13 @@ function canonicalLots(lots: readonly { goodId: Id; ownerBuildingId: Id; quantit
 
 export interface TradeArrivalResult {
   readonly dayIndex: DayIndex;
+  /** The due consignments as dispatched (quantities before transit spoilage). */
   readonly shipments: readonly TradeShipment[];
+  /**
+   * S1 F2 (plan §11.3): what each perishable consignment lost on the way, physical units,
+   * in shipment id order; only shipments that lost something. Delivered = shipped − spoiled.
+   */
+  readonly transitSpoilage: readonly { readonly shipmentId: Id; readonly goodId: Id; readonly destinationMarketId: Id; readonly spoiled: number }[];
 }
 
 /**
@@ -139,12 +146,15 @@ export function runTradeArrivals(
     throw new RangeError("economy definitions do not match the world data/scenario identity");
   }
   if (!world.trade.enabled || world.trade.shipments.length === 0) {
-    return { dayIndex, shipments: [] };
+    return { dayIndex, shipments: [], transitSpoilage: [] };
   }
   const due = world.trade.shipments
     .filter((shipment) => shipment.arrivalDay <= dayIndex)
     .sort((left, right) => left.id - right.id);
-  if (due.length === 0) return { dayIndex, shipments: [] };
+  if (due.length === 0) return { dayIndex, shipments: [], transitSpoilage: [] };
+  const spoilageRate = new Map<Id, number>();
+  for (const good of definitions.goods) if (good.spoilageRatePerDay > 0) spoilageRate.set(good.id, good.spoilageRatePerDay);
+  const transitSpoilage: { shipmentId: Id; goodId: Id; destinationMarketId: Id; spoiled: number }[] = [];
 
   const marketById = new Map(world.markets.map((market) => [market.id, market]));
   const dueIds = new Set(due.map((shipment) => shipment.id));
@@ -182,12 +192,25 @@ export function runTradeArrivals(
       entry = { market, lots };
       lotsByMarket.set(market.id, entry);
     }
+    // S1 F2: a perishable consignment loses (1 − (1 − r)^T) of itself over the T days since
+    // its dispatch; what is left within the quantity tolerance is lost whole.
+    const rate = spoilageRate.get(shipment.goodId) ?? 0;
+    const delivered = rate > 0 ? afterSpoilage(shipment.quantity, rate, dayIndex - shipment.dispatchDay) : shipment.quantity;
+    if (delivered < shipment.quantity) {
+      transitSpoilage.push({
+        shipmentId: shipment.id,
+        goodId: shipment.goodId,
+        destinationMarketId: market.id,
+        spoiled: shipment.quantity - delivered,
+      });
+    }
+    if (!(delivered > 0)) continue;
     let byOwner = entry.lots.get(shipment.goodId);
     if (byOwner === undefined) {
       byOwner = new Map();
       entry.lots.set(shipment.goodId, byOwner);
     }
-    byOwner.set(shipment.sellerBuildingId, (byOwner.get(shipment.sellerBuildingId) ?? 0) + shipment.quantity);
+    byOwner.set(shipment.sellerBuildingId, (byOwner.get(shipment.sellerBuildingId) ?? 0) + delivered);
   }
   for (const { market, lots } of lotsByMarket.values()) {
     const flat: { goodId: Id; ownerBuildingId: Id; quantity: number }[] = [];
@@ -209,7 +232,7 @@ export function runTradeArrivals(
       (previous?.dayIndex === dayIndex ? previous.arrivedShipments : 0) + due.length,
     blocked: previous?.dayIndex === dayIndex ? previous.blocked : [],
   };
-  return { dayIndex, shipments: due };
+  return { dayIndex, shipments: due, transitSpoilage };
 }
 
 export interface TradeCapacityUse {

@@ -230,6 +230,28 @@ A building's upkeep is its depreciation, construction cost x the P2b depreciatio
 | commerce | 0.12 | provisional | Merchants' margin on the maintenance goods. |
 | finance-services | 0.06 | provisional | Property (fire) insurance. |
 
+## Spoilage and stock cover (Statecraft S1 F2)
+
+Spoilage (`spoilageRatePerDay`, share of a stock lost a day (0 <= r < 1); a lot of Q loses Q(1 - (1 - r)^days)): Lots carry no age, so spoilage is first-order decay of every lot of the good, in a market and in transit (charged on arrival for the days travelled). Each rate stands for the 1900 mix of the good: fresh and preserved, short and long keeping. Every good not listed keeps (rate 0); grain storage losses (rodents, insects, damp: a few per cent a year) are left at 0 for F2 and are to be considered in F7. Candidates to search in F7: FAO (Gustavsson et al. 2011, Global food losses and food waste) for losses by stage of the chain; USDA Agriculture Handbook 66 for storage life (refrigerated, so an upper bound for 1900). Status: **provisional**. Locator: Statecraft S1 plan §11.3 (F2, designer's answer Q41 of 2026-11-17).
+
+| Good | Rate a day | Status | Note |
+|---|---:|---|---|
+| produce | 0.02 | provisional | Half-life 35 days: greens and soft fruit last days, roots, onions and apples months. |
+| dairy | 0.05 | provisional | Half-life 14 days: fresh milk a day or two without refrigeration, butter and cheese months. |
+| fish | 0.03 | provisional | Half-life 23 days: fresh fish days; much of the 1900 catch was salted, dried or smoked. |
+
+Stock cover (`stockCoverTargetDays`, days of the market's smoothed offtake (input use, household purchases, exports, construction and procurement)): A producer runs as its margin allows while its market holds at most the target of days of offtake of its output, and stops at twice the target (STOCK_COVER_STOP_MULTIPLE). Every storable good not listed has the default target; non-storable goods (services, electricity) have none, nor have the monetary metals, whose mint purchases are not market offtake. Candidate to search in F7: Abramovitz (1950, Inventories and Business Cycles, NBER) on manufacturers' and distributors' stocks. Status: **provisional**. Locator: Statecraft S1 plan §11.2 and §11.3 (F2, designer's answer Q40 of 2026-11-17).
+
+| Good | Target (days) | Status | Note |
+|---|---:|---|---|
+| produce | 3 | provisional | Perishables move from grower to table within days. |
+| dairy | 3 | provisional | Perishables move from farm to table within days. |
+| fish | 3 | provisional | Perishables move from the landing to the table within days. |
+| gold | none | provisional | Monetary metal: the mints' standing purchases are not market offtake. |
+| silver | none | provisional | Monetary metal: the mints' standing purchases are not market offtake. |
+| every other storable good | 60 | provisional | About two months of sales for every other storable good. |
+| non-storable goods | none | | No stock. |
+
 ## Hydro potential (C-12)
 
 Province hydro potential (`historical/p5b/hydro_province_1900.json`, from `scripts/p5b/extract-hydro-riveratlas.mjs`) is derived from **HydroSHEDS RiverATLAS v1.0 (shapefile release)**: Linke, S., Lehner, B., Ouellet Dallaire, C., Ariwi, J., Grill, G., Anand, M., Beames, P., Burchard-Levine, V., Maxwell, S., Moidu, H., Tan, F., Thieme, M. (2019). Global hydro-environmental sub-basin and river reach characteristics at high spatial resolution. Scientific Data 6: 283. doi:10.1038/s41597-019-0300-6. Attributes: dis_m3_pyr: WaterGAP 2.2 (Döll, Kaspar & Lehner 2003, Journal of Hydrology 270: 105-134); ele_mt_cmn and sgr_dk_rav: EarthEnv-DEM90 (Robinson, Regetz & Guralnick 2014, ISPRS J. Photogramm. Remote Sens. 87: 57-67); HYRIV_ID, NEXT_DOWN, LENGTH_KM: HydroRIVERS (Lehner & Grill 2013, Hydrological Processes 27(15): 2171-2186). Source: https://www.hydrosheds.org/hydroatlas, RiverATLAS_Data_v10_shp.zip (figshare file 20087486, 2,418,581,202 bytes), accessed 2026-11-08. Licence: **Creative Commons Attribution 4.0 International (CC BY 4.0)**; the derived table is an adaptation (aggregated to the game's 1900 provinces), and the raw data are not redistributed.

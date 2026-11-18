@@ -203,6 +203,8 @@ export interface MilitaryPhaseResult {
   readonly paidRUSD: number;
   readonly shortfallRUSD: number;
   readonly endedWarIds: readonly Id[];
+  /** S1 F2 (plan §11.3): armaments the treasuries bought from market lots today. */
+  readonly procurement: readonly { readonly marketId: Id; readonly goodId: Id; readonly quantity: number }[];
 }
 
 /** Empty phase result, also used when the phase is idempotently skipped. */
@@ -217,6 +219,7 @@ function emptyPhaseResult(dayIndex: Day): MilitaryPhaseResult {
     paidRUSD: 0,
     shortfallRUSD: 0,
     endedWarIds: [],
+    procurement: [],
   };
 }
 
@@ -803,6 +806,8 @@ function postMilitaryProcurement(
   countryId: Id,
   provinceId: Id,
   amount: number,
+  /** S1 F2: where the quantities bought are recorded (the phase's procurement list). */
+  taken?: { marketId: Id; goodId: Id; quantity: number }[],
 ): number {
   if (!(amount > 0)) return 0;
   const goodId = world.military.armamentsGoodId;
@@ -831,6 +836,7 @@ function postMilitaryProcurement(
     if (remaining === 0) removed.add(index);
     budget -= cost;
     spent += cost;
+    taken?.push({ marketId: market.id, goodId, quantity });
     entries.push({
       transactionKind: "military-procurement",
       sourceEntityId: countryId,
@@ -1822,6 +1828,7 @@ function payUpkeep(
   world: World,
   army: Army,
   dayIndex: Day,
+  taken: { marketId: Id; goodId: Id; quantity: number }[],
 ): { paid: number; shortfall: number } {
   const payRequired = army.personnel * world.moneyCoefficients.soldierDailyPayRUSD;
   const equipmentRequired = army.equipmentUnits * world.moneyCoefficients.equipmentDailyUpkeepRUSD;
@@ -1866,7 +1873,7 @@ function payUpkeep(
   paidEquipment = Math.min(paidEquipment, Math.max(0, treasuryCash(world, army.countryId)));
   // S1 F1: the equipment part buys armaments at home; what cannot be bought stays in the
   // treasury. The supply rule above used the treasury's ability to pay, as before.
-  const spentEquipment = postMilitaryProcurement(world, dayIndex, army.countryId, army.homeProvinceId, paidEquipment);
+  const spentEquipment = postMilitaryProcurement(world, dayIndex, army.countryId, army.homeProvinceId, paidEquipment, taken);
   return { paid: paidPay + spentEquipment, shortfall: required - (paidPay + paidEquipment) };
 }
 
@@ -1909,6 +1916,7 @@ export function runMilitaryPhase(
     paidRUSD: 0,
     shortfallRUSD: 0,
     endedWarIds: [] as Id[],
+    procurement: [] as { marketId: Id; goodId: Id; quantity: number }[],
   };
 
   // 1. Movement arrivals.
@@ -2045,7 +2053,7 @@ export function runMilitaryPhase(
 
   // 5. Upkeep and wounded recovery.
   for (const army of [...world.military.armies].sort((left, right) => left.id - right.id)) {
-    const upkeep = payUpkeep(world, army, dayIndex);
+    const upkeep = payUpkeep(world, army, dayIndex, result.procurement);
     result.paidRUSD += upkeep.paid;
     result.shortfallRUSD += upkeep.shortfall;
     if (army.woundedReturnDay !== null && dayIndex >= army.woundedReturnDay) {
