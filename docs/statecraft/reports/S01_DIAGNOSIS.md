@@ -210,6 +210,7 @@ All at 24 months (1 January 1901 and 1902). Cash at the close of month 24, bn RU
 | E11 | F2 with no alternative-income wage floor (plan §12.2, Q45) | 13.8 % / 16.2 % | 79.6 % / 91.2 % | 3,747,823 / 126,264 | 279 / 92 | 53.1 / 23.9 / 28.6 / 4.6 / 0.0 / 0.0 | 1,555.0 |
 | **F3** | **fix: the state lives within its means (F2 + posts sized to the treasury's means; the AI's solvency test counts payroll, Q49 b; §9)** | 12.9 % / 17.0 % | 78.5 % / 90.8 % | 3,023,653 / 90,797 | 241 / 81 | 54.1 / 22.6 / 28.9 / 3.2 / 1.3 / 0.0 | 1,550.4 |
 | E12 | F3 without the AI change of Q49 b (§9) | **failed on day 333** (a defect from before F3, §9) | | | | | |
+| **F3 final** | **F3 with Q49 b reverted (Q53) and the emptied-lot fix (Q52); §9** | 12.9 % / 17.4 % | 78.0 % / 93.6 % | 3,271,226 / 196,963 | 250 / 83 | 60.2 / 26.6 / 18.6 / 3.7 / 0.9 / 0.0 | 1,551.7 |
 
 "Below subsistence" in this table is the P7 measure (its 1900 value is the artefact of §2.1; the
 12- and 24-month values are correct). Textile output in year 1 is the mean of 1900, in year 2 of
@@ -582,3 +583,38 @@ data or protocol change (Q51).
     (D-125/D-126), `economy-roundtrip` (M3a digest) and `population/calibration` (line 277).
     `replay`, `tick-validation` and `economy-roundtrip` fail at F2's commit too (checked); the
     other three were not run at F2's commit.
+
+#### F3 final: Q49 (b) reverted and the emptied lot fixed (Q52, Q53)
+
+Commit `301e672`. Run: `node --max-old-space-size=4096 dist/longRun.js --years 2 --out out/f3b
+--funds`, 730 days, no failure, 963 s; final hash `ed45ec874feb3291`. Versions unchanged.
+
+- **Q53.** The AI's solvency test no longer counts the institutions' payroll; the observation
+  field and its tests are removed (`ai.ts` and `country-ai.test.ts` are F2's again).
+- **Q52.** Every reservation's use is taken from its lot by one helper, `takeFromSellerLot`. On a
+  lot already emptied and removed that day, a use within `QUANTITY_TOLERANCE × max(1, use)` of
+  zero takes nothing and its reservation is released; a larger use still fails. Two regression
+  tests in `production.test.ts` fail without the fix; E12's saved day 333 runs on this build.
+  The economy suites (299 tests) pass.
+- **Outcomes against F2 and the first F3 run** (§3): unemployment 12.9 % / **17.4 %** (F2
+  15.2 %, F3 17.0 %); laborers 23.9 % / 29.5 %; below subsistence 78.0 % / 93.6 %; textile output
+  in year 2 196,963 kg a day (F2 910,098); product per head 250 / 83 (F2 256 / 126). F2's rise
+  in unemployment is still not undone.
+- **The tax stays low and the revenue falls.** The mean income tax is 7.8 % to month 3 and
+  11.1 % at month 24 (2 countries at 20 % or more). Income-tax revenue falls from 1.07 bn in
+  month 2 to 0.16 bn in month 12 and 0.11 bn in month 24 (F2 0.67 and 0.41, at its higher
+  rates). Welfare is paid (0.05 to 0.21 bn a month).
+- **The means share follows the revenue down.** The terms, bn a year, month 2 → 12 → 24:
+  revenue `R` 13.92 → 1.87 → 1.33; welfare and interest `X` 1.28 → 1.13 → 0.62 (the welfare
+  actually paid, so the rule does not over-reserve); drawdown 7.78 → 2.77 → 0.95; appropriations
+  21.91 throughout. The share is 0.810 → 0.160 → 0.076, every country below 1 from month 4.
+- **Institutions.** Staff 9.41 M in month 1, 2.53 M in month 12, 1.28 M in month 24; payroll
+  0.15 bn a month at month 24 (F2 0.34). Bureaucrats' unemployment 83.2 % and 90.4 % at 12 and
+  24 months, teachers' 73.6 % and 83.4 %. Treasury cash 2.77 bn at month 12, 0.95 at month 24.
+- **Reading.** The rule does what it says: the state pays everyone it employs and stays above
+  its reserve. But the state the 1900 world opens with costs more than it raises (21.9 bn a
+  year of appropriations against 13.9 bn of revenue in month 2; Q50, F7), so the rule halves it
+  within three months, and the released bureaucrats and teachers have no
+  route to other work (F5). F2 instead spent its 8.6 bn of cash within nine months and then
+  paid out what it took in; that spending kept the tax base higher. Stock cover at month 24
+  (F2): cotton 13,665 days (930), clothing 403 (27), timber 1,581 (86).

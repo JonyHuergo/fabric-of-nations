@@ -177,6 +177,10 @@ recommended:
   designer before F4 are in the F3 report. The ordinary day costs no measurable time (median
   1,133.3 against F2's 1,121.8 ms in the same sitting, where the new code does not run), and the
   full suite fails only on the six hash pins (Q6).
+- 2026-11-18, Q52 and Q53 (`301e672`). Q49 (b) is reverted; the emptied-lot failure is fixed
+  (`takeFromSellerLot` in `production.ts`, two regression tests). The 24-month run (`out/f3b`)
+  completes; it is no better than the first F3 run (unemployment 17.4 % at 24 months), because
+  revenue falls and the share with it (diagnosis §9, F3 final). Stopped before F4.
 
 ---
 
