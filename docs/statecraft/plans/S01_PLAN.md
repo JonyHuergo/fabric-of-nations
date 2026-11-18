@@ -53,6 +53,14 @@ recommended:
 | Q34 | Rewrite the listed tests and fixtures to the purchase rule; no band or tolerance changes |
 | Q35 | A purchase-kind column: maintenance to `upkeep-expense`, freight to `freight-expense` |
 | Q36 (asked during F1: the Q33 stop fired, placement levels moved: 19,513 → 20,678 buildings, 5,883 levels) | Keep the 1900 data for F1: placement sizes levels, technique and opening cash on the D-146 A6 basis; only the written definitions carry the F1 upkeep; the opening calibration is taken up in F7 |
+| Q25 (diagnosis, F2) | Yes: the daily margin and stock-cover rule with spoilage, as §11 with the answers Q37 to Q43 |
+| Q37 (F2) | (B): the daily rule counts inputs only; wages stay a monthly decision through the staffing ceiling. **To revisit in F7:** once F7 has set the opening price level against the sourced wages, reconsider (A), short time with a full-cost daily rule (recorded on the F7 row of the diagnosis §6) |
+| Q38 (F2) | Yes: at the labour month `ceiling_next = min(today's rule, ceiling × ū)`, `ū` the month's mean utilisation; one saved sum per building, schema 37 |
+| Q39 (F2) | Yes: a linear ramp from `R = 1` (nothing) to `R = 1.1` (full), `SUPPLY_MARGIN_RAMP = 0.10`, PROVISIONAL |
+| Q40 (F2) | Yes, PROVISIONAL: cover targets 3 days (produce, dairy, fish), 60 days (other storable goods), none (gold, silver, non-storables); output stops at twice the target; offtake smoothed over 30 days; Abramovitz (1950) to search in F7 |
+| Q41 (F2) | Yes, PROVISIONAL: `spoilageRatePerDay` produce 0.02, dairy 0.05, fish 0.03, every other good 0; transit spoilage charged on arrival; grain storage losses left at 0, to consider in F7 with FAO (2011) and USDA Handbook 66 |
+| Q42 (F2) | (a): own-consumption farms are exempt for what the household keeps, `u_b = max(k_b, rule)`; the surplus they sell follows the rule (a deviation from the brief's full exemption, chosen by the designer) |
+| Q43 (F2) | Yes: schema 37, data v17, protocol 26, no further bump; F1-build saves are rejected by validation (missing fields), not migrated; hash pins fail until the re-recording commit (Q6) |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -96,6 +104,11 @@ recommended:
   0.33.0, schema 37, data v17, protocol 26). 24-month run and timing: diagnosis §9. The
   ordinary day is 1,023.8 ms against the 1,042.6 ms ceiling: about 19 ms left for F2 to F7.
   Hash pins fail until the re-recording commit (Q6). Next: F2.
+- 2026-11-17, F2 step 1 (no code): the F2 design is §11 of this plan, with diagnosis Q25 and
+  questions Q37 to Q43, asked one at a time. Day-0 measurements from two git-ignored scratch
+  scripts (`packages/bench/out/f2-opening-margins.mjs`, `f2-opening-cover.mjs`). All answered the same day (§0):
+  as recommended, with Q37 (B) to revisit in F7 (recorded on the diagnosis's F7 row). Next: F2's
+  tests, then its code.
 
 ---
 
@@ -741,3 +754,339 @@ tolerance changes; hash pins as Q6.
 purchase-kind column, so profit, business tax, the Ledger's "Upkeep" line and the flow of funds
 keep their meaning. **Recommended: yes.** The alternative (all as `input-expense`) needs no column,
 but leaves the Ledger's upkeep line always empty and mixes upkeep into input cost.
+
+---
+
+## 11. F2 design: producers respond to prices (step 1 findings and proposal)
+
+Written 2026-11-17 on `e73f612` (F1 committed). No code has changed. Diagnosis §2.4, H4 and H10
+(§4), §6 F2, Q25. Two scratch measurements, git-ignored and never committed:
+`packages/bench/out/f2-opening-margins.mjs` (each building's margin at day-0 posted prices) and
+`out/f2-opening-cover.mjs` (opening stock against the first days' offtake).
+
+### 11.1 What the code says
+
+**Throughput today** is `capacityTU`, cut only by what was reserved of each input:
+
+- `computeBuildingCapacity` (`production.ts:488`) sets capacity from staffing alone:
+  `reference × level × condition × technique × staffing term × productivity × qualification ×
+  hours × strikes` (× deposit quality for a mine). Nothing in it reads a price.
+- `buildProductionDemands` (`day.ts:439`) asks for every recipe and optional input at
+  `perUnit × capacityTU`, plus maintenance per level and freight owed (F1). In cash mode one ratio
+  `min(1, available ÷ desiredCost)` scales every row, `available` being the building's operating
+  cash at the start of the day. No margin enters.
+- `runProductionCore` (`production.ts:1125`) then runs `executedTU = capacityTU`, reduced only by
+  what was reserved of each input, a deposit's remainder or a river's flow. A building with no
+  purchased inputs (farms, mines, most services) always runs at full staffed capacity.
+- **Prices as the day began.** All production demand is built in `runMarketAttempt`
+  (`day.ts:1022`) before any market clears, from `market.priceRUSD`, which `updateMarketPrices`
+  rewrites only at the end of each market's clearing. So the rule can read the posted prices and
+  opening stocks of the day, as CONTRACTS §1.5 requires, with no change of order.
+
+**Wages are not a variable cost today.** Settlement (`settlement.ts:1391`) owes each assigned
+worker `paid wage × hours factor × qualification ÷ days in the year` every day, whatever the
+building produced; an owner block working its own building is paid the residual instead (P7 R2).
+A building that cut its throughput while paying the same wages would be worse off. A daily rule
+that counts wages is rational only if the wage owed falls with the work done (short time). This is
+the main open choice (Q37).
+
+**The staffing ceiling** (`labourMarket.ts:1497`, at the labour month) moves each building's
+ceiling by `STAFFING_CEILING_RATE × (r − 1)`, with `r = (output value − input cost) per TU ×
+technique ÷ wage bill per TU` at smoothed prices (`buildingProfitability`, `labourMarket.ts:1459`).
+It is the full-cost test, monthly; it limits hiring and keeps or releases assigned workers. It does
+not see unsold stock, nor how much of its capacity a building used.
+
+**Spoilage.** `GoodDef.spoilageRateAnnual` exists and is validated (0 to 1), but every good of
+every data file has 0 (a constant in `scripts/p5b/build-goods-1900.mjs:389`), and no code reads it.
+**Lots have no age**: a market holds one lot per (good, owner building) with a quantity
+(`lotList.ts`), and the clearing pools them. So spoilage must be memoryless: a fixed share of each
+lot per day, the first-order decay that needs no age.
+
+**Own-consumption farms** are identified in `planOwnConsumption` (`agriculture.ts:145`):
+operational, `ownerKind` private, owner account a population block's household cash, and
+`isOwnFoodBuilding` (sector agriculture, no recipe inputs, an output among the subsistence-tier
+foods: grain, livestock, fish, food products). **Every 1900 building is owned by a population
+block** (measured), so the set is every instance of five definitions:
+
+| Definition | Levels | Output |
+|---|---:|---|
+| subsistence-farm | 107,865 | grain |
+| commercial-farm-peasant | 17,508 | grain (fertiliser optional) |
+| ranch | 12,196 | livestock, wool |
+| fishery | 7,039 | fish |
+| commercial-farm | 2,461 | grain (fertiliser optional) |
+
+Market gardens (produce), dairy farms, sugar, cotton and the other crops are not own-consumption
+farms: produce and dairy are comfort goods. The produce glut of H4 is within reach of the rule.
+
+**Opening margins** (day 0, posted prices, share of opening output value):
+
+| R = output value ÷ variable cost | Inputs and wages | Inputs only |
+|---|---|---|
+| R < 1 | 14.7 %: food processing 5,637 of 6,144 levels (median R 0.69), textile mills 2,882 of 4,706 (median 0.86), hydro stations 158 of 212 (median 0.02), some coal, gold and iron mines, post offices, power stations | 79 levels (jewellery workshops) |
+| 1 ≤ R < 1.1 | 3.2 % | **none** |
+| 1.1 ≤ R < 1.25 | 2.8 % (measured to 1.2) | 6,177 levels (food processing, median 1.17; fertiliser works) |
+
+Goods open at 0.25 to 1.435 × their reference price while wages are sourced in RUSD, so at opening
+prices many buildings do not cover their wage bill. That is the opening-calibration question of F7
+(H9), not F2's; but a full-cost daily rule would act on it on day 1.
+
+**Opening stocks** are about one day of offtake or less for every storable good (grain 0.8 days,
+textiles 0.9, coal 0.8; dairy 17.6 only because day-1 dairy offtake is tiny). By month 24 of F1:
+produce 567 days, dairy 192, fish 259, livestock 446, sugar 3,132, cotton 18,225 (world stock ÷ the
+month's use), and 1,727 market-good pairs at the lower price bound (990 already in month 1, mostly
+the markets that open on the floor: F7).
+
+**Corrections to the diagnosis.** (a) "Wages at its paid wage" cannot be added to today's daily
+cost without making wages variable (Q37). (b) "The cost is computed today already
+(`desiredCost`)": only the input cost at today's capacity; the output value, the cover and (under
+A) the wage per TU are new. (c) Spoilage needs no lot age.
+
+### 11.2 The rule
+
+For each operational production building *b* with capacity `K_b > 0` (TU a day), in market *m*,
+owned by country *k*, on day *d*, with `p_g` the posted price of good *g* in *m* as the day began
+(RUSD a unit):
+
+```
+V_b = θ_k,s × Σ_o q_o × p_o                      output value per TU (RUSD/TU)
+I_b = Σ_i a_i × p_i + Σ_j a_j × p_j              recipe and optional inputs per TU (RUSD/TU)
+c_b = I_b                                        variable cost per TU (option B, recommended)
+c_b = I_b + W_b ÷ K_b                            (option A: W_b the hired wage bill, RUSD/day)
+R_b = V_b ÷ c_b                                  dimensionless; R_b = ∞ when c_b = 0
+
+u_margin = clamp((R_b − 1) ÷ ρ, 0, 1)            ρ = SUPPLY_MARGIN_RAMP = 0.10
+u_cover  = Σ_o w_o × clamp((M − C_m,o ÷ T_o) ÷ (M − 1), 0, 1)      M = STOCK_COVER_STOP_MULTIPLE = 2
+u_b      = min(u_margin, u_cover)                dimensionless, 0..1
+```
+
+- `θ_k,s` is the M9 technology factor of the building's sector (output per TU, as production uses
+  it); `q_o` output per TU; `a_i`, `a_j` inputs per TU, optional inputs at full fill (the recipe's
+  output assumes it). Maintenance (per level, owed whether or not the building produces, Q29) and
+  freight owed (yesterday's dispatches) are not variable costs and stay as they are.
+- **Cover.** `C_m,o = S_m,o ÷ ŝ_m,o` days: the market's stock of the output at the day's start ÷ its
+  smoothed offtake (§11.3). `T_o` is the good's stock-cover target in days. At or below target the
+  cover term is 1; it falls linearly to 0 at twice the target. `w_o` are the outputs' value shares
+  `q_o p_o ÷ Σ q p`. A non-storable output, or one without a target, contributes 1. Stock `S > 0`
+  with no offtake gives `C = ∞` (term 0); `S = 0` gives 1; with no offtake history yet (day 0) the
+  term is 1.
+- **Effect.** Recipe and optional inputs are asked for at `a × K_b × u_b`, and production runs
+  `executedTU ≤ K_b × u_b` before today's limits (inputs reserved, deposit, river) apply. The cash
+  ratio then scales the purchases as today.
+- **Why this form.** It is the shutdown rule of a constant-cost producer: nothing is produced whose
+  output is worth less than the materials it uses. The linear ramp over `ρ` makes the response
+  continuous in price, so a building does not switch between full and nothing as its prices move by
+  up to 5 % a day; `ρ` is chosen so that no opening building is cut on inputs (none has `R` in
+  [1, 1.1); 79 jewellery levels are below 1). The cover term is the brief's inventory target: a
+  producer does not add to a stock its market will take more than `T` days to sell. `min` keeps
+  the two causes apart, so a later "why" can name the binding one.
+- **Cadence and bounds.** Daily, once, in the production-demand pass, before any market clears.
+  Every input is validated finite; `u` is in [0, 1] by construction (the bound of a model domain,
+  not a clamp of an accounting quantity). The per-TU values are taken once per (definition, market,
+  country) a day: every building of one definition in one market faces the same prices.
+
+### 11.3 Offtake, stock cover and spoilage
+
+**Offtake** of good *g* in market *m* on day *d*, units a day: its input use and household
+purchases in the clearing (both waves; the inventory flow's `usedAsInput + householdConsumption`),
+plus the quantity dispatched as exports from *m*, plus construction purchases in *m*. Smoothed at
+the day's end, after construction:
+
+```
+ŝ ← ŝ + (x − ŝ) × (1 − exp(−Δ ÷ τ))     Δ = 1 day; τ = OFFTAKE_SMOOTHING_DAYS = 30 (PROVISIONAL)
+```
+
+with the first observation copied, as `priceSmoothedRUSD` is. τ equals the households' price
+smoothing (`DEMAND_PRICE_SMOOTHING_DAYS`).
+
+**Stock-cover targets** (PROVISIONAL, data per good):
+
+| Goods | Target `T` | Note |
+|---|---:|---|
+| produce, dairy, fish | 3 days | perishables move from producer to table within days; at target, with the rates below, a market loses 6 % (produce) to 15 % (dairy) of a day's sales a day, of the order of distribution losses (to verify) |
+| every other storable good | 60 days | about two months of sales; Abramovitz (1950, NBER) on manufacturers' stocks is the candidate source |
+| gold, silver | none | monetary metals: the mints' purchases are not market offtake |
+| non-storable goods (services, electricity) | none | no stock |
+
+**Spoilage.** A lot of good *g* loses `Q × (1 − (1 − r_g)^Δ)` over Δ days, `r_g` the good's spoilage
+rate a day. It runs once a day on the lots as they stand at the day's start, before trade arrivals
+and the market (a new phase, `spoilage`). A consignment in transit loses `Q × (1 − (1 − r_g)^T)` on
+arrival, `T` the days it travelled, so a long route is no escape. A lot left below
+`QUANTITY_TOLERANCE` is removed and its remainder counted as spoiled. The loss is recorded per
+(market, good) as a new `spoiled` term of the market's inventory flow (opening + production −
+input use − household − overflow − spoiled = closing) and per arrival in the trade result. No
+money moves: stocks are not on the accounts; the owner loses the sales.
+
+| Good | Rate a day | Half-life | Status | Note |
+|---|---:|---:|---|---|
+| produce | 0.02 | 35 days | PROVISIONAL | a mix: greens and soft fruit last days; roots, onions and apples months |
+| dairy | 0.05 | 14 days | PROVISIONAL | fresh milk a day or two without refrigeration; butter and cheese months |
+| fish | 0.03 | 23 days | PROVISIONAL | fresh fish days; much 1900 fish was salted, dried or smoked |
+| every other good | 0 | — | | unchanged |
+
+Candidate sources (F7): FAO (Gustavsson et al. 2011) for losses by stage of the chain; USDA
+Agriculture Handbook 66 for storage life (refrigerated, so an upper bound for 1900).
+
+**Where it lives.** `GoodDef.spoilageRateAnnual` is replaced by `spoilageRatePerDay` (0 ≤ r < 1),
+because a perishable good's annual rate is within 1e-4 of 1 and unreadable. A new optional
+`GoodDef.stockCoverTargetDays` (finite, > 0; absent = no cover rule, which keeps the fixtures'
+behaviour). Both come from one table in `historical/p5b/sources_1900.json` (one row per good
+family: value, status, note), read by `scripts/p5b/build-goods-1900.mjs` (writes `goods_1900.json`,
+`--check`), with a section in `docs/P5B_GOODS_PROVENANCE.md`. The other goods files and the fixtures
+only rename the field (all 0). `SUPPLY_MARGIN_RAMP`, `STOCK_COVER_STOP_MULTIPLE` and
+`OFFTAKE_SMOOTHING_DAYS` go in `economy/constants.ts` with units, justification and PROVISIONAL
+status.
+
+### 11.4 What is exempt, and the staffing ceiling
+
+- **Own-consumption farms** (the five definitions of §11.1, by the same predicate, factored into one
+  exported function so the plan and the rule cannot diverge). The family feeds itself whatever the
+  price, and its own labour, paid the residual, has no other use until F6. Recommended (Q42): the
+  exemption covers what the household keeps, `u_b = max(k_b, rule)`, `k_b` the kept share of the
+  building's sure output (the plan's own measure), so the surplus it brings to market follows the
+  rule like any other producer's. The alternative is the brief's full exemption; then the livestock
+  glut (446 days at month 24 of F1) is untouched and fish is bounded by spoilage only.
+- **Not exempt:** state-owned buildings (none in 1900), essential infrastructure (food processing,
+  warehouses), producers of non-storable goods (the margin applies, the cover does not). Warehouses
+  have no recipe and buy maintenance only, as today.
+- **The ceiling sees utilisation** (Q38). At the labour month, `ceiling_next = min(today's rule,
+  ceiling × ū_b)`, `ū_b` the mean of `u_b` over the days since the last labour month. Without it a
+  building held below capacity by unsold stock keeps, and pays, every worker indefinitely: the
+  ceiling's `r` reads prices, not sales. It needs one saved column per building (the sum of `u_b`,
+  reset at the labour month); the day count comes from the calendar.
+
+### 11.5 Moving to the market week of S2a and S2b
+
+Nothing rescales (CONTRACTS §1.3, §1.4):
+
+| Piece | Daily (F2) | Weekly round (S2b), Δ days elapsed |
+|---|---|---|
+| Margin and cover | `u_b` from posted prices and stocks as the day began | the same formula at the round, from prices and stocks as the round began; per-TU values and `R` are dimensionless |
+| Throughput | `K_b × u_b` a day | `K_b × u_b × Δ` for the period |
+| Offtake | `x` per day, weight `1 − exp(−1/τ)` | `x` = the period's offtake ÷ Δ, weight `1 − exp(−Δ/τ)` (already the exact form) |
+| Cover | days | days (stock ÷ offtake per day) |
+| Spoilage | `1 − (1 − r)^1` | `1 − (1 − r)^Δ`; in transit, `T` days as now |
+| Ceiling | Σ `u_b` over the month's days | Σ `u_b × Δ` over the month's rounds, ÷ the month's days |
+
+A unit test runs the offtake smoothing and the spoilage at Δ = 7 against seven Δ = 1 steps with the
+same inputs (equal to 1e-12 relative): the two-cadence test S2b will need.
+
+### 11.6 State, save, data and protocol
+
+| Change | Where | Version |
+|---|---|---|
+| `Market.offtakeSmoothed: number[]` (units a day, per good; empty until the first day); canonical serialization, validation (finite, ≥ 0, goods length or empty), hash | `economy/types.ts`, `state.ts`, `serialization.ts`, `validation.ts` | schema 37 (no bump; Q43) |
+| The labour month's utilisation sum per building (Q38): a `Float64Array` by building id, saved, validated, hashed, reset at the labour month | `labourMarket.ts`, `serialization.ts` | schema 37 |
+| `GoodDef.spoilageRatePerDay` (replaces `spoilageRateAnnual`) and `stockCoverTargetDays?`; validator; the p5b table, generator and `--check`; the other goods files and fixtures renamed | `economy/types.ts`, `definitions.ts`, data, `scripts/p5b/` | data v17 (no bump) |
+| `SUPPLY_MARGIN_RAMP`, `STOCK_COVER_STOP_MULTIPLE`, `OFFTAKE_SMOOTHING_DAYS` | `economy/constants.ts` | SIM 0.33.0 (no bump) |
+| Day result only (not saved): per building the decided `u_b` and its binding cause (margin, cover, exempt) in the production columns; `spoiled` in the inventory flow; transit spoilage in the trade result | `production.ts`, `market.ts`, `trade.ts` | — |
+| Protocol: **none** (the worker reads none of these fields) | | protocol 26 unchanged |
+
+Saves written by the F1 build (schema 37 without the new fields) are rejected on load, not migrated.
+Under option A of Q37, settlement would also owe `wage × u_b` (short time); no state.
+
+### 11.7 Tests (written first)
+
+A new suite, `packages/tests/src/economy/supply-response.test.ts`, on a small fixture (one market:
+a workshop buying textiles and selling clothing; a profitable mill; a market garden; an
+own-consumption farm; sellers for their inputs):
+
+1. **Cause isolation, margin.** Post textiles above the value of the clothing they make: the
+   workshop's funded textile purchase and its executed throughput fall to exactly
+   `K × clamp((R − 1)/ρ)` (0 at the textile chain's day-50 prices, diagnosis §2.4), while the
+   mill's purchases and throughput are unchanged. Inside the ramp `u` is the formula's value. Raise
+   the clothing price and the workshop returns to full.
+2. **Cause isolation, cover.** Give the market garden's market a produce stock of 1, 1.5 and 2.5
+   times target cover at a fixed offtake: its throughput is full, half and zero. A non-storable
+   output has no cover rule.
+3. **Exemption.** The own-consumption farm at a loss and over its cover still produces at least
+   what its household keeps (Q42), and the household's kept food is unchanged.
+4. **Spoilage.** A produce lot of Q decays to `Q(1 − r)` in one day, the market's `spoiled` is `Qr`
+   and the inventory identity holds; a grain lot is unchanged; a lot below tolerance is removed and
+   counted; a consignment arriving after T days has lost `Q(1 − (1 − r)^T)`, recorded.
+5. **Ceiling** (Q38). A building at `u = 0.4` all month leaves the labour month with a ceiling at
+   most 0.4 of its previous one; at `u = 1` the ceiling follows today's rule exactly.
+6. **Two cadences** (§11.5): offtake smoothing and spoilage at Δ = 7 equal seven daily steps.
+7. **Conservation.** Every day of the fixture and of a 7-day 1900-world run: designated cash exact;
+   the goods inventory identity with the `spoiled` term; people unchanged.
+8. **Determinism.** Two 7-day 1900-world runs, equal state hash.
+9. **Save round trip** with non-empty `offtakeSmoothed` and utilisation sums: encode, decode, equal
+   hash; a save without the fields, and one with a negative or NaN entry, rejected.
+10. **Data.** `build-goods-1900.mjs --check`; the validator accepts `0 ≤ r < 1` and a positive
+    finite target, and rejects `r ≥ 1`, NaN and a non-positive target.
+
+**Existing tests.** The field rename touches five test files (mechanical). Some fixtures may set
+prices at which a building runs at a loss; under F2 it would cut its output, and a test that expects
+full output would fail. I will list every such failure with its cause and ask before changing any
+expectation (Q6 covers hash pins only).
+
+**Measure.** `node --max-old-space-size=4096 dist/longRun.js --years 2 --out out/f2 --funds` in
+`packages/bench`, against `out/e0`, `out/e9` and `out/f1` (`out/compare-f.mjs`): the diagnosis §3
+columns, the textile chain of §2.4 for the first quarter, produce stock cover, goods at a price
+bound, the capacity cut by margin and by cover, and the spoilage by good. `perfPhases 2 12`, three
+runs, with the per-phase breakdown.
+
+### 11.8 Cost
+
+Expected small, not yet measured: per building one product and one sum over its two to five goods
+inside the existing production-demand loop, with the per-TU values computed once per (definition,
+market, country) a day; the cover from one pass over each market's lots (the day already makes one
+for the need gate, which I will share); the offtake update over 63 markets × 61 goods; spoilage
+over the lots of three goods; one multiplication in production; under Q38 one addition per
+building. No new loop over buildings, blocks or provinces. Under option A of Q37 the wage bill
+needs a pass over the employment assignments (settlement's own wage calculation, done earlier and
+reused): a few milliseconds more. I estimate under 10 ms of the 19 ms left to the stage ceiling;
+F2 may also lower the clearing cost where fewer purchase rows remain. Measured by phase (production
+demand, clearing, settlement, the new spoilage phase) and reported, with any waste found removed.
+
+### 11.9 Questions
+
+Asked one at a time; the answers go in §0.
+
+**Q25 (diagnosis). F2's design.** A daily margin rule with a stock-cover target and spoilage of
+perishables, own-consumption farms exempt for what they keep, the ceiling kept for hiring and
+firing and informed by utilisation, as §11.2 to §11.6. **Recommended: yes, with Q37 to Q43.**
+
+**Q37. Wages in the daily rule.** Wages are owed per assigned worker whatever the building
+produces (§11.1), so the rule and the wage must be decided together. (A) **Short time**: the wage
+owed falls with throughput (`wage × u_b`) and the rule counts wages (`c = I + W ÷ K`). Coherent, and
+close to 1900 practice in textiles; but at opening prices it cuts 14.7 % of opening output on day
+1, food processing (92 % of its levels; a subsistence good) and most textile mills, because goods
+open at 0.25 to 1.4 × reference against sourced wages (F7's question), and those workers lose most
+of their wage at once. (B) **Wages stay a monthly decision**: the daily rule counts inputs only,
+the assigned workers are paid as now, and the monthly ceiling, which already compares value added
+with the wage bill, keeps or releases workers, now also seeing utilisation (Q38). Coherent with
+S2's monthly labour; cuts nothing at opening but 79 jewellery levels; catches the textile chain
+(at the day-50 prices the workshops' textiles cost 2.5 times their clothing). **Recommended: (B)**,
+with (A) to reconsider once F7 has set the opening price level against wages.
+
+**Q38. The ceiling sees utilisation.** `ceiling_next = min(today's rule, ceiling × ū)`, `ū` the
+month's mean `u`, one saved column per building. **Recommended: yes.** Without it, under (B), a
+building held back by unsold stock pays idle workers indefinitely; under (A) they stay on short
+time instead of moving to other work.
+
+**Q39. The ramp.** Linear from `R = 1` (no output) to `R = 1.1` (full), `ρ = 0.10`, PROVISIONAL.
+**Recommended: yes.** No opening building lies in [1, 1.1) on inputs, so nothing is cut on day 0
+except where the margin is negative. A step (full or nothing at `R = 1`) is the alternative; whole
+buildings would switch as prices move.
+
+**Q40. Stock cover.** Targets of 3 days for produce, dairy and fish and 60 days for every other
+storable good; none for the monetary metals and the non-storable goods; output stops at twice the
+target; offtake = clearing use and purchases + exports + construction purchases, smoothed over 30
+days. All PROVISIONAL, with Abramovitz (1950) to search in F7. **Recommended: approve as
+provisional.**
+
+**Q41. Spoilage.** Produce 0.02, dairy 0.05, fish 0.03 a day, PROVISIONAL; every other good 0;
+`spoilageRateAnnual` replaced by `spoilageRatePerDay`; consignments spoil in transit, charged on
+arrival. **Recommended: approve as provisional**, with FAO (2011) and USDA Handbook 66 to search in
+F7. Say if grain storage losses (a few per cent a year) should also be in.
+
+**Q42. The exemption.** (a) Own-consumption farms are exempt for what the household keeps; the
+surplus they sell follows the rule. (b) Exempt entirely, as the brief says. **Recommended: (a).**
+Under (b) the livestock glut (446 days at month 24 of F1) is untouched and the commercial farms'
+grain surplus ignores prices; the families' own food is the same under both.
+
+**Q43. Versions.** F2 changes the save (the smoothed offtake, the utilisation sums) and the data
+(the spoilage field, the cover targets) inside the stage's schema 37 and data v17, with no second
+bump; saves written by the F1 build are rejected, not migrated. The protocol does not change.
+**Recommended: approve.**
