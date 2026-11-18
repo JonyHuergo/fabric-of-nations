@@ -36,10 +36,11 @@ export function recordUtilisation(world: World, supply: SupplyResponse): void {
 }
 
 /**
- * The month's mean utilisation of each building, ū = 1 − shortfall ÷ days (1 when no day was
- * recorded), and the reset for the next month. Read by the labour month's ceilings.
+ * The month's mean utilisation of each building, ū = 1 − shortfall ÷ days (absent, so 1, for a
+ * building never held below capacity or when no day was recorded), without the reset. Read
+ * by the labour month's floor (S1 F5, plan §13.3 rule 3) before the ceilings take it.
  */
-export function takeMonthUtilisation(world: World): ReadonlyMap<Id, number> {
+export function peekMonthUtilisation(world: World): ReadonlyMap<Id, number> {
   const state = world.labourMarket;
   const days = state.utilisationDays;
   const result = new Map<Id, number>();
@@ -49,7 +50,16 @@ export function takeMonthUtilisation(world: World): ReadonlyMap<Id, number> {
       result.set(entry.buildingId, mean > 0 ? mean : 0);
     }
   }
-  state.utilisationDays = 0;
-  state.utilisationShortfall = [];
+  return result;
+}
+
+/**
+ * The month's mean utilisation of each building (`peekMonthUtilisation`), and the reset for
+ * the next month. Read by the labour month's ceilings.
+ */
+export function takeMonthUtilisation(world: World): ReadonlyMap<Id, number> {
+  const result = peekMonthUtilisation(world);
+  world.labourMarket.utilisationDays = 0;
+  world.labourMarket.utilisationShortfall = [];
   return result;
 }

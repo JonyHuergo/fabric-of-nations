@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 
 import { loadM11World } from "@century/data";
 import {
+  earnsAlternativeFloor,
   MONEY_COEFFICIENT_KEYS,
   WORLD_SCHEMA_VERSION,
   buildProvinceOwnerMap,
@@ -281,16 +282,25 @@ describe("P2b 1900 world", () => {
   // reference wage where the table has none), which the labour market reproduces exactly on
   // day 0 and which settlement pays through `LabourWageTable.paid` (covered at fixture scale
   // in `economy/labour-market.test.ts` and `economy/integration.test.ts`).
-  it("starts every province at the wage of its table (the labour market's day-0 wage)", () => {
+  //
+  // S1 F5 (Q62, designer's answer (a), 2026-11-18): the world now opens with the wage
+  // professions' floor, what a worker earns on the land (Q57), so where that floor is above the
+  // table the day-0 wage is the floor; everywhere else it is still the table's.
+  it("starts every province at the wage of its table, or at the floor where that is higher (the labour market's day-0 wage)", () => {
     const tables = readJson<{ id: number; wageRUSDPerYearByProfession: Record<string, number> }[]>("historical/p5b/provinces_1900.json");
     const wages = buildLabourWageTable(world, scenario.definitions);
     const marketOf = new Map(world.provinceEconomies.map((province) => [province.id, province.marketId]));
+    const floorOf = new Map(world.labourMarket.provinces.map((province) => [province.provinceId, province.peasantAlternativeIncomeRUSDPerYear]));
     let checked = 0;
+    let floored = 0;
     for (const table of tables) {
       if ((marketOf.get(table.id) ?? null) === null) continue;
       for (const profession of scenario.definitions.professions) {
         const tabled = table.wageRUSDPerYearByProfession[profession.key];
-        const expected = tabled !== undefined && tabled > 0 ? tabled : profession.baseWage1900RUSDPerYear;
+        const tableWage = tabled !== undefined && tabled > 0 ? tabled : profession.baseWage1900RUSDPerYear;
+        const floor = earnsAlternativeFloor(profession) ? (floorOf.get(table.id) ?? 0) : 0;
+        const expected = Math.max(tableWage, floor);
+        if (floor > tableWage) floored += 1;
         close(wages.base(table.id, profession.id), expected, 6);
         // No 1900 country has a statutory floor above the market wage on day 0.
         if (!(wages.minimumWage(table.id) > expected)) close(wages.paid(table.id, profession.id, true), expected, 6);
@@ -298,6 +308,9 @@ describe("P2b 1900 world", () => {
       }
     }
     expect(checked).toBeGreaterThan(10_000);
+    // The floor binds somewhere on day 0 (Q61), and not for most province-professions.
+    expect(floored).toBeGreaterThan(0);
+    expect(floored).toBeLessThan(checked / 2);
   });
 
   // D-136 regressions: before the fixes this world aborted within a week (cash-neutral

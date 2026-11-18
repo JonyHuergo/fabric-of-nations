@@ -66,6 +66,8 @@ import {
   TRAINEES_PER_INSTRUCTOR,
 } from "./constants.js";
 import { refreshEmployment, type EmploymentRefreshResult } from "./employment.js";
+import { measureLandIncome } from "./landIncome.js";
+import { peekMonthUtilisation } from "./utilisationRecord.js";
 import {
   buildingIsRural,
   buildLabourWageTable,
@@ -662,7 +664,8 @@ export function runLabourMonthPhase(world: World, definitions: EconomyDefinition
     employmentRefresh: null,
   };
   if (!labourMonthIsDue(world, dayIndex)) return none;
-  updateLabourMarketMonth(world, definitions, dayIndex);
+  // S1 F5 (Q57): the floor's measure reads the month's utilisation before the ceilings take it.
+  updateLabourMarketMonth(world, definitions, dayIndex, measureLandIncome(world, definitions, dayIndex, peekMonthUtilisation(world)));
   const index = buildPhaseIndex(world, definitions, dayIndex);
   const context = createReclassifyContext(world, definitions, dayIndex);
   const size = index.measured.professionCount;

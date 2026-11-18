@@ -96,6 +96,7 @@ import { MONETARY_STANDARDS } from "./types.js";
 import { accountRecords, accountTableFromRecords, type AccountRecord } from "./accountTable.js";
 import { sortPopBlocksById } from "../population/blockTable.js";
 import { lotListFromLots } from "./lotList.js";
+import { measureLandIncome } from "./landIncome.js";
 function professionIds(scenario: EconomyScenarioDef): Map<number, ProfessionDef> {
   return new Map(scenario.definitions.professions.map((profession) => [profession.id, profession]));
 }
@@ -1503,6 +1504,14 @@ export function createEconomyWorld(
   // P5 (D-143 §1): farms' techniques absorb their starting land factor, so the
   // scenario's calibrated output is unchanged on day 0.
   normaliseFarmTechniques(world, scenario.definitions);
+  // S1 F5 (plan §13.3 rule 3, Q57): the floor opens at what a worker earns on the land, with
+  // the farms at capacity; the labour months smooth it from there.
+  if (world.labourMarket.enabled) {
+    const landIncome = measureLandIncome(world, scenario.definitions, world.startDayIndex, null);
+    for (const province of world.labourMarket.provinces) {
+      province.peasantAlternativeIncomeRUSDPerYear = landIncome.get(province.provinceId) ?? 0;
+    }
+  }
   // P5 (D-143 §4): the scenario's deposits; a required technology must exist.
   world.resources = createResourceState(scenario.deposits);
   const technologyIds = new Set((scenario.definitions.technology?.technologies ?? []).map((entry) => entry.id));

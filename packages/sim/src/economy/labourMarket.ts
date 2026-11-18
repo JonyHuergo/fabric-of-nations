@@ -1456,6 +1456,11 @@ export function updateLabourMarketMonth(
   world: World,
   definitions: EconomyDefinitions,
   dayIndex: DayIndex,
+  /**
+   * S1 F5: this month's floor measure by province (`measureLandIncome`), RUSD a year. Absent,
+   * the floor is left as it is (a caller that updates only wages and ceilings).
+   */
+  landIncome?: ReadonlyMap<Id, number>,
 ): LabourMonthUpdate {
   const state = world.labourMarket;
   const wagesBefore = buildLabourWageTable(world, definitions);
@@ -1530,29 +1535,15 @@ export function updateLabourMarketMonth(
     }
   }
 
-  // Peasant alternative income (plan §4.2): income of the subsistence blocks ÷ their
-  // employed workers, smoothed over a year.
-  const professionById = new Map(definitions.professions.map((profession) => [profession.id, profession]));
-  const assignedByBlock = new Map<Id, number>();
-  for (const assignment of world.employment) assignedByBlock.set(assignment.popBlockId, (assignedByBlock.get(assignment.popBlockId) ?? 0) + assignment.workers);
-  const incomeByProvince = new Map<Id, { income: number; workers: number }>();
-  for (const block of world.popBlocks) {
-    const profession = professionById.get(block.professionId);
-    if (profession === undefined || !professionHasRole(profession, "subsistence")) continue;
-    const workers = assignedByBlock.get(block.id) ?? 0;
-    const entry = incomeByProvince.get(block.provinceId) ?? { income: 0, workers: 0 };
-    entry.income += block.incomeSmoothedRUSDPerCapitaDay * populationTotal(block) * 365;
-    entry.workers += workers;
-    incomeByProvince.set(block.provinceId, entry);
-  }
-  for (const province of state.provinces) {
-    const entry = incomeByProvince.get(province.provinceId);
-    if (entry === undefined || !(entry.workers > 0) || !(entry.income > 0)) continue;
-    const measuredIncome = entry.income / entry.workers;
-    province.peasantAlternativeIncomeRUSDPerYear =
-      province.peasantAlternativeIncomeRUSDPerYear > 0
-        ? province.peasantAlternativeIncomeRUSDPerYear + PEASANT_ALTERNATIVE_MONTHLY_WEIGHT * (measuredIncome - province.peasantAlternativeIncomeRUSDPerYear)
-        : measuredIncome;
+  // S1 F5 (plan §13.3 rule 3, Q57 (b)): the floor is what a worker earns on the land
+  // (`measureLandIncome`, landIncome.ts), measured on day 0 and by the labour phase, which
+  // passes this month's measure; smoothed over a year. A province without family farms
+  // measures 0, so its floor decays toward none.
+  if (landIncome !== undefined) {
+    for (const province of state.provinces) {
+      const measured = landIncome.get(province.provinceId) ?? 0;
+      province.peasantAlternativeIncomeRUSDPerYear += PEASANT_ALTERNATIVE_MONTHLY_WEIGHT * (measured - province.peasantAlternativeIncomeRUSDPerYear);
+    }
   }
 
   // Staffing ceilings with the updated wages.

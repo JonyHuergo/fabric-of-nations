@@ -8,23 +8,32 @@
  * Rule 2 (Q56): a household move compares income per person, ln((E_b·e_b) ÷ (E_a·e_a)) − θ,
  * e the household's earners per person in each profession; a literate individual's move
  * compares per worker.
+ *
+ * Rule 3 (Q57 (b)): the wage professions' floor is what a worker earns on the land, the value
+ * added of the province's family farms ÷ (the subsistence blocks' eligible workers + the hired
+ * workers on those farms), opened on day 0 and smoothed at each labour month.
  */
 
 import {
   arrivalRoomWorkers,
+  computeBuildingCapacity,
   createEconomyWorld,
   FRICTIONAL_UNEMPLOYMENT_RATE,
   hashWorld,
+  labourEligibleWorkforce,
+  measureLandIncome,
   MOBILITY_THRESHOLD,
   movePressure,
+  PEASANT_ALTERNATIVE_MONTHLY_WEIGHT,
   populationTotal,
   runLabourMonthPhase,
+  updateLabourMarketMonth,
   type EconomyScenarioDef,
   type World,
 } from "@century/sim";
 
 import { totalCash } from "../fixtures/m3e.js";
-import { M5_FOOD_PLANT, M5_LABORERS, M5_PEASANTS, M5_REGION_A1, M5_REGION_A2 } from "../fixtures/m5.js";
+import { M5_FARM, M5_FOOD_PLANT, M5_GRAIN, M5_LABORERS, M5_PEASANTS, M5_REGION_A1, M5_REGION_A2, M5_REGION_B1, m5Scenario } from "../fixtures/m5.js";
 import { P7_CLERKS, p7Scenario } from "../fixtures/p7.js";
 
 const FIRST_OF_FEBRUARY = 31;
@@ -166,5 +175,109 @@ describe("S1 F5 rule 2: one basis (Q56)", () => {
     expect(normal).toBeGreaterThan(0);
     // Near zero, no peasant leaves; laborer households, nearly without earners, go to the land.
     expect(run(0.01)).toBeLessThanOrEqual(0);
+  });
+});
+
+describe("S1 F5 rule 3: the floor is what a worker earns on the land (Q57 b)", () => {
+  // Region B1 has one farm, owned and worked by its peasant block (id 4): 1 throughput unit a
+  // day at full staff, 10,000 kg of grain a unit, no inputs, grain at 0.05 RUSD on day 0.
+  const B1_PEASANT_BLOCK = 4;
+  const b1Farm = (world: World): number => {
+    const farm = world.buildings.find((building) => building.provinceId === M5_REGION_B1 && building.definitionId === M5_FARM);
+    if (farm === undefined) throw new Error("no farm in B1");
+    return farm.id;
+  };
+  const b1Eligible = (world: World, scenario: EconomyScenarioDef): number => {
+    const block = world.popBlocks.find((entry) => entry.id === B1_PEASANT_BLOCK);
+    const profession = scenario.definitions.professions.find((entry) => entry.id === M5_PEASANTS);
+    if (block === undefined || profession === undefined) throw new Error("no B1 peasants");
+    return labourEligibleWorkforce(block, profession);
+  };
+  const floorOf = (world: World, provinceId: number): number =>
+    world.labourMarket.provinces.find((province) => province.provinceId === provinceId)?.peasantAlternativeIncomeRUSDPerYear ?? Number.NaN;
+
+  test("worked by hand: the farm's value added a year over the peasants' eligible workers, and the world opens at it", () => {
+    const scenario = m5Scenario();
+    const world = createEconomyWorld(scenario);
+    expect(computeBuildingCapacity(world, scenario.definitions, b1Farm(world)).capacityTU).toBeCloseTo(1, 12);
+    const eligible = b1Eligible(world, scenario);
+    expect(eligible).toBeGreaterThan(0);
+    // 1 TU × 10,000 kg × 0.05 RUSD × 365 days (1900) = 182,500 RUSD a year.
+    const expected = 182_500 / eligible;
+    expect(measureLandIncome(world, scenario.definitions, world.dayIndex, null).get(M5_REGION_B1)).toBeCloseTo(expected, 9);
+    expect(floorOf(world, M5_REGION_B1)).toBeCloseTo(expected, 9);
+  });
+
+  test("hired workers on the farm share its value added", () => {
+    const scenario = m5Scenario();
+    const world = createEconomyWorld(scenario);
+    const before = measureLandIncome(world, scenario.definitions, world.dayIndex, null).get(M5_REGION_B1) ?? 0;
+    const eligible = b1Eligible(world, scenario);
+    // 500 laborers hired on the farm (the one cause changed); the farm's staffing is unchanged.
+    world.employment.push({ id: 9_999, popBlockId: 3, buildingInstanceId: b1Farm(world), professionId: M5_LABORERS, workers: 500 });
+    const after = measureLandIncome(world, scenario.definitions, world.dayIndex, null).get(M5_REGION_B1) ?? 0;
+    expect(after).toBeCloseTo((before * eligible) / (eligible + 500), 9);
+  });
+
+  test("profit paid out does not enter it; utilisation and prices do", () => {
+    const scenario = m5Scenario();
+    const world = createEconomyWorld(scenario);
+    const base = measureLandIncome(world, scenario.definitions, world.dayIndex, null).get(M5_REGION_B1) ?? 0;
+    // The owners' income (profit paid out, transfers) changes; the measure does not.
+    for (const block of world.popBlocks) block.incomeSmoothedRUSDPerCapitaDay *= 10;
+    expect(measureLandIncome(world, scenario.definitions, world.dayIndex, null).get(M5_REGION_B1)).toBeCloseTo(base, 9);
+    // The farm at half its capacity over the month: half the value added.
+    const half = new Map([[b1Farm(world), 0.5]]);
+    expect(measureLandIncome(world, scenario.definitions, world.dayIndex, half).get(M5_REGION_B1)).toBeCloseTo(base / 2, 9);
+    // Grain worth nothing: nothing earned on the land, and never below zero.
+    const marketId = world.provinceEconomies.find((province) => province.id === M5_REGION_B1)?.marketId;
+    const market = world.markets.find((entry) => entry.id === marketId);
+    if (market === undefined) throw new Error("no B1 market");
+    market.priceRUSD[M5_GRAIN] = 0;
+    market.priceSmoothedRUSD[M5_GRAIN] = 0;
+    expect(measureLandIncome(world, scenario.definitions, world.dayIndex, null).get(M5_REGION_B1)).toBe(0);
+  });
+
+  test("a building its owner block does not work is not a family farm", () => {
+    const scenario = m5Scenario();
+    const world = createEconomyWorld(scenario);
+    // A1's food plant belongs to A1's peasants but laborers staff it: it is not counted.
+    const plant = world.buildings.find((building) => building.definitionId === M5_FOOD_PLANT);
+    expect(plant?.provinceId).toBe(M5_REGION_A1);
+    const withPlant = measureLandIncome(world, scenario.definitions, world.dayIndex, null).get(M5_REGION_A1) ?? 0;
+    world.employment = world.employment.filter((assignment) => assignment.buildingInstanceId !== plant?.id);
+    expect(measureLandIncome(world, scenario.definitions, world.dayIndex, null).get(M5_REGION_A1)).toBeCloseTo(withPlant, 9);
+    // B1's farm with its own workers gone is no longer a family farm: no floor measured.
+    const farm = b1Farm(world);
+    world.employment = world.employment.filter((assignment) => assignment.buildingInstanceId !== farm);
+    expect(measureLandIncome(world, scenario.definitions, world.dayIndex, null).has(M5_REGION_B1)).toBe(false);
+  });
+
+  test("the labour month moves the floor a twelfth of the way to the measure; without a measure, toward none", () => {
+    const scenario = m5Scenario();
+    const world = createEconomyWorld(scenario);
+    for (const province of world.labourMarket.provinces) province.peasantAlternativeIncomeRUSDPerYear = 100;
+    updateLabourMarketMonth(world, scenario.definitions, FIRST_OF_FEBRUARY, new Map([[M5_REGION_B1, 340]]));
+    expect(floorOf(world, M5_REGION_B1)).toBeCloseTo(100 + PEASANT_ALTERNATIVE_MONTHLY_WEIGHT * 240, 9);
+    expect(floorOf(world, M5_REGION_A2)).toBeCloseTo(100 * (1 - PEASANT_ALTERNATIVE_MONTHLY_WEIGHT), 9);
+    // No measure passed: the floor is left as it is.
+    updateLabourMarketMonth(world, scenario.definitions, FIRST_OF_FEBRUARY + 28);
+    expect(floorOf(world, M5_REGION_B1)).toBeCloseTo(100 + PEASANT_ALTERNATIVE_MONTHLY_WEIGHT * 240, 9);
+  });
+
+  test("a labour month with the floor conserves people and money and is deterministic", () => {
+    const one = (): World => {
+      const scenario = m5Scenario();
+      const world = createEconomyWorld(scenario);
+      world.dayIndex = FIRST_OF_FEBRUARY;
+      const total = people(world);
+      const cash = totalCash(world);
+      runLabourMonthPhase(world, scenario.definitions, FIRST_OF_FEBRUARY);
+      expect(people(world)).toBe(total);
+      expect(totalCash(world)).toBeCloseTo(cash, 4);
+      for (const province of world.labourMarket.provinces) expect(Number.isFinite(province.peasantAlternativeIncomeRUSDPerYear)).toBe(true);
+      return world;
+    };
+    expect(hashWorld(one())).toBe(hashWorld(one()));
   });
 });

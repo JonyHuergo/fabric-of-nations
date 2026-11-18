@@ -778,8 +778,10 @@ export const WAGE_PRICE_PASS_THROUGH = 0.5;
 export const WAGE_DIFFERENTIAL_PER_GAP = 0.05;
 
 /**
- * Smoothing of the peasant alternative income (plan §4.2), weight of the new month,
- * dimensionless: 1/12 makes it a one-year exponential average. PROVISIONAL.
+ * Smoothing of the peasant alternative income, the wage professions' floor (plan §4.2; S1 F5:
+ * what a worker earns on the land, `measureLandIncome`), weight of the new month,
+ * dimensionless: 1/12 makes it a one-year exponential average from its day-0 value.
+ * PROVISIONAL.
  */
 export const PEASANT_ALTERNATIVE_MONTHLY_WEIGHT = 1 / 12;
 

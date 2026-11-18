@@ -78,6 +78,8 @@ recommended:
 | Q58 (F5) | Yes (2026-11-18): no new rule for going back to the land in F5; rules 1 and 2 open the way and incomes decide; work on the land with diminishing returns is F6's (§13.3 rule 4) |
 | Q59 (F5) | Yes (2026-11-18): no version change (simulation 0.33.0, schema 37, data v17, protocol 26); three commits, one per rule, tests first; one 24-month run (`out/f5`) and two scratch instruments in parallel, E13 (rule 1 only) and E14 (rules 1 and 2); `perfPhases 2 12` and `0 32` alternated with F3's commit |
 | Q60 (F5) | Yes (2026-11-18): the cash concentration (half the lower stratum's cash in 4.7 % of its persons at day 333, 94 % below subsistence) is recorded on the diagnosis's F6 row as evidence for F6 and for the buffer-stock question; decided after F5's results |
+| Q61 (F5) | Keep rule 3 as built (2026-11-18; the designer left it to the agent's judgement): on day 0 it floors 15.7 M workers (stop condition of Q57), 80 % of the added 101.5 bn a year in 17 UK and Australian provinces whose one subsistence farm adds 18,000 to 63,000 RUSD a year per worker, against laborers' wages of 5,194 to 7,333. The measure is right; those farms' opening data are not. They are fixed in F7 (opening data). Measured on day 333 of the final F3 run, the same rule floors only 0.18 M workers |
+| Q62 (F5) | (a) (2026-11-18): `money-calibration.test.ts` now requires every day-0 wage (base and paid) to be the larger of the table wage and the province's floor where the floor applies, and that the floor binds somewhere but not for most province-professions |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -1788,3 +1790,13 @@ to separate the rules: E13 (rule 1 only) and E14 (rules 1 and 2). **Recommended:
 persons while 94 % are below subsistence (§13.2). F5 does not touch it. **Recommended:** record
 it on the F6 row of the diagnosis as evidence for F6's scope and for the buffer-stock question,
 and decide it after F5's results.
+
+**Q62. An older test the floor changes.** `money/money-calibration.test.ts`, "starts every
+province at the wage of its table", requires every profession's paid wage on day 0 to equal its
+table wage wherever no statutory minimum is above it. Rule 3 opens the floor on day 0 (§13.3,
+Q57), and it binds for 15.7 M workers (Q61), so their wage is the floor. The base wage carries
+the floor too (`base` = max(W·d, floor) for the professions it covers; the question first said
+the base still equalled the table, which was wrong). **Recommended:** require the base and paid
+wages to be the larger of the table wage and the province's floor, where the floor applies (the
+statutory minimum case unchanged). The alternative, opening the floor at 0 and letting the first labour
+month set it, would leave the day-0 world without the rule Q57 chose.
