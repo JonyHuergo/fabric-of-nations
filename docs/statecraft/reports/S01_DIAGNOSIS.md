@@ -207,6 +207,9 @@ All at 24 months (1 January 1901 and 1902). Cash at the close of month 24, bn RU
 | E10 | payouts only from cash above one month of costs | 9.1 % / 14.9 % | 80.5 % / 89.1 % | 2,323,961 / 104,693 | 283 / 156 | 63.0 / 23.9 / 7.2 / 2.8 / 0.0 / 13.2 | 1,549.9 |
 | **F1** | **fix: the sink closed (upkeep, freight and procurement are purchases; §9)** | 8.1 % / 13.8 % | 77.2 % / 92.0 % | 3,356,392 / 423,080 | 298 / 163 | 64.0 / 24.3 / 19.6 / 2.2 / 0.0 / 0.0 | 1,555.9 |
 | **F2** | **fix: producers respond to prices (F1 + the daily margin and stock-cover rule, spoilage, the ceiling sees utilisation; §9)** | 11.5 % / 15.2 % | 76.2 % / 85.2 % | 3,377,079 / 910,098 | 256 / 126 | 54.2 / 22.4 / 27.9 / 5.5 / 0.0 / 0.0 | 1,555.5 |
+| E11 | F2 with no alternative-income wage floor (plan §12.2, Q45) | 13.8 % / 16.2 % | 79.6 % / 91.2 % | 3,747,823 / 126,264 | 279 / 92 | 53.1 / 23.9 / 28.6 / 4.6 / 0.0 / 0.0 | 1,555.0 |
+| **F3** | **fix: the state lives within its means (F2 + posts sized to the treasury's means; the AI's solvency test counts payroll, Q49 b; §9)** | 12.9 % / 17.0 % | 78.5 % / 90.8 % | 3,023,653 / 90,797 | 241 / 81 | 54.1 / 22.6 / 28.9 / 3.2 / 1.3 / 0.0 | 1,550.4 |
+| E12 | F3 without the AI change of Q49 b (§9) | **failed on day 333** (a defect from before F3, §9) | | | | | |
 
 "Below subsistence" in this table is the P7 measure (its 1900 value is the artefact of §2.1; the
 12- and 24-month values are correct). Textile output in year 1 is the mean of 1900, in year 2 of
@@ -466,3 +469,116 @@ fields within schema 37 (plan §11.6), the protocol is unchanged.
     buys the same day's output". With the designer's answer to plan Q44, each fixture now
     prices the output so `R ≥ 1.1`, and every assertion is unchanged. Both pass.
   - The hash pins fail until the re-recording commit (Q6).
+
+### F3 — the state lives within its means (2026-11-18)
+
+Design and answers: plan §12 and §0 (Q45 to Q51). Run: `node --max-old-space-size=4096
+dist/longRun.js --years 2 --out out/f3 --funds` in `packages/bench`, at `29f5bba`, simulation
+0.33.0, data v17, 730 days, no failure, 952 s; final hash `2bc9245f394129b5`. No version, save,
+data or protocol change (Q51).
+
+- **What changed.** At each employment refresh, every country's institution posts are sized
+  to `s × appropriation`, where `s = clamp((R + max(0, C − Z) ÷ 1 year − X) ÷ A, 0, 1)`:
+  - `R` is last month's revenue, annualised;
+  - `C` is the treasury's cash and `Z` its reserve target;
+  - `X` is welfare and interest, met first;
+  - `A` is the five institutions' appropriations.
+
+  Staff above the new posts are released. Under Q49 (b) the AI's solvency test also counts the
+  institutions' payroll.
+- **The treasuries no longer empty.** Cash is 8.26 bn at month 1, 6.60 at month 6, 3.91 at
+  month 12 and 1.28 at month 24. In F2 it was 0 from month 9. Payroll is always paid in full.
+  The means share (weighted by appropriation) falls from 0.89 in month 1 to 0.41 in month 12 and
+  0.195 in month 24, as revenue falls. By month 24, 65 of 67 countries are below 1.
+- **Institutions shrink with revenue.** Staff (M), month 1 → 12 → 24:
+  - administration 3.99 → 3.63 → 2.18;
+  - schools 4.34 → 2.57 → 1.52;
+  - all five institutions 9.41 → 6.77 → 3.98.
+
+  From month 8 there are no vacancies: posts are below staff, and each refresh releases the
+  difference. Bureaucrats' unemployment reaches 62.8 % at month 12 and 78.8 % at month 24
+  (teachers 41.6 % and 61.9 %). Their over-entry (H5) continues and is F5's.
+- **Outcomes, against F2** (§3):
+  - unemployment 12.9 % / **17.0 %** at 12 / 24 months (F2 11.5 % / 15.2 %);
+  - laborers 24.6 % / 28.4 % (F2 22.2 % / 25.1 %);
+  - below subsistence 78.5 % / 90.8 % (F2 76.2 % / 85.2 %);
+  - textile output in year 2 **90,797** kg a day (F2 910,098);
+  - product per head 241 / 81 (F2 256 / 126);
+  - population 1,550.4 M (F2 1,555.5 M).
+
+  F2's rise in unemployment is not undone; it grows by another 1.8 points at 24 months.
+- **The AI's taxes are the main cause.** With payroll counted (Q49 b), every AI is in
+  "restore solvency" from its first decisions after 1 February. It raises income tax by one point
+  per decision: the mean rate is 11.6 % in month 2, 20.0 % in month 4, and 24.7 % from month 6
+  (65 countries at 20 % or more). In F2 it reached that level in month 12. In that state the AI
+  never enters "relieve hardship", so no welfare is paid at all (F2: 1.0 to 2.7 bn a year).
+  Lower-stratum income tax is 1.13 bn in month 5 (F2 0.52). Lower-stratum consumption is 1.89 bn
+  in month 12 (F2 2.91). Textile sales are 0.03 bn in month 12 (F2 0.20), and textiles and
+  clothing pile up: stock cover 226 and 195 days at month 12 (F2 18 and 30).
+- **E12, F3 without the AI change** (scratch worktree at `29f5bba`, the payroll term removed
+  from `annualOutlays`; deleted after the run). It **failed on day 333** (below), so it has
+  months 1 to 10 only:
+
+  | Month | Run | Unemployment | Treasury cash (bn) | Mean income tax | Welfare paid (bn) | Means share | Institution staff (M) | Lower consumption (bn) | Textile sales (bn) |
+  |---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+  | 6 | F2 | – | 2.17 | 8.4 % | 0.13 | – | – | 3.69 | 0.64 |
+  | 6 | F3 | 7.3 % | 6.60 | 24.6 % | 0.00 | 0.746 | 8.63 | 4.07 | 0.59 |
+  | 6 | E12 | 7.6 % | 5.00 | 8.4 % | 0.12 | 0.389 | 4.71 | 4.19 | 0.76 |
+  | 9 | F2 | – | 0.00 | 16.1 % | 0.09 | – | – | 3.55 | 0.33 |
+  | 9 | F3 | 10.7 % | 5.26 | 24.7 % | 0.00 | 0.571 | 7.97 | 3.25 | 0.19 |
+  | 9 | E12 | 10.7 % | 3.68 | 8.7 % | 0.11 | 0.237 | 3.45 | 3.61 | 0.35 |
+
+  (F2's monthly unemployment was not recorded; the probe gained it in F3.) Without the AI
+  change, the rule alone keeps the treasury solvent and the households' consumption and textile
+  sales near or above F2's. It cuts the institutions harder: at an 8 % tax the revenue is
+  small, so `s` is 0.24 by month 9.
+- **A defect found: a failed day, from before F3.** E12 failed on 30 November 1900 (day 333)
+  with `missing seller lot 31:7358` in `runProductionCore`. F2's build (`d0ae931`) fails on the
+  same saved state, so the defect predates F3; this trajectory reached it. The cause, logged
+  from the scratch build:
+  - A steel works' lot of 14.899545405332473 was reserved by four buyers.
+  - Three reservations (3.7249 + 3.7249 + 7.4498) sum to 14.899545405332474, one part in 10¹⁶
+    more than the lot, within the reservation check's tolerance.
+  - Consuming them takes the lot just below zero, and production removes it (`remaining <= 0`).
+  - The fourth reservation, 1.78 × 10⁻¹⁵ of steel (rounding dust from the clearing), then finds
+    no lot.
+
+  The F3 run itself did not meet this state. A fix means a tolerance rule in production (plan,
+  next question), so it waits for the designer.
+- **Ceilings** below 1, buildings and mean ceiling, month 24, F3 against F2: agriculture
+  3,490 at 0.23 (3,148 at 0.25), food processing 644 at 0.18 (683 at 0.38), textiles 993 at 0.16
+  (764 at 0.15), manufacturing 1,623 at 0.24 (1,938 at 0.22), mining 998 at 0.12 (969 at 0.15),
+  energy 464 at 0.07 (458 at 0.26), services 955 at 0.18 (816 at 0.13).
+- **Prices at a bound**, lower / upper, month 24: 1,594 / 845 (F2 1,680 / 757).
+- **The caveat of Q45.** Wages are still inflated by the alternative-income floor where it binds,
+  so every F3 figure is measured on those wages until F5 corrects the floor.
+- **Cost.** `institutionMeansShares` takes 0.16 ms on the 1900 world; it runs at each refresh
+  (four times on a labour month's first day), and not on an ordinary day. A first version read
+  the revenue with `governmentPeriodTotals`, which scans every account of the summary: 50.8 ms a
+  call. The revenue is now read from each country's own accounts. The ordinary day: `perfPhases 2 12`,
+  three runs each, alternated in one sitting with F2's commit (d0ae931, a temporary worktree):
+  F2 1,145.6 / 1,121.8 / 1,119.3 ms, median 1,121.8; F3 1,202.8 / 1,133.3 / 1,118.4 ms, median
+  1,133.3 (+1.0 %). Days 2 to 11 hold no refresh, so the new code does not run on them; the
+  largest phase differences (household demand +8.1, clearing +5.8, settlement +5.5 ms) are in
+  phases F3 does not touch, and F3's first run is the outlier. Both medians are above the
+  1,042.6 ms guide on this sitting, F2's own by 7.6 % (it measured 1,031.2 ms on 2026-11-17), so
+  the sitting was slow, not F3. For S2: compute the means share once when a period closes and
+  keep it with the summary, as a scheduled job, instead of at each refresh.
+- **Tests.**
+  - Added: `packages/tests/src/economy/fiscal-means.test.ts`, 18 tests. They cover the formula,
+    day 0, posts = `floor(s × appropriation ÷ wage)`, release and recovery, cash above the
+    reserve, 60 days within the means (the treasury stays above its reserve, nobody unpaid, the
+    schools paid), conservation of cash and people, determinism, the save round trip, and the
+    AI's observation and decision.
+  - The 60-day test fails with the rule switched off (a payroll shortfall of 35.8 RUSD), so it
+    tests the rule.
+  - The 1900 world's determinism is checked outside Jest: two 33-day runs, crossing the first
+    capped refresh on 1 February, give equal hashes, `34bbeac4af04d276`.
+  - `country-ai.test.ts` gains the new observation field in its three literals (0), with no
+    expectation changed.
+  - The hash pins fail until the re-recording commit (Q6). The full suite (`pnpm test`, 6,545 s):
+    121 suites, 115 pass and 6 fail; 1,627 tests, 1,621 pass and 6 fail. Each failure is a hash
+    pin: `perf-hash-equality` (D-165/D-166), `naming-audits` (M14), `replay`, `tick-validation`
+    (D-125/D-126), `economy-roundtrip` (M3a digest) and `population/calibration` (line 277).
+    `replay`, `tick-validation` and `economy-roundtrip` fail at F2's commit too (checked); the
+    other three were not run at F2's commit.

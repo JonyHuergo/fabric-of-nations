@@ -146,6 +146,33 @@ recommended:
   nothing ties posts to cash. A defect was found in the wage floor (Q45), with one instrument, E11
   (`out/e11`). Its worktree is deleted. Scratch scripts: `packages/bench/out/f3-*.mjs`. Waiting
   for the answers.
+- 2026-11-18, F3 implemented (`29f5bba`; versions unchanged, no save, data or protocol change).
+  Results, timing, E12 and the failed day: diagnosis §9, F3. Departures from §12:
+  - **Revenue read per country.** `governmentPeriodTotals` scans every account of the summary,
+    50.8 ms a call on the 1900 world. The share reads each country's own revenue and interest
+    accounts instead (`countryPeriodMeansTotals`): 0.16 ms, same results. It is in its own
+    module (`economy/countryPeriodMeans.ts`), because importing `period.ts` into the labour
+    market closed a runtime import cycle (`check:sim-deps`).
+  - **The shares are not passed through the labour month.** `planInstitutionSlots` takes them
+    as an optional argument and computes them when absent. At 0.16 ms a call, four calls a
+    month need no plumbing.
+  - **Welfare in `X` is the welfare budget** (the forward claim), and interest is last month's
+    expense, as §12.3 says. Recorded here because the AI's own test uses
+    `max(budget, paid)`.
+  - **The over-time fixture tests.** The P7 institution fixture's country spends 43 times its
+    revenue on training, so its treasury is empty within January. The 60-day tests first set
+    modest appropriations, then raise them to six times the means. They set the reserve target
+    to half the treasury's cash, because the test helper cannot set treasury cash.
+  - **The probe** (`flowOfFunds.ts`) now records labour force, employment and offers by
+    profession, institution staff and next posts, the means shares and the tax rates (§12.7).
+  - **The 1900-world determinism check** ran outside Jest over 33 days (two runs, equal hashes).
+  - **Two extra instruments.** E11 was run in step 1. E12 (F3 without the AI change) failed on
+    day 333 with a defect that predates F3 (diagnosis §9). Its worktree is deleted; its failed
+    day's save is in `out/e12`.
+
+  The 24-month run is worse than F2 (unemployment 17.0 % against 15.2 %), mainly through Q49
+  (b): the AIs reach a 25 % income tax by month 5 and pay no welfare. Questions for the
+  designer before F4 are in the F3 report.
 
 ---
 
