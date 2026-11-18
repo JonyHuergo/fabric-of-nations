@@ -62,6 +62,13 @@ recommended:
 | Q42 (F2) | (a): own-consumption farms are exempt for what the household keeps, `u_b = max(k_b, rule)`; the surplus they sell follows the rule (a deviation from the brief's full exemption, chosen by the designer) |
 | Q43 (F2) | Yes: schema 37, data v17, protocol 26, no further bump; F1-build saves are rejected by validation (missing fields), not migrated; hash pins fail until the re-recording commit (Q6) |
 | Q44 (F2) | Yes (2026-11-18): the two fixtures price the producer's output so `R ≥ 1.1` (M3f food products at 5, R ≈ 2; P5b food products at 2); every assertion unchanged |
+| Q45 (F3) | (a) (2026-11-18): the alternative-income floor's measure is corrected in F5 (what a worker earns on the land, labour income per eligible worker, in kind at local prices, smoothed from a day-0 value); recorded on the diagnosis's F5 row. F3 goes ahead on F2 as it is, and its results carry the caveat |
+| Q46 (F3) | Yes (2026-11-18): posts sized to what the treasury can pay, `s = clamp((R + D − X) ÷ A, 0, 1)`, every institution cut by the same share, the appropriation kept as the policy (§12.3, §12.4) |
+| Q47 (F3) | Yes (2026-11-18): `TREASURY_DRAWDOWN_YEARS` = 1 year, PROVISIONAL |
+| Q48 (F3) | (a) (2026-11-18): welfare (its budget) and debt interest (last closed period, annualised) are met before the posts; the institutions share the rest |
+| Q49 (F3) | (b) (2026-11-18): the institutions' payroll paid in the last closed period (administration, education, training) is added to the AI's `annualOutlays`, so its existing solvency rule sees the whole budget. The rule itself is unchanged; the 24-month run reports the tax rates it sets. The tax rule that only rises stays a gap recorded for S8 |
+| Q50 (F3) | (a) (2026-11-18): the opening deficit (appropriations 1.9 times revenue: a GNP revenue share applied to wages alone) goes to F7, recorded on the diagnosis's F7 row |
+| Q51 (F3) | Approved (2026-11-18): no save, data or protocol change; simulation 0.33.0, schema 37, data v17, protocol 26 stay |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -133,6 +140,12 @@ recommended:
   - Hash pins fail until the re-recording commit (Q6).
 
   Next: F3.
+- 2026-11-18, F3 step 1 (no code): the F3 design is §12 of this plan, with questions Q45 to Q51,
+  asked one at a time. The diagnosis's F3 claim does not hold as written: no institution hires
+  beyond its appropriation. What does hold is that the appropriations are 1.9 times revenue and
+  nothing ties posts to cash. A defect was found in the wage floor (Q45), with one instrument, E11
+  (`out/e11`). Its worktree is deleted. Scratch scripts: `packages/bench/out/f3-*.mjs`. Waiting
+  for the answers.
 
 ---
 
@@ -1134,3 +1147,361 @@ At the fixture's prices both run at `u = 0` on the margin. **Recommended:** set 
 posted price in each fixture high enough that `R ≥ 1.1`, leaving every assertion unchanged, so
 each test again isolates what it is about. The alternative is to keep the fixtures and assert
 the new behaviour, which would lose their original coverage.
+
+---
+
+## 12. F3 design: the state lives within its means (step 1 findings and proposal)
+
+Written 2026-11-18 on `d0ae931` (F2 committed). No code has changed. Diagnosis §2.5, §2.6, §6
+F3. Scratch tools, git-ignored and never committed, in `packages/bench/out/`:
+
+- `f3-institutions.mjs`: 12 months of the 1900 world on the F2 code, recording each month the
+  institutions' appropriations, posts, staff and payroll owed, and their professions' labour
+  market. `f3-institutions-table.mjs` prints the tables.
+- `f3-treasury.mjs`: treasuries by month from a run's `funds.jsonl`.
+- `f3-wagejump.mjs`, `f3-differential.mjs`, `f3-floor.mjs`, `f3-floor-provinces.mjs`: the wage
+  floor of §12.2.
+- `f3-means-mock.mjs`: the rule of §12.3 replayed on F2's monthly revenue.
+- One instrument, E11 (no alternative-income floor), in a throwaway worktree, deleted after the
+  run (plan Q3).
+
+The probe reproduces F2's treasury cash at every month end (8.26, 7.64, 6.37 bn …), so it
+measures the F2 run.
+
+### 12.1 What the code says
+
+**Who hires, and how many.** Five institutions, each staffed by one profession: administration
+(bureaucrats), health (medics), education (teachers), research and training (academics).
+
+- **The appropriation** of each is a policy value (`institutionFundingRUSDPerYear`,
+  `labourMarket.ts:313`). Administration and health split `country.institutions.fundedAnnualRUSD`
+  by the health share. Education and research split `country.education.fundedAnnualRUSD`.
+  Training is `labor.trainingBudgetRUSDPerYear`. The 1900 values come from the P2b and P7
+  calibration. Only actions change them, and the AI never proposes one.
+- **The posts** (`planInstitutionSlots`, `:352`) are `floor(appropriation ÷ the profession's
+  population-weighted mean paid wage)`, spread over the provinces by population.
+- **The allocator** (`refreshLabourEmployment`, `:727`) runs on the 1st of each month and
+  whenever employment is dirty. It keeps and hires staff only up to those posts.
+
+So **no institution hires beyond what its appropriation funds**, at the wages of the refresh.
+
+**Who pays.** Each day, every assigned worker is owed `paid wage × hours ÷ days in the year`:
+
+- administration and health in the fiscal phase, after welfare (`fiscal.ts:517`);
+- education and research in the technology phase (`technology.ts:1050`);
+- training in the labour phase (`labor.ts:519`).
+
+Each pays down to the treasury's reserve target. What it cannot pay is a shortfall, and the staff
+stay assigned. On a short treasury the claims are therefore met in this order: welfare,
+administration and health, schools and research, training.
+
+**Revenue** is income tax on wages received (institution payroll is not taxed), business tax
+(rate 0 in 1900) and customs duty (none collected in the F2 run). **Nothing links an
+appropriation or a post to revenue or cash.**
+
+**The AI.** `planCountryActions` (`ai.ts:778`) tests solvency against welfare and interest only
+(`annualOutlays`), not payroll, which is more than 90 % of spending. It never changes an
+appropriation. When the cash falls below six months of welfare (`AI_TREASURY_BUFFER_MONTHS`), it
+raises income tax by one point (`AI_TAX_STEP`) at each decision, up to 25 %. No rule lowers the
+rate again.
+
+**Quality.** `refreshInstitution` (`politics.ts:1155`) takes the administration's staffing ratio as
+staff ÷ the posts the appropriation funds. Quality feeds tax collection
+(`0.6 + 0.4 × quality − 0.2 × overload`, `politics.ts:1289`). A payroll shortfall costs quality
+only `0.1 × shortfall share`.
+
+### 12.2 Measurements
+
+**Day 0** (world totals):
+
+| | Value |
+|---|---:|
+| Appropriations | 21.91 bn RUSD a year (administration 14.99, health 1.78, education 4.58, research 0.26, training 0.31) |
+| Posts funded | 16.12 M |
+| Staff | 9.41 M (bureaucrats: 4.74 M eligible against 7.56 M posts) |
+| Payroll owed | 15.07 bn a year |
+| Income tax | 11.50 bn a year (January, annualised) |
+| Treasury cash | 8.57 bn; reserve targets 0 everywhere |
+
+The appropriations are 1.9 times revenue. P2b sets them as shares of each country's covered
+value added: the US 1902 revenue share (7.8 %) less school revenue, times the administration
+share, plus school revenue. It then applies the same 7.8 % as the income-tax rate, but to wages
+alone. Every country uses the same ratios, so every country opens with a deficit of about the
+same proportion.
+
+**The first year** (`f3-institutions-table.mjs`; bn RUSD, M persons):
+
+| Month end | Cash | Payroll owed a year | Posts | Staff | Vacancies | Bureaucrats: persons, unemployed | Teachers unemployed |
+|---|---:|---:|---:|---:|---:|---|---:|
+| day 0 | 8.57 | 15.07 | 16.12 | 9.41 | 6.71 | 14.66, 15.8 % | 8.0 % |
+| 1 | 8.26 | 15.07 | 16.11 | 9.41 | 6.71 | 14.67, 15.8 % | 8.0 % |
+| 2 | 7.64 | 21.15 | 11.60 | 9.80 | 1.80 | 19.05, 23.5 % | 26.7 % |
+| 3 | 6.37 | 21.59 | 10.68 | 9.68 | 1.00 | 20.03, 29.6 % | 26.0 % |
+| 6 | 2.17 | 21.69 | 9.71 | 9.27 | 0.45 | 22.22, 42.9 % | 25.3 % |
+| 9 | 0.00 | 21.66 | 9.99 | 9.59 | 0.39 | 24.93, 48.7 % | 22.6 % |
+| 12 | 0.00 | 21.69 | 10.34 | 9.94 | 0.40 | 27.50, 52.3 % | 21.6 % |
+
+Treasuries by month in F2 (`f3-treasury.mjs f2`): income tax 0.98 bn in January, 0.49 in June,
+0.67 in December and 0.41 in month 24. Administration and health are paid 0.89 bn in January and
+1.37 to 1.42 bn a month from March to July. From month 9, when the cash is gone, they get 0.49 to
+0.58 bn a month, about 30 % of what is owed. Education gets 0.36 bn a month until July, and
+nothing from October.
+
+**The AI's taxes in F2** (the probe's country fields): the mean income-tax rate is 7.8 % until
+month 3. It is 8.4 % in month 6 (9 countries raised), 16.1 % in month 9 and 24.3 % in month 12,
+with 65 of 67 countries at or near 25 %. Revenue rises only from 0.44 bn in month 8 to 0.67 bn in
+month 12, because the wage base it taxes is falling.
+
+**The claim checked.**
+
+- **"Administration and the other institutions hire beyond what their budgets fund": wrong.**
+  Staff never exceed posts, and posts never exceed appropriation ÷ wage.
+- **"Over-entry into the bureaucracy raises the payroll 60 %": wrong.** The payroll rises 40 %
+  from month 1 to month 2 (15.07 → 21.15 bn a year) while staff rise 4 % (9.41 → 9.80 M). It is
+  the paid wage that jumps. In Britain the bureaucrats' population-weighted wage goes from 1,732 to
+  4,155 RUSD a year in one labour month, and teachers' from 545 to 3,824, while the territory's
+  reference wages move 2 % (`f3-wagejump.mjs`). The cause is the wage floor described next. The
+  same appropriation then buys fewer posts: 16.1 → 9.7 M by month 6. Without the floor (E11
+  below) the payroll reaches the same 1.42 bn a month by month 3, by filling the vacant posts
+  instead. Either way the payroll rises to the appropriation within three months: the
+  appropriation is what binds.
+- **The over-entry is real, and it is F5's.** Bureaucrats grow from 14.66 to 27.50 M persons in
+  12 months while their unemployment rises from 15.8 % to 52.3 %.
+- **What is true.** From month 2 the payroll sits at the appropriation (21.7 of 21.9 bn a year),
+  and the appropriation is 1.9 times revenue. The cash lasts nine months. After that the staff
+  stay employed and are paid about 30 % of their wage. Schools and training get nothing, because
+  they are paid last. Quality barely notices.
+
+**A defect found: the alternative-income floor.** Every wage profession's wage is floored at the
+province's "peasant alternative income" (`earnsAlternativeFloor`; `labourMarket.ts:93`, applied in
+`buildLabourWageTable`'s `base`). Laborers, clerks, attendants, engineers, teachers, medics,
+bureaucrats, academics, servicemen, officers and clergy are all floored. The labour month measures
+the floor (`labourMarket.ts:1423`) as the subsistence blocks' **whole** income (wages, profits,
+transfers: `incomeSmoothedRUSDPerCapitaDay × persons × 365`) divided by their **assigned** building
+workers. It copies the first measurement raw, because the field opens at 0.
+
+| After labour month | Wage workers employed | Paid at the floor | Their wage bill, with / without the floor (bn a year) | Floor, population-weighted (RUSD a year) | Peasant income per eligible worker |
+|---|---:|---:|---|---:|---:|
+| 0 (day 0) | 154.2 M | 0 | 205.2 / 205.2 | 0 | 217 |
+| 1 | 135.3 M | 30.2 M | 299.3 / 184.5 (× 1.62) | 398 | 214 |
+| 2 | 127.9 M | 20.5 M | 200.5 / 149.9 (× 1.34) | 406 | 206 |
+
+- The divisor is wrong. Only 103.6 M of the 197 M eligible peasants hold building assignments;
+  the rest share work on their own farms. So the floor is about twice the peasants' income per
+  worker (median over provinces 2.05, 90th percentile 3.91, maximum 14.1).
+- The numerator is wrong too. It counts profits: every 1900 building is owned by a population
+  block, so a peasant block can own the farms of its province. In Britain proper and Australia,
+  blocks of a few thousand peasants with about 1,000 assigned workers have incomes of 12,000 to
+  45,000 RUSD per eligible worker. They set the floor for every wage profession of the province:
+  laborers are paid 52,000 to 86,000 RUSD a year against a reference of 5,200 to 7,200
+  (`f3-floor-provinces.mjs`).
+- In the large Indian and Chinese provinces the floor is 162 to 198 RUSD a year, near the
+  laborers' 185 to 205, so it barely binds there.
+
+**E11, no floor at all** (scratch worktree at `d0ae931`, `earnsAlternativeFloor` returning false;
+24 months, 943 s, hash `19b34ba26daee8bc`; `out/e11`), against F2:
+
+| Run | Unemployment 12 / 24 months | Below subsistence 12 / 24 | Textiles, kg a day, year 1 / 2 | Product per head, year 1 / 2 | Laborers' unemployment, 24 months | Treasury cash gone |
+|---|---|---|---|---|---:|---|
+| F2 | 11.5 % / 15.2 % | 76.2 % / 85.2 % | 3,377,079 / 910,098 | 256 / 126 | 25.1 % | month 9 |
+| E11 | 13.8 % / 16.2 % | 79.6 % / 91.2 % | 3,747,823 / 126,264 | 279 / 92 | 27.4 % | month 9 |
+
+Removing the floor makes the world worse on every column but year-1 textiles. Lower-stratum wages
+in month 2 fall from 15.6 to 11.0 bn. The floor's measure is wrong, but it also holds up wages
+and demand where it binds. Removing it is not a fix, and the right floor is an income question:
+what a worker earns on the land, on one basis with the town. That is F5's ground. The treasuries
+empty in month 9 in both runs. Q45 asks where the defect goes.
+
+### 12.3 The rule
+
+At each employment refresh (the 1st of the month, and whenever employment is dirty), for each
+country `k`:
+
+```
+R_k = revenue of the last closed finance period (income tax + business tax + customs duty)
+      × yearDays ÷ periodDays                                          RUSD/year
+X_k = claims met before the posts: welfare budget
+      + interest expense of the last closed period × yearDays ÷ periodDays   RUSD/year
+D_k = max(0, C_k − Z_k) ÷ H                                             RUSD/year
+      C_k treasury cash at the refresh, Z_k its reserve target,
+      H = TREASURY_DRAWDOWN_YEARS = 1 (PROVISIONAL)
+A_k = Σ_i appropriation_i over the five institutions                    RUSD/year
+
+s_k = 1                                     no closed period yet (day 0), or A_k = 0
+s_k = clamp((R_k + D_k − X_k) ÷ A_k, 0, 1)  otherwise                   dimensionless
+
+funded_i = s_k × appropriation_i            replaces appropriation_i in planInstitutionSlots
+```
+
+- **Effect.** Posts become `floor(funded_i ÷ wage)`. The refresh keeps staff up to them and
+  releases the rest, in its existing keyed order, as unemployed of their profession in their own
+  block. Every institution is cut by the same share. The daily payroll is unchanged: it pays the
+  staff it has, so it is bounded by what the refresh allowed.
+- **Why this form.** It is a cash-limited budget. The state spends its revenue plus a share of
+  its cash above the reserve. With revenue `R` below the appropriations, the cash obeys
+  `dC/dt = R − (R + (C − Z)/H) = −(C − Z)/H` when the posts are filled, so it falls
+  exponentially towards the reserve and never crosses it. Spending then converges on revenue.
+  There is no cliff in month 9 and no staff left unpaid. Revenue is taken from the last closed
+  month: a wrong estimate shows up in the cash, and the `D` term corrects it the next month.
+- **The appropriation stays the policy** (the player's and the AI's lever), and `s` is what the
+  treasury can honour. `s` is not a stored meter: it is recomputed from saved state (period
+  summaries, balances, policy fields) at every refresh.
+- **Quality** keeps measuring staff against the posts the full appropriation funds, so a state
+  that cannot pay for its administration has a weaker one. That loop (fewer staff, lower tax
+  collection, less revenue) is stable. On the day-0 figures, a revenue/appropriation ratio of
+  0.53 settles at `s ≈ 0.41`: each round of the loop has a gain of about 0.2.
+
+**Checked against its own criteria** (§12.7 tests each):
+
+1. Revenue at or above the appropriations with cash at or above the reserve gives `s = 1`:
+   today's behaviour exactly.
+2. Revenue below the appropriations: the cash approaches the reserve from above and never goes
+   below it. On F2's monthly revenue (`f3-means-mock.mjs`, world totals, no feedback), H = 1 gives
+   `s` = 0.88, 0.55, 0.49 and 0.28 at months 2, 6, 12 and 24, and cash of 7.29, 4.58, 2.86 and
+   0.84 bn. In F2 the cash was 0 from month 9. H = 0.5 empties it by month 24, because revenue
+   keeps falling; H = 2 leaves 2.57 bn.
+3. **The posts can rise again** (the lesson of Q38). Revenue or cash that recovers raises `s` at
+   the next refresh, and `s` reaches 1 whenever the means cover the appropriations. No term
+   depends on the previous `s`.
+4. No revenue and no cash above the reserve give `s = 0`: a state that cannot pay employs nobody.
+5. Day 0 has no closed period, so `s = 1`. The first cap applies on 1 February, from January's
+   revenue.
+6. Wages move at the labour month, after the refresh, so a month's payroll can exceed
+   `funded_i` by that month's wage change. The daily reserve limit still holds, and the next
+   refresh corrects it.
+7. Deterministic: it reads only saved state, in country-id order.
+
+### 12.4 What is exempt
+
+- **Welfare and debt interest are met first**, as today's daily order already does (Q48).
+  Welfare is a statutory transfer, like F6's relief law, and interest is an obligation. Neither
+  is a post.
+- **Training stipends** stay as they are: they are paid with the training payroll and are not
+  posts. The whole training expense is 0.02 bn a month in F2. Training posts are scaled like the
+  others.
+- **Military pay and procurement**: no armies exist in 1900; S19's system.
+- **Borrowing** is not added. Where a debt policy is enabled, its month-end issuance raises the
+  cash and so enters `D`; a borrowing rule belongs to S11.
+- **A country without politics or technology enabled** has appropriations of 0, and nothing
+  changes for it.
+
+### 12.5 Moving to the monthly wheel of S2a
+
+Nothing rescales. The rule is a monthly job per country (slot of the country's labour month):
+`R` and `X` from the last closed month, `D` from the cash at the run, all in RUSD a year. The
+drawdown is a spending rate, not a compounding process, so the CONTRACTS §1.3 form
+`(1 − exp(−Δ/τ))` does not apply: the cash evolves by the actual flows between runs. When S2b
+pays payroll weekly, the payroll multiplies by the days elapsed as today's daily rate does.
+
+### 12.6 State, save, data and protocol
+
+| Change | Where | Version |
+|---|---|---|
+| `s_k` and the funded amounts are derived at each refresh from saved state: the latest period summary (through `governmentPeriodTotals`, the AI's own source), treasury balances, reserve targets and policy fields. Nothing is stored | `labourMarket.ts` (a helper `institutionMeansShares`, passed to `planInstitutionSlots`) | **no save change**; schema 37 |
+| `TREASURY_DRAWDOWN_YEARS` (years, PROVISIONAL) | `economy/constants.ts` | SIM 0.33.0 (no bump) |
+| The comment on `countryFiscalTotals` ("not used by simulation decisions") corrected: the AI already uses it, and the refresh will | `economy/types.ts` | — |
+| Only under Q49 (b): the AI's observed period gains payroll paid (administration, education, training); transient | `economy/ai.ts` | — |
+| Protocol: **none**. The worker's labour view reads `planInstitutionSlots` and will show the means-funded posts in the same fields | | protocol 26 |
+| Data: **none** | | data v17 |
+
+For S4 and S5 the rule leaves an indicator, `country.budget.means-share` (share, month, country):
+`explain` gives `R`, `D` and `X` against `A`, with the appropriation and the tax rate as levers.
+For S6 it leaves an event: an institution releasing staff for want of funds (magnitude by the
+share released).
+
+### 12.7 Tests (written first)
+
+A new suite, `packages/tests/src/economy/fiscal-means.test.ts`. Its fixture is one country with
+one province, bureaucrats and teachers, a treasury, and a closed period with a set revenue.
+
+1. **Cause isolation.**
+   - (a) With `R ≥ A`, posts are `floor(appropriation ÷ wage)` exactly, at any cash.
+   - (b) With `R = A/2` and `C = Z`, `s = 0.5`: posts are `floor(0.5 × appropriation ÷ wage)`, and
+     the staff above them are released at the refresh as unemployed of their profession.
+   - (c) Cash above the reserve adds `(C − Z) ÷ H ÷ wage` posts; `C = Z` gives (b).
+   - (d) Welfare and interest lower `s` by `X ÷ A`.
+   - (e) Revenue that recovers raises the posts at the next refresh.
+2. **Within its means.** Over 90 days with `R < A` and cash above the reserve: the cash never goes
+   below the reserve; the payroll shortfall is 0 outside the wage-change tolerance of §12.3
+   item 6; the schools are paid.
+3. **Day 0.** With no closed period, `s = 1`.
+4. **Conservation.** Designated cash exact every day. People: for each profession, eligible =
+   employed + unemployed, so released staff remain in their blocks.
+5. **Determinism.** Two 33-day runs of the 1900 world, crossing the first capped refresh on
+   1 February, give equal hashes. Outside Jest, as in F2 (heap).
+6. **Save round trip.** No state is added. A fixture saved after a capped refresh decodes to the
+   same hash, and the shares recomputed after load equal those before.
+7. **The AI.** Under Q49 (a): the same rule caps an AI country's posts in a 1900-world run.
+   Under (b): an observation whose payroll exceeds revenue gives the restore-solvency goal.
+
+**Existing tests.** Most of the P7 institution tests (`labour-institutions.test.ts`,
+`labour-market`, `labour-household`, the worker's `labour-snapshot`) check posts before any
+period closes, where `s = 1`. Three run 70 to 95 days (the acceptance fixture and the replay test
+in `labour-institutions`, two in `labour-market`) and so close two or three months. Where their
+revenue is below their appropriations, their posts will change. I will list every failure with
+its cause and ask before changing any expectation (Q6 covers hash pins only).
+
+**Measure.** The 24-month run of the task (`out/f3`) against E0, E9, F1 and F2, with the
+diagnosis §3 columns; the treasuries, institution employment and vacancies by month (this probe
+promoted into the tracked `flowOfFunds.ts`, which promises employment and vacancies by profession
+but records only persons); unemployment overall and for laborers; ceilings by sector;
+`perfPhases 2 12` against F2's commit.
+
+### 12.8 Cost
+
+Monthly and per country: one `governmentPeriodTotals` over the latest summary (computed once and
+shared by the three slot plans of the labour month), one treasury lookup and a few
+multiplications. The AI change adds three sums per country on its day. The ordinary day does none
+of this. I expect no measurable change to `perfPhases 2 12`; the month's first day will be
+measured with `perfPhases 0 32`.
+
+### 12.9 Questions
+
+Asked one at a time; the answers go in §0.
+
+**Q45 (found in step 1). The alternative-income floor.** Every wage profession is floored at a
+"peasant alternative income" measured as the peasants' whole income, profits included, ÷ their
+assigned workers only, and copied raw at the first labour month. It is about twice the peasants'
+income per worker, and in Britain proper and Australia it is ten times the laborers' reference
+wage. It inflates the world wage bill 1.62 times in month 2 (§12.2). E11 shows that removing it
+makes every outcome worse, so the fix is a corrected measure, not a switch.
+
+- (a) Record it now and correct the measure in F5. F5 already has movers compare incomes on one
+  basis. The floor would become what a worker earns on the land: the value of the block's own
+  output and wages per eligible worker, labour income only, in kind at local prices, smoothed
+  from a day-0 value. F3 goes ahead on F2 as it is.
+- (b) Correct the measure now, as its own fix before F3's code, with its own design and
+  questions.
+
+**Recommended: (a).** F3's rule is in money and is right whatever wage it meets. The floor's
+correct value is the same question as F5's (real incomes on one basis), and designing it twice
+would split one mechanism over two fixes. The cost of (a): F3 is measured on inflated wages in the
+provinces where the floor binds. I will report its results with that caveat.
+
+**Q46. F3's design.** Posts are sized to what the treasury can pay, `s_k = clamp((R + D − X) ÷ A,
+0, 1)`, every institution cut by the same share, the appropriation kept as the policy, as §12.3
+and §12.4. **Recommended: yes.**
+
+**Q47. The drawdown horizon.** `H = 1` year, PROVISIONAL: the state spends its revenue plus a
+twelfth of its cash above the reserve each month. **Recommended: yes.** Shorter empties the
+treasury on a falling revenue; longer cuts posts faster than the cash requires.
+
+**Q48. What comes first.** (a) Welfare and interest are met before the posts (today's daily
+order). (b) Everything is cut pro rata, welfare included. **Recommended: (a).** Under (b) the
+welfare phase would also change, and a relief law (F6) would be cut whenever posts are.
+
+**Q49. The AI's budget.** Its solvency test ignores payroll, and its only response is a tax
+rate that rises one point per decision to 25 % and never falls (F2: 24.3 % on average by month
+12). (a) Leave the AI's rule to S8, and record both gaps there. The means rule applies to the
+player and the AI alike, so the AI needs no new action for F3. (b) Add payroll to `annualOutlays`
+now. Every AI whose appropriations exceed revenue (all of them in 1900) would then raise its tax
+from the first weeks, reaching 25 % within months. **Recommended: (a).** Under F3 the cash falls
+slowly, so the AI's existing trigger fires later than in F2; (b) would make it fire at once.
+
+**Q50. The opening deficit.** Appropriations open at 1.9 times revenue, because P2b applies a
+GNP revenue share to wages alone. **Recommended: leave it to F7** (record it on the F7 row): F3
+makes the state live within whatever revenue it has. The alternative is to recalibrate now, with
+indirect taxes the model lacks.
+
+**Q51. Versions.** F3 changes no save field, no data and no protocol. **Recommended: approve**:
+simulation 0.33.0, schema 37, data v17 and protocol 26 stay.
