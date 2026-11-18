@@ -72,6 +72,12 @@ recommended:
 | Q52 (F3) | Fix it in S1 (2026-11-18): a reservation whose seller lot was emptied and removed earlier the same day takes nothing when its use is within float tolerance of zero (`QUANTITY_TOLERANCE × max(1, use)`), and its reservation is released; a larger use of a missing lot still fails. One helper (`takeFromSellerLot`) now takes every reservation's use from its lot in `runProductionCore`. E12's failed day 333 runs on the fixed build |
 | Q53 (F3) | Revert Q49 (b) (2026-11-18): the AI's solvency test no longer counts the institutions' payroll; its observation field is removed. The means share alone keeps the treasury solvent, and the 24-month run with (b) drove income tax to 25 % and welfare to zero |
 | Q54 (F3) | F5, then F7, then F4 (2026-11-18): labour flows to jobs and the wage floor first, then the opening state sized to its revenue, then investment. Each keeps its own step 1 (design and questions) before code |
+| Q55 (F5) | Yes (2026-11-18): room for arrivals = vacancies + max(0, u_f × labour force − unemployed), `FRICTIONAL_UNEMPLOYMENT_RATE` u_f = 0.04 PROVISIONAL, for mobility and for migration (including into an existing block); `MOBILITY_AHEAD_OF_JOBS_SHARE` deleted (§13.3 rule 1) |
+| Q56 (F5) | Yes (2026-11-18): a household move compares income per person, `P = ln((E_b × e_b) ÷ (E_a × e_a)) − θ`, `e` the household's eligible workers per person in each profession; literate individual moves keep the per-worker comparison (§13.3 rule 2) |
+| Q57 (F5) | (b) (2026-11-18): the floor is the value added on the land ÷ everyone working it, `max(0, VA_p) ÷ (L_p + H_p)`: the subsistence blocks' own farms at realised throughput (capacity × ū) and smoothed prices, ÷ their eligible workers plus the hired workers on those farms; measured on day 0 and each labour month, one-year average. Stop and report if it floors more than a few million workers on day 0 (§13.3 rule 3) |
+| Q58 (F5) | Yes (2026-11-18): no new rule for going back to the land in F5; rules 1 and 2 open the way and incomes decide; work on the land with diminishing returns is F6's (§13.3 rule 4) |
+| Q59 (F5) | Yes (2026-11-18): no version change (simulation 0.33.0, schema 37, data v17, protocol 26); three commits, one per rule, tests first; one 24-month run (`out/f5`) and two scratch instruments in parallel, E13 (rule 1 only) and E14 (rules 1 and 2); `perfPhases 2 12` and `0 32` alternated with F3's commit |
+| Q60 (F5) | Yes (2026-11-18): the cash concentration (half the lower stratum's cash in 4.7 % of its persons at day 333, 94 % below subsistence) is recorded on the diagnosis's F6 row as evidence for F6 and for the buffer-stock question; decided after F5's results |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -182,6 +188,8 @@ recommended:
   (`takeFromSellerLot` in `production.ts`, two regression tests). The 24-month run (`out/f3b`)
   completes; it is no better than the first F3 run (unemployment 17.4 % at 24 months), because
   revenue falls and the share with it (diagnosis §9, F3 final). Stopped before F4.
+- 2026-11-18, F5 step 1 (no code): §13 written from measurements on day 0 and day 333 of the
+  final F3 run (`out/f5-*.mjs`). Q55 to Q60 answered (all as recommended; Q57 (b)).
 
 ---
 
@@ -1541,3 +1549,242 @@ indirect taxes the model lacks.
 
 **Q51. Versions.** F3 changes no save field, no data and no protocol. **Recommended: approve**:
 simulation 0.33.0, schema 37, data v17 and protocol 26 stay.
+
+---
+
+## 13. F5 design: labour flows to jobs (step 1 findings and proposal)
+
+Order of the remaining fixes: F5, then F7, then F4 (Q54). Measured on the 1900 world at day 0
+and at day 333 of the final F3 run. E12's saved day 333 is that run's state: E12 is the same
+code without the Q52 fix, which changes nothing before the day that failed. Scripts (git-ignored):
+`packages/bench/out/f5-measure.mjs`, `f5-cash.mjs`, `f5-farms.mjs`, `f5-cost.mjs` and
+`f5-professions.mjs`. Labour flows by month come from the `out/f3b` probe.
+
+### 13.1 What the code does
+
+- **The monthly labour phase** (`mobility.ts` `runLabourMonthPhase`, first civil day of a month):
+  wages, differentials, the floor and the ceilings (`labourMarket.ts`
+  `updateLabourMarketMonth`); then mobility between professions inside each province; then
+  migration between provinces (same profession); then a forced employment refresh.
+- **Expected income** (`expectedIncome`): for a wage profession, `E = paid wage × (1 − u) × H`.
+  For a residual profession (peasants, farmers, shopkeepers, capitalists, aristocrats),
+  `E = the block's smoothed income × persons × 365 ÷ eligible workers × H`. `u` is the
+  province's rate, or the territory's where the profession has no block there. `H` is the
+  housing factor.
+- **Mobility** (`runMobility`): pressure `P = ln(E_b ÷ E_a) − θ`, θ = 0.1. A block sends
+  `ρ·P·persons` (ρ = 0.02 a month, at most 2 % of its persons) to each better profession, within
+  that profession's **room**: `vacancies + β × labour force`, β = `MOBILITY_AHEAD_OF_JOBS_SHARE`
+  = 0.05, renewed every month whatever the unemployment there. Movers into a literacy-gated
+  profession are literate individuals; other moves take whole households.
+- **Migration** (`runLabourMigration`): pressure `ln(E_d ÷ E_s) − 0.2`, ρ_m = 0.01, a 1 % inflow
+  cap per province and month. The room limit applies only where the profession has no block
+  yet; a destination block that exists takes migrants whatever its unemployment.
+- **Peasants are paid the residual** of farms their own block owns (`settlement.ts`: a block
+  working in a building it owns is paid the building's residual): the food they keep, valued
+  at the market's opening price (`updateHouseholdIncomeAndHousing`), plus the farm's profit when
+  it is paid out. At day 333, all 103.6 M peasant workers with an assignment work on farms their
+  own block owns; 80.6 M eligible peasants share that work without an assignment.
+- **The floor** (`labourMarket.ts:1532`, as §12.2 found): every wage profession's wage is at
+  least the province's "peasant alternative income": the subsistence blocks' **whole** income ÷
+  their **assigned** workers, the first value copied raw (the field opens at 0 in
+  `labourInit.ts`), then a one-year exponential average.
+- **Rural and urban prices.** A province has one market, so in-kind food and a wage are already
+  valued at the same prices. The "one basis" the brief asks for fails elsewhere (§13.2).
+- **Going back to the land is already possible.** Peasants have no gate and are not closed; their
+  room today is β × 184 M = 9.2 M workers a month. Hardly anyone goes because the pressure is
+  negative (§13.2).
+
+### 13.2 Measurements
+
+**Arrivals ahead of jobs make most of the unemployment.** Final F3 run, persons gained by
+mobility over 24 months, and the profession's state:
+
+| Profession | Gained by mobility (M persons) | Labour force, month 1 → 24 (M) | Vacancies | Unemployment, month 24 |
+|---|---:|---|---|---:|
+| peasants | −74.6 | 198.4 → 168.7 | – | 0.1 % |
+| laborers | +57.2 | 128.4 → 139.5 | 9.3 M in month 2, 1.1 M in month 24 | 29.5 % |
+| clerks | +22.1 | 8.6 → 20.1 | none from month 2 | 68.7 % |
+| attendants | +16.6 | 31.0 → 33.8 | none from month 2 | 38.3 % |
+| bureaucrats | +4.2 | 4.7 → 7.1 | none from month 2 | 90.4 % |
+
+At day 333, β gives laborers 6.5 M places a month against 4.2 M vacancies, while 29.0 M laborers
+are unemployed; clerks get 0.7 M against no vacancy and 7.2 M unemployed. E3 (β = 0) had 8.8 %
+unemployment at 24 months against E0's 14.7 % (diagnosis §3): the largest single effect after
+the staffing ceilings.
+
+**Incomes are compared per worker, but households move.** A peasant household (participation 0.6)
+that becomes laborers (0.4) keeps its persons and loses a third of its earners, but the pressure
+compares one peasant worker's income with one laborer's wage. Pressure, person-weighted over
+source blocks (median; share of persons with a positive pressure):
+
+| Move | Day 0, per worker | Day 0, per person | Day 333, per worker | Day 333, per person |
+|---|---|---|---|---|
+| peasants → laborers | 0.57; 97.9 % | 0.16; 87.7 % | 1.20; 99.7 % | 0.79; 97.4 % |
+| peasants → attendants | 0.17; 89.6 % | −0.24; 10.8 % | 0.64; 99.7 % | 0.23; 91.3 % |
+| laborers → peasants | −0.76; 6.2 % | −0.36; 12.1 % | −1.36; 6.9 % | −0.95; 10.4 % |
+| bureaucrats → laborers | −0.96; 10.3 % | −1.16; 0.5 % | 1.14; 99.0 % | 0.82; 86.6 % |
+| teachers → laborers | 0.20; 94.4 % | −0.21; 10.0 % | 1.04; 97.7 % | 1.02; 85.1 % |
+
+Literacy-gated moves (into clerks, bureaucrats) take individuals, so per worker is already the
+right basis there. Even per person, peasants want to leave at day 333: their measured income is
+48 RUSD a person a year (25.9 bn over 537.8 M), of which kept food is 20.
+
+**Peasant incomes, and the farms.** At day 333 the farms peasants work on sold 1.38 bn in the
+last closed month, bought 0.06 bn of inputs and paid 0.83 bn of wages to 25.2 M hired workers.
+Their value added with the kept food is about 21 bn a year: about 102 RUSD per worker on the
+land (184.2 M eligible peasants and the 25.2 M hired).
+
+**The floor, three measures** (person-weighted over provinces; wage workers at the floor; the
+wage bill of the employed wage workers at their market wage or the floor, bn a year):
+
+| Measure | Day 0: median / p90 (RUSD a year) | Day 0: workers at it; bill | Day 333: median / p90 | Day 333: workers at it; bill |
+|---|---|---|---|---|
+| No floor (market wages) | – | –; 205.2 | – | –; 101.0 |
+| Today's measure, unsmoothed: whole income ÷ assigned workers | 189 / 627 | 79.0 M; 397.5 | 142 / 353 | 2.9 M; 115.3 |
+| Today's stored floor (one-year average) | 0 (opens at 0) | 0; 205.2 | 178 / 530 | 7.9 M; 134.4 |
+| (a) whole income ÷ eligible workers | 97 / 318 | 9.9 M; 326.1 | 77 / 191 | 0.2 M; 101.2 |
+| (b) value added on the land ÷ workers on it | to measure (§13.7) | | about 102 (mean) | |
+| (c) kept food ÷ eligible workers | 61 / 101 | 0.8 M; 205.2 | 57 / 63 | 0; 101.0 |
+
+- The first labour month copies today's measure raw: 79 M workers floored, the wage bill up
+  94 %. That is the jump §12.2 found (× 1.62 after month 1).
+- (a) still floors 9.9 M workers on day 0, because the opening incomes contain the profits of
+  large farms owned by small peasant blocks (Britain, Australia; §12.2).
+- (c) binds almost nowhere: it is E11, no floor, and E11 was worse than F2 on every column but
+  year-1 textiles.
+
+**Where the cash is.** At day 333 the lower stratum holds 55.9 bn (36.4 bn on day 0), half of
+it in 4.7 % of its persons: laborer blocks in the high-wage provinces, at up to 817 RUSD a
+person. Peasants hold 0.36 bn (5.50 on day 0) and farmers 0.13 bn (7.20). Lower-stratum wage
+income falls from 15.5 bn in month 2 to 1.9 bn in month 24 while its cash rises 24 bn. This is
+not F5's: it is evidence for F6 and for the buffer-stock question of diagnosis §6 (Q60).
+
+**Cost.** One own-consumption plan takes 26 to 39 ms on the 1900 world; a pass over the 1,615
+farms with peasants takes 7 ms.
+
+### 13.3 The rules
+
+1. **Room for arrivals: vacancies, plus a frictional pool only while unemployment is below it.**
+   `room_b = vacancies_b + max(0, u_f × labour force_b − unemployed_b)`, in worker equivalents,
+   for mobility and for migration (a block that exists and one to be created alike). `u_f` =
+   `FRICTIONAL_UNEMPLOYMENT_RATE` = 0.04, dimensionless, PROVISIONAL (a source to find in F7;
+   Lebergott (1964) on United States unemployment 1900 to 1913 is the candidate).
+   `MOBILITY_AHEAD_OF_JOBS_SHARE` is deleted.
+   - Intended effect: people arrive ahead of jobs only while a profession's unemployment is
+     below the frictional rate; above it, only vacancies draw. Entry into salaried professions is
+     then against vacancies (H5) without a rule of its own: bureaucrats, at 15.8 % on day 0,
+     take only their 3.6 M vacant posts.
+   - Cause: vacancies are counted from jobs; the pool from the labour force and unemployment.
+   - Bounds: room ≥ 0; `u_f` in [0, 1).
+   - Cadence: monthly, at the labour phase, from the month-start measurement, as today.
+2. **One basis: household moves compare income per person.** For a move that takes whole
+   households (the destination has no literacy gate), `P = ln((E_b × e_b) ÷ (E_a × e_a)) − θ`.
+   `e = eligible workers ÷ persons` is the household's earners per person in each profession:
+   the source block's working-age persons × the profession's participation ÷ persons. Literate
+   individual moves keep the per-worker comparison. Migration (same profession) is unchanged:
+   both sides have the same participation.
+   - Units: RUSD a person a year inside the log; dimensionless pressure.
+   - Intended effect: a household compares what it will live on. Day 0: peasants → laborers
+     median 0.57 → 0.16; laborers → peasants −0.76 → −0.36.
+   - Bounds: a source block with no working-age persons (`e_a` = 0) makes no household move;
+     it has no earner whose income could change.
+3. **The floor is what a worker earns on the land** (Q45; measure (b), the average product of
+   labour on the land, as in Lewis): `floor_p = VA_p ÷ (L_p + H_p)`, RUSD a year.
+   - `VA_p` is the value added of the farms the province's subsistence blocks own and work:
+     realised throughput × (output − inputs) at smoothed prices, a year. Realised throughput is
+     capacity × the month's mean utilisation, the F2 sum (Q38) that the labour month already
+     reads; on day 0 it is capacity.
+   - `L_p` is the eligible workers of the subsistence blocks; `H_p` is the hired workers on
+     those farms.
+   - It is measured on day 0 at world creation and then each labour month, with a one-year
+     exponential average (`PEASANT_ALTERNATIVE_MONTHLY_WEIGHT`, unchanged). It no longer opens
+     at 0, and no raw first value is copied.
+   - Kept food is part of the output, so it counts in kind at the market's prices. Profit paid
+     out and transfers do not count.
+   - Bounds: the floor is `max(0, VA_p) ÷ (L_p + H_p)`. A farm whose inputs cost more than its
+     output is worth at smoothed prices earns its workers nothing on the land; that is the
+     model's domain, not a repair of a conservation failure. A province with no such farms, or
+     with `L_p + H_p` = 0, has no floor.
+   - The utilisation sum is read before the labour month resets it (to confirm in the code).
+4. **Going back to the land: no new rule.** Rule 1 gives peasants a pool of about 7 M places a
+   month (their unemployment is 0.1 %), and rule 2 raises the pressure toward the land. Whether
+   anyone goes is the comparison of incomes. A mechanism that makes going back pay (work on the
+   block's land with diminishing returns) is F6's.
+
+### 13.4 What is exempt
+
+- The self-employed and owners are never floored (unchanged).
+- Closed professions, the literacy, training and capital gates, the 2 % monthly cap, θ and ρ:
+  unchanged.
+- Institutions' posts (F3) and the wage rule: unchanged.
+
+### 13.5 Moving to the monthly wheel of S2a
+
+All three rules run in the labour phase, which is monthly already. Rule 3's day-0 value is
+computed at world creation. Nothing is added to the day.
+
+### 13.6 State, save, data and protocol
+
+- No new state. `peasantAlternativeIncomeRUSDPerYear` keeps its meaning (a province's floor)
+  and its field; only its measure and its opening value change. The utilisation sum exists.
+- No data change. No protocol change. One constant added, one deleted.
+- Versions: none, as for F3 (Q51), unless you prefer otherwise (Q59).
+- Every hash pin changes (Q6).
+
+### 13.7 Tests (written first)
+
+- **Room** (fixture: one province, two professions): a destination above `u_f` with no vacancy
+  receives nobody; with vacancies it receives at most the vacancies; below `u_f` it receives up
+  to `u_f × labour force − unemployed`. A migration into an existing block obeys the same room.
+- **One basis:** equal per-worker incomes and participations 0.6 → 0.4 give no household move;
+  the same incomes give a move to a literate individual.
+- **Floor:** on a small world with one subsistence farm, the day-0 value equals
+  `VA ÷ (L + H)` worked by hand; hired workers raise the divisor; profits paid out to a peasant
+  block do not change the floor; the stored value moves by 1/12 of the gap each month.
+- **Conservation** of people, cash, literate persons and dwellings over a month with all three
+  rules (`moveBlockPeople` already conserves them; the test checks the month).
+- **Determinism:** two runs give equal hashes. **Save round trip:** no new state; the existing
+  round-trip test covers it.
+- **The 1900 world:** the day-0 floor measured by (b), in the table of §13.2. If it floors more
+  than a few million workers on day 0, I stop and report before going on.
+- **Older tests at risk.** Three P7 tests move people in a fixture and may depend on β:
+  `labour-institutions.test.ts` "movers into a literate profession are literate…" (it expects
+  clerks to gain) and "the rollback runner reproduces months with mobility…", and
+  `labour-market.test.ts` "three months run deterministically, with mobility…". If one fails
+  because F5 rightly changes what it relied on, I stop and ask.
+
+### 13.8 Cost
+
+- Rules 1 and 2 change two formulas already evaluated; no new loop.
+- Rule 3 is one pass over the farms at the labour month (7 ms measured for a pass of that
+  size), plus their capacity; and once at world creation.
+- To measure: `perfPhases 2 12` (ordinary days, unchanged) and `perfPhases 0 32` (the labour
+  month), three runs each, alternated with F3's commit.
+
+### 13.9 Questions
+
+**Q55. Room for arrivals.** `room = vacancies + max(0, u_f × labour force − unemployed)`,
+`u_f` = 0.04 PROVISIONAL, for mobility and for migration (including migration into an existing
+block); β deleted (§13.3 rule 1). **Recommended: yes.** E3 (β = 0) cut unemployment by six
+points at 24 months. `u_f` = 0 would be E3 itself: nobody could arrive to search, even where a
+profession has almost no unemployment.
+
+**Q56. One basis.** Household moves compare income per person, using each profession's
+participation; literate individual moves keep per worker (§13.3 rule 2). **Recommended: yes.**
+
+**Q57. The floor's measure.** (b) value added on the land ÷ all workers on it, smoothed from a
+day-0 value (§13.3 rule 3). (a) the subsistence blocks' whole income ÷ eligible workers: the
+simplest, but it floors 9.9 M workers on day 0 through farm profits. (c) kept food only: no
+floor in practice (E11). **Recommended: (b).**
+
+**Q58. Going back to the land.** No new rule in F5; rules 1 and 2 open the way and incomes
+decide; work on the land with diminishing returns is F6's (§13.3 rule 4). **Recommended: yes.**
+
+**Q59. Versions and commits.** No version change (as Q51); three commits, one per rule, each
+with its tests; then one 24-month run (`out/f5`), and two scratch instruments run in parallel
+to separate the rules: E13 (rule 1 only) and E14 (rules 1 and 2). **Recommended: yes.**
+
+**Q60. The cash in the high-wage blocks.** Half the lower stratum's cash sits in 4.7 % of its
+persons while 94 % are below subsistence (§13.2). F5 does not touch it. **Recommended:** record
+it on the F6 row of the diagnosis as evidence for F6's scope and for the buffer-stock question,
+and decide it after F5's results.
