@@ -15,7 +15,9 @@
  * province's rate where the profession has a block there, else the territory's. H is
  * the housing factor of plan §6.3. Decisions read the month-start measurement.
  *
- * Mobility: pressure P = ln(E_b ÷ E_a) − θ; a source block sends to each candidate
+ * Mobility: pressure P = ln(E_b ÷ E_a) − θ for a literate individual's move, and
+ * ln((E_b·e_b) ÷ (E_a·e_a)) − θ for a household move, e the earners per person (S1 F5,
+ * `movePressure`); a source block sends to each candidate
  * profession min(ρ·P·N_A scaled to the block's monthly cap, the destination's room
  * (vacancies + max(0, u_f·labour force − unemployed), in worker equivalents; S1 F5),
  * its gates). Opposite flows
@@ -40,6 +42,7 @@ import { blockCrowding, blockHasHousing, desiredDwellings } from "../population/
 import { roundTo } from "../population/definitions.js";
 import { RATE_DECIMAL_PLACES } from "../population/constants.js";
 import { populationTotal } from "../population/state.js";
+import { workingAgeOfBlock } from "../population/blockTotals.js";
 import type { PopBlock } from "../population/types.js";
 import { drawUint32 } from "../rng.js";
 import type { DayIndex, Id } from "../types.js";
@@ -417,6 +420,22 @@ function recordMove(tally: FlowTally, fromProfession: Id, toProfession: Id, peop
   country.netByProfession[toProfession] = (country.netByProfession[toProfession] ?? 0) + people;
 }
 
+/**
+ * S1 F5 (plan §13.3 rule 2, Q56): the pressure of a move on one basis.
+ *
+ * A household move (the destination has no literacy gate) takes whole households, whose
+ * earners change with the profession's participation, so it compares income per person:
+ *   P = ln((E_b × e_b) ÷ (E_a × e_a)) − θ,
+ * E the expected income per worker (RUSD a year), e the household's eligible workers per
+ * person in each profession (dimensionless). A literate individual's move compares per worker:
+ * P = ln(E_b ÷ E_a) − θ (pass e_a = e_b). A household with no earner in either profession
+ * (e_a or e_b = 0) has no pressure (−∞): it makes no household move. Monthly, labour phase.
+ */
+export function movePressure(incomeA: number, earnersPerPersonA: number, incomeB: number, earnersPerPersonB: number, threshold: number): number {
+  if (!(earnersPerPersonA > 0) || !(earnersPerPersonB > 0)) return Number.NEGATIVE_INFINITY;
+  return Math.log((incomeB * earnersPerPersonB) / (incomeA * earnersPerPersonA)) - threshold;
+}
+
 function runMobility(index: PhaseIndex, context: ReclassifyContext, dayIndex: DayIndex, tally: FlowTally): void {
   const { world, definitions } = index;
   const owners = buildProvinceOwnerMap(world);
@@ -432,10 +451,14 @@ function runMobility(index: PhaseIndex, context: ReclassifyContext, dayIndex: Da
     if (sourceProfession === undefined) continue;
     const provinceId = source.provinceId;
     const sourceEligible = labourEligibleWorkforce(source, sourceProfession);
+    // S1 F5 (Q56): the household's earners per person now, and its working-age persons for
+    // the earners per person it would have in another profession.
+    const sourceEarnersPerPerson = sourceEligible / persons;
+    const sourceWorkingAge = workingAgeOfBlock(undefined, source);
     const income = sourceExpectedIncome(index, sourceProfession, source);
     const countryId = owners.get(provinceId);
     const cashPerPerson = householdCashBalance(context, source.id) / persons;
-    const candidates: { profession: ProfessionDef; pressure: number; desired: number }[] = [];
+    const candidates: { profession: ProfessionDef; pressure: number; earnersPerPerson: number; desired: number }[] = [];
     for (const profession of definitions.professions) {
       if (profession.id === source.professionId || profession.entry === "closed") continue;
       if (professionHasGate(profession, "capital") && cashPerPerson < (profession.entryCapitalRUSD ?? 0)) continue;
@@ -444,9 +467,17 @@ function runMobility(index: PhaseIndex, context: ReclassifyContext, dayIndex: Da
       }
       const selective = professionHasGate(profession, "literacy");
       if (selective && movablePeople(source, true) <= 0) continue;
-      const pressure = Math.log(destinationExpectedIncome(index, context, provinceId, profession) / income) - MOBILITY_THRESHOLD;
+      // Earners per person at the destination: the same working-age persons at its participation.
+      const destinationEarnersPerPerson = selective ? 1 : (sourceWorkingAge * profession.participationRate) / persons;
+      const pressure = movePressure(
+        income,
+        selective ? 1 : sourceEarnersPerPerson,
+        destinationExpectedIncome(index, context, provinceId, profession),
+        destinationEarnersPerPerson,
+        MOBILITY_THRESHOLD,
+      );
       if (!(pressure > 0)) continue;
-      candidates.push({ profession, pressure, desired: MOBILITY_RATE_PER_PRESSURE * pressure * persons });
+      candidates.push({ profession, pressure, earnersPerPerson: destinationEarnersPerPerson, desired: MOBILITY_RATE_PER_PRESSURE * pressure * persons });
     }
     if (candidates.length === 0) continue;
     candidates.sort((left, right) => right.pressure - left.pressure || left.profession.id - right.profession.id);
@@ -460,8 +491,9 @@ function runMobility(index: PhaseIndex, context: ReclassifyContext, dayIndex: Da
       const profession = candidate.profession;
       const selective = professionHasGate(profession, "literacy");
       // Worker equivalents of one mover: a literate adult enters at the destination's
-      // participation; a household brings the source's eligible share.
-      const workerPerMover = selective ? profession.participationRate : sourceEligible > 0 ? sourceEligible / persons : profession.participationRate;
+      // participation; a household brings its earners at the destination's participation
+      // (S1 F5, Q56: the room is counted in the destination's workers).
+      const workerPerMover = selective ? profession.participationRate : candidate.earnersPerPerson;
       const key = blockKey(provinceId, profession.id);
       const room = roomOf(index, provinceId, profession.id) - (roomUsed.get(key) ?? 0);
       let count = Math.floor(candidate.desired * scale);

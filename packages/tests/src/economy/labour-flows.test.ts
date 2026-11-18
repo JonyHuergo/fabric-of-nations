@@ -4,6 +4,10 @@
  * Rule 1 (Q55): room for arrivals = vacancies + max(0, u_f × labour force − unemployed), for
  * mobility and migration alike, u_f = FRICTIONAL_UNEMPLOYMENT_RATE. People arrive ahead of jobs
  * only while a profession's unemployment is below the frictional rate.
+ *
+ * Rule 2 (Q56): a household move compares income per person, ln((E_b·e_b) ÷ (E_a·e_a)) − θ,
+ * e the household's earners per person in each profession; a literate individual's move
+ * compares per worker.
  */
 
 import {
@@ -11,6 +15,8 @@ import {
   createEconomyWorld,
   FRICTIONAL_UNEMPLOYMENT_RATE,
   hashWorld,
+  MOBILITY_THRESHOLD,
+  movePressure,
   populationTotal,
   runLabourMonthPhase,
   type EconomyScenarioDef,
@@ -18,7 +24,7 @@ import {
 } from "@century/sim";
 
 import { totalCash } from "../fixtures/m3e.js";
-import { M5_FOOD_PLANT, M5_LABORERS, M5_REGION_A1, M5_REGION_A2 } from "../fixtures/m5.js";
+import { M5_FOOD_PLANT, M5_LABORERS, M5_PEASANTS, M5_REGION_A1, M5_REGION_A2 } from "../fixtures/m5.js";
 import { P7_CLERKS, p7Scenario } from "../fixtures/p7.js";
 
 const FIRST_OF_FEBRUARY = 31;
@@ -112,5 +118,53 @@ describe("S1 F5 rule 1: room for arrivals (Q55)", () => {
     runLabourMonthPhase(a.world, a.scenario.definitions, FIRST_OF_FEBRUARY);
     runLabourMonthPhase(b.world, b.scenario.definitions, FIRST_OF_FEBRUARY);
     expect(hashWorld(a.world)).toBe(hashWorld(b.world));
+  });
+});
+
+describe("S1 F5 rule 2: one basis (Q56)", () => {
+  test("equal incomes per worker: a household that would lose earners does not move; an individual compares per worker", () => {
+    // A worker earns the same in both professions; the household goes from 0.6 to 0.4 earners a person.
+    const household = movePressure(1_000, 0.6, 1_000, 0.4, MOBILITY_THRESHOLD);
+    expect(household).toBeCloseTo(Math.log(0.4 / 0.6) - MOBILITY_THRESHOLD, 12);
+    expect(household).toBeLessThan(0);
+    // A literate individual's move: per worker (the same earners on both sides).
+    expect(movePressure(1_000, 1, 1_500, 1, MOBILITY_THRESHOLD)).toBeCloseTo(Math.log(1.5) - MOBILITY_THRESHOLD, 12);
+    // The same 1.5 times the wage does not pay a household that loses a third of its earners.
+    expect(movePressure(1_000, 0.6, 1_500, 0.4, MOBILITY_THRESHOLD)).toBeCloseTo(Math.log(1) - MOBILITY_THRESHOLD, 12);
+    // No earners: no household move.
+    expect(movePressure(1_000, 0, 1_500, 0.4, MOBILITY_THRESHOLD)).toBe(Number.NEGATIVE_INFINITY);
+    expect(movePressure(1_000, 0.6, 1_500, 0, MOBILITY_THRESHOLD)).toBe(Number.NEGATIVE_INFINITY);
+  });
+
+  test("households weigh their earners: with laborers' participation near zero no peasant household leaves", () => {
+    // Plenty of laborer jobs in A1, so a laborer's expected income is the wage either way; the
+    // one cause changed is the share of a household that would earn it.
+    const run = (laborerParticipation: number): number => {
+      const scenario = p7Scenario({ clerkJobsPerThroughputUnit: 0 });
+      scenario.definitions = {
+        ...scenario.definitions,
+        professions: scenario.definitions.professions.map((profession) =>
+          profession.id === M5_LABORERS ? { ...profession, participationRate: laborerParticipation } : profession,
+        ),
+        buildings: scenario.definitions.buildings.map((building) =>
+          building.id === M5_FOOD_PLANT
+            ? { ...building, jobs: building.jobs.map((job) => (job.professionId === M5_LABORERS ? { ...job, workersPerThroughputUnit: 6_000 } : job)) }
+            : building,
+        ),
+      };
+      const world = createEconomyWorld(scenario);
+      world.dayIndex = FIRST_OF_FEBRUARY;
+      const peasants = (): number =>
+        world.popBlocks.filter((block) => block.provinceId === M5_REGION_A1 && block.professionId === M5_PEASANTS).reduce((sum, block) => sum + populationTotal(block), 0);
+      const before = peasants();
+      const total = people(world);
+      runLabourMonthPhase(world, scenario.definitions, FIRST_OF_FEBRUARY);
+      expect(people(world)).toBe(total);
+      return before - peasants();
+    };
+    const normal = run(0.4);
+    expect(normal).toBeGreaterThan(0);
+    // Near zero, no peasant leaves; laborer households, nearly without earners, go to the land.
+    expect(run(0.01)).toBeLessThanOrEqual(0);
   });
 });

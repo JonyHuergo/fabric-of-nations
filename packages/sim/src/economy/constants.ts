@@ -809,7 +809,8 @@ export const MINIMUM_WAGE_COMPLIANCE_EXPONENT = 1;
  * month after the wage and ceiling updates. Expected income (Harris–Todaro):
  *   E = wage × (1 − u) × H   (wage professions);  measured income per worker × H
  *   (self-employed and owners, whose wage only splits income from profit).
- *   Pressure P = ln(E_b ÷ E_a) − θ;  flow = min(gated movers, ρ·max(0, P)·N_A,
+ *   Pressure P = ln(E_b ÷ E_a) − θ (a literate individual), ln((E_b·e_b) ÷ (E_a·e_a)) − θ (a
+ *   household, e its earners per person; S1 F5);  flow = min(gated movers, ρ·max(0, P)·N_A,
  *   the room of FRICTIONAL_UNEMPLOYMENT_RATE below, in persons).
  */
 
