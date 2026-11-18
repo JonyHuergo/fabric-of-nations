@@ -7,11 +7,10 @@
  * R the last closed period's revenue a year, X welfare budget + interest a year (met first,
  * Q48), C treasury cash, Z its reserve target, H = TREASURY_DRAWDOWN_YEARS (Q47), A the five
  * institutions' appropriations. No closed period yet (day 0), or no appropriations: s = 1.
- * Also Q49 (b): the AI's solvency test counts the institutions' payroll.
+ * The AI's solvency test is unchanged (Q49 b was reverted, Q53).
  */
 
 import {
-  buildCountryAIObservation,
   buildLabourWageTable,
   createEconomyWorld,
   deserializeWorld,
@@ -25,13 +24,11 @@ import {
   institutionStaff,
   labourEligibleWorkforce,
   measureLabourMarket,
-  planCountryActions,
   planInstitutionSlots,
   refreshEmployment,
   serializeWorld,
   tick,
   TREASURY_DRAWDOWN_YEARS,
-  type CountryAIObservation,
   type EconomyScenarioDef,
   type World,
 } from "@century/sim";
@@ -308,47 +305,5 @@ describe("S1 F3 within its means over time (plan §12.7 items 2, 4 to 6)", () =>
     expect(hashWorld(loaded)).toBe(hashWorld(world));
     expect(institutionMeansShares(loaded, scenario.definitions).get(M5_COUNTRY_A)).toEqual(before);
     expect(before?.share).toBeLessThan(1);
-  });
-});
-
-describe("S1 F3 the AI sees its payroll (Q49 b)", () => {
-  function observation(payrollRUSD: number): CountryAIObservation {
-    return {
-      countryId: M5_COUNTRY_A,
-      dayIndex: 40,
-      fiscal: {
-        incomeTaxRate: 0.1,
-        incomeTaxAllowanceRUSDPerYear: 0,
-        welfareBudgetRUSDPerYear: 0,
-        welfareMaxWealthLevel: 99,
-        businessProfitTaxRate: 0,
-        reserveTargetRUSD: 0,
-      },
-      treasuryCashRUSD: 1_000_000,
-      provinceIds: [0],
-      population: 1_000,
-      blocks: [
-        { popBlockId: 0, provinceId: 0, population: 1_000, literacy: 0.2, wealthLevel: 40, militancy: 0.05, unmetSubsistenceDays: 0, unmetBasicDays: 0, comfortFulfilledDays: 10 },
-      ],
-      lastClosedPeriod: { periodStartDay: 0, periodEndDay: 29, incomeTaxRUSD: 100_000, welfarePaidRUSD: 0, interestExpenseRUSD: 0, institutionPayrollRUSD: payrollRUSD },
-      debt: { enabled: false, outstandingPrincipalRUSD: 0 },
-    };
-  }
-
-  test("payroll above revenue is a deficit: the AI restores solvency", () => {
-    expect(planCountryActions(observation(0)).goalId).toBe("maintain");
-    const decision = planCountryActions(observation(200_000));
-    expect(decision.goalId).toBe("restore-solvency");
-  });
-
-  test("the observation reports the institutions' payroll of the last closed period", () => {
-    const { world } = februaryWorld();
-    const summary = world.finance.periodSummaries.at(-1);
-    if (summary === undefined) throw new Error("no closed period");
-    const totals = governmentPeriodTotals(world.finance, summary).find((entry) => entry.countryId === M5_COUNTRY_A);
-    const expected = (totals?.administrationExpenseRUSD ?? 0) + (totals?.educationExpenseRUSD ?? 0) + (totals?.trainingExpenseRUSD ?? 0);
-    expect(expected).toBeGreaterThan(0);
-    const observed = buildCountryAIObservation(world, M5_COUNTRY_A, world.dayIndex);
-    expect(observed.lastClosedPeriod?.institutionPayrollRUSD).toBeCloseTo(expected, 6);
   });
 });

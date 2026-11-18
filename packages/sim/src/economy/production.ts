@@ -1070,6 +1070,38 @@ export function runProductionCore(
    * order, pro rata; whole when `used` covers the group), record each use for payment,
    * take it from the seller lots and count it in the good's use. Returns what was used.
    */
+  /**
+   * Take a reservation's use from its seller's lot and return what was taken. A lot that
+   * reaches zero is removed (a slightly negative remainder, inside the tolerance, counts as
+   * zero).
+   *
+   * S1 Q52: reservations may over-reserve a lot by float dust (the over-reservation check's
+   * tolerance), so earlier buyers can empty and remove a lot that a later reservation still
+   * names. Such a reservation takes nothing when its use is within float tolerance of zero,
+   * `QUANTITY_TOLERANCE × max(1, use)`: that much was already taken, inside the same
+   * tolerance, when the lot was emptied. Its reservation is released whole. A larger use of a
+   * missing lot is an error. Units: the good's units; no coefficient beyond QUANTITY_TOLERANCE.
+   */
+  const takeFromSellerLot = (goodId: number, sellerId: number, wanted: number): number => {
+    const cell = goodId * ownerCount + (next.slotOf.get(sellerId) ?? 0);
+    if (next.present[cell] !== 1) {
+      if (wanted <= tolerance(wanted)) return 0;
+      throw new RangeError(`missing seller lot ${lotKey(goodId, sellerId)}`);
+    }
+    const current = next.quantity[cell] ?? 0;
+    const remaining = current - wanted;
+    if (remaining < -tolerance(current, wanted, reservedByGood[goodId] ?? 0)) {
+      throw new RangeError(`seller lot ${lotKey(goodId, sellerId)} would become negative`);
+    }
+    if (remaining <= 0) {
+      next.present[cell] = 0;
+      next.quantity[cell] = 0;
+    } else {
+      next.quantity[cell] = remaining;
+    }
+    return wanted;
+  };
+
   const consumeReserved = (buyerId: number, buyerIndex: number, goodId: number, used: number): number => {
     const group = buyerIndex * goodCount + goodId;
     let actualUsed = 0;
@@ -1084,26 +1116,13 @@ export function runProductionCore(
         if (used <= tolerance(totalReserved)) reservationUsed = 0;
         else if (used >= totalReserved - tolerance(totalReserved, used)) reservationUsed = quantity;
         else reservationUsed = (used * quantity) / totalReserved;
-        reservationUsed = Math.min(quantity, Math.max(0, reservationUsed));
+        reservationUsed = takeFromSellerLot(goodId, sellerId, Math.min(quantity, Math.max(0, reservationUsed)));
         actualUsed += reservationUsed;
         uses.buyer.push(buyerId);
         uses.good.push(goodId);
         uses.seller.push(sellerId);
         uses.reserved.push(quantity);
         uses.used.push(reservationUsed);
-        const cell = goodId * ownerCount + (next.slotOf.get(sellerId) ?? 0);
-        if (next.present[cell] !== 1) throw new RangeError(`missing seller lot ${lotKey(goodId, sellerId)}`);
-        const current = next.quantity[cell] ?? 0;
-        const remaining = current - reservationUsed;
-        if (remaining < -tolerance(current, reservationUsed, reservedByGood[goodId] ?? 0)) {
-          throw new RangeError(`seller lot ${lotKey(goodId, sellerId)} would become negative`);
-        }
-        if (remaining <= 0) {
-          next.present[cell] = 0;
-          next.quantity[cell] = 0;
-        } else {
-          next.quantity[cell] = remaining;
-        }
       }
     }
     usedByGood[goodId] = (usedByGood[goodId] ?? 0) + actualUsed;
@@ -1201,26 +1220,17 @@ export function runProductionCore(
           if (used <= tolerance(totalReserved)) reservationUsed = 0;
           else if (used >= totalReserved - tolerance(totalReserved, used)) reservationUsed = quantity;
           else reservationUsed = (used * quantity) / totalReserved;
-          reservationUsed = Math.min(quantity, Math.max(0, reservationUsed));
+          reservationUsed = takeFromSellerLot(
+            input.goodId,
+            sellerId,
+            Math.min(quantity, Math.max(0, reservationUsed)),
+          );
           actualUsed += reservationUsed;
           uses.buyer.push(building.id);
           uses.good.push(input.goodId);
           uses.seller.push(sellerId);
           uses.reserved.push(quantity);
           uses.used.push(reservationUsed);
-          const cell = input.goodId * ownerCount + (next.slotOf.get(sellerId) ?? 0);
-          if (next.present[cell] !== 1) throw new RangeError(`missing seller lot ${lotKey(input.goodId, sellerId)}`);
-          const current = next.quantity[cell] ?? 0;
-          const remaining = current - reservationUsed;
-          if (remaining < -tolerance(current, reservationUsed, reservedByGood[input.goodId] ?? 0)) {
-            throw new RangeError(`seller lot ${lotKey(input.goodId, sellerId)} would become negative`);
-          }
-          if (remaining <= 0) {
-            next.present[cell] = 0;
-            next.quantity[cell] = 0;
-          } else {
-            next.quantity[cell] = remaining;
-          }
         }
         if (Math.abs(actualUsed - used) > tolerance(used, actualUsed)) {
           throw new RangeError(`reservation use does not reconcile for ${String(building.id)}:${String(input.goodId)}`);

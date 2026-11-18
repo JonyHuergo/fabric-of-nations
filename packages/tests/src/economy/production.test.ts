@@ -427,6 +427,43 @@ describe("M3c input reservations", () => {
   });
 });
 
+describe("S1 Q52: a dust reservation on a lot emptied the same day", () => {
+  // E12's failed day 333: earlier buyers' reservations, inside the over-reservation
+  // tolerance, emptied a seller lot, and production removed it; a later buyer's reservation of
+  // 1.78e-15 then found no lot and the day failed. A use within float tolerance of zero now
+  // takes nothing from the emptied lot; a larger use still fails.
+  function emptiedLotWorld(extraLots: { goodId: number; ownerBuildingId: number; quantity: number }[]) {
+    const scenario = productionScenario();
+    idleBuilding(scenario, 0);
+    scenario.employment = scenario.employment.filter((assignment) => assignment.buildingInstanceId !== 0);
+    setMarketLots(scenario, [{ goodId: GRAIN_ID, ownerBuildingId: 0, quantity: 5 }, ...extraLots]);
+    return { scenario, world: createEconomyWorld(scenario, { seed: 1 }) };
+  }
+
+  test("a dust reservation alone uses nothing and the day runs", () => {
+    const { scenario, world } = emptiedLotWorld([]);
+    const result = runProductionPhase(world, scenario.definitions, [
+      reservation(4, GRAIN_ID, 0, 5),
+      reservation(5, GRAIN_ID, 0, 1e-12),
+    ]);
+    expect(resultFor(result, 4).inputs[0]?.used).toBe(5);
+    expect(resultFor(result, 5).inputs[0]?.used).toBe(0);
+    expect(stockOf(world, GRAIN_ID)).toBe(0);
+  });
+
+  test("a dust share of a larger use takes nothing from the emptied lot", () => {
+    const { scenario, world } = emptiedLotWorld([{ goodId: GRAIN_ID, ownerBuildingId: 7, quantity: 1 }]);
+    const result = runProductionPhase(world, scenario.definitions, [
+      reservation(4, GRAIN_ID, 0, 5),
+      reservation(5, GRAIN_ID, 7, 1),
+      reservation(5, GRAIN_ID, 0, 1e-12),
+    ]);
+    expect(resultFor(result, 4).inputs[0]?.used).toBe(5);
+    expect(resultFor(result, 5).inputs[0]?.used).toBeCloseTo(1, 12);
+    expect(stockOf(world, GRAIN_ID)).toBe(0);
+  });
+});
+
 describe("M3c boundaries", () => {
   test("does not mutate accounts or prices", () => {
     const { scenario, world } = productionWorld();

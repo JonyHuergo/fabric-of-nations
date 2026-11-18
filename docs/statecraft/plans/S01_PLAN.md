@@ -66,9 +66,11 @@ recommended:
 | Q46 (F3) | Yes (2026-11-18): posts sized to what the treasury can pay, `s = clamp((R + D − X) ÷ A, 0, 1)`, every institution cut by the same share, the appropriation kept as the policy (§12.3, §12.4) |
 | Q47 (F3) | Yes (2026-11-18): `TREASURY_DRAWDOWN_YEARS` = 1 year, PROVISIONAL |
 | Q48 (F3) | (a) (2026-11-18): welfare (its budget) and debt interest (last closed period, annualised) are met before the posts; the institutions share the rest |
-| Q49 (F3) | (b) (2026-11-18): the institutions' payroll paid in the last closed period (administration, education, training) is added to the AI's `annualOutlays`, so its existing solvency rule sees the whole budget. The rule itself is unchanged; the 24-month run reports the tax rates it sets. The tax rule that only rises stays a gap recorded for S8 |
+| Q49 (F3) | (b) (2026-11-18): the institutions' payroll paid in the last closed period (administration, education, training) is added to the AI's `annualOutlays`, so its existing solvency rule sees the whole budget. The rule itself is unchanged; the 24-month run reports the tax rates it sets. The tax rule that only rises stays a gap recorded for S8. **Reverted by Q53** |
 | Q50 (F3) | (a) (2026-11-18): the opening deficit (appropriations 1.9 times revenue: a GNP revenue share applied to wages alone) goes to F7, recorded on the diagnosis's F7 row |
 | Q51 (F3) | Approved (2026-11-18): no save, data or protocol change; simulation 0.33.0, schema 37, data v17, protocol 26 stay |
+| Q52 (F3) | Fix it in S1 (2026-11-18): a reservation whose seller lot was emptied and removed earlier the same day takes nothing when its use is within float tolerance of zero (`QUANTITY_TOLERANCE × max(1, use)`), and its reservation is released; a larger use of a missing lot still fails. One helper (`takeFromSellerLot`) now takes every reservation's use from its lot in `runProductionCore`. E12's failed day 333 runs on the fixed build |
+| Q53 (F3) | Revert Q49 (b) (2026-11-18): the AI's solvency test no longer counts the institutions' payroll; its observation field is removed. The means share alone keeps the treasury solvent, and the 24-month run with (b) drove income tax to 25 % and welfare to zero |
 
 **How F1 was built** (differences from §10, for the report):
 
