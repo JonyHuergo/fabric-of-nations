@@ -160,6 +160,10 @@ describe("P5b production waves: goods that cannot be stored (D-146 A4)", () => {
   test("the consumer buys the same day's output; nothing of it is ever in stock", () => {
     const scenario = waveScenario();
     const world = createEconomyWorld(scenario, { seed: SEED });
+    // S1 F2 (plan Q44): 5 livestock → 2 food loses money at the fixture's prices, and a
+    // producer at R < 1 makes nothing; price the food so R ≥ 1.1 and the test again isolates
+    // the same-day wave.
+    for (const market of world.markets) market.priceRUSD[FOOD_PRODUCTS_ID] = 2;
     const cashBefore = totalCash(world);
     const economy = economyDay(world, scenario);
     const farm = buildingResult(economy, 0);

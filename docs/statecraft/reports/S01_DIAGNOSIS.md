@@ -461,8 +461,8 @@ fields within schema 37 (plan §11.6), the protocol is unchanged.
     rejection, the data and seven days of the 1900 world.
   - The 1900 world's determinism is checked outside Jest: two 7-day runs give equal hashes,
     `623a836b8eaaf095`. The suite's 900 MB heap holds only one 1900 world.
-  - Two older tests fail and need the designer (plan Q44). Their fixtures build producers
-    that lose money on inputs, which F2 now stops:
-    - M3f "releases unused production inputs";
-    - P5b "the consumer buys the same day's output".
+  - Two older tests failed because their fixtures built producers that lose money on
+    inputs, which F2 now stops: M3f "releases unused production inputs" and P5b "the consumer
+    buys the same day's output". With the designer's answer to plan Q44, each fixture now
+    prices the output so `R ≥ 1.1`, and every assertion is unchanged. Both pass.
   - The hash pins fail until the re-recording commit (Q6).

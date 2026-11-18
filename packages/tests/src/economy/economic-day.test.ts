@@ -271,6 +271,10 @@ describe("M3f integrated economic day", () => {
       { goodId: TEXTILES_ID, ownerBuildingId: 5, quantity: 2 },
     ];
     const world = worldFor(scenario);
+    // S1 F2 (plan Q44): the added textiles make the processor lose money at the fixture's
+    // prices, and a producer at R < 1 buys nothing; price its output so R ≥ 1.1 and the test
+    // again isolates the input release.
+    for (const output of processor.outputs) world.markets[0]!.priceRUSD[output.goodId] = 5; // R = 10 / 4.99
     const result = tick(world, contextFor(scenario));
     const processorInputs = result.economy?.market.productionDemands.filter(
       (demand) => demand.buyerBuildingId === 4,

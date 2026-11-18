@@ -61,6 +61,7 @@ recommended:
 | Q41 (F2) | Yes, PROVISIONAL: `spoilageRatePerDay` produce 0.02, dairy 0.05, fish 0.03, every other good 0; transit spoilage charged on arrival; grain storage losses left at 0, to consider in F7 with FAO (2011) and USDA Handbook 66 |
 | Q42 (F2) | (a): own-consumption farms are exempt for what the household keeps, `u_b = max(k_b, rule)`; the surplus they sell follows the rule (a deviation from the brief's full exemption, chosen by the designer) |
 | Q43 (F2) | Yes: schema 37, data v17, protocol 26, no further bump; F1-build saves are rejected by validation (missing fields), not migrated; hash pins fail until the re-recording commit (Q6) |
+| Q44 (F2) | Yes (2026-11-18): the two fixtures price the producer's output so `R ≥ 1.1` (M3f food products at 5, R ≈ 2; P5b food products at 2); every assertion unchanged |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -127,10 +128,11 @@ recommended:
     - the P2 build report's `buildingDefinitions` checksum was stale from before F2.
 
     Both are regenerated or aligned.
-  - Q44 is open: two older fixtures make money-losing producers.
+  - Q44, two older fixtures that made money-losing producers, was answered yes: the
+    fixtures now price the output so the margin holds, and every assertion is unchanged.
   - Hash pins fail until the re-recording commit (Q6).
 
-  Next: the designer's review and Q44, then F3.
+  Next: F3.
 
 ---
 
