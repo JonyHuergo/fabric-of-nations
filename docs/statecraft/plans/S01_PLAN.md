@@ -98,6 +98,9 @@ recommended:
 | Q78 (F7b) | (a): the import is the generator's modelled one, (demand − own output) × the transit days, held by the largest warehouse; documented as modelled, not sourced |
 | Q79 (F7b) | (a): the food processors' grain is reported in F7b and carried on as a simulation question |
 | Q80 (F7b) | (a): the market-level wool is asserted on day 0 and reported on day 1 |
+| Q81 (F7c) | (a): a family farm hires laborers, at the province's laborers' wage, until its wage bill is the labour share of its value added |
+| Q82 (F7c) | (a): S12's limit is kept (95 % of the territory's laborers); the territories with no room keep their floors, carried as C8 |
+| Q83 (F7c) | (a): the floor stays F5's measure and settles near twice the wage where the rule applies; carried as C9 |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -273,6 +276,22 @@ recommended:
   limit leaves room for hires in nine territories only: the prototype raises 58 farms, adds
   459,000 laborer jobs, and brings the provinces above twice the wage from 53 to 16. Questions
   Q81 to Q83.
+- 2026-11-19, F7c steps 2 to 4 (answers Q81 (a), Q82 (a), Q83 (a)): after R8, a peasant-owned
+  farm whose wage bill is below half its value added hires laborers at the province's wage until
+  it is, within the territory's free laborers (`restoreFamilyFarmLabourShare`); level up and
+  technique down by the same factor, owner, output and jobs held unchanged. 749 farms want hires
+  (8.78 M), nine territories have room, 58 farms are raised and 459,000 laborer jobs added; the
+  report is `p7.placementSteps.familyFarmHires` (not `placement.`, §18.4). Three tests in
+  `world-1900.test.ts`, failing on `0aa3c86`'s data. Commits `f4b8968` and `952b59c`. Generator
+  `--check`, typecheck, lint, check:sim-deps, check:worker and the 21 touched suites pass, except
+  the allowed Q6 pin. Day 0: provinces with floor above their laborers' wage 128 → 126, above
+  twice 53 → 16 (Britain's highest 8.4 → 2.8). Two 24-month runs, no failure: unemployment at
+  12 / 24 months 8.7 % / 13.0 % and 8.7 % / 12.5 % (F7b 10.2 % / 15.9 % and 9.7 % / 12.3 %).
+  Timing alternated with `0aa3c86`: ordinary day median 1,072.8 against 1,039.3 ms (+3.2 %, the
+  runs overlap), labour-month mean day 1,171.8 against 1,173.0 ms. Items C8 (territories with
+  no room) and C9 (the floor near twice the wage) added to §17. Diagnosis §3 rows and §9 F7c.
+  Full `pnpm test` (107 min): 1,651 tests, 1,645 pass, the 6 failures the allowed Q6 pins;
+  `world-1900.test.ts` (41 tests) ran inside it. Scratch worktrees removed.
 
 ---
 
@@ -2445,9 +2464,11 @@ fix would live; none is scheduled yet.
 | C2 | **Trade ships only a maker's own surplus after clearing.** Imports stop after day 0: rubber, tin and silk are 78 to 98 % short from day 1; on day 1 the wool of 26 of the 62 markets with mills is short (the United States 66 %, Britain 93 %). | F7b (Q80 (a)) | diagnosis §9 F7b; `out/f7b-wool1.mjs` | simulation: `trade.ts` |
 | C3 | **The simulation's demand for upkeep goods and fertiliser is larger than the generator's.** The import stock, sized on the generator's demand, covers part: on day 0 machinery is 27 % short, fertiliser 42 % (the farms buy fertiliser where the generator does not count it, C-9; F1's upkeep is not in the generator's balance). | F7b | diagnosis §9 F7b | generator: count the simulation's demand |
 | C4 | **Dwellings' opening supply exceeds demand.** Opening stock plus output is about 4.6 times funded demand; the stock grows from 174.4 to 268.3 M RUSD over days 0 to 2 (funded 53.7). | F7b | diagnosis §9 F7b (departures) | data or prices (F7e) |
-| C5 | **Unemployment rises in year 2.** At 24 months, seed 20261023: F5 11.3 %, F7a 15.5 %, F7b 15.9 %; seed 20261024: F5 12.1 %, F7a 14.0 %, F7b 12.3 %. F7b moved it within the seeds' spread. | F7a | diagnosis §3, §9 F7a and F7b | open: diagnose after F7e |
+| C5 | **Unemployment rises in year 2.** At 24 months, seed 20261023: F5 11.3 %, F7a 15.5 %, F7b 15.9 %; seed 20261024: F5 12.1 %, F7a 14.0 %, F7b 12.3 %, F7c 12.5 %; seed 20261023 F7c 13.0 %. F7b moved it within the seeds' spread; F7c lowered it on seed 1 only. | F7a | diagnosis §3, §9 F7a and F7b | open: diagnose after F7e |
 | C6 | **The 1900-world tests run near their heap.** `world-1900.test.ts` (38 tests) runs in 900 MB and ran out once in the full suite when a test kept a world alive; a new test that builds a world must keep only what it asserts. | F7b | diagnosis §9 F7b, full suite | tests |
 | C7 | **The Q6 hash pins** (`perf-hash-equality`, `naming-audits`, `replay`, `tick-validation`, `economy-roundtrip`, the population `calibration` WPP test) fail until one re-recording commit at the close. | S1 (Q6) | full-suite runs of F7a and F7b | close |
+| C8 | **Most territories have no laborers for the family farms to hire.** S12's limit leaves room in nine territories; the Netherlands, Canada, the Ottoman Empire, Brazil and most of Australia keep floors above the laborers' wage (after F7c, 126 provinces above the wage, 16 above twice). | F7c (Q82 (a)) | plan §18.2 and §18.3; diagnosis §9 F7c | generator: the farms' output (Q67 (b)) or the territories' labour |
+| C9 | **Where F7c applies the floor settles near twice the wage.** The farm pays the labour share in wages and the floor divides all its value added by its workers, so floor ≈ wage ÷ labour share. | F7c (Q83 (a)) | plan §18.3; diagnosis §9 F7c | simulation: F5's floor rule |
 
 ---
 

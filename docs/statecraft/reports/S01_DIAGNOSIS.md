@@ -220,6 +220,8 @@ All at 24 months (1 January 1901 and 1902). Cash at the close of month 24, bn RU
 | F7a, seed 2 | F7a with seed 20261024 (§9 F7a) | 10.5 % / 14.0 % | 75.8 % / 94.5 % | 4,052,310 / 156,901 | 274 / 80 | 52.1 / 29.4 / 23.2 / 4.9 / 1.0 / 0.0 | 1,553.7 |
 | **F7b** | **fix: the opening supply (F7a + producers' opening stock of one day of the market's demand, up to their output; the modelled import × transit days in the largest warehouse; data v18; §9)** | 10.2 % / 15.9 % | 76.6 % / 94.0 % | 4,323,488 / 575,741 | 284 / 95 | 54.7 / 28.0 / 20.7 / 6.1 / 1.0 / 0.0 | 1,558.4 |
 | F7b, seed 2 | F7b with seed 20261024 (§9 F7b) | 9.7 % / 12.3 % | 76.6 % / 93.3 % | 4,026,489 / 520,150 | 281 / 105 | 51.3 / 25.9 / 26.4 / 5.8 / 1.0 / 0.0 | 1,559.1 |
+| **F7c** | **fix: the family farms (F7b + peasant-owned farms hire laborers until the wage bill is the labour share of value added, within the territory's free laborers; data v18; §9)** | 8.7 % / 13.0 % | 76.8 % / 92.4 % | 5,117,371 / 1,197,836 | 310 / 125 | 45.8 / 23.8 / 34.3 / 5.7 / 1.0 / 0.0 | 1,558.3 |
+| F7c, seed 2 | F7c with seed 20261024 (§9 F7c) | 8.7 % / 12.5 % | 76.4 % / 91.6 % | 5,210,649 / 932,118 | 321 / 122 | 45.6 / 27.4 / 30.6 / 5.8 / 1.0 / 0.0 | 1,560.3 |
 
 "Below subsistence" in this table is the P7 measure (its 1900 value is the artefact of §2.1; the
 12- and 24-month values are correct). Textile output in year 1 is the mean of 1900, in year 2 of
@@ -990,3 +992,117 @@ two runs in parallel, 730 days each, no failure, 1,065 s and 1,055 s; final hash
   - A residual below 0.0005 units a day (dwellings in 32 markets, fuel oil in one) is a rounding
     of the balance, not an import, and is not stocked or tested.
   - A second seed was run for F7b, as for F7a; the brief named one run.
+
+### F7c — the family farms (2026-11-19)
+
+Design and answers: plan §18 (the F7c plan note) and §0 (Q81 (a), Q82 (a), Q83 (a); Q67 (a)).
+Commits `f4b8968` (generator, data, tests) and `952b59c` (worker scenario and bundle); data
+version `m3-economy-v18` (Q71), simulation 0.33.0, schema 37 and protocol 26 unchanged. Runs:
+`node --max-old-space-size=4096 dist/longRun.js --years 2 --out out/f7c --funds` and the same
+with `--seed 20261024 --out out/f7c-s2`, in `packages/bench` on a scratch worktree at `952b59c`,
+two runs in parallel, 730 days each, no failure, 1,062 s and 1,046 s; final hashes
+`21e8677d84bf67a7` and `6ea9f355a1039eb7`.
+
+- **What changed** (generator only, `restoreFamilyFarmLabourShare` in `scripts/p7/labour-build.mjs`,
+  called after R8 in `build-labour-1900.mjs`). A peasant-owned subsistence or peasant commercial
+  farm whose wage bill W (its jobs at their province wages) is below the agricultural labour
+  share (0.5) of its value added VA, both at opening prices and the reference throughput as in
+  S12, hires laborers at the province's laborers' wage w: hires wanted = (0.5 × VA − W) ÷ w
+  (Q81 (a)). A territory's hires are scaled to its free laborers, 95 % of its laborer workforce
+  less the laborer jobs already placed (S12's limit, Q82 (a)). The level rises to a whole number
+  of levels and the technique falls by the same factor; owner, output and the jobs held before
+  are unchanged, and the added jobs are laborers. The placement report records the hires
+  wanted, the room and the scale by territory, and each farm's figures (`calibration_1900.json`,
+  `p7.placementSteps.familyFarmHires`).
+  - 749 farms want hires (8.78 M workers). Nine territories have room: Britain (wants 426,000,
+    room 1.94 M), Belgium, Switzerland, Germany, New Zealand, Iceland, Khiva and Bukhara in full,
+    Australia at a scale of 0.140. 58 farms are raised (Britain 38, Belgium 10, Australia 5, New
+    Zealand 3, Khiva and Bukhara 1 each), and 459,000 laborer jobs are added. The others are in
+    territories where P7 has already placed 95 % of the laborers (C8).
+  - The generator's day-1 unemployment, Britain / world: 15.1 % / 2.0 % → 10.9 % / 1.9 %. The
+    hires are laborers P7 had placed nowhere; R3's conserving split moves them inside the
+    territory to the farms' provinces (the P7 pops and demography files change).
+- **The floor on day 0** (`out/f7c-farms2.mjs`, at `0aa3c86` → `952b59c`; each province's floor
+  against its own laborers' wage):
+
+  | | F7b | F7c |
+  |---|---:|---:|
+  | Provinces with floor > laborers' wage | 128 | 126 |
+  | Provinces with floor > 2 × the wage | 53 | **16** |
+  | Ratio quartiles (provinces above) | 1.16 / 1.54 / 3.79 / 8.74 | 1.16 / 1.44 / 1.73 / 5.53 |
+  | Britain: provinces above / highest ratio | 46 / 8.4 | 46 / 2.8 |
+  | Australia (New South Wales and others) | 6.2 to 8.7 | 3.9 to 5.5 |
+
+  By country after F7c: Britain 46, the Netherlands 11, the Ottoman Empire 10, the United States
+  7, Canada 6, Switzerland, Brazil and Australia 5, Belgium and Venezuela 4, Germany and New
+  Zealand 3, and 15 others. The committed data gives the prototype's figures (plan §18.3). Where
+  the rule applies in full the floor sits near twice the wage (Q83 (a), C9); the Netherlands,
+  Canada, the Ottoman Empire and Brazil have no room and are unchanged (C8).
+- **Outcomes, against F7b** (§3): unemployment 8.7 % / **13.0 %** at 12 / 24 months (F7b 10.2 % /
+  15.9 %); laborers 17.7 % / 27.3 % (21.7 % / 36.6 %); below subsistence 76.8 % / 92.4 %
+  (76.6 % / 94.0 %); textile output 5,117,371 / 1,197,836 kg a day (4,323,488 / 575,741);
+  product per head 310 / 125 (284 / 95); population 1,558.3 M (1,558.4 M). Seed 2: unemployment
+  8.7 % / 12.5 % (F7b 9.7 % / 12.3 %); laborers 18.1 % / 26.1 % (20.4 % / 25.5 %); below
+  subsistence 76.4 % / 91.6 % (76.6 % / 93.3 %); textile output 5,210,649 / 932,118 (4,026,489 /
+  520,150); product per head 321 / 122 (281 / 105); population 1,560.3 M (1,559.1 M).
+  - By month (`out/f7a-months.mjs`; `out/f7c-months.txt` and `out/f7c-months-s2.txt`). Seed 1:
+    F7c's unemployment is lower in every month, by 0.3 to 0.7 points in months 1 to 11, 1.5 at
+    month 12 and 2.9 to 3.7 from month 18. Seed 2: lower by 0.3 to 0.9 points in months 1 to 7
+    and 0.2 to 1.7 in months 12 to 20, within 0.1 in months 8 to 11, and 0.1 to 0.8 points
+    higher in months 21 to 24.
+  - At 24 months, seed 1, by profession: laborers 27.3 % (36.6 %), clerks 34.5 % (41.6 %),
+    attendants 29.9 % (32.2 %), engineers 47.6 % (58.2 %); teachers 82.0 % (78.8 %) and
+    bureaucrats 87.2 % (84.8 %) a little higher.
+  - Cash at month 24, agricultural buildings: 3.60 bn RUSD on seed 1 (F7b 3.91) and 3.71 on
+    seed 2 (3.61). The raised farms keep their opening operating cash unchanged, as S12's buildings
+    do, though their wage bill grows; their cash by farm was not measured.
+  - Stock cover at month 24 (`out/compare-f2.mjs`, seed 1): livestock 0 days (F7b 0), cotton
+    10,508 (933), textiles 48 (46), clothing 84 (61). Pairs at a price bound at month 24: 1,666
+    lower / 787 upper (1,665 / 811); at month 12: 1,592 / 731 (1,697 / 668).
+
+  **Reading.** F7c does what it was for where the territory has the workers: the family farms
+  of Britain, Belgium and New Zealand pay half their value added in wages, the floor there falls
+  from up to 8.4 times the laborers' wage to at most 2.8, and the laborers P7 had left without a
+  job in Britain are placed on the farms. On seed 1 the year-2 rise of C5 is smaller (24 months
+  13.0 % against 15.9 %); on seed 2 the 24-month figure is unchanged within the seeds' spread
+  (12.5 % against 12.3 %), lower through month 18. Most of the world's high floors are in
+  territories with no laborers to hire (C8), and where the rule applies the floor sits near twice
+  the wage (C9).
+- **Cost.** `perfPhases 2 12` and `perfPhases 0 32`, three runs each, alternated in one sitting
+  with F7b's commit (`0aa3c86`), both from temporary worktrees (`out/f7c-perf.txt`; Windows 11
+  Pro, AMD Ryzen 5 2600, 8 GB, Node 24.22.1). F7c changes data only (58 farms' levels and jobs).
+  - Ordinary days (2 to 11): F7b 1,052.6 / 1,039.3 / 1,036.7 ms, median 1,039.3; F7c 1,096.2 /
+    1,037.4 / 1,072.8 ms, median 1,072.8 (+3.2 %). The runs overlap (F7c's second is below
+    F7b's first); F7c's spread is wider than F7b's on this sitting.
+  - The labour month (days 0 to 31): mean day F7b 1,201.5 / 1,173.0 / 1,166.5 ms (median
+    1,173.0), F7c 1,171.1 / 1,176.2 / 1,171.8 ms (median 1,171.8, −0.1 %). Day 31: F7b 4,331.8 /
+    4,415.2 / 4,102.7 ms (median 4,331.8), F7c 4,144.2 / 4,252.4 / 4,215.4 ms (median 4,215.4,
+    −2.7 %).
+  - Against the 1,042.6 ms guide, the ordinary-day medians are F7b −0.3 % and F7c +2.9 %.
+- **Tests.** Added in `packages/tests/src/data/world-1900.test.ts`, `S1 F7c`: three tests.
+  - Every raised farm keeps its level × technique (within the technique's 7-digit rounding) and
+    every job it held, and its added jobs are laborers.
+  - Every peasant-owned farm in a territory with room for all its hires pays the labour share of
+    its value added within one level of jobs at the laborers' wage; in a territory short of
+    laborers its hires are its wanted hires × the territory's scale, within one level.
+  - Each territory's scale is min(1, room ÷ wanted), and its hires added are within its room
+    plus half a level a raised farm (the rounding to whole levels).
+
+  All three fail on `0aa3c86`'s data, through the missing report; checked separately on the old
+  buildings, 48 farms in territories with room fail the labour-share assertion. The touched
+  suites (21, 348 tests) pass except the allowed Q6 pin in `naming-audits` (77 min 15 s).
+- **The full `pnpm test`** (107 min 19 s): 122 suites, 1,651 tests; 1,645 pass, and the 6 that
+  fail are the allowed Q6 pins (`perf-hash-equality`, `naming-audits`, `replay`, `tick-validation`,
+  `economy-roundtrip`, the population `calibration` WPP test). `world-1900.test.ts` ran inside
+  the full suite this time (41 tests, 958 s), with F7b's smaller day-0 cache.
+- **Departures from the plan** (also in the plan's progress notes):
+  - §18.4 named the report `placement.familyFarmHires`; it is under `p7.placementSteps`, with
+    S12's report. It adds about 350 KB to `calibration_1900.json` (1.25 → 1.60 MB), mostly the
+    749 farms' entries.
+  - The second test's first draft required a report entry for a farm in a territory short of
+    laborers even where the farm already pays the share; corrected before the commit, the
+    assertion unchanged.
+  - §18.5's test "no territory's laborer jobs exceed 95 % of its laborer workforce" is written as
+    the hires added within the room plus the rounding to whole levels, since a level-1 farm
+    raised to 2 can pass the room by half a level.
+  - The day-0 floor is reported, not asserted (§18.5).
