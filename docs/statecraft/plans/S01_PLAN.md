@@ -228,6 +228,17 @@ recommended:
   each failing on `4cdef11`'s data. Generator `--check`, typecheck, lint, check:sim-deps,
   check:worker and the 20 touched suites pass, except the allowed Q6 pin in naming-audits.
   The long run, the timing and the diagnosis records follow.
+- 2026-11-19, F7a step 5 (records): the 24-month run (`out/f7a`, hash `d112048712f1a125`, no
+  failure) is better than F5 in year 1 (textile output 4.38 M against 3.96 M kg a day) and
+  worse at 24 months: unemployment 15.5 % against 11.3 %, below subsistence 90.4 % against
+  83.1 %. The work stopped to ask. At the designer's choice (a), a second seed (20261024) was
+  run for F5 and F7a: unemployment at 24 months 12.1 % against 14.0 %, so the regression holds
+  on both seeds, smaller on the second; year-2 textile output and product per head depend more
+  on the seed than on F7a. The designer accepted F7a on that record (a); the regression is open
+  for F7b to F7e. Timing (alternated with `2b22a6f`): ordinary day median 1,091.0 against
+  1,102.6 ms; labour-month mean day 1,208.0 against 1,175.9 ms, within the sitting's spread.
+  Diagnosis §3 rows (F7a, and F5 and F7a on seed 2) and §9 F7a. Scratch worktrees removed.
+  Full `pnpm test` (6,413 s): 1,644 tests, 1,638 pass; the 6 failures are the Q6 hash pins.
 
 ---
 

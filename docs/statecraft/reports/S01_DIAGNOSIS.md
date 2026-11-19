@@ -215,6 +215,9 @@ All at 24 months (1 January 1901 and 1902). Cash at the close of month 24, bn RU
 | E14 | E13 + F5 rule 2 (households compare income per person, Q56; §9) | 11.0 % / 12.0 % | 76.7 % / 89.3 % | 3,446,916 / 185,196 | 251 / 80 | 56.7 / 23.6 / 25.6 / 3.1 / 1.0 / 0.0 | 1,555.9 |
 | E15 | F5 without rule 2 (rules 1 and 3; §9) | 8.9 % / 12.1 % | 75.2 % / 84.8 % | 3,882,155 / 646,917 | 286 / 113 | 51.8 / 22.1 / 30.4 / 4.8 / 1.0 / 0.0 | 1,556.8 |
 | **F5** | **fix: labour flows to jobs (F3 final + room for arrivals, one basis for moves, the floor is what a worker earns on the land; §9)** | 9.4 % / 11.3 % | 75.6 % / 83.1 % | 3,962,789 / 786,487 | 286 / 130 | 51.5 / 23.0 / 29.1 / 5.4 / 1.0 / 0.0 | 1,559.3 |
+| **F7a** | **fix: the textile chain (F5 + ranch wool solved to the 1900 clip, the Russian and Italian cotton mills at their 1900 share, the fibre rows Q11 found; data v18; §9)** | 10.4 % / 15.5 % | 77.1 % / 90.4 % | 4,381,333 / 491,890 | 289 / 96 | 55.0 / 25.2 / 24.8 / 4.6 / 1.0 / 0.0 | 1,556.5 |
+| F5, seed 2 | F5 with seed 20261024 (§9 F7a) | 10.4 % / 12.1 % | 76.5 % / 89.9 % | 3,654,455 / 122,780 | 263 / 77 | 56.8 / 23.1 / 25.5 / 3.6 / 1.0 / 0.0 | 1,554.7 |
+| F7a, seed 2 | F7a with seed 20261024 (§9 F7a) | 10.5 % / 14.0 % | 75.8 % / 94.5 % | 4,052,310 / 156,901 | 274 / 80 | 52.1 / 29.4 / 23.2 / 4.9 / 1.0 / 0.0 | 1,553.7 |
 
 "Below subsistence" in this table is the P7 measure (its 1900 value is the artefact of §2.1; the
 12- and 24-month values are correct). Textile output in year 1 is the mean of 1900, in year 2 of
@@ -726,3 +729,129 @@ change (Q59).
     fired: Q61). Its six tests came after, against the built rule.
   - Q62 (a) changes an older test, `money-calibration.test.ts`: the day-0 wage (base and paid)
     is the larger of the table wage and the floor where the floor applies.
+
+### F7a — the textile chain (2026-11-19)
+
+Design and answers: plan §14 (F7), §15 (the F7a plan note) and §0 (Q64 (a), Q10 (b), Q11, Q72
+to Q76). Commit `5bcb6ab`, data version `m3-economy-v18` (Q71; it covers all of F7);
+simulation 0.33.0, schema 37 and protocol 26 unchanged. Run: `node --max-old-space-size=4096
+dist/longRun.js --years 2 --out out/f7a --funds` in `packages/bench`, on a scratch worktree at
+`5bcb6ab`, 730 days, no failure, 949 s; final hash `d112048712f1a125`.
+
+- **What changed** (all in the generator; `node scripts/p7/build-labour-1900.mjs`).
+  - *Wool (Q64 (a), Q72 (a)).* The ranch's joint wool per throughput unit is no longer typed in
+    (`TEXTILE_CALIBRATION.ranchWool.solvedTo = "woolWorld1900"`). After the placement
+    converges, it is solved so that world wool at the placed ranch capacity, fully staffed and
+    with the technology factor, equals the 1900 clip (913 M kg, Cherington 1916, D-148 item 12):
+    28,033.18 throughput units a day give **89.2369 kg a unit** (was 34.4), 913.08 M kg a
+    year. The ranch's value added rises with it, and D-135 A3 re-solves its level, not its
+    technique: ranch levels 12,196 → 13,982 (+14.6 %). Modelled cotton ÷ the sourced crop moves
+    from 0.893 to 0.925 (inside its band). At the generator, the mills' wool demand is 1.009
+    of world output.
+  - *The Russian and Italian cotton mills (Q10 (b), Q74 (a)).* Each market's cotton share is
+    the sourced fibre share `s = cotton spun ÷ (cotton spun + bast spun)`, the cotton spun
+    being imports plus the home crop (`cottonSpinning1900`, Board of Trade foreign abstract 29,
+    table 20). Bast mills are placed only for `(1 − s)` of the market's textile demand.
+    Russia: s = 0.4277, bast mills 256,697 kg a day (cut 716,484), cotton mills 192,090.
+    Italy: s = 0.4741, bast 165,761 (cut 159,961), cotton 147,389. No textile mill is replaced.
+  - *Fibre coverage (Q11, Q75 (a)).* Five production rows were found and added, all sourced:
+    United States hemp 5.33 M kg (the 1900 census abstract), Japanese hemp 9.95 M kg (the
+    Japanese financial and economic annual of 1906), Formosan ramie 0.61 M kg and jute 0.89 M kg
+    (the same table), and Swedish flax and hemp together, 1.65 M kg (the Swedish statistical
+    yearbook of 1917). Nothing was found for German, Italian or Japanese flax, Chinese hemp, or
+    ramie elsewhere; no estimate and no later-year figure was added. The fibre farms' 1900
+    outputs are now the production rows summed (2,464.4 M kg), checked in the generator.
+- **The opening week** (`out/f7-goods.mjs`, `f7-days.mjs`, `f7-chain.mjs`, `f7-wool.mjs`;
+  `4cdef11` → `5bcb6ab`; short is the share of funded demand not met, at opening prices):
+
+  | Good | Short day 0 | Short day 1 | Short, mean of days 0 to 6 | Markets short > 10 %, day 0 |
+  |---|---|---|---|---|
+  | wool | 63 % → **20 %** | 94 % → **42 %** | 80 % → **38 %** | 20 → 10 |
+  | cotton | 37 % → 37 % | | 39 % → 44 % | 12 → 13 |
+  | bast fibre | 51 % → 52 % | | 65 % → 64 % | 6 → 6 |
+  | textiles | 2 % → 2 % | 69 % → 50 % | 70 % → **54 %** | 5 → 5 |
+  | clothing | 1 % → 1 % | 0 % → 0 % | 31 % → **18 %** | 0 → 0 |
+  | household goods | 18 % → 20 % | 26 % → 19 % | 78 % → **63 %** | 10 → 10 |
+
+  World output on days 0 to 5, M RUSD a day: wool 10.9 … 12.6 → 28.2 … 28.5; textiles 101.6,
+  31.0, 32.3, 33.6, 35.3, 39.6 → 101.6, **48.4**, 51.3, 51.5, 54.0, 59.5; clothing 177.5,
+  151.3, 61.4 … 80.3 → 177.5, 151.5, 94.1 … 99.4. On day 0, world wool output is 874 M kg a
+  year against the mills' funded 865 M kg; the shortage left on day 1 (42 %) is the ranches and
+  the mills being in different markets (Q73 (a): reported here, asserted in F7b).
+- **Outcomes, against F5** (§3): unemployment 10.4 % / **15.5 %** at 12 / 24 months (F5
+  9.4 % / 11.3 %); laborers 21.8 % / 33.9 % (18.7 % / 22.5 %); below subsistence 77.1 % / 90.4 %
+  (75.6 % / 83.1 %); textile output 4,381,333 / 491,890 kg a day (3,962,789 / 786,487); product
+  per head 289 / 96 (286 / 130); population 1,556.5 M (1,559.3 M). Stock cover at month 24:
+  cotton 22,484 days (785), textiles 702 (27), clothing 342 (125), livestock 3 (46). The two
+  runs track each other to month 12 (unemployment within 1 point); in January 1901 F7a's rises
+  from 10.4 % to 13.7 % (F5 9.4 % to 9.9 %) and stays near 15 %. In month 12, manufacturing's
+  revenue is about half of F5's (0.96 against 1.86 bn), and services' and mining's wage bills
+  are lower; textile revenue reaches zero by month 24.
+- **A second seed** (the designer's choice after the first run). Seed 20261024; F5 at
+  `2b22a6f` and F7a at `5bcb6ab`, two runs in parallel; hashes `8c527bafc51deed5` and
+  `0940011a391bf8e0`; no failure.
+  - Unemployment 10.4 % / 12.1 % against 10.5 % / **14.0 %**.
+  - Laborers at 24 months 24.9 % against 30.1 %.
+  - Below subsistence 89.9 % against 94.5 %.
+  - Textile output 3,654,455 / 122,780 against 4,052,310 / 156,901 kg a day.
+  - Product per head 263 / 77 against 274 / 80.
+
+  Year 1 is better with F7a on both seeds (textile output +10 %, product per head equal or
+  higher). Unemployment at 24 months is worse on both, by 4.2 and 1.9 points, almost all of
+  it laborers and attendants. On seed 2 the gap opens from about month 16 and grows steadily.
+  Year-2 textile output and product per head depend more on the seed than on F7a: F5's year-2
+  textile output is 786,487 on one seed and 122,780 on the other.
+
+  **Reading.** F7a's data are right by their rule, and they improve the first year. But the
+  textile chain still collapses in year 2 on both seeds (textile revenue near zero from
+  month 18, cotton and textiles piling up unsold), and F7a leaves 2 to 4 points more
+  unemployment at 24 months. The cause is not established. One guess is that larger ranches and
+  more wool feed mills that fail anyway, so the year-2 collapse idles more workers. The
+  regression is left open for F7b to F7e: the market-level fibre shortage, the opening
+  shortage, and F2's wage choice. The designer accepted F7a on this record (option (a)).
+- **Cost.** `perfPhases 2 12` and `perfPhases 0 32`, three runs each, alternated in one sitting
+  with F5's commit (`2b22a6f`), both from temporary worktrees (`out/f7a-perf.txt`; Windows 11
+  Pro, AMD Ryzen 5 2600, 8 GB, Node 24.22.1). F7a changes data only; no code runs differently.
+  - Ordinary days (2 to 11): F5 1,102.6 / 1,102.4 / 1,117.4 ms, median 1,102.6; F7a 1,091.0 /
+    1,099.2 / 1,050.9 ms, median 1,091.0 (−1.1 %).
+  - The labour month (days 0 to 31): mean day F5 1,175.9 / 1,170.2 / 1,273.0 ms (median
+    1,175.9), F7a 1,163.2 / 1,208.0 / 1,223.7 ms (median 1,208.0, +2.7 %). Day 31: F5
+    4,287.9 / 4,347.0 / 4,503.2 ms (median 4,347.0), F7a 4,173.7 / 4,571.2 / 4,450.7 ms (median
+    4,450.7, +2.4 %). The spread within each commit (F5's mean day 1,170 to 1,273 ms) is larger
+    than the difference between them; the phases differ by what the changed opening data
+    shift: market clearing, settlement and migration.
+  - Both ordinary-day medians are above the 1,042.6 ms guide on this sitting (F5 +5.8 %, F7a
+    +4.6 %); F5 measured 1,066.4 on its own sitting.
+- **Tests.** Added in `packages/tests/src/data/world-1900.test.ts`: four tests, each checked to
+  fail on `4cdef11`'s data.
+  - World wool at day-0 capacity, fully staffed, equals the clip (within 0.5 %; the
+    generator's own report within 1e-5).
+  - The mills' wool demand is covered on day 1 (world opening stock against funded production
+    demand).
+  - The Russian and Italian cotton mills keep their share: s is recomputed from the sources;
+    bast cloth = (1 − s) × demand within 1e-6, and cotton cloth is within 2 % of s × demand.
+  - The fibres Q11 found are sourced production rows, and the fibre farms' outputs are their
+    sums.
+
+  Changed (Q76): the ranch's wool line in the same file now asserts the solved value instead
+  of 34.4. The touched suites (20, 324 tests) pass except the allowed Q6 pin in `naming-audits`
+  (expected `d5ff5c1cdfd51d46`, received `166bfb02af4da3ac`). The full suite (`pnpm test`, 6,413 s): 122 suites, 116 pass and 6 fail;
+  1,644 tests, 1,638 pass and 6 fail. Each failure is a hash pin (Q6): `perf-hash-equality`,
+  `naming-audits`, `replay`, `tick-validation`, `economy-roundtrip` and `population/calibration`
+  (line 277), the same six as F5.
+- **Departures from the plan** (also in the plan's progress notes):
+  - The day-1 test is defined on the world's opening stock of wool against the mills' funded
+    demand, not on `sellableSupply`, which is net of producers' funded demand.
+  - Tolerances: 2 % for the cotton mills' cloth, because the D-166 P2b scaling leaves Italy at
+    0.986 of `s × demand`; 0.5 % for world wool measured from the world, because the world's
+    capacity and the generator's differ by about 0.3 % (rounded levels).
+  - The Swedish row is flax and hemp together, as the source gives them; ramie and the Swedish
+    row are not in the bast fibre's price weights (no price was found for them).
+  - Formosan jute was added because it is in the same table as the ramie row.
+  - `s` is the fibre share, as approved; a share by cloth would give about 0.49 for Russia and
+    0.54 for Italy.
+  - `scripts/m11/build-world-data.mjs` has no check mode; run with `--check`, it rewrote the
+    M11 files. They were restored from `4cdef11`, and only the version line was changed.
+  - `out/f7-wool.mjs` hard-codes 34.4 kg in its "at capacity" line. That line is stale; the
+    measured day-0 lines are the ones used here.
+  - A second-seed pair (F5 and F7a) was run at the designer's request; the brief named one run.
