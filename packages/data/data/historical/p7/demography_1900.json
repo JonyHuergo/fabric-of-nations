@@ -106348,12 +106348,12 @@
   {
    "provinceId": 1001,
    "professionKey": "laborers",
-   "urbanShare": 0.5057847
+   "urbanShare": 0.5044385
   },
   {
    "provinceId": 1001,
    "professionKey": "medics",
-   "urbanShare": 0.5057847
+   "urbanShare": 0.5044385
   },
   {
    "provinceId": 1001,
@@ -106368,7 +106368,7 @@
   {
    "provinceId": 1001,
    "professionKey": "teachers",
-   "urbanShare": 0.5057847
+   "urbanShare": 0.5044385
   },
   {
    "provinceId": 1002,
@@ -106413,12 +106413,12 @@
   {
    "provinceId": 1002,
    "professionKey": "laborers",
-   "urbanShare": 0.58214478
+   "urbanShare": 0.57775759
   },
   {
    "provinceId": 1002,
    "professionKey": "medics",
-   "urbanShare": 0.58214478
+   "urbanShare": 0.57775759
   },
   {
    "provinceId": 1002,
@@ -106433,7 +106433,7 @@
   {
    "provinceId": 1002,
    "professionKey": "teachers",
-   "urbanShare": 0.58214478
+   "urbanShare": 0.57775759
   },
   {
    "provinceId": 1003,
@@ -106478,12 +106478,12 @@
   {
    "provinceId": 1003,
    "professionKey": "laborers",
-   "urbanShare": 0.46177793
+   "urbanShare": 0.46096578
   },
   {
    "provinceId": 1003,
    "professionKey": "medics",
-   "urbanShare": 0.46177793
+   "urbanShare": 0.46096578
   },
   {
    "provinceId": 1003,
@@ -106498,7 +106498,7 @@
   {
    "provinceId": 1003,
    "professionKey": "teachers",
-   "urbanShare": 0.46177793
+   "urbanShare": 0.46096578
   },
   {
    "provinceId": 1004,
@@ -106543,12 +106543,12 @@
   {
    "provinceId": 1004,
    "professionKey": "laborers",
-   "urbanShare": 0.32233301
+   "urbanShare": 0.32615471
   },
   {
    "provinceId": 1004,
    "professionKey": "medics",
-   "urbanShare": 0.32233301
+   "urbanShare": 0.32615471
   },
   {
    "provinceId": 1004,
@@ -106563,7 +106563,7 @@
   {
    "provinceId": 1004,
    "professionKey": "teachers",
-   "urbanShare": 0.32233301
+   "urbanShare": 0.32615471
   },
   {
    "provinceId": 1005,
@@ -106608,12 +106608,12 @@
   {
    "provinceId": 1005,
    "professionKey": "laborers",
-   "urbanShare": 0.42952595
+   "urbanShare": 0.42924898
   },
   {
    "provinceId": 1005,
    "professionKey": "medics",
-   "urbanShare": 0.42952595
+   "urbanShare": 0.42924898
   },
   {
    "provinceId": 1005,
@@ -106628,7 +106628,7 @@
   {
    "provinceId": 1005,
    "professionKey": "teachers",
-   "urbanShare": 0.42952595
+   "urbanShare": 0.42924898
   },
   {
    "provinceId": 1006,
@@ -106673,12 +106673,12 @@
   {
    "provinceId": 1006,
    "professionKey": "laborers",
-   "urbanShare": 0.28330635
+   "urbanShare": 0.29108882
   },
   {
    "provinceId": 1006,
    "professionKey": "medics",
-   "urbanShare": 0.28330635
+   "urbanShare": 0.29108882
   },
   {
    "provinceId": 1006,
@@ -106693,7 +106693,7 @@
   {
    "provinceId": 1006,
    "professionKey": "teachers",
-   "urbanShare": 0.28330635
+   "urbanShare": 0.29108882
   },
   {
    "provinceId": 1007,
@@ -106793,12 +106793,12 @@
   {
    "provinceId": 1008,
    "professionKey": "laborers",
-   "urbanShare": 0.49166262
+   "urbanShare": 0.49015105
   },
   {
    "provinceId": 1008,
    "professionKey": "medics",
-   "urbanShare": 0.49166262
+   "urbanShare": 0.49015105
   },
   {
    "provinceId": 1008,
@@ -106813,7 +106813,7 @@
   {
    "provinceId": 1008,
    "professionKey": "teachers",
-   "urbanShare": 0.49166262
+   "urbanShare": 0.49015105
   },
   {
    "provinceId": 1009,
@@ -106858,12 +106858,12 @@
   {
    "provinceId": 1009,
    "professionKey": "laborers",
-   "urbanShare": 0.11466509
+   "urbanShare": 0.12828758
   },
   {
    "provinceId": 1009,
    "professionKey": "medics",
-   "urbanShare": 0.11466509
+   "urbanShare": 0.12828758
   },
   {
    "provinceId": 1009,
@@ -106878,7 +106878,7 @@
   {
    "provinceId": 1009,
    "professionKey": "teachers",
-   "urbanShare": 0.11466509
+   "urbanShare": 0.12828758
   },
   {
    "provinceId": 1010,
@@ -106923,12 +106923,12 @@
   {
    "provinceId": 1010,
    "professionKey": "laborers",
-   "urbanShare": 0.28426831
+   "urbanShare": 0.29219513
   },
   {
    "provinceId": 1010,
    "professionKey": "medics",
-   "urbanShare": 0.28426831
+   "urbanShare": 0.29219513
   },
   {
    "provinceId": 1010,
@@ -106943,7 +106943,7 @@
   {
    "provinceId": 1010,
    "professionKey": "teachers",
-   "urbanShare": 0.28426831
+   "urbanShare": 0.29219513
   },
   {
    "provinceId": 1011,
@@ -106988,12 +106988,12 @@
   {
    "provinceId": 1011,
    "professionKey": "laborers",
-   "urbanShare": 0.29968567
+   "urbanShare": 0.30653558
   },
   {
    "provinceId": 1011,
    "professionKey": "medics",
-   "urbanShare": 0.29968567
+   "urbanShare": 0.30653558
   },
   {
    "provinceId": 1011,
@@ -107008,7 +107008,7 @@
   {
    "provinceId": 1011,
    "professionKey": "teachers",
-   "urbanShare": 0.29968567
+   "urbanShare": 0.30653558
   },
   {
    "provinceId": 1012,
@@ -107053,12 +107053,12 @@
   {
    "provinceId": 1012,
    "professionKey": "laborers",
-   "urbanShare": 0.00872547
+   "urbanShare": 0.0138687
   },
   {
    "provinceId": 1012,
    "professionKey": "medics",
-   "urbanShare": 0.00872547
+   "urbanShare": 0.0138687
   },
   {
    "provinceId": 1012,
@@ -107073,7 +107073,7 @@
   {
    "provinceId": 1012,
    "professionKey": "teachers",
-   "urbanShare": 0.00872547
+   "urbanShare": 0.0138687
   },
   {
    "provinceId": 1013,
@@ -107118,12 +107118,12 @@
   {
    "provinceId": 1013,
    "professionKey": "laborers",
-   "urbanShare": 0.61945555
+   "urbanShare": 0.61765718
   },
   {
    "provinceId": 1013,
    "professionKey": "medics",
-   "urbanShare": 0.61945555
+   "urbanShare": 0.61765718
   },
   {
    "provinceId": 1013,
@@ -107138,7 +107138,7 @@
   {
    "provinceId": 1013,
    "professionKey": "teachers",
-   "urbanShare": 0.61945555
+   "urbanShare": 0.61765718
   },
   {
    "provinceId": 1014,
@@ -107183,12 +107183,12 @@
   {
    "provinceId": 1014,
    "professionKey": "laborers",
-   "urbanShare": 0.17731036
+   "urbanShare": 0.18946033
   },
   {
    "provinceId": 1014,
    "professionKey": "medics",
-   "urbanShare": 0.17731036
+   "urbanShare": 0.18946033
   },
   {
    "provinceId": 1014,
@@ -107203,7 +107203,7 @@
   {
    "provinceId": 1014,
    "professionKey": "teachers",
-   "urbanShare": 0.17731036
+   "urbanShare": 0.18946033
   },
   {
    "provinceId": 1015,
@@ -107248,12 +107248,12 @@
   {
    "provinceId": 1015,
    "professionKey": "laborers",
-   "urbanShare": 0.25420908
+   "urbanShare": 0.25549766
   },
   {
    "provinceId": 1015,
    "professionKey": "medics",
-   "urbanShare": 0.25420908
+   "urbanShare": 0.25549766
   },
   {
    "provinceId": 1015,
@@ -107268,7 +107268,7 @@
   {
    "provinceId": 1015,
    "professionKey": "teachers",
-   "urbanShare": 0.25420908
+   "urbanShare": 0.25549766
   },
   {
    "provinceId": 1016,
@@ -107313,12 +107313,12 @@
   {
    "provinceId": 1016,
    "professionKey": "laborers",
-   "urbanShare": 0.54904794
+   "urbanShare": 0.5454726
   },
   {
    "provinceId": 1016,
    "professionKey": "medics",
-   "urbanShare": 0.54904794
+   "urbanShare": 0.5454726
   },
   {
    "provinceId": 1016,
@@ -107333,7 +107333,7 @@
   {
    "provinceId": 1016,
    "professionKey": "teachers",
-   "urbanShare": 0.54904794
+   "urbanShare": 0.5454726
   },
   {
    "provinceId": 1017,
@@ -107378,12 +107378,12 @@
   {
    "provinceId": 1017,
    "professionKey": "laborers",
-   "urbanShare": 0.62893088
+   "urbanShare": 0.62579414
   },
   {
    "provinceId": 1017,
    "professionKey": "medics",
-   "urbanShare": 0.62893088
+   "urbanShare": 0.62579414
   },
   {
    "provinceId": 1017,
@@ -107398,7 +107398,7 @@
   {
    "provinceId": 1017,
    "professionKey": "teachers",
-   "urbanShare": 0.62893088
+   "urbanShare": 0.62579414
   },
   {
    "provinceId": 1018,
@@ -107443,12 +107443,12 @@
   {
    "provinceId": 1018,
    "professionKey": "laborers",
-   "urbanShare": 0.51078488
+   "urbanShare": 0.51372507
   },
   {
    "provinceId": 1018,
    "professionKey": "medics",
-   "urbanShare": 0.51078488
+   "urbanShare": 0.51372507
   },
   {
    "provinceId": 1018,
@@ -107463,7 +107463,7 @@
   {
    "provinceId": 1018,
    "professionKey": "teachers",
-   "urbanShare": 0.51078488
+   "urbanShare": 0.51372507
   },
   {
    "provinceId": 1019,
@@ -107508,12 +107508,12 @@
   {
    "provinceId": 1019,
    "professionKey": "laborers",
-   "urbanShare": 0.59851268
+   "urbanShare": 0.60149191
   },
   {
    "provinceId": 1019,
    "professionKey": "medics",
-   "urbanShare": 0.59851268
+   "urbanShare": 0.60149191
   },
   {
    "provinceId": 1019,
@@ -107528,12 +107528,12 @@
   {
    "provinceId": 1019,
    "professionKey": "teachers",
-   "urbanShare": 0.59851268
+   "urbanShare": 0.60149191
   },
   {
    "provinceId": 1020,
    "professionKey": "academics",
-   "urbanShare": 1
+   "urbanShare": 0.99400955
   },
   {
    "provinceId": 1020,
@@ -107543,27 +107543,27 @@
   {
    "provinceId": 1020,
    "professionKey": "attendants",
-   "urbanShare": 1
+   "urbanShare": 0.99400955
   },
   {
    "provinceId": 1020,
    "professionKey": "bureaucrats",
-   "urbanShare": 1
+   "urbanShare": 0.99400955
   },
   {
    "provinceId": 1020,
    "professionKey": "capitalists",
-   "urbanShare": 1
+   "urbanShare": 0.99400955
   },
   {
    "provinceId": 1020,
    "professionKey": "clerks",
-   "urbanShare": 1
+   "urbanShare": 0.99400955
   },
   {
    "provinceId": 1020,
    "professionKey": "engineers",
-   "urbanShare": 1
+   "urbanShare": 0.99400955
   },
   {
    "provinceId": 1020,
@@ -107573,12 +107573,12 @@
   {
    "provinceId": 1020,
    "professionKey": "laborers",
-   "urbanShare": 0.05394258
+   "urbanShare": 0
   },
   {
    "provinceId": 1020,
    "professionKey": "medics",
-   "urbanShare": 0.05394258
+   "urbanShare": 0
   },
   {
    "provinceId": 1020,
@@ -107588,17 +107588,17 @@
   {
    "provinceId": 1020,
    "professionKey": "shopkeepers",
-   "urbanShare": 1
+   "urbanShare": 0.99400955
   },
   {
    "provinceId": 1020,
    "professionKey": "teachers",
-   "urbanShare": 0.05394258
+   "urbanShare": 0
   },
   {
    "provinceId": 1021,
    "professionKey": "academics",
-   "urbanShare": 0.54642387
+   "urbanShare": 0.51113123
   },
   {
    "provinceId": 1021,
@@ -107608,27 +107608,27 @@
   {
    "provinceId": 1021,
    "professionKey": "attendants",
-   "urbanShare": 0.54642387
+   "urbanShare": 0.51113123
   },
   {
    "provinceId": 1021,
    "professionKey": "bureaucrats",
-   "urbanShare": 0.54642387
+   "urbanShare": 0.51113123
   },
   {
    "provinceId": 1021,
    "professionKey": "capitalists",
-   "urbanShare": 0.54642387
+   "urbanShare": 0.51113123
   },
   {
    "provinceId": 1021,
    "professionKey": "clerks",
-   "urbanShare": 0.54642387
+   "urbanShare": 0.51113123
   },
   {
    "provinceId": 1021,
    "professionKey": "engineers",
-   "urbanShare": 0.54642387
+   "urbanShare": 0.51113123
   },
   {
    "provinceId": 1021,
@@ -107653,7 +107653,7 @@
   {
    "provinceId": 1021,
    "professionKey": "shopkeepers",
-   "urbanShare": 0.54642387
+   "urbanShare": 0.51113123
   },
   {
    "provinceId": 1021,
@@ -107703,12 +107703,12 @@
   {
    "provinceId": 1022,
    "professionKey": "laborers",
-   "urbanShare": 0.39691864
+   "urbanShare": 0.37284025
   },
   {
    "provinceId": 1022,
    "professionKey": "medics",
-   "urbanShare": 0.39691864
+   "urbanShare": 0.37284025
   },
   {
    "provinceId": 1022,
@@ -107723,7 +107723,7 @@
   {
    "provinceId": 1022,
    "professionKey": "teachers",
-   "urbanShare": 0.39691864
+   "urbanShare": 0.37284025
   },
   {
    "provinceId": 1023,
@@ -107768,12 +107768,12 @@
   {
    "provinceId": 1023,
    "professionKey": "laborers",
-   "urbanShare": 0.17244974
+   "urbanShare": 0.18042529
   },
   {
    "provinceId": 1023,
    "professionKey": "medics",
-   "urbanShare": 0.17244974
+   "urbanShare": 0.18042529
   },
   {
    "provinceId": 1023,
@@ -107788,7 +107788,7 @@
   {
    "provinceId": 1023,
    "professionKey": "teachers",
-   "urbanShare": 0.17244974
+   "urbanShare": 0.18042529
   },
   {
    "provinceId": 1024,
@@ -107833,12 +107833,12 @@
   {
    "provinceId": 1024,
    "professionKey": "laborers",
-   "urbanShare": 0.11433433
+   "urbanShare": 0.13380031
   },
   {
    "provinceId": 1024,
    "professionKey": "medics",
-   "urbanShare": 0.11433433
+   "urbanShare": 0.13380031
   },
   {
    "provinceId": 1024,
@@ -107853,12 +107853,12 @@
   {
    "provinceId": 1024,
    "professionKey": "teachers",
-   "urbanShare": 0.11433433
+   "urbanShare": 0.13380031
   },
   {
    "provinceId": 1025,
    "professionKey": "academics",
-   "urbanShare": 0.30948722
+   "urbanShare": 0.28957245
   },
   {
    "provinceId": 1025,
@@ -107868,27 +107868,27 @@
   {
    "provinceId": 1025,
    "professionKey": "attendants",
-   "urbanShare": 0.30948722
+   "urbanShare": 0.28957245
   },
   {
    "provinceId": 1025,
    "professionKey": "bureaucrats",
-   "urbanShare": 0.30948722
+   "urbanShare": 0.28957245
   },
   {
    "provinceId": 1025,
    "professionKey": "capitalists",
-   "urbanShare": 0.30948722
+   "urbanShare": 0.28957245
   },
   {
    "provinceId": 1025,
    "professionKey": "clerks",
-   "urbanShare": 0.30948722
+   "urbanShare": 0.28957245
   },
   {
    "provinceId": 1025,
    "professionKey": "engineers",
-   "urbanShare": 0.30948722
+   "urbanShare": 0.28957245
   },
   {
    "provinceId": 1025,
@@ -107913,7 +107913,7 @@
   {
    "provinceId": 1025,
    "professionKey": "shopkeepers",
-   "urbanShare": 0.30948722
+   "urbanShare": 0.28957245
   },
   {
    "provinceId": 1025,
@@ -107963,12 +107963,12 @@
   {
    "provinceId": 1026,
    "professionKey": "laborers",
-   "urbanShare": 0.24039162
+   "urbanShare": 0.24942478
   },
   {
    "provinceId": 1026,
    "professionKey": "medics",
-   "urbanShare": 0.24039162
+   "urbanShare": 0.24942478
   },
   {
    "provinceId": 1026,
@@ -107983,12 +107983,12 @@
   {
    "provinceId": 1026,
    "professionKey": "teachers",
-   "urbanShare": 0.24039162
+   "urbanShare": 0.24942478
   },
   {
    "provinceId": 1027,
    "professionKey": "academics",
-   "urbanShare": 0.70679808
+   "urbanShare": 0.67941206
   },
   {
    "provinceId": 1027,
@@ -107998,27 +107998,27 @@
   {
    "provinceId": 1027,
    "professionKey": "attendants",
-   "urbanShare": 0.70679808
+   "urbanShare": 0.67941206
   },
   {
    "provinceId": 1027,
    "professionKey": "bureaucrats",
-   "urbanShare": 0.70679808
+   "urbanShare": 0.67941206
   },
   {
    "provinceId": 1027,
    "professionKey": "capitalists",
-   "urbanShare": 0.70679808
+   "urbanShare": 0.67941206
   },
   {
    "provinceId": 1027,
    "professionKey": "clerks",
-   "urbanShare": 0.70679808
+   "urbanShare": 0.67941206
   },
   {
    "provinceId": 1027,
    "professionKey": "engineers",
-   "urbanShare": 0.70679808
+   "urbanShare": 0.67941206
   },
   {
    "provinceId": 1027,
@@ -108043,7 +108043,7 @@
   {
    "provinceId": 1027,
    "professionKey": "shopkeepers",
-   "urbanShare": 0.70679808
+   "urbanShare": 0.67941206
   },
   {
    "provinceId": 1027,
@@ -108093,12 +108093,12 @@
   {
    "provinceId": 1028,
    "professionKey": "laborers",
-   "urbanShare": 0.18292641
+   "urbanShare": 0.19613396
   },
   {
    "provinceId": 1028,
    "professionKey": "medics",
-   "urbanShare": 0.18292641
+   "urbanShare": 0.19613396
   },
   {
    "provinceId": 1028,
@@ -108113,7 +108113,7 @@
   {
    "provinceId": 1028,
    "professionKey": "teachers",
-   "urbanShare": 0.18292641
+   "urbanShare": 0.19613396
   },
   {
    "provinceId": 1029,
@@ -108158,12 +108158,12 @@
   {
    "provinceId": 1029,
    "professionKey": "laborers",
-   "urbanShare": 0.06240761
+   "urbanShare": 0.07875996
   },
   {
    "provinceId": 1029,
    "professionKey": "medics",
-   "urbanShare": 0.06240761
+   "urbanShare": 0.07875996
   },
   {
    "provinceId": 1029,
@@ -108178,7 +108178,7 @@
   {
    "provinceId": 1029,
    "professionKey": "teachers",
-   "urbanShare": 0.06240761
+   "urbanShare": 0.07875996
   },
   {
    "provinceId": 1030,
@@ -108223,12 +108223,12 @@
   {
    "provinceId": 1030,
    "professionKey": "laborers",
-   "urbanShare": 0.21561484
+   "urbanShare": 0.2249005
   },
   {
    "provinceId": 1030,
    "professionKey": "medics",
-   "urbanShare": 0.21561484
+   "urbanShare": 0.2249005
   },
   {
    "provinceId": 1030,
@@ -108243,7 +108243,7 @@
   {
    "provinceId": 1030,
    "professionKey": "teachers",
-   "urbanShare": 0.21561484
+   "urbanShare": 0.2249005
   },
   {
    "provinceId": 1031,
@@ -108288,12 +108288,12 @@
   {
    "provinceId": 1031,
    "professionKey": "laborers",
-   "urbanShare": 0.28367992
+   "urbanShare": 0.29023336
   },
   {
    "provinceId": 1031,
    "professionKey": "medics",
-   "urbanShare": 0.28367992
+   "urbanShare": 0.29023336
   },
   {
    "provinceId": 1031,
@@ -108308,12 +108308,12 @@
   {
    "provinceId": 1031,
    "professionKey": "teachers",
-   "urbanShare": 0.28367992
+   "urbanShare": 0.29023336
   },
   {
    "provinceId": 1032,
    "professionKey": "academics",
-   "urbanShare": 0.61478939
+   "urbanShare": 0.84639547
   },
   {
    "provinceId": 1032,
@@ -108323,27 +108323,27 @@
   {
    "provinceId": 1032,
    "professionKey": "attendants",
-   "urbanShare": 0.61478939
+   "urbanShare": 0.84639547
   },
   {
    "provinceId": 1032,
    "professionKey": "bureaucrats",
-   "urbanShare": 0.61478939
+   "urbanShare": 0.84639547
   },
   {
    "provinceId": 1032,
    "professionKey": "capitalists",
-   "urbanShare": 0.61478939
+   "urbanShare": 0.84639547
   },
   {
    "provinceId": 1032,
    "professionKey": "clerks",
-   "urbanShare": 0.61478939
+   "urbanShare": 0.84639547
   },
   {
    "provinceId": 1032,
    "professionKey": "engineers",
-   "urbanShare": 0.61478939
+   "urbanShare": 0.84639547
   },
   {
    "provinceId": 1032,
@@ -108368,7 +108368,7 @@
   {
    "provinceId": 1032,
    "professionKey": "shopkeepers",
-   "urbanShare": 0.61478939
+   "urbanShare": 0.84639547
   },
   {
    "provinceId": 1032,
@@ -108418,12 +108418,12 @@
   {
    "provinceId": 1033,
    "professionKey": "laborers",
-   "urbanShare": 0.03962968
+   "urbanShare": 0.04973585
   },
   {
    "provinceId": 1033,
    "professionKey": "medics",
-   "urbanShare": 0.03962968
+   "urbanShare": 0.04973585
   },
   {
    "provinceId": 1033,
@@ -108438,12 +108438,12 @@
   {
    "provinceId": 1033,
    "professionKey": "teachers",
-   "urbanShare": 0.03962968
+   "urbanShare": 0.04973585
   },
   {
    "provinceId": 1034,
    "professionKey": "academics",
-   "urbanShare": 0.70753111
+   "urbanShare": 0.66223708
   },
   {
    "provinceId": 1034,
@@ -108453,27 +108453,27 @@
   {
    "provinceId": 1034,
    "professionKey": "attendants",
-   "urbanShare": 0.70753111
+   "urbanShare": 0.66223708
   },
   {
    "provinceId": 1034,
    "professionKey": "bureaucrats",
-   "urbanShare": 0.70753111
+   "urbanShare": 0.66223708
   },
   {
    "provinceId": 1034,
    "professionKey": "capitalists",
-   "urbanShare": 0.70753111
+   "urbanShare": 0.66223708
   },
   {
    "provinceId": 1034,
    "professionKey": "clerks",
-   "urbanShare": 0.70753111
+   "urbanShare": 0.66223708
   },
   {
    "provinceId": 1034,
    "professionKey": "engineers",
-   "urbanShare": 0.70753111
+   "urbanShare": 0.66223708
   },
   {
    "provinceId": 1034,
@@ -108498,7 +108498,7 @@
   {
    "provinceId": 1034,
    "professionKey": "shopkeepers",
-   "urbanShare": 0.70753111
+   "urbanShare": 0.66223708
   },
   {
    "provinceId": 1034,
@@ -108508,7 +108508,7 @@
   {
    "provinceId": 1035,
    "professionKey": "academics",
-   "urbanShare": 0.82386561
+   "urbanShare": 0.80639826
   },
   {
    "provinceId": 1035,
@@ -108518,27 +108518,27 @@
   {
    "provinceId": 1035,
    "professionKey": "attendants",
-   "urbanShare": 0.82386561
+   "urbanShare": 0.80639826
   },
   {
    "provinceId": 1035,
    "professionKey": "bureaucrats",
-   "urbanShare": 0.82386561
+   "urbanShare": 0.80639826
   },
   {
    "provinceId": 1035,
    "professionKey": "capitalists",
-   "urbanShare": 0.82386561
+   "urbanShare": 0.80639826
   },
   {
    "provinceId": 1035,
    "professionKey": "clerks",
-   "urbanShare": 0.82386561
+   "urbanShare": 0.80639826
   },
   {
    "provinceId": 1035,
    "professionKey": "engineers",
-   "urbanShare": 0.82386561
+   "urbanShare": 0.80639826
   },
   {
    "provinceId": 1035,
@@ -108563,7 +108563,7 @@
   {
    "provinceId": 1035,
    "professionKey": "shopkeepers",
-   "urbanShare": 0.82386561
+   "urbanShare": 0.80639826
   },
   {
    "provinceId": 1035,
@@ -108613,12 +108613,12 @@
   {
    "provinceId": 1036,
    "professionKey": "laborers",
-   "urbanShare": 0.08392943
+   "urbanShare": 0.09742539
   },
   {
    "provinceId": 1036,
    "professionKey": "medics",
-   "urbanShare": 0.08392943
+   "urbanShare": 0.09742539
   },
   {
    "provinceId": 1036,
@@ -108633,12 +108633,12 @@
   {
    "provinceId": 1036,
    "professionKey": "teachers",
-   "urbanShare": 0.08392943
+   "urbanShare": 0.09742539
   },
   {
    "provinceId": 1037,
    "professionKey": "academics",
-   "urbanShare": 0.20988257
+   "urbanShare": 0.19617974
   },
   {
    "provinceId": 1037,
@@ -108648,27 +108648,27 @@
   {
    "provinceId": 1037,
    "professionKey": "attendants",
-   "urbanShare": 0.20988257
+   "urbanShare": 0.19617974
   },
   {
    "provinceId": 1037,
    "professionKey": "bureaucrats",
-   "urbanShare": 0.20988257
+   "urbanShare": 0.19617974
   },
   {
    "provinceId": 1037,
    "professionKey": "capitalists",
-   "urbanShare": 0.20988257
+   "urbanShare": 0.19617974
   },
   {
    "provinceId": 1037,
    "professionKey": "clerks",
-   "urbanShare": 0.20988257
+   "urbanShare": 0.19617974
   },
   {
    "provinceId": 1037,
    "professionKey": "engineers",
-   "urbanShare": 0.20988257
+   "urbanShare": 0.19617974
   },
   {
    "provinceId": 1037,
@@ -108693,7 +108693,7 @@
   {
    "provinceId": 1037,
    "professionKey": "shopkeepers",
-   "urbanShare": 0.20988257
+   "urbanShare": 0.19617974
   },
   {
    "provinceId": 1037,
@@ -108703,7 +108703,7 @@
   {
    "provinceId": 1038,
    "professionKey": "academics",
-   "urbanShare": 0.66966184
+   "urbanShare": 0.97068342
   },
   {
    "provinceId": 1038,
@@ -108713,27 +108713,27 @@
   {
    "provinceId": 1038,
    "professionKey": "attendants",
-   "urbanShare": 0.66966184
+   "urbanShare": 0.97068342
   },
   {
    "provinceId": 1038,
    "professionKey": "bureaucrats",
-   "urbanShare": 0.66966184
+   "urbanShare": 0.97068342
   },
   {
    "provinceId": 1038,
    "professionKey": "capitalists",
-   "urbanShare": 0.66966184
+   "urbanShare": 0.97068342
   },
   {
    "provinceId": 1038,
    "professionKey": "clerks",
-   "urbanShare": 0.66966184
+   "urbanShare": 0.97068342
   },
   {
    "provinceId": 1038,
    "professionKey": "engineers",
-   "urbanShare": 0.66966184
+   "urbanShare": 0.97068342
   },
   {
    "provinceId": 1038,
@@ -108758,7 +108758,7 @@
   {
    "provinceId": 1038,
    "professionKey": "shopkeepers",
-   "urbanShare": 0.66966184
+   "urbanShare": 0.97068342
   },
   {
    "provinceId": 1038,
@@ -108808,12 +108808,12 @@
   {
    "provinceId": 1039,
    "professionKey": "laborers",
-   "urbanShare": 0.11894743
+   "urbanShare": 0.12441934
   },
   {
    "provinceId": 1039,
    "professionKey": "medics",
-   "urbanShare": 0.11894743
+   "urbanShare": 0.12441934
   },
   {
    "provinceId": 1039,
@@ -108828,12 +108828,12 @@
   {
    "provinceId": 1039,
    "professionKey": "teachers",
-   "urbanShare": 0.11894743
+   "urbanShare": 0.12441934
   },
   {
    "provinceId": 1040,
    "professionKey": "academics",
-   "urbanShare": 0.64112231
+   "urbanShare": 0.61599305
   },
   {
    "provinceId": 1040,
@@ -108843,27 +108843,27 @@
   {
    "provinceId": 1040,
    "professionKey": "attendants",
-   "urbanShare": 0.64112231
+   "urbanShare": 0.61599305
   },
   {
    "provinceId": 1040,
    "professionKey": "bureaucrats",
-   "urbanShare": 0.64112231
+   "urbanShare": 0.61599305
   },
   {
    "provinceId": 1040,
    "professionKey": "capitalists",
-   "urbanShare": 0.64112231
+   "urbanShare": 0.61599305
   },
   {
    "provinceId": 1040,
    "professionKey": "clerks",
-   "urbanShare": 0.64112231
+   "urbanShare": 0.61599305
   },
   {
    "provinceId": 1040,
    "professionKey": "engineers",
-   "urbanShare": 0.64112231
+   "urbanShare": 0.61599305
   },
   {
    "provinceId": 1040,
@@ -108888,7 +108888,7 @@
   {
    "provinceId": 1040,
    "professionKey": "shopkeepers",
-   "urbanShare": 0.64112231
+   "urbanShare": 0.61599305
   },
   {
    "provinceId": 1040,
@@ -108938,12 +108938,12 @@
   {
    "provinceId": 1041,
    "professionKey": "laborers",
-   "urbanShare": 0.03611678
+   "urbanShare": 0.06379925
   },
   {
    "provinceId": 1041,
    "professionKey": "medics",
-   "urbanShare": 0.03611678
+   "urbanShare": 0.06379925
   },
   {
    "provinceId": 1041,
@@ -108958,7 +108958,7 @@
   {
    "provinceId": 1041,
    "professionKey": "teachers",
-   "urbanShare": 0.03611678
+   "urbanShare": 0.06379925
   },
   {
    "provinceId": 1042,
@@ -109043,12 +109043,12 @@
   {
    "provinceId": 1043,
    "professionKey": "laborers",
-   "urbanShare": 0.03721952
+   "urbanShare": 0.04633042
   },
   {
    "provinceId": 1043,
    "professionKey": "medics",
-   "urbanShare": 0.03721952
+   "urbanShare": 0.04633042
   },
   {
    "provinceId": 1043,
@@ -109063,12 +109063,12 @@
   {
    "provinceId": 1043,
    "professionKey": "teachers",
-   "urbanShare": 0.03721952
+   "urbanShare": 0.04633042
   },
   {
    "provinceId": 1044,
    "professionKey": "academics",
-   "urbanShare": 0.50305673
+   "urbanShare": 0.47193929
   },
   {
    "provinceId": 1044,
@@ -109078,27 +109078,27 @@
   {
    "provinceId": 1044,
    "professionKey": "attendants",
-   "urbanShare": 0.50305673
+   "urbanShare": 0.47193929
   },
   {
    "provinceId": 1044,
    "professionKey": "bureaucrats",
-   "urbanShare": 0.50305673
+   "urbanShare": 0.47193929
   },
   {
    "provinceId": 1044,
    "professionKey": "capitalists",
-   "urbanShare": 0.50305673
+   "urbanShare": 0.47193929
   },
   {
    "provinceId": 1044,
    "professionKey": "clerks",
-   "urbanShare": 0.50305673
+   "urbanShare": 0.47193929
   },
   {
    "provinceId": 1044,
    "professionKey": "engineers",
-   "urbanShare": 0.50305673
+   "urbanShare": 0.47193929
   },
   {
    "provinceId": 1044,
@@ -109123,7 +109123,7 @@
   {
    "provinceId": 1044,
    "professionKey": "shopkeepers",
-   "urbanShare": 0.50305673
+   "urbanShare": 0.47193929
   },
   {
    "provinceId": 1044,
@@ -109173,12 +109173,12 @@
   {
    "provinceId": 1045,
    "professionKey": "laborers",
-   "urbanShare": 0.01062596
+   "urbanShare": 0.01747945
   },
   {
    "provinceId": 1045,
    "professionKey": "medics",
-   "urbanShare": 0.01062596
+   "urbanShare": 0.01747945
   },
   {
    "provinceId": 1045,
@@ -109193,12 +109193,12 @@
   {
    "provinceId": 1045,
    "professionKey": "teachers",
-   "urbanShare": 0.01062596
+   "urbanShare": 0.01747945
   },
   {
    "provinceId": 1046,
    "professionKey": "academics",
-   "urbanShare": 0.70484768
+   "urbanShare": 0.67328931
   },
   {
    "provinceId": 1046,
@@ -109208,27 +109208,27 @@
   {
    "provinceId": 1046,
    "professionKey": "attendants",
-   "urbanShare": 0.70484768
+   "urbanShare": 0.67328931
   },
   {
    "provinceId": 1046,
    "professionKey": "bureaucrats",
-   "urbanShare": 0.70484768
+   "urbanShare": 0.67328931
   },
   {
    "provinceId": 1046,
    "professionKey": "capitalists",
-   "urbanShare": 0.70484768
+   "urbanShare": 0.67328931
   },
   {
    "provinceId": 1046,
    "professionKey": "clerks",
-   "urbanShare": 0.70484768
+   "urbanShare": 0.67328931
   },
   {
    "provinceId": 1046,
    "professionKey": "engineers",
-   "urbanShare": 0.70484768
+   "urbanShare": 0.67328931
   },
   {
    "provinceId": 1046,
@@ -109253,7 +109253,7 @@
   {
    "provinceId": 1046,
    "professionKey": "shopkeepers",
-   "urbanShare": 0.70484768
+   "urbanShare": 0.67328931
   },
   {
    "provinceId": 1046,
@@ -109263,7 +109263,7 @@
   {
    "provinceId": 1047,
    "professionKey": "academics",
-   "urbanShare": 0.6387224
+   "urbanShare": 0.92785225
   },
   {
    "provinceId": 1047,
@@ -109273,27 +109273,27 @@
   {
    "provinceId": 1047,
    "professionKey": "attendants",
-   "urbanShare": 0.6387224
+   "urbanShare": 0.92785225
   },
   {
    "provinceId": 1047,
    "professionKey": "bureaucrats",
-   "urbanShare": 0.6387224
+   "urbanShare": 0.92785225
   },
   {
    "provinceId": 1047,
    "professionKey": "capitalists",
-   "urbanShare": 0.6387224
+   "urbanShare": 0.92785225
   },
   {
    "provinceId": 1047,
    "professionKey": "clerks",
-   "urbanShare": 0.6387224
+   "urbanShare": 0.92785225
   },
   {
    "provinceId": 1047,
    "professionKey": "engineers",
-   "urbanShare": 0.6387224
+   "urbanShare": 0.92785225
   },
   {
    "provinceId": 1047,
@@ -109318,7 +109318,7 @@
   {
    "provinceId": 1047,
    "professionKey": "shopkeepers",
-   "urbanShare": 0.6387224
+   "urbanShare": 0.92785225
   },
   {
    "provinceId": 1047,
@@ -109328,7 +109328,7 @@
   {
    "provinceId": 1048,
    "professionKey": "academics",
-   "urbanShare": 0.60888864
+   "urbanShare": 0.79769895
   },
   {
    "provinceId": 1048,
@@ -109338,27 +109338,27 @@
   {
    "provinceId": 1048,
    "professionKey": "attendants",
-   "urbanShare": 0.60888864
+   "urbanShare": 0.79769895
   },
   {
    "provinceId": 1048,
    "professionKey": "bureaucrats",
-   "urbanShare": 0.60888864
+   "urbanShare": 0.79769895
   },
   {
    "provinceId": 1048,
    "professionKey": "capitalists",
-   "urbanShare": 0.60888864
+   "urbanShare": 0.79769895
   },
   {
    "provinceId": 1048,
    "professionKey": "clerks",
-   "urbanShare": 0.60888864
+   "urbanShare": 0.79769895
   },
   {
    "provinceId": 1048,
    "professionKey": "engineers",
-   "urbanShare": 0.60888864
+   "urbanShare": 0.79769895
   },
   {
    "provinceId": 1048,
@@ -109383,7 +109383,7 @@
   {
    "provinceId": 1048,
    "professionKey": "shopkeepers",
-   "urbanShare": 0.60888864
+   "urbanShare": 0.79769895
   },
   {
    "provinceId": 1048,
@@ -109433,12 +109433,12 @@
   {
    "provinceId": 1049,
    "professionKey": "laborers",
-   "urbanShare": 0.09359281
+   "urbanShare": 0.11159047
   },
   {
    "provinceId": 1049,
    "professionKey": "medics",
-   "urbanShare": 0.09359281
+   "urbanShare": 0.11159047
   },
   {
    "provinceId": 1049,
@@ -109453,7 +109453,7 @@
   {
    "provinceId": 1049,
    "professionKey": "teachers",
-   "urbanShare": 0.09359281
+   "urbanShare": 0.11159047
   },
   {
    "provinceId": 1050,
@@ -131403,12 +131403,12 @@
   {
    "provinceId": 10001,
    "professionKey": "laborers",
-   "urbanShare": 0.56954206
+   "urbanShare": 0.56933873
   },
   {
    "provinceId": 10001,
    "professionKey": "medics",
-   "urbanShare": 0.56954206
+   "urbanShare": 0.56933873
   },
   {
    "provinceId": 10001,
@@ -131423,7 +131423,7 @@
   {
    "provinceId": 10001,
    "professionKey": "teachers",
-   "urbanShare": 0.56954206
+   "urbanShare": 0.56933873
   },
   {
    "provinceId": 10002,
@@ -131468,12 +131468,12 @@
   {
    "provinceId": 10002,
    "professionKey": "laborers",
-   "urbanShare": 0.6283687
+   "urbanShare": 0.62845296
   },
   {
    "provinceId": 10002,
    "professionKey": "medics",
-   "urbanShare": 0.6283687
+   "urbanShare": 0.62845296
   },
   {
    "provinceId": 10002,
@@ -131488,7 +131488,7 @@
   {
    "provinceId": 10002,
    "professionKey": "teachers",
-   "urbanShare": 0.6283687
+   "urbanShare": 0.62845296
   },
   {
    "provinceId": 10003,
@@ -131533,12 +131533,12 @@
   {
    "provinceId": 10003,
    "professionKey": "laborers",
-   "urbanShare": 0.3882886
+   "urbanShare": 0.38922418
   },
   {
    "provinceId": 10003,
    "professionKey": "medics",
-   "urbanShare": 0.3882886
+   "urbanShare": 0.38922418
   },
   {
    "provinceId": 10003,
@@ -131553,7 +131553,7 @@
   {
    "provinceId": 10003,
    "professionKey": "teachers",
-   "urbanShare": 0.3882886
+   "urbanShare": 0.38922418
   },
   {
    "provinceId": 10004,
@@ -131598,12 +131598,12 @@
   {
    "provinceId": 10004,
    "professionKey": "laborers",
-   "urbanShare": 0.53460942
+   "urbanShare": 0.53723858
   },
   {
    "provinceId": 10004,
    "professionKey": "medics",
-   "urbanShare": 0.53460942
+   "urbanShare": 0.53723858
   },
   {
    "provinceId": 10004,
@@ -131618,7 +131618,7 @@
   {
    "provinceId": 10004,
    "professionKey": "teachers",
-   "urbanShare": 0.53460942
+   "urbanShare": 0.53723858
   },
   {
    "provinceId": 10005,
@@ -131663,12 +131663,12 @@
   {
    "provinceId": 10005,
    "professionKey": "laborers",
-   "urbanShare": 0.72561268
+   "urbanShare": 0.72598269
   },
   {
    "provinceId": 10005,
    "professionKey": "medics",
-   "urbanShare": 0.72561268
+   "urbanShare": 0.72598269
   },
   {
    "provinceId": 10005,
@@ -131683,7 +131683,7 @@
   {
    "provinceId": 10005,
    "professionKey": "teachers",
-   "urbanShare": 0.72561268
+   "urbanShare": 0.72598269
   },
   {
    "provinceId": 10006,
@@ -131728,12 +131728,12 @@
   {
    "provinceId": 10006,
    "professionKey": "laborers",
-   "urbanShare": 0.68967681
+   "urbanShare": 0.68981595
   },
   {
    "provinceId": 10006,
    "professionKey": "medics",
-   "urbanShare": 0.68967681
+   "urbanShare": 0.68981595
   },
   {
    "provinceId": 10006,
@@ -131748,7 +131748,7 @@
   {
    "provinceId": 10006,
    "professionKey": "teachers",
-   "urbanShare": 0.68967681
+   "urbanShare": 0.68981595
   },
   {
    "provinceId": 10007,
@@ -131793,12 +131793,12 @@
   {
    "provinceId": 10007,
    "professionKey": "laborers",
-   "urbanShare": 0.55779552
+   "urbanShare": 0.55790646
   },
   {
    "provinceId": 10007,
    "professionKey": "medics",
-   "urbanShare": 0.55779552
+   "urbanShare": 0.55790646
   },
   {
    "provinceId": 10007,
@@ -131813,7 +131813,7 @@
   {
    "provinceId": 10007,
    "professionKey": "teachers",
-   "urbanShare": 0.55779552
+   "urbanShare": 0.55790646
   },
   {
    "provinceId": 10008,
@@ -131858,12 +131858,12 @@
   {
    "provinceId": 10008,
    "professionKey": "laborers",
-   "urbanShare": 0.56169425
+   "urbanShare": 0.56323625
   },
   {
    "provinceId": 10008,
    "professionKey": "medics",
-   "urbanShare": 0.56169425
+   "urbanShare": 0.56323625
   },
   {
    "provinceId": 10008,
@@ -131878,7 +131878,7 @@
   {
    "provinceId": 10008,
    "professionKey": "teachers",
-   "urbanShare": 0.56169425
+   "urbanShare": 0.56323625
   },
   {
    "provinceId": 10009,
@@ -131978,12 +131978,12 @@
   {
    "provinceId": 10010,
    "professionKey": "laborers",
-   "urbanShare": 0.50977512
+   "urbanShare": 0.50981809
   },
   {
    "provinceId": 10010,
    "professionKey": "medics",
-   "urbanShare": 0.50977512
+   "urbanShare": 0.50981809
   },
   {
    "provinceId": 10010,
@@ -131998,7 +131998,7 @@
   {
    "provinceId": 10010,
    "professionKey": "teachers",
-   "urbanShare": 0.50977512
+   "urbanShare": 0.50981809
   },
   {
    "provinceId": 10011,
@@ -132043,12 +132043,12 @@
   {
    "provinceId": 10011,
    "professionKey": "laborers",
-   "urbanShare": 0.7487268
+   "urbanShare": 0.74895214
   },
   {
    "provinceId": 10011,
    "professionKey": "medics",
-   "urbanShare": 0.7487268
+   "urbanShare": 0.74895214
   },
   {
    "provinceId": 10011,
@@ -132063,7 +132063,7 @@
   {
    "provinceId": 10011,
    "professionKey": "teachers",
-   "urbanShare": 0.7487268
+   "urbanShare": 0.74895214
   },
   {
    "provinceId": 11001,
@@ -153178,7 +153178,7 @@
   {
    "provinceId": 100164,
    "professionKey": "academics",
-   "urbanShare": 0.67392736
+   "urbanShare": 0.66948598
   },
   {
    "provinceId": 100164,
@@ -153188,27 +153188,27 @@
   {
    "provinceId": 100164,
    "professionKey": "attendants",
-   "urbanShare": 0.67392736
+   "urbanShare": 0.66948598
   },
   {
    "provinceId": 100164,
    "professionKey": "bureaucrats",
-   "urbanShare": 0.67392736
+   "urbanShare": 0.66948598
   },
   {
    "provinceId": 100164,
    "professionKey": "capitalists",
-   "urbanShare": 0.67392736
+   "urbanShare": 0.66948598
   },
   {
    "provinceId": 100164,
    "professionKey": "clerks",
-   "urbanShare": 0.67392736
+   "urbanShare": 0.66948598
   },
   {
    "provinceId": 100164,
    "professionKey": "engineers",
-   "urbanShare": 0.67392736
+   "urbanShare": 0.66948598
   },
   {
    "provinceId": 100164,
@@ -153233,7 +153233,7 @@
   {
    "provinceId": 100164,
    "professionKey": "shopkeepers",
-   "urbanShare": 0.67392736
+   "urbanShare": 0.66948598
   },
   {
    "provinceId": 100164,
@@ -153243,7 +153243,7 @@
   {
    "provinceId": 100165,
    "professionKey": "academics",
-   "urbanShare": 0.6521802
+   "urbanShare": 0.64847036
   },
   {
    "provinceId": 100165,
@@ -153253,27 +153253,27 @@
   {
    "provinceId": 100165,
    "professionKey": "attendants",
-   "urbanShare": 0.6521802
+   "urbanShare": 0.64847036
   },
   {
    "provinceId": 100165,
    "professionKey": "bureaucrats",
-   "urbanShare": 0.6521802
+   "urbanShare": 0.64847036
   },
   {
    "provinceId": 100165,
    "professionKey": "capitalists",
-   "urbanShare": 0.6521802
+   "urbanShare": 0.64847036
   },
   {
    "provinceId": 100165,
    "professionKey": "clerks",
-   "urbanShare": 0.6521802
+   "urbanShare": 0.64847036
   },
   {
    "provinceId": 100165,
    "professionKey": "engineers",
-   "urbanShare": 0.6521802
+   "urbanShare": 0.64847036
   },
   {
    "provinceId": 100165,
@@ -153298,7 +153298,7 @@
   {
    "provinceId": 100165,
    "professionKey": "shopkeepers",
-   "urbanShare": 0.6521802
+   "urbanShare": 0.64847036
   },
   {
    "provinceId": 100165,
@@ -153308,7 +153308,7 @@
   {
    "provinceId": 100166,
    "professionKey": "academics",
-   "urbanShare": 0.84095062
+   "urbanShare": 0.8505292
   },
   {
    "provinceId": 100166,
@@ -153318,27 +153318,27 @@
   {
    "provinceId": 100166,
    "professionKey": "attendants",
-   "urbanShare": 0.84095062
+   "urbanShare": 0.8505292
   },
   {
    "provinceId": 100166,
    "professionKey": "bureaucrats",
-   "urbanShare": 0.84095062
+   "urbanShare": 0.8505292
   },
   {
    "provinceId": 100166,
    "professionKey": "capitalists",
-   "urbanShare": 0.84095062
+   "urbanShare": 0.8505292
   },
   {
    "provinceId": 100166,
    "professionKey": "clerks",
-   "urbanShare": 0.84095062
+   "urbanShare": 0.8505292
   },
   {
    "provinceId": 100166,
    "professionKey": "engineers",
-   "urbanShare": 0.84095062
+   "urbanShare": 0.8505292
   },
   {
    "provinceId": 100166,
@@ -153363,7 +153363,7 @@
   {
    "provinceId": 100166,
    "professionKey": "shopkeepers",
-   "urbanShare": 0.84095062
+   "urbanShare": 0.8505292
   },
   {
    "provinceId": 100166,
@@ -153373,7 +153373,7 @@
   {
    "provinceId": 100167,
    "professionKey": "academics",
-   "urbanShare": 0.63050479
+   "urbanShare": 0.63236733
   },
   {
    "provinceId": 100167,
@@ -153383,27 +153383,27 @@
   {
    "provinceId": 100167,
    "professionKey": "attendants",
-   "urbanShare": 0.63050479
+   "urbanShare": 0.63236733
   },
   {
    "provinceId": 100167,
    "professionKey": "bureaucrats",
-   "urbanShare": 0.63050479
+   "urbanShare": 0.63236733
   },
   {
    "provinceId": 100167,
    "professionKey": "capitalists",
-   "urbanShare": 0.63050479
+   "urbanShare": 0.63236733
   },
   {
    "provinceId": 100167,
    "professionKey": "clerks",
-   "urbanShare": 0.63050479
+   "urbanShare": 0.63236733
   },
   {
    "provinceId": 100167,
    "professionKey": "engineers",
-   "urbanShare": 0.63050479
+   "urbanShare": 0.63236733
   },
   {
    "provinceId": 100167,
@@ -153428,7 +153428,7 @@
   {
    "provinceId": 100167,
    "professionKey": "shopkeepers",
-   "urbanShare": 0.63050479
+   "urbanShare": 0.63236733
   },
   {
    "provinceId": 100167,
@@ -153438,7 +153438,7 @@
   {
    "provinceId": 100168,
    "professionKey": "academics",
-   "urbanShare": 0.59850946
+   "urbanShare": 0.59633956
   },
   {
    "provinceId": 100168,
@@ -153448,27 +153448,27 @@
   {
    "provinceId": 100168,
    "professionKey": "attendants",
-   "urbanShare": 0.59850946
+   "urbanShare": 0.59633956
   },
   {
    "provinceId": 100168,
    "professionKey": "bureaucrats",
-   "urbanShare": 0.59850946
+   "urbanShare": 0.59633956
   },
   {
    "provinceId": 100168,
    "professionKey": "capitalists",
-   "urbanShare": 0.59850946
+   "urbanShare": 0.59633956
   },
   {
    "provinceId": 100168,
    "professionKey": "clerks",
-   "urbanShare": 0.59850946
+   "urbanShare": 0.59633956
   },
   {
    "provinceId": 100168,
    "professionKey": "engineers",
-   "urbanShare": 0.59850946
+   "urbanShare": 0.59633956
   },
   {
    "provinceId": 100168,
@@ -153493,7 +153493,7 @@
   {
    "provinceId": 100168,
    "professionKey": "shopkeepers",
-   "urbanShare": 0.59850946
+   "urbanShare": 0.59633956
   },
   {
    "provinceId": 100168,
@@ -203753,7 +203753,7 @@
   {
    "provinceId": 400001,
    "professionKey": "academics",
-   "urbanShare": 0.99524339
+   "urbanShare": 0.99331332
   },
   {
    "provinceId": 400001,
@@ -203763,27 +203763,27 @@
   {
    "provinceId": 400001,
    "professionKey": "attendants",
-   "urbanShare": 0.99524339
+   "urbanShare": 0.99331332
   },
   {
    "provinceId": 400001,
    "professionKey": "bureaucrats",
-   "urbanShare": 0.99524339
+   "urbanShare": 0.99331332
   },
   {
    "provinceId": 400001,
    "professionKey": "capitalists",
-   "urbanShare": 0.99524339
+   "urbanShare": 0.99331332
   },
   {
    "provinceId": 400001,
    "professionKey": "clerks",
-   "urbanShare": 0.99524339
+   "urbanShare": 0.99331332
   },
   {
    "provinceId": 400001,
    "professionKey": "engineers",
-   "urbanShare": 0.99524339
+   "urbanShare": 0.99331332
   },
   {
    "provinceId": 400001,
@@ -203808,7 +203808,7 @@
   {
    "provinceId": 400001,
    "professionKey": "shopkeepers",
-   "urbanShare": 0.99524339
+   "urbanShare": 0.99331332
   },
   {
    "provinceId": 400001,
@@ -203818,7 +203818,7 @@
   {
    "provinceId": 400002,
    "professionKey": "academics",
-   "urbanShare": 0.98315145
+   "urbanShare": 0.98190752
   },
   {
    "provinceId": 400002,
@@ -203828,27 +203828,27 @@
   {
    "provinceId": 400002,
    "professionKey": "attendants",
-   "urbanShare": 0.98315145
+   "urbanShare": 0.98190752
   },
   {
    "provinceId": 400002,
    "professionKey": "bureaucrats",
-   "urbanShare": 0.98315145
+   "urbanShare": 0.98190752
   },
   {
    "provinceId": 400002,
    "professionKey": "capitalists",
-   "urbanShare": 0.98315145
+   "urbanShare": 0.98190752
   },
   {
    "provinceId": 400002,
    "professionKey": "clerks",
-   "urbanShare": 0.98315145
+   "urbanShare": 0.98190752
   },
   {
    "provinceId": 400002,
    "professionKey": "engineers",
-   "urbanShare": 0.98315145
+   "urbanShare": 0.98190752
   },
   {
    "provinceId": 400002,
@@ -203873,7 +203873,7 @@
   {
    "provinceId": 400002,
    "professionKey": "shopkeepers",
-   "urbanShare": 0.98315145
+   "urbanShare": 0.98190752
   },
   {
    "provinceId": 400002,
@@ -203883,7 +203883,7 @@
   {
    "provinceId": 400003,
    "professionKey": "academics",
-   "urbanShare": 0.87954903
+   "urbanShare": 0.88372223
   },
   {
    "provinceId": 400003,
@@ -203893,27 +203893,27 @@
   {
    "provinceId": 400003,
    "professionKey": "attendants",
-   "urbanShare": 0.87954903
+   "urbanShare": 0.88372223
   },
   {
    "provinceId": 400003,
    "professionKey": "bureaucrats",
-   "urbanShare": 0.87954903
+   "urbanShare": 0.88372223
   },
   {
    "provinceId": 400003,
    "professionKey": "capitalists",
-   "urbanShare": 0.87954903
+   "urbanShare": 0.88372223
   },
   {
    "provinceId": 400003,
    "professionKey": "clerks",
-   "urbanShare": 0.87954903
+   "urbanShare": 0.88372223
   },
   {
    "provinceId": 400003,
    "professionKey": "engineers",
-   "urbanShare": 0.87954903
+   "urbanShare": 0.88372223
   },
   {
    "provinceId": 400003,
@@ -203938,7 +203938,7 @@
   {
    "provinceId": 400003,
    "professionKey": "shopkeepers",
-   "urbanShare": 0.87954903
+   "urbanShare": 0.88372223
   },
   {
    "provinceId": 400003,
@@ -203948,7 +203948,7 @@
   {
    "provinceId": 400004,
    "professionKey": "academics",
-   "urbanShare": 0.82997772
+   "urbanShare": 0.83238936
   },
   {
    "provinceId": 400004,
@@ -203958,27 +203958,27 @@
   {
    "provinceId": 400004,
    "professionKey": "attendants",
-   "urbanShare": 0.82997772
+   "urbanShare": 0.83238936
   },
   {
    "provinceId": 400004,
    "professionKey": "bureaucrats",
-   "urbanShare": 0.82997772
+   "urbanShare": 0.83238936
   },
   {
    "provinceId": 400004,
    "professionKey": "capitalists",
-   "urbanShare": 0.82997772
+   "urbanShare": 0.83238936
   },
   {
    "provinceId": 400004,
    "professionKey": "clerks",
-   "urbanShare": 0.82997772
+   "urbanShare": 0.83238936
   },
   {
    "provinceId": 400004,
    "professionKey": "engineers",
-   "urbanShare": 0.82997772
+   "urbanShare": 0.83238936
   },
   {
    "provinceId": 400004,
@@ -204003,7 +204003,7 @@
   {
    "provinceId": 400004,
    "professionKey": "shopkeepers",
-   "urbanShare": 0.82997772
+   "urbanShare": 0.83238936
   },
   {
    "provinceId": 400004,
@@ -204013,7 +204013,7 @@
   {
    "provinceId": 400005,
    "professionKey": "academics",
-   "urbanShare": 0.94059436
+   "urbanShare": 0.95677663
   },
   {
    "provinceId": 400005,
@@ -204023,27 +204023,27 @@
   {
    "provinceId": 400005,
    "professionKey": "attendants",
-   "urbanShare": 0.94059436
+   "urbanShare": 0.95677663
   },
   {
    "provinceId": 400005,
    "professionKey": "bureaucrats",
-   "urbanShare": 0.94059436
+   "urbanShare": 0.95677663
   },
   {
    "provinceId": 400005,
    "professionKey": "capitalists",
-   "urbanShare": 0.94059436
+   "urbanShare": 0.95677663
   },
   {
    "provinceId": 400005,
    "professionKey": "clerks",
-   "urbanShare": 0.94059436
+   "urbanShare": 0.95677663
   },
   {
    "provinceId": 400005,
    "professionKey": "engineers",
-   "urbanShare": 0.94059436
+   "urbanShare": 0.95677663
   },
   {
    "provinceId": 400005,
@@ -204068,7 +204068,7 @@
   {
    "provinceId": 400005,
    "professionKey": "shopkeepers",
-   "urbanShare": 0.94059436
+   "urbanShare": 0.95677663
   },
   {
    "provinceId": 400005,
@@ -204078,7 +204078,7 @@
   {
    "provinceId": 400006,
    "professionKey": "academics",
-   "urbanShare": 0.86781371
+   "urbanShare": 0.85586461
   },
   {
    "provinceId": 400006,
@@ -204088,27 +204088,27 @@
   {
    "provinceId": 400006,
    "professionKey": "attendants",
-   "urbanShare": 0.86781371
+   "urbanShare": 0.85586461
   },
   {
    "provinceId": 400006,
    "professionKey": "bureaucrats",
-   "urbanShare": 0.86781371
+   "urbanShare": 0.85586461
   },
   {
    "provinceId": 400006,
    "professionKey": "capitalists",
-   "urbanShare": 0.86781371
+   "urbanShare": 0.85586461
   },
   {
    "provinceId": 400006,
    "professionKey": "clerks",
-   "urbanShare": 0.86781371
+   "urbanShare": 0.85586461
   },
   {
    "provinceId": 400006,
    "professionKey": "engineers",
-   "urbanShare": 0.86781371
+   "urbanShare": 0.85586461
   },
   {
    "provinceId": 400006,
@@ -204133,7 +204133,7 @@
   {
    "provinceId": 400006,
    "professionKey": "shopkeepers",
-   "urbanShare": 0.86781371
+   "urbanShare": 0.85586461
   },
   {
    "provinceId": 400006,
@@ -204143,7 +204143,7 @@
   {
    "provinceId": 400007,
    "professionKey": "academics",
-   "urbanShare": 0.79936367
+   "urbanShare": 0.79904469
   },
   {
    "provinceId": 400007,
@@ -204153,27 +204153,27 @@
   {
    "provinceId": 400007,
    "professionKey": "attendants",
-   "urbanShare": 0.79936367
+   "urbanShare": 0.79904469
   },
   {
    "provinceId": 400007,
    "professionKey": "bureaucrats",
-   "urbanShare": 0.79936367
+   "urbanShare": 0.79904469
   },
   {
    "provinceId": 400007,
    "professionKey": "capitalists",
-   "urbanShare": 0.79936367
+   "urbanShare": 0.79904469
   },
   {
    "provinceId": 400007,
    "professionKey": "clerks",
-   "urbanShare": 0.79936367
+   "urbanShare": 0.79904469
   },
   {
    "provinceId": 400007,
    "professionKey": "engineers",
-   "urbanShare": 0.79936367
+   "urbanShare": 0.79904469
   },
   {
    "provinceId": 400007,
@@ -204198,7 +204198,7 @@
   {
    "provinceId": 400007,
    "professionKey": "shopkeepers",
-   "urbanShare": 0.79936367
+   "urbanShare": 0.79904469
   },
   {
    "provinceId": 400007,
@@ -204278,12 +204278,12 @@
   {
    "provinceId": 400012,
    "professionKey": "laborers",
-   "urbanShare": 0.34616366
+   "urbanShare": 0.35562616
   },
   {
    "provinceId": 400012,
    "professionKey": "medics",
-   "urbanShare": 0.34616366
+   "urbanShare": 0.35562616
   },
   {
    "provinceId": 400012,
@@ -204298,7 +204298,7 @@
   {
    "provinceId": 400012,
    "professionKey": "teachers",
-   "urbanShare": 0.34616366
+   "urbanShare": 0.35562616
   },
   {
    "provinceId": 400013,
@@ -204343,12 +204343,12 @@
   {
    "provinceId": 400013,
    "professionKey": "laborers",
-   "urbanShare": 0.73369905
+   "urbanShare": 0.71834039
   },
   {
    "provinceId": 400013,
    "professionKey": "medics",
-   "urbanShare": 0.73369905
+   "urbanShare": 0.71834039
   },
   {
    "provinceId": 400013,
@@ -204363,12 +204363,12 @@
   {
    "provinceId": 400013,
    "professionKey": "teachers",
-   "urbanShare": 0.73369905
+   "urbanShare": 0.71834039
   },
   {
    "provinceId": 400014,
    "professionKey": "academics",
-   "urbanShare": 0.80956446
+   "urbanShare": 0.78393034
   },
   {
    "provinceId": 400014,
@@ -204378,27 +204378,27 @@
   {
    "provinceId": 400014,
    "professionKey": "attendants",
-   "urbanShare": 0.80956446
+   "urbanShare": 0.78393034
   },
   {
    "provinceId": 400014,
    "professionKey": "bureaucrats",
-   "urbanShare": 0.80956446
+   "urbanShare": 0.78393034
   },
   {
    "provinceId": 400014,
    "professionKey": "capitalists",
-   "urbanShare": 0.80956446
+   "urbanShare": 0.78393034
   },
   {
    "provinceId": 400014,
    "professionKey": "clerks",
-   "urbanShare": 0.80956446
+   "urbanShare": 0.78393034
   },
   {
    "provinceId": 400014,
    "professionKey": "engineers",
-   "urbanShare": 0.80956446
+   "urbanShare": 0.78393034
   },
   {
    "provinceId": 400014,
@@ -204423,7 +204423,7 @@
   {
    "provinceId": 400014,
    "professionKey": "shopkeepers",
-   "urbanShare": 0.80956446
+   "urbanShare": 0.78393034
   },
   {
    "provinceId": 400014,
@@ -204473,12 +204473,12 @@
   {
    "provinceId": 400015,
    "professionKey": "laborers",
-   "urbanShare": 0.22238782
+   "urbanShare": 0.20928783
   },
   {
    "provinceId": 400015,
    "professionKey": "medics",
-   "urbanShare": 0.22238782
+   "urbanShare": 0.20928783
   },
   {
    "provinceId": 400015,
@@ -204493,7 +204493,7 @@
   {
    "provinceId": 400015,
    "professionKey": "teachers",
-   "urbanShare": 0.22238782
+   "urbanShare": 0.20928783
   },
   {
    "provinceId": 400016,
@@ -204538,12 +204538,12 @@
   {
    "provinceId": 400016,
    "professionKey": "laborers",
-   "urbanShare": 0.37795921
+   "urbanShare": 0.38755265
   },
   {
    "provinceId": 400016,
    "professionKey": "medics",
-   "urbanShare": 0.37795921
+   "urbanShare": 0.38755265
   },
   {
    "provinceId": 400016,
@@ -204558,12 +204558,12 @@
   {
    "provinceId": 400016,
    "professionKey": "teachers",
-   "urbanShare": 0.37795921
+   "urbanShare": 0.38755265
   },
   {
    "provinceId": 400017,
    "professionKey": "academics",
-   "urbanShare": 0.67768956
+   "urbanShare": 0.66413996
   },
   {
    "provinceId": 400017,
@@ -204573,27 +204573,27 @@
   {
    "provinceId": 400017,
    "professionKey": "attendants",
-   "urbanShare": 0.67768956
+   "urbanShare": 0.66413996
   },
   {
    "provinceId": 400017,
    "professionKey": "bureaucrats",
-   "urbanShare": 0.67768956
+   "urbanShare": 0.66413996
   },
   {
    "provinceId": 400017,
    "professionKey": "capitalists",
-   "urbanShare": 0.67768956
+   "urbanShare": 0.66413996
   },
   {
    "provinceId": 400017,
    "professionKey": "clerks",
-   "urbanShare": 0.67768956
+   "urbanShare": 0.66413996
   },
   {
    "provinceId": 400017,
    "professionKey": "engineers",
-   "urbanShare": 0.67768956
+   "urbanShare": 0.66413996
   },
   {
    "provinceId": 400017,
@@ -204618,7 +204618,7 @@
   {
    "provinceId": 400017,
    "professionKey": "shopkeepers",
-   "urbanShare": 0.67768956
+   "urbanShare": 0.66413996
   },
   {
    "provinceId": 400017,
@@ -204668,12 +204668,12 @@
   {
    "provinceId": 400018,
    "professionKey": "laborers",
-   "urbanShare": 0.39856412
+   "urbanShare": 0.40804399
   },
   {
    "provinceId": 400018,
    "professionKey": "medics",
-   "urbanShare": 0.39856412
+   "urbanShare": 0.40804399
   },
   {
    "provinceId": 400018,
@@ -204688,7 +204688,7 @@
   {
    "provinceId": 400018,
    "professionKey": "teachers",
-   "urbanShare": 0.39856412
+   "urbanShare": 0.40804399
   },
   {
    "provinceId": 400019,
@@ -204733,12 +204733,12 @@
   {
    "provinceId": 400019,
    "professionKey": "laborers",
-   "urbanShare": 0.37564647
+   "urbanShare": 0.38514388
   },
   {
    "provinceId": 400019,
    "professionKey": "medics",
-   "urbanShare": 0.37564647
+   "urbanShare": 0.38514388
   },
   {
    "provinceId": 400019,
@@ -204753,7 +204753,7 @@
   {
    "provinceId": 400019,
    "professionKey": "teachers",
-   "urbanShare": 0.37564647
+   "urbanShare": 0.38514388
   },
   {
    "provinceId": 400020,
@@ -204798,12 +204798,12 @@
   {
    "provinceId": 400020,
    "professionKey": "laborers",
-   "urbanShare": 0.40966082
+   "urbanShare": 0.41889757
   },
   {
    "provinceId": 400020,
    "professionKey": "medics",
-   "urbanShare": 0.40966082
+   "urbanShare": 0.41889757
   },
   {
    "provinceId": 400020,
@@ -204818,7 +204818,7 @@
   {
    "provinceId": 400020,
    "professionKey": "teachers",
-   "urbanShare": 0.40966082
+   "urbanShare": 0.41889757
   },
   {
    "provinceId": 400021,
@@ -204863,12 +204863,12 @@
   {
    "provinceId": 400021,
    "professionKey": "laborers",
-   "urbanShare": 0.1705483
+   "urbanShare": 0.17886874
   },
   {
    "provinceId": 400021,
    "professionKey": "medics",
-   "urbanShare": 0.1705483
+   "urbanShare": 0.17886874
   },
   {
    "provinceId": 400021,
@@ -204883,7 +204883,7 @@
   {
    "provinceId": 400021,
    "professionKey": "teachers",
-   "urbanShare": 0.1705483
+   "urbanShare": 0.17886874
   },
   {
    "provinceId": 400022,
@@ -204928,12 +204928,12 @@
   {
    "provinceId": 400022,
    "professionKey": "laborers",
-   "urbanShare": 0.39861369
+   "urbanShare": 0.40816157
   },
   {
    "provinceId": 400022,
    "professionKey": "medics",
-   "urbanShare": 0.39861369
+   "urbanShare": 0.40816157
   },
   {
    "provinceId": 400022,
@@ -204948,7 +204948,7 @@
   {
    "provinceId": 400022,
    "professionKey": "teachers",
-   "urbanShare": 0.39861369
+   "urbanShare": 0.40816157
   },
   {
    "provinceId": 400023,
@@ -204993,12 +204993,12 @@
   {
    "provinceId": 400023,
    "professionKey": "laborers",
-   "urbanShare": 0.44045852
+   "urbanShare": 0.44975251
   },
   {
    "provinceId": 400023,
    "professionKey": "medics",
-   "urbanShare": 0.44045852
+   "urbanShare": 0.44975251
   },
   {
    "provinceId": 400023,
@@ -205013,7 +205013,7 @@
   {
    "provinceId": 400023,
    "professionKey": "teachers",
-   "urbanShare": 0.44045852
+   "urbanShare": 0.44975251
   },
   {
    "provinceId": 400024,
@@ -205058,12 +205058,12 @@
   {
    "provinceId": 400024,
    "professionKey": "laborers",
-   "urbanShare": 0.48959534
+   "urbanShare": 0.48789417
   },
   {
    "provinceId": 400024,
    "professionKey": "medics",
-   "urbanShare": 0.48959534
+   "urbanShare": 0.48789417
   },
   {
    "provinceId": 400024,
@@ -205078,7 +205078,7 @@
   {
    "provinceId": 400024,
    "professionKey": "teachers",
-   "urbanShare": 0.48959534
+   "urbanShare": 0.48789417
   },
   {
    "provinceId": 400025,
@@ -205123,12 +205123,12 @@
   {
    "provinceId": 400025,
    "professionKey": "laborers",
-   "urbanShare": 0.47572543
+   "urbanShare": 0.48167932
   },
   {
    "provinceId": 400025,
    "professionKey": "medics",
-   "urbanShare": 0.47572543
+   "urbanShare": 0.48167932
   },
   {
    "provinceId": 400025,
@@ -205143,12 +205143,12 @@
   {
    "provinceId": 400025,
    "professionKey": "teachers",
-   "urbanShare": 0.47572543
+   "urbanShare": 0.48167932
   },
   {
    "provinceId": 400026,
    "professionKey": "academics",
-   "urbanShare": 0.64396098
+   "urbanShare": 0.63363558
   },
   {
    "provinceId": 400026,
@@ -205158,27 +205158,27 @@
   {
    "provinceId": 400026,
    "professionKey": "attendants",
-   "urbanShare": 0.64396098
+   "urbanShare": 0.63363558
   },
   {
    "provinceId": 400026,
    "professionKey": "bureaucrats",
-   "urbanShare": 0.64396098
+   "urbanShare": 0.63363558
   },
   {
    "provinceId": 400026,
    "professionKey": "capitalists",
-   "urbanShare": 0.64396098
+   "urbanShare": 0.63363558
   },
   {
    "provinceId": 400026,
    "professionKey": "clerks",
-   "urbanShare": 0.64396098
+   "urbanShare": 0.63363558
   },
   {
    "provinceId": 400026,
    "professionKey": "engineers",
-   "urbanShare": 0.64396098
+   "urbanShare": 0.63363558
   },
   {
    "provinceId": 400026,
@@ -205203,7 +205203,7 @@
   {
    "provinceId": 400026,
    "professionKey": "shopkeepers",
-   "urbanShare": 0.64396098
+   "urbanShare": 0.63363558
   },
   {
    "provinceId": 400026,
@@ -205253,12 +205253,12 @@
   {
    "provinceId": 400027,
    "professionKey": "laborers",
-   "urbanShare": 0.34224092
+   "urbanShare": 0.35170361
   },
   {
    "provinceId": 400027,
    "professionKey": "medics",
-   "urbanShare": 0.34224092
+   "urbanShare": 0.35170361
   },
   {
    "provinceId": 400027,
@@ -205273,7 +205273,7 @@
   {
    "provinceId": 400027,
    "professionKey": "teachers",
-   "urbanShare": 0.34224092
+   "urbanShare": 0.35170361
   },
   {
    "provinceId": 400028,
@@ -205313,12 +205313,12 @@
   {
    "provinceId": 400028,
    "professionKey": "laborers",
-   "urbanShare": 0.48096995
+   "urbanShare": 0.49280833
   },
   {
    "provinceId": 400028,
    "professionKey": "medics",
-   "urbanShare": 0.48096995
+   "urbanShare": 0.49280833
   },
   {
    "provinceId": 400028,
@@ -205333,7 +205333,7 @@
   {
    "provinceId": 400028,
    "professionKey": "teachers",
-   "urbanShare": 0.48096995
+   "urbanShare": 0.49280833
   },
   {
    "provinceId": 400029,
@@ -208468,7 +208468,7 @@
   {
    "provinceId": 400123,
    "professionKey": "academics",
-   "urbanShare": 0.9102926
+   "urbanShare": 0.88365214
   },
   {
    "provinceId": 400123,
@@ -208478,27 +208478,27 @@
   {
    "provinceId": 400123,
    "professionKey": "attendants",
-   "urbanShare": 0.9102926
+   "urbanShare": 0.88365214
   },
   {
    "provinceId": 400123,
    "professionKey": "bureaucrats",
-   "urbanShare": 0.9102926
+   "urbanShare": 0.88365214
   },
   {
    "provinceId": 400123,
    "professionKey": "capitalists",
-   "urbanShare": 0.9102926
+   "urbanShare": 0.88365214
   },
   {
    "provinceId": 400123,
    "professionKey": "clerks",
-   "urbanShare": 0.9102926
+   "urbanShare": 0.88365214
   },
   {
    "provinceId": 400123,
    "professionKey": "engineers",
-   "urbanShare": 0.9102926
+   "urbanShare": 0.88365214
   },
   {
    "provinceId": 400123,
@@ -208523,7 +208523,7 @@
   {
    "provinceId": 400123,
    "professionKey": "shopkeepers",
-   "urbanShare": 0.9102926
+   "urbanShare": 0.88365214
   },
   {
    "provinceId": 400123,
@@ -208998,12 +208998,12 @@
   {
    "provinceId": 400133,
    "professionKey": "laborers",
-   "urbanShare": 0.52219102
+   "urbanShare": 0.51919725
   },
   {
    "provinceId": 400133,
    "professionKey": "medics",
-   "urbanShare": 0.52219102
+   "urbanShare": 0.51919725
   },
   {
    "provinceId": 400133,
@@ -209018,7 +209018,7 @@
   {
    "provinceId": 400133,
    "professionKey": "teachers",
-   "urbanShare": 0.52219102
+   "urbanShare": 0.51919725
   },
   {
    "provinceId": 400134,
@@ -209838,7 +209838,7 @@
   {
    "provinceId": 400148,
    "professionKey": "academics",
-   "urbanShare": 0.85343238
+   "urbanShare": 0.84202963
   },
   {
    "provinceId": 400148,
@@ -209848,27 +209848,27 @@
   {
    "provinceId": 400148,
    "professionKey": "attendants",
-   "urbanShare": 0.85343238
+   "urbanShare": 0.84202963
   },
   {
    "provinceId": 400148,
    "professionKey": "bureaucrats",
-   "urbanShare": 0.85343238
+   "urbanShare": 0.84202963
   },
   {
    "provinceId": 400148,
    "professionKey": "capitalists",
-   "urbanShare": 0.85343238
+   "urbanShare": 0.84202963
   },
   {
    "provinceId": 400148,
    "professionKey": "clerks",
-   "urbanShare": 0.85343238
+   "urbanShare": 0.84202963
   },
   {
    "provinceId": 400148,
    "professionKey": "engineers",
-   "urbanShare": 0.85343238
+   "urbanShare": 0.84202963
   },
   {
    "provinceId": 400148,
@@ -209893,7 +209893,7 @@
   {
    "provinceId": 400148,
    "professionKey": "shopkeepers",
-   "urbanShare": 0.85343238
+   "urbanShare": 0.84202963
   },
   {
    "provinceId": 400148,
@@ -209943,12 +209943,12 @@
   {
    "provinceId": 400149,
    "professionKey": "laborers",
-   "urbanShare": 0.45781071
+   "urbanShare": 0.43314378
   },
   {
    "provinceId": 400149,
    "professionKey": "medics",
-   "urbanShare": 0.45781071
+   "urbanShare": 0.43314378
   },
   {
    "provinceId": 400149,
@@ -209963,7 +209963,7 @@
   {
    "provinceId": 400149,
    "professionKey": "teachers",
-   "urbanShare": 0.45781071
+   "urbanShare": 0.43314378
   },
   {
    "provinceId": 400150,

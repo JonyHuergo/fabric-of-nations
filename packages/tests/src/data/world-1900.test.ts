@@ -770,6 +770,139 @@ describe("S1 F7b: the opening supply of the 1900 world", () => {
   }, 3_600_000);
 });
 
+describe("S1 F7c: the family farms of the 1900 world", () => {
+  type FarmEntry = {
+    territoryKey: string;
+    levelBefore: number;
+    levelAfter: number;
+    techniqueBefore: number;
+    hiresWanted: number;
+    hiresAdded: number;
+    jobsBefore: Record<string, number>;
+  };
+  type Hires = {
+    laborShare: number;
+    workforceLimit: number;
+    byTerritory: Record<string, { wantedHires: number; room: number; scale: number }>;
+    farms: Record<string, FarmEntry>;
+  };
+  type Row = { key: string; provinceId: number; definitionKey: string; level: number; ownerProfessionKey: string; technique?: number; jobMix?: { professionId: number; workersPerThroughputUnit: number }[] };
+  type Definition = {
+    key: string;
+    referenceThroughputPerDayAtLevelOne: number;
+    inputs: { goodId: number; quantityPerThroughputUnit: number }[];
+    outputs: { goodId: number; quantityPerThroughputUnit: number }[];
+    jobs: { professionId: number; workersPerThroughputUnit: number }[];
+  };
+  const read = (path: string) => JSON.parse(readFileSync(join(DATA_ROOT, "historical", path), "utf8")) as unknown;
+  const hires = () => {
+    const report = (read("p5b/calibration_1900.json") as { p7?: { placementSteps?: { familyFarmHires?: Hires } } }).p7?.placementSteps?.familyFarmHires;
+    if (report === undefined) throw new Error("calibration_1900.json has no p7.placementSteps.familyFarmHires (F7c)");
+    return report;
+  };
+  const PEASANT_FARMS = new Set(["subsistence-farm", "commercial-farm-peasant"]);
+  // The generator's own measures (S12, `build-labour-1900.mjs`): value added and wage bill at
+  // opening prices and the reference throughput, RUSD a year.
+  const economics = () => {
+    const definitions = new Map((read("p5b/buildings_definitions_1900.json") as Definition[]).map((row) => [row.key, row]));
+    const basePrice = new Map((read("p5b/goods_1900.json") as { id: number; basePrice1900RUSD: number }[]).map((row) => [row.id, row.basePrice1900RUSD]));
+    const multiplier = new Map<number, number>();
+    for (const market of read("p5b/markets_1900.json") as { provinceIds: number[]; initialPriceMultiplier?: number }[]) for (const id of market.provinceIds) multiplier.set(id, market.initialPriceMultiplier ?? 1);
+    const provinces = new Map((read("p5b/provinces_1900.json") as { id: number; territoryKey: string; wageRUSDPerYearByProfession: Record<string, number> }[]).map((row) => [row.id, row]));
+    const professionKey = new Map((read("p7/professions_1900.json") as { id: number; key: string }[]).map((row) => [row.id, row.key]));
+    const share = (read("p2b/sources_1900.json") as { rows: { id: string; value: number }[] }).rows.find((row) => row.id === "labour-share-agriculture")!.value;
+    const slots = (row: Row) => {
+      const definition = definitions.get(row.definitionKey)!;
+      const out = new Map<string, number>();
+      for (const job of row.jobMix ?? definition.jobs) {
+        const key = professionKey.get(job.professionId)!;
+        out.set(key, (out.get(key) ?? 0) + job.workersPerThroughputUnit * definition.referenceThroughputPerDayAtLevelOne * row.level);
+      }
+      return out;
+    };
+    const valueAdded = (row: Row) => {
+      const definition = definitions.get(row.definitionKey)!;
+      const price = (goodId: number) => basePrice.get(goodId)! * (multiplier.get(row.provinceId) ?? 1);
+      const perUnit =
+        definition.outputs.reduce((total, output) => total + output.quantityPerThroughputUnit * price(output.goodId), 0) * (row.technique ?? 1) -
+        definition.inputs.reduce((total, input) => total + input.quantityPerThroughputUnit * price(input.goodId), 0);
+      return perUnit * definition.referenceThroughputPerDayAtLevelOne * row.level * 365;
+    };
+    const wage = (row: Row, key: string) => provinces.get(row.provinceId)!.wageRUSDPerYearByProfession[key]!;
+    const wageBill = (row: Row) => [...slots(row)].reduce((total, [key, workers]) => total + workers * wage(row, key), 0);
+    const jobsPerLevel = (row: Row) => [...slots(row).values()].reduce((a, b) => a + b, 0) / row.level;
+    return { definitions, provinces, share, slots, valueAdded, wage, wageBill, jobsPerLevel };
+  };
+  const farms = () => (read("p5b/buildings_1900.json") as Row[]).filter((row) => PEASANT_FARMS.has(row.definitionKey) && row.ownerProfessionKey === "peasants");
+
+  test("a raised family farm keeps its owner, its own peasant jobs and its output; its added jobs are laborers (Q67 a, Q81 a)", () => {
+    const report = hires();
+    const { slots } = economics();
+    const byKey = new Map(farms().map((row) => [row.key, row]));
+    let raised = 0;
+    for (const [key, entry] of Object.entries(report.farms)) {
+      const row = byKey.get(key);
+      expect(row).toBeDefined();
+      expect(row!.level).toBe(entry.levelAfter);
+      if (entry.levelAfter === entry.levelBefore) continue;
+      raised += 1;
+      // Output: level × technique, the technique kept to 7 significant digits.
+      expect(Math.abs(row!.level * (row!.technique ?? 1) - entry.levelBefore * entry.techniqueBefore)).toBeLessThanOrEqual(1e-6 * entry.levelBefore * entry.techniqueBefore);
+      const after = slots(row!);
+      for (const [profession, before] of Object.entries(entry.jobsBefore)) {
+        const expected = profession === "laborers" ? before + entry.hiresAdded : before;
+        expect(Math.abs((after.get(profession) ?? 0) - expected)).toBeLessThanOrEqual(1e-6 * Math.max(1, expected));
+      }
+      if (entry.jobsBefore.laborers === undefined) expect(Math.abs((after.get("laborers") ?? 0) - entry.hiresAdded)).toBeLessThanOrEqual(1e-6 * Math.max(1, entry.hiresAdded));
+      for (const profession of after.keys()) expect(profession === "laborers" || entry.jobsBefore[profession] !== undefined).toBe(true);
+    }
+    expect(raised).toBeGreaterThan(0);
+  });
+
+  test("where its territory has the laborers, a family farm pays the labour share of its value added (Q67 a, Q81 a, Q82 a)", () => {
+    const report = hires();
+    const { provinces, share, valueAdded, wage, wageBill, jobsPerLevel } = economics();
+    expect(report.laborShare).toBe(share);
+    let checked = 0;
+    for (const row of farms()) {
+      const va = valueAdded(row);
+      if (!(va > 0)) continue;
+      const territory = report.byTerritory[provinces.get(row.provinceId)!.territoryKey];
+      const entry = report.farms[row.key];
+      const shortfall = share * va - wageBill(row);
+      // One level of jobs at the laborers' wage: the rounding of a whole level.
+      const level = jobsPerLevel(row) * wage(row, "laborers");
+      if (territory === undefined || territory.scale >= 1 || entry === undefined) {
+        // A farm already paying the share wants no hires and has no entry.
+        expect(shortfall).toBeLessThanOrEqual(level * (1 + 1e-9));
+        checked += 1;
+      } else {
+        // A territory short of laborers: each farm that wants hires takes its share of the room.
+        expect(Math.abs(entry.hiresAdded - entry.hiresWanted * territory.scale)).toBeLessThanOrEqual(jobsPerLevel(row) * (1 + 1e-9));
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+
+  test("the hires of a territory fit within its free laborers (Q82 a)", () => {
+    const report = hires();
+    expect(report.workforceLimit).toBe(0.95);
+    const added = new Map<string, number>();
+    const level = new Map<string, number>();
+    const { jobsPerLevel } = economics();
+    const byKey = new Map(farms().map((row) => [row.key, row]));
+    for (const [key, entry] of Object.entries(report.farms)) {
+      added.set(entry.territoryKey, (added.get(entry.territoryKey) ?? 0) + entry.hiresAdded);
+      level.set(entry.territoryKey, (level.get(entry.territoryKey) ?? 0) + jobsPerLevel(byKey.get(key)!));
+    }
+    for (const [territoryKey, entry] of Object.entries(report.byTerritory)) {
+      expect(entry.scale).toBeCloseTo(Math.min(1, entry.room / entry.wantedHires), 6);
+      // Rounding to whole levels may add up to half a level a farm over the room.
+      expect(added.get(territoryKey) ?? 0).toBeLessThanOrEqual(entry.room + 0.5 * (level.get(territoryKey) ?? 0) + 1e-6);
+    }
+  });
+});
+
 describe("M11 country selection and persistence", () => {
   test.each([
     ["USA", "Americas"],

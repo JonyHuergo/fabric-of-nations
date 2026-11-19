@@ -937,6 +937,134 @@ export function restoreLabourShare({ buildingRows, definitions, professions, pop
 }
 
 /**
+ * S1 F7c (Statecraft S1 plan §18; the farms are R8's PEASANT_FARMS, the peasant workshop left out; designer's answers Q67 (a), Q81 (a), Q82 (a)): S12's labour
+ * share for the family farms. Runs once in the generator, after R8's job mixes.
+ *
+ * A peasant-owned peasant farm whose wage bill W (its jobs, own peasants and R8's farm hands, at
+ * their province wages, RUSD a year) is below `laborShare` × its value added VA (RUSD a year at
+ * opening prices and the reference throughput, as in S12) hires laborers at the province's
+ * laborers' wage w_l until the wage bill is the labour share:
+ *
+ *   hires wanted = (laborShare × VA − W) ÷ w_l,  workers
+ *
+ * The hires of a territory are scaled to fit its free laborers, LABOUR_SHARE_WORKFORCE_LIMIT ×
+ * its laborer workforce less the laborer jobs already placed (S12's limit). The farm's level
+ * rises by the jobs added, as a whole number of levels (rounded to nearest, never down), and its
+ * technique falls by the same factor, so output, owner and every job held before are unchanged;
+ * the added jobs are laborers. The rule only adds jobs: a farm already paying the labour share
+ * is not touched. `valueAddedOf(row)` as S12's; `wageOf(provinceId, professionKey)` RUSD a year.
+ * Returns the rows and the report (per territory: hires wanted, room, scale; per farm that wants
+ * hires: levels, technique, value added, wage bill, hires wanted and added, jobs before).
+ */
+export function restoreFamilyFarmLabourShare({ buildingRows, definitions, professions, pops, provinces, workingAgeShare, valueAddedOf, wageOf, laborShare }) {
+  if (!(laborShare > 0 && laborShare < 1)) throw new Error(`P7: labour share ${laborShare} is not in (0, 1)`);
+  const definitionByKey = new Map(definitions.map((definition) => [definition.key, definition]));
+  const professionById = new Map(professions.map((profession) => [profession.id, profession]));
+  const laborers = professions.find((profession) => profession.key === "laborers");
+  const provinceById = new Map(provinces.map((province) => [province.id, province]));
+  const territoryOf = (id) => provinceById.get(id).territoryKey;
+  const precise = (value) => Number(value.toPrecision(12));
+  const workforce = new Map();
+  for (const pop of pops) {
+    if (pop.professionKey !== "laborers") continue;
+    const t = territoryOf(pop.provinceId);
+    workforce.set(t, (workforce.get(t) ?? 0) + pop.population * workingAgeShare * laborers.participationRate);
+  }
+  const jobsNow = new Map();
+  const want = [];
+  for (const row of buildingRows) {
+    const definition = definitionByKey.get(row.definitionKey);
+    if (definition === undefined) continue;
+    const t = territoryOf(row.provinceId);
+    const tu = definition.referenceThroughputPerDayAtLevelOne * row.level;
+    const jobs = row.jobMix ?? definition.jobs;
+    for (const job of jobs) if (job.professionId === laborers.id) jobsNow.set(t, (jobsNow.get(t) ?? 0) + job.workersPerThroughputUnit * tu);
+    if (!PEASANT_FARMS.has(row.definitionKey) || row.ownerProfessionKey !== "peasants") continue;
+    const va = valueAddedOf(row);
+    if (!(va > 0)) continue;
+    const jobsBefore = {};
+    let wageBill = 0;
+    for (const job of jobs) {
+      const key = professionById.get(job.professionId).key;
+      const wage = wageOf(row.provinceId, key);
+      if (!(wage > 0)) throw new Error(`P7: ${row.key} has no wage for ${key}`);
+      jobsBefore[key] = (jobsBefore[key] ?? 0) + job.workersPerThroughputUnit * tu;
+      wageBill += job.workersPerThroughputUnit * tu * wage;
+    }
+    const laborerWage = wageOf(row.provinceId, "laborers");
+    if (!(laborerWage > 0)) throw new Error(`P7: province ${row.provinceId} has no laborers' wage`);
+    const wanted = (laborShare * va - wageBill) / laborerWage;
+    const total = sum(Object.values(jobsBefore));
+    if (wanted > 0 && total > 0) want.push({ row, definition, t, va, wageBill, laborerWage, wanted, total, jobsBefore });
+  }
+  const byTerritory = new Map();
+  for (const entry of want) {
+    const territory = byTerritory.get(entry.t) ?? { wantedHires: 0, room: 0, scale: 0 };
+    territory.wantedHires += entry.wanted;
+    byTerritory.set(entry.t, territory);
+  }
+  for (const [t, territory] of byTerritory) {
+    territory.room = Math.max(0, LABOUR_SHARE_WORKFORCE_LIMIT * (workforce.get(t) ?? 0) - (jobsNow.get(t) ?? 0));
+    territory.scale = Math.min(1, territory.room / territory.wantedHires);
+  }
+  const farms = {};
+  const changed = new Map();
+  let raised = 0;
+  let added = 0;
+  for (const entry of want) {
+    const { row, definition, total } = entry;
+    const scale = byTerritory.get(entry.t).scale;
+    const level = Math.max(row.level, Math.round(row.level * (1 + (entry.wanted * scale) / total)));
+    const hiresAdded = ((level - row.level) * total) / row.level;
+    farms[row.key] = {
+      territoryKey: entry.t,
+      levelBefore: row.level,
+      levelAfter: level,
+      techniqueBefore: row.technique ?? 1,
+      valueAddedRUSDPerYear: precise(entry.va),
+      wageBillRUSDPerYear: precise(entry.wageBill),
+      laborerWageRUSDPerYear: precise(entry.laborerWage),
+      hiresWanted: precise(entry.wanted),
+      hiresAdded: precise(hiresAdded),
+      jobsBefore: Object.fromEntries(Object.entries(entry.jobsBefore).map(([key, value]) => [key, precise(value)])),
+    };
+    if (level === row.level) continue;
+    raised += 1;
+    added += hiresAdded;
+    const m = level / row.level;
+    const perUnit = (row.jobMix ?? definition.jobs).map((job) => ({ professionId: job.professionId, workersPerThroughputUnit: job.workersPerThroughputUnit / m }));
+    const hiredPerUnit = (total / (definition.referenceThroughputPerDayAtLevelOne * row.level)) * (1 - 1 / m);
+    const existing = perUnit.find((job) => job.professionId === laborers.id);
+    if (existing === undefined) perUnit.push({ professionId: laborers.id, workersPerThroughputUnit: hiredPerUnit });
+    else existing.workersPerThroughputUnit += hiredPerUnit;
+    changed.set(row.key, {
+      ...row,
+      level,
+      technique: Number((((row.technique ?? 1) * row.level) / level).toPrecision(7)),
+      jobMix: perUnit
+        .map((job) => ({ professionId: job.professionId, workersPerThroughputUnit: precise(job.workersPerThroughputUnit) }))
+        .sort((a, b) => a.professionId - b.professionId),
+    });
+  }
+  const rows = buildingRows.map((row) => changed.get(row.key) ?? row);
+  const report = {
+    method: "S1 F7c: peasant-owned farms hire laborers until the wage bill is the labour share of value added, within the territory's free laborers (Q67 a, Q81 a, Q82 a)",
+    laborShare,
+    workforceLimit: LABOUR_SHARE_WORKFORCE_LIMIT,
+    farmsWanting: want.length,
+    farmsRaised: raised,
+    hiresAdded: precise(added),
+    byTerritory: Object.fromEntries(
+      [...byTerritory]
+        .sort((a, b) => a[0].localeCompare(b[0]))
+        .map(([t, territory]) => [t, { wantedHires: precise(territory.wantedHires), room: precise(territory.room), scale: precise(territory.scale) }]),
+    ),
+    farms: Object.fromEntries(Object.entries(farms).sort((a, b) => a[0].localeCompare(b[0]))),
+  };
+  return { rows, report };
+}
+
+/**
  * S5 (docs/P7_EMPLOYERS_PROPOSAL.md §4.2-4.3): a share of each trading house's and bank's
  * levels becomes a shop or a professional practice in the same province (output, technique and
  * operating cash kept). SMALL_RETAIL_SHARE comes from the German trade census of 1907 (persons

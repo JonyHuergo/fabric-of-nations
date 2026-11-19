@@ -48,6 +48,7 @@ import {
   DOMESTIC_WAGE_RATIO,
   relocateMovableBuildings,
   convertToOwnerEstablishments,
+  restoreFamilyFarmLabourShare,
   restoreLabourShare,
   conservingSplit,
   institutionFunctionShares,
@@ -279,7 +280,8 @@ export function p7IncomeRound({ p7, pops, placement, goods, definitions, markets
   const ownerBefore = new Map(relocated.rows.map((row) => [row.key, row.ownerProfessionKey]));
   const ownersChanged = buildingRows.filter((row) => row.ownerProfessionKey !== ownerBefore.get(row.key)).length;
   // S12: capitalist and aristocrat buildings pay the sourced labour share (option C).
-  {
+  // The helpers are shared with the family farms' step after R8 (S1 F7c).
+  const labourShareHelpers = (() => {
     const definitionOf = new Map(definitions.map((definition) => [definition.key, definition]));
     const goodOf = new Map(goods.map((good) => [good.id, good]));
     const marketOfProvince = new Map();
@@ -302,6 +304,10 @@ export function p7IncomeRound({ p7, pops, placement, goods, definitions, markets
       return sum((row.jobMix ?? definition.jobs).map((job) => job.workersPerThroughputUnit * tu * p7.provinceWage(row.provinceId, professionOf.get(job.professionId).key)));
     };
     const laborShare = (definition) => (definition.sector === "agriculture" ? p2bRow("labour-share-agriculture") : p2bRow("labour-share-manufacturing"));
+    return { valueAddedOf, wageBillOf, laborShare };
+  })();
+  {
+    const { valueAddedOf, wageBillOf, laborShare } = labourShareHelpers;
     const restored = restoreLabourShare({ buildingRows, definitions, professions: p7.professions, pops, provinces, workingAgeShare, valueAddedOf, wageBillOf, laborShare });
     buildingRows.splice(0, buildingRows.length, ...restored.rows);
     p7.placementSteps = { medicalPracticeLevels: medical.convertedLevels, medicalShareOfPersonalServices: medical.shareByTerritory, convertedLevels: converted.convertedLevels, smallRetailShare: converted.smallRetailShare, movedLevels: relocated.movedLevels, labourShareRaised: restored.raised };
@@ -310,6 +316,23 @@ export function p7IncomeRound({ p7, pops, placement, goods, definitions, markets
   // peasant farms, the territory's farm profession).
   const mixes = assignJobMixes({ buildingRows, definitions, professions: p7.professions, pops, provinceTerritory: (id) => provinceById.get(id)?.territoryKey, territoryShares: p7.territoryShares, workingAgeShare, posts });
   buildingRows.splice(0, buildingRows.length, ...mixes.rows);
+  // S1 F7c (Q67 a, Q81 a, Q82 a): peasant-owned farms hire laborers until their wage bill is the
+  // labour share of their value added, within the territory's free laborers.
+  {
+    const farms = restoreFamilyFarmLabourShare({
+      buildingRows,
+      definitions,
+      professions: p7.professions,
+      pops,
+      provinces,
+      workingAgeShare,
+      valueAddedOf: labourShareHelpers.valueAddedOf,
+      wageOf: p7.provinceWage,
+      laborShare: p2bRow("labour-share-agriculture"),
+    });
+    buildingRows.splice(0, buildingRows.length, ...farms.rows);
+    p7.placementSteps.familyFarmHires = farms.report;
+  }
   {
     const r = (value) => Number(value.toPrecision(6));
     p7.placementSteps.jobMixFactors = Object.fromEntries(

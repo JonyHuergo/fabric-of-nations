@@ -411,19 +411,19 @@
   "key": "gbr-northumberland-and-durham-subsistence-farm",
   "provinceId": 1001,
   "definitionKey": "subsistence-farm",
-  "level": 6,
+  "level": 18,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 1313907,
-  "technique": 99.43234,
+  "technique": 33.14411,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 263.829826608
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 736.170173392
    }
   ]
  },
@@ -937,19 +937,19 @@
   "key": "gbr-lancashire-and-cheshire-subsistence-farm",
   "provinceId": 1002,
   "definitionKey": "subsistence-farm",
-  "level": 10,
+  "level": 32,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 2189845,
-  "technique": 106.5347,
+  "technique": 33.29209,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 247.340462445
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 752.659537555
    }
   ]
  },
@@ -1470,19 +1470,19 @@
   "key": "gbr-yorkshire-subsistence-farm",
   "provinceId": 1003,
   "definitionKey": "subsistence-farm",
-  "level": 14,
+  "level": 42,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 3065783,
-  "technique": 97.40311,
+  "technique": 32.4677,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 263.829826608
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 736.170173392
    }
   ]
  },
@@ -1982,19 +1982,19 @@
   "key": "gbr-derbyshire-and-nottinghamshire-subsistence-farm",
   "provinceId": 1004,
   "definitionKey": "subsistence-farm",
-  "level": 18,
+  "level": 55,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 3941721,
-  "technique": 100.6161,
+  "technique": 32.92891,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 259.032920669
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 740.967079331
    }
   ]
  },
@@ -2470,19 +2470,19 @@
   "key": "gbr-staffordshire-and-warwickshire-subsistence-farm",
   "provinceId": 1005,
   "definitionKey": "subsistence-farm",
-  "level": 14,
+  "level": 42,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 3065783,
-  "technique": 97.40311,
+  "technique": 32.4677,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 263.829826608
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 736.170173392
    }
   ]
  },
@@ -2985,19 +2985,19 @@
   "key": "gbr-east-anglia-and-essex-subsistence-farm",
   "provinceId": 1006,
   "definitionKey": "subsistence-farm",
-  "level": 23,
+  "level": 70,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 5036644,
-  "technique": 99.12355,
+  "technique": 32.56917,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 260.060829085
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 739.939170915
    }
   ]
  },
@@ -3941,19 +3941,19 @@
   "key": "gbr-surrey-kent-and-sussex-subsistence-farm",
   "provinceId": 1008,
   "definitionKey": "subsistence-farm",
-  "level": 23,
+  "level": 70,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 5036644,
-  "technique": 99.12355,
+  "technique": 32.56917,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 260.060829085
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 739.939170915
    }
   ]
  },
@@ -4408,19 +4408,19 @@
   "key": "gbr-devon-and-cornwall-subsistence-farm",
   "provinceId": 1009,
   "definitionKey": "subsistence-farm",
-  "level": 10,
+  "level": 32,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 2189845,
-  "technique": 106.5347,
+  "technique": 33.29209,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 247.340462445
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 752.659537555
    }
   ]
  },
@@ -4865,19 +4865,19 @@
   "key": "gbr-wessex-subsistence-farm",
   "provinceId": 1010,
   "definitionKey": "subsistence-farm",
-  "level": 16,
+  "level": 51,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 3503752,
-  "technique": 103.8713,
+  "technique": 32.58707,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 248.310425043
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 751.689574957
    }
   ]
  },
@@ -5258,19 +5258,19 @@
   "key": "gbr-north-wales-subsistence-farm",
   "provinceId": 1011,
   "definitionKey": "subsistence-farm",
-  "level": 3,
+  "level": 9,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 656954,
-  "technique": 99.43234,
+  "technique": 33.14411,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 263.829826608
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 736.170173392
    }
   ]
  },
@@ -5494,19 +5494,19 @@
   "key": "gbr-mid-wales-subsistence-farm",
   "provinceId": 1012,
   "definitionKey": "subsistence-farm",
-  "level": 1,
+  "level": 4,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 218985,
-  "technique": 149.1485,
+  "technique": 37.28713,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 197.872369956
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 802.127630044
    }
   ]
  },
@@ -5962,19 +5962,19 @@
   "key": "gbr-south-wales-subsistence-farm",
   "provinceId": 1013,
   "definitionKey": "subsistence-farm",
-  "level": 4,
+  "level": 14,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 875938,
-  "technique": 111.8614,
+  "technique": 31.9604,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 226.139851378
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 773.860148622
    }
   ]
  },
@@ -6355,19 +6355,19 @@
   "key": "gbr-highlands-and-islands-subsistence-farm",
   "provinceId": 1014,
   "definitionKey": "subsistence-farm",
-  "level": 4,
+  "level": 14,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 875938,
-  "technique": 111.8614,
+  "technique": 31.9604,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 226.139851378
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 773.860148622
    }
   ]
  },
@@ -6738,19 +6738,19 @@
   "key": "gbr-north-east-scotland-subsistence-farm",
   "provinceId": 1015,
   "definitionKey": "subsistence-farm",
-  "level": 3,
+  "level": 9,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 656954,
-  "technique": 99.43234,
+  "technique": 33.14411,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 263.829826608
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 736.170173392
    }
   ]
  },
@@ -7216,19 +7216,19 @@
   "key": "gbr-east-scotland-subsistence-farm",
   "provinceId": 1016,
   "definitionKey": "subsistence-farm",
-  "level": 6,
+  "level": 18,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 1313907,
-  "technique": 99.43234,
+  "technique": 33.14411,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 263.829826608
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 736.170173392
    }
   ]
  },
@@ -7694,19 +7694,19 @@
   "key": "gbr-south-west-scotland-subsistence-farm",
   "provinceId": 1017,
   "definitionKey": "subsistence-farm",
-  "level": 4,
+  "level": 14,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 875938,
-  "technique": 111.8614,
+  "technique": 31.9604,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 226.139851378
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 773.860148622
    }
   ]
  },
@@ -8022,19 +8022,19 @@
   "key": "gbr-ni-antrim-subsistence-farm",
   "provinceId": 1018,
   "definitionKey": "subsistence-farm",
-  "level": 1,
+  "level": 4,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 218985,
-  "technique": 149.1485,
+  "technique": 37.28713,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 197.872369956
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 802.127630044
    }
   ]
  },
@@ -8312,19 +8312,19 @@
   "key": "gbr-ni-down-subsistence-farm",
   "provinceId": 1019,
   "definitionKey": "subsistence-farm",
-  "level": 1,
+  "level": 4,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 218985,
-  "technique": 149.1485,
+  "technique": 37.28713,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 197.872369956
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 802.127630044
    }
   ]
  },
@@ -8782,19 +8782,19 @@
   "key": "gbr-ni-tyrone-subsistence-farm",
   "provinceId": 1023,
   "definitionKey": "subsistence-farm",
-  "level": 1,
+  "level": 4,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 218985,
-  "technique": 149.1485,
+  "technique": 37.28713,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 197.872369956
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 802.127630044
    }
   ]
  },
@@ -8926,19 +8926,19 @@
   "key": "gbr-ie-clare-subsistence-farm",
   "provinceId": 1024,
   "definitionKey": "subsistence-farm",
-  "level": 1,
+  "level": 4,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 218985,
-  "technique": 149.1485,
+  "technique": 37.28713,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 197.872369956
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 802.127630044
    }
   ]
  },
@@ -9250,19 +9250,19 @@
   "key": "gbr-ie-cork-subsistence-farm",
   "provinceId": 1026,
   "definitionKey": "subsistence-farm",
-  "level": 3,
+  "level": 9,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 656954,
-  "technique": 99.43234,
+  "technique": 33.14411,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 263.829826608
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 736.170173392
    }
   ]
  },
@@ -9663,19 +9663,19 @@
   "key": "gbr-ie-dublin-subsistence-farm",
   "provinceId": 1028,
   "definitionKey": "subsistence-farm",
-  "level": 4,
+  "level": 14,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 875938,
-  "technique": 111.8614,
+  "technique": 31.9604,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 226.139851378
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 773.860148622
    }
   ]
  },
@@ -9807,19 +9807,19 @@
   "key": "gbr-ie-donegal-subsistence-farm",
   "provinceId": 1029,
   "definitionKey": "subsistence-farm",
-  "level": 1,
+  "level": 4,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 218985,
-  "technique": 149.1485,
+  "technique": 37.28713,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 197.872369956
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 802.127630044
    }
   ]
  },
@@ -10111,19 +10111,19 @@
   "key": "gbr-ie-galway-subsistence-farm",
   "provinceId": 1030,
   "definitionKey": "subsistence-farm",
-  "level": 3,
+  "level": 9,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 656954,
-  "technique": 99.43234,
+  "technique": 33.14411,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 263.829826608
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 736.170173392
    }
   ]
  },
@@ -10357,19 +10357,19 @@
   "key": "gbr-ie-kildare-subsistence-farm",
   "provinceId": 1031,
   "definitionKey": "subsistence-farm",
-  "level": 1,
+  "level": 4,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 218985,
-  "technique": 149.1485,
+  "technique": 37.28713,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 197.872369956
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 802.127630044
    }
   ]
  },
@@ -10457,19 +10457,19 @@
   "key": "gbr-ie-kilkenny-subsistence-farm",
   "provinceId": 1032,
   "definitionKey": "subsistence-farm",
-  "level": 1,
+  "level": 4,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 218985,
-  "technique": 149.1485,
+  "technique": 37.28713,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 197.872369956
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 802.127630044
    }
   ]
  },
@@ -10551,19 +10551,19 @@
   "key": "gbr-ie-kerry-subsistence-farm",
   "provinceId": 1033,
   "definitionKey": "subsistence-farm",
-  "level": 1,
+  "level": 4,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 218985,
-  "technique": 149.1485,
+  "technique": 37.28713,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 197.872369956
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 802.127630044
    }
   ]
  },
@@ -10765,19 +10765,19 @@
   "key": "gbr-ie-limerick-subsistence-farm",
   "provinceId": 1036,
   "definitionKey": "subsistence-farm",
-  "level": 1,
+  "level": 4,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 218985,
-  "technique": 149.1485,
+  "technique": 37.28713,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 197.872369956
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 802.127630044
    }
   ]
  },
@@ -10855,19 +10855,19 @@
   "key": "gbr-ie-laois-subsistence-farm",
   "provinceId": 1038,
   "definitionKey": "subsistence-farm",
-  "level": 1,
+  "level": 4,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 218985,
-  "technique": 149.1485,
+  "technique": 37.28713,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 197.872369956
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 802.127630044
    }
   ]
  },
@@ -11095,19 +11095,19 @@
   "key": "gbr-ie-meath-subsistence-farm",
   "provinceId": 1039,
   "definitionKey": "subsistence-farm",
-  "level": 1,
+  "level": 4,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 218985,
-  "technique": 149.1485,
+  "technique": 37.28713,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 197.872369956
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 802.127630044
    }
   ]
  },
@@ -11385,19 +11385,19 @@
   "key": "gbr-ie-mayo-subsistence-farm",
   "provinceId": 1041,
   "definitionKey": "subsistence-farm",
-  "level": 3,
+  "level": 9,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 656954,
-  "technique": 99.43234,
+  "technique": 33.14411,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 263.829826608
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 736.170173392
    }
   ]
  },
@@ -11465,19 +11465,19 @@
   "key": "gbr-ie-offaly-subsistence-farm",
   "provinceId": 1042,
   "definitionKey": "subsistence-farm",
-  "level": 1,
+  "level": 4,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 218985,
-  "technique": 149.1485,
+  "technique": 37.28713,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 197.872369956
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 802.127630044
    }
   ]
  },
@@ -11559,19 +11559,19 @@
   "key": "gbr-ie-roscommon-subsistence-farm",
   "provinceId": 1043,
   "definitionKey": "subsistence-farm",
-  "level": 1,
+  "level": 4,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 218985,
-  "technique": 149.1485,
+  "technique": 37.28713,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 197.872369956
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 802.127630044
    }
   ]
  },
@@ -11747,19 +11747,19 @@
   "key": "gbr-ie-tipperary-subsistence-farm",
   "provinceId": 1045,
   "definitionKey": "subsistence-farm",
-  "level": 1,
+  "level": 4,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 218985,
-  "technique": 149.1485,
+  "technique": 37.28713,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 197.872369956
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 802.127630044
    }
   ]
  },
@@ -11867,19 +11867,19 @@
   "key": "gbr-ie-westmeath-subsistence-farm",
   "provinceId": 1047,
   "definitionKey": "subsistence-farm",
-  "level": 1,
+  "level": 4,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 218985,
-  "technique": 149.1485,
+  "technique": 37.28713,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 197.872369956
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 802.127630044
    }
   ]
  },
@@ -11961,19 +11961,19 @@
   "key": "gbr-ie-wicklow-subsistence-farm",
   "provinceId": 1048,
   "definitionKey": "subsistence-farm",
-  "level": 1,
+  "level": 4,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 218985,
-  "technique": 149.1485,
+  "technique": 37.28713,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 197.872369956
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 802.127630044
    }
   ]
  },
@@ -12075,19 +12075,19 @@
   "key": "gbr-ie-wexford-subsistence-farm",
   "provinceId": 1049,
   "definitionKey": "subsistence-farm",
-  "level": 1,
+  "level": 4,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 218985,
-  "technique": 149.1485,
+  "technique": 37.28713,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 197.872369956
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 802.127630044
    }
   ]
  },
@@ -114488,19 +114488,19 @@
   "key": "bel-west-flanders-subsistence-farm",
   "provinceId": 10001,
   "definitionKey": "subsistence-farm",
-  "level": 22,
+  "level": 24,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 3631236,
-  "technique": 11.00475,
+  "technique": 10.08769,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 950.537305711
+    "workersPerThroughputUnit": 871.325863568
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 49.4626942893
+    "workersPerThroughputUnit": 128.674136432
    }
   ]
  },
@@ -115064,19 +115064,19 @@
   "key": "bel-hainaut-subsistence-farm",
   "provinceId": 10002,
   "definitionKey": "subsistence-farm",
-  "level": 30,
+  "level": 33,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 4951685,
-  "technique": 10.83706,
+  "technique": 9.851873,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 950.537305711
+    "workersPerThroughputUnit": 864.124823374
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 49.4626942893
+    "workersPerThroughputUnit": 135.875176627
    }
   ]
  },
@@ -115457,19 +115457,19 @@
   "key": "bel-namur-subsistence-farm",
   "provinceId": 10003,
   "definitionKey": "subsistence-farm",
-  "level": 8,
+  "level": 9,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 1320449,
-  "technique": 10.37591,
+  "technique": 9.223031,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 950.537305711
+    "workersPerThroughputUnit": 844.922049521
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 49.4626942893
+    "workersPerThroughputUnit": 155.077950479
    }
   ]
  },
@@ -115706,19 +115706,19 @@
   "key": "bel-luxembourg-subsistence-farm",
   "provinceId": 10004,
   "definitionKey": "subsistence-farm",
-  "level": 8,
+  "level": 9,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 1320449,
-  "technique": 10.37591,
+  "technique": 9.223031,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 950.537305711
+    "workersPerThroughputUnit": 844.922049521
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 49.4626942893
+    "workersPerThroughputUnit": 155.077950479
    }
   ]
  },
@@ -116184,19 +116184,19 @@
   "key": "bel-liege-subsistence-farm",
   "provinceId": 10005,
   "definitionKey": "subsistence-farm",
-  "level": 14,
+  "level": 16,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 2310786,
-  "technique": 11.36409,
+  "technique": 9.943579,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 950.537305711
+    "workersPerThroughputUnit": 831.720142497
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 49.4626942893
+    "workersPerThroughputUnit": 168.279857503
    }
   ]
  },
@@ -116743,19 +116743,19 @@
   "key": "bel-east-flanders-subsistence-farm",
   "provinceId": 10006,
   "definitionKey": "subsistence-farm",
-  "level": 30,
+  "level": 33,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 4951685,
-  "technique": 10.83706,
+  "technique": 9.851873,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 950.537305711
+    "workersPerThroughputUnit": 864.124823374
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 49.4626942893
+    "workersPerThroughputUnit": 135.875176627
    }
   ]
  },
@@ -117258,19 +117258,19 @@
   "key": "bel-antwerp-subsistence-farm",
   "provinceId": 10007,
   "definitionKey": "subsistence-farm",
-  "level": 14,
+  "level": 16,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 2310786,
-  "technique": 11.36409,
+  "technique": 9.943579,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 950.537305711
+    "workersPerThroughputUnit": 831.720142497
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 49.4626942893
+    "workersPerThroughputUnit": 168.279857503
    }
   ]
  },
@@ -117540,19 +117540,19 @@
   "key": "bel-limburg-subsistence-farm",
   "provinceId": 10008,
   "definitionKey": "subsistence-farm",
-  "level": 8,
+  "level": 9,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 1320449,
-  "technique": 10.37591,
+  "technique": 9.223031,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 950.537305711
+    "workersPerThroughputUnit": 844.922049521
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 49.4626942893
+    "workersPerThroughputUnit": 155.077950479
    }
   ]
  },
@@ -118370,19 +118370,19 @@
   "key": "bel-flemish-brabant-subsistence-farm",
   "provinceId": 10010,
   "definitionKey": "subsistence-farm",
-  "level": 22,
+  "level": 24,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 3631236,
-  "technique": 11.00475,
+  "technique": 10.08769,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 950.537305711
+    "workersPerThroughputUnit": 871.325863568
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 49.4626942893
+    "workersPerThroughputUnit": 128.674136432
    }
   ]
  },
@@ -118686,19 +118686,19 @@
   "key": "bel-walloon-brabant-subsistence-farm",
   "provinceId": 10011,
   "definitionKey": "subsistence-farm",
-  "level": 8,
+  "level": 9,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 1320449,
-  "technique": 10.37591,
+  "technique": 9.223031,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 950.537305711
+    "workersPerThroughputUnit": 844.922049521
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 49.4626942893
+    "workersPerThroughputUnit": 155.077950479
    }
   ]
  },
@@ -202051,19 +202051,19 @@
   "key": "as-khi-karakalpak-commercial-farm-peasant",
   "provinceId": 100166,
   "definitionKey": "commercial-farm-peasant",
-  "level": 9,
+  "level": 10,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 181876,
-  "technique": 2.222643,
+  "technique": 2.000379,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 754.464525931
+    "workersPerThroughputUnit": 679.018073338
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 245.535474069
+    "workersPerThroughputUnit": 320.981926662
    }
   ]
  },
@@ -202309,19 +202309,19 @@
   "key": "as-buk-bukhara-commercial-farm-peasant",
   "provinceId": 100167,
   "definitionKey": "commercial-farm-peasant",
-  "level": 12,
+  "level": 13,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 242501,
-  "technique": 2.292101,
+  "technique": 2.115786,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 754.464525931
+    "workersPerThroughputUnit": 696.428793167
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 245.535474069
+    "workersPerThroughputUnit": 303.571206833
    }
   ]
  },
@@ -324780,11 +324780,21 @@
   "key": "oc-aus-new-south-wales-subsistence-farm",
   "provinceId": 400001,
   "definitionKey": "subsistence-farm",
-  "level": 5,
+  "level": 8,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 1558306,
-  "technique": 56.42195,
-  "status": "provisional"
+  "technique": 35.26372,
+  "status": "provisional",
+  "jobMix": [
+   {
+    "professionId": 0,
+    "workersPerThroughputUnit": 625
+   },
+   {
+    "professionId": 1,
+    "workersPerThroughputUnit": 375
+   }
+  ]
  },
  {
   "key": "oc-aus-new-south-wales-textile-mill",
@@ -325254,11 +325264,21 @@
   "key": "oc-aus-victoria-subsistence-farm",
   "provinceId": 400002,
   "definitionKey": "subsistence-farm",
-  "level": 5,
+  "level": 8,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 1558306,
-  "technique": 56.42195,
-  "status": "provisional"
+  "technique": 35.26372,
+  "status": "provisional",
+  "jobMix": [
+   {
+    "professionId": 0,
+    "workersPerThroughputUnit": 625
+   },
+   {
+    "professionId": 1,
+    "workersPerThroughputUnit": 375
+   }
+  ]
  },
  {
   "key": "oc-aus-victoria-textile-mill",
@@ -325621,11 +325641,21 @@
   "key": "oc-aus-queensland-subsistence-farm",
   "provinceId": 400003,
   "definitionKey": "subsistence-farm",
-  "level": 3,
+  "level": 5,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 934984,
-  "technique": 47.72006,
-  "status": "provisional"
+  "technique": 28.63204,
+  "status": "provisional",
+  "jobMix": [
+   {
+    "professionId": 0,
+    "workersPerThroughputUnit": 600
+   },
+   {
+    "professionId": 1,
+    "workersPerThroughputUnit": 400
+   }
+  ]
  },
  {
   "key": "oc-aus-queensland-sugar-estate",
@@ -325908,11 +325938,21 @@
   "key": "oc-aus-south-australia-subsistence-farm",
   "provinceId": 400004,
   "definitionKey": "subsistence-farm",
-  "level": 1,
+  "level": 2,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 311661,
-  "technique": 71.58009,
-  "status": "provisional"
+  "technique": 35.79004,
+  "status": "provisional",
+  "jobMix": [
+   {
+    "professionId": 0,
+    "workersPerThroughputUnit": 500
+   },
+   {
+    "professionId": 1,
+    "workersPerThroughputUnit": 500
+   }
+  ]
  },
  {
   "key": "oc-aus-south-australia-textile-mill-p7",
@@ -326063,11 +326103,21 @@
   "key": "oc-aus-western-australia-subsistence-farm",
   "provinceId": 400005,
   "definitionKey": "subsistence-farm",
-  "level": 1,
+  "level": 2,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 311661,
-  "technique": 71.58009,
-  "status": "provisional"
+  "technique": 35.79004,
+  "status": "provisional",
+  "jobMix": [
+   {
+    "professionId": 0,
+    "workersPerThroughputUnit": 500
+   },
+   {
+    "professionId": 1,
+    "workersPerThroughputUnit": 500
+   }
+  ]
  },
  {
   "key": "oc-aus-western-australia-sugar-estate",
@@ -326407,19 +326457,19 @@
   "key": "oc-nzl-auckland-subsistence-farm",
   "provinceId": 400013,
   "definitionKey": "subsistence-farm",
-  "level": 2,
+  "level": 5,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 419090,
-  "technique": 23.12264,
+  "technique": 9.249056,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 840.43741494
+    "workersPerThroughputUnit": 336.174965976
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 159.56258506
+    "workersPerThroughputUnit": 663.825034024
    }
   ]
  },
@@ -326794,19 +326844,19 @@
   "key": "oc-nzl-wellington-subsistence-farm",
   "provinceId": 400020,
   "definitionKey": "subsistence-farm",
-  "level": 2,
+  "level": 5,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 419090,
-  "technique": 23.12264,
+  "technique": 9.249056,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 840.43741494
+    "workersPerThroughputUnit": 336.174965976
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 159.56258506
+    "workersPerThroughputUnit": 663.825034024
    }
   ]
  },
@@ -326993,19 +327043,19 @@
   "key": "oc-nzl-canterbury-subsistence-farm",
   "provinceId": 400025,
   "definitionKey": "subsistence-farm",
-  "level": 2,
+  "level": 5,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 419090,
-  "technique": 23.12264,
+  "technique": 9.249056,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 840.43741494
+    "workersPerThroughputUnit": 336.174965976
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 159.56258506
+    "workersPerThroughputUnit": 663.825034024
    }
   ]
  },
@@ -330729,19 +330779,19 @@
   "key": "oc-gap-gbr-residual-subsistence-farm",
   "provinceId": 400133,
   "definitionKey": "subsistence-farm",
-  "level": 3,
+  "level": 9,
   "ownerProfessionKey": "peasants",
   "operatingCashRUSD": 656954,
-  "technique": 99.43234,
+  "technique": 33.14411,
   "status": "provisional",
   "jobMix": [
    {
     "professionId": 0,
-    "workersPerThroughputUnit": 791.489479823
+    "workersPerThroughputUnit": 263.829826608
    },
    {
     "professionId": 1,
-    "workersPerThroughputUnit": 208.510520177
+    "workersPerThroughputUnit": 736.170173392
    }
   ]
  },
