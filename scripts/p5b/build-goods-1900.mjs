@@ -952,6 +952,8 @@ function placeAndCalibrate({ goods, definitions, needs, oldNeeds, professions: p
     round,
     extraDemand: mintDemand,
     provinceShares: provinceSharesFrom(read(INPUTS.p7Sources), provinces),
+    // S1 F7b (Q78 a): the routes' transit days size the opening import stock.
+    routes: read(INPUTS.p2bRoutes),
     hydro: {
       technicalShare: HYDRO_TECHNICAL_SHARE,
       daysPerYear: HYDRO_DAYS_PER_YEAR,

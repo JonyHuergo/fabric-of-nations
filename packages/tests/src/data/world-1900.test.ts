@@ -603,6 +603,162 @@ describe("S1 F7a: the textile chain of the 1900 world", () => {
   });
 });
 
+describe("S1 F7b: the opening supply of the 1900 world", () => {
+  type Entry = {
+    demandPerDay: number;
+    outputPerDay: number;
+    producerStock: number;
+    producerLots: number;
+    importPerDay: number;
+    transitDays: number | null;
+    fromMarket: string | null;
+    importStock: number;
+  };
+  type Calibration = { placement: { openingStock?: { openingStockDays: number; byMarket: Record<string, Record<string, Entry>> } } };
+  type Lot = { goodKey: string; ownerBuildingKey: string; quantity: number };
+  const p5b = (file: string) => JSON.parse(readFileSync(join(DATA_ROOT, "historical/p5b", file), "utf8")) as unknown;
+  const markets = () => p5b("markets_1900.json") as { key: string; provinceIds: number[]; stockLots: Lot[] }[];
+  const buildings = () => p5b("buildings_1900.json") as { key: string; provinceId: number; definitionKey: string }[];
+  const opening = () => {
+    const report = (p5b("calibration_1900.json") as Calibration).placement.openingStock;
+    if (report === undefined) throw new Error("calibration_1900.json has no placement.openingStock (F7b)");
+    return report;
+  };
+  const lotSums = (lots: Lot[], warehouseKeys: Set<string>) => {
+    const producers = new Map<string, { quantity: number; lots: number }>();
+    const warehouses = new Map<string, number>();
+    for (const lot of lots) {
+      if (warehouseKeys.has(lot.ownerBuildingKey)) warehouses.set(lot.goodKey, (warehouses.get(lot.goodKey) ?? 0) + lot.quantity);
+      else {
+        const row = producers.get(lot.goodKey) ?? { quantity: 0, lots: 0 };
+        row.quantity += lot.quantity;
+        row.lots += 1;
+        producers.set(lot.goodKey, row);
+      }
+    }
+    return { producers, warehouses };
+  };
+
+  test("producers open with one day of the market's demand, split by output, up to their output (Q65, Q77 b)", () => {
+    const report = opening();
+    const warehouseKeys = new Set(buildings().filter((row) => row.definitionKey === "warehouse").map((row) => row.key));
+    let checked = 0;
+    for (const market of markets()) {
+      const byGood = report.byMarket[market.key];
+      expect(byGood).toBeDefined();
+      const { producers } = lotSums(market.stockLots, warehouseKeys);
+      for (const [goodKey, entry] of Object.entries(byGood!)) {
+        const wanted = Math.min(entry.demandPerDay, entry.outputPerDay) * report.openingStockDays;
+        const held = producers.get(goodKey) ?? { quantity: 0, lots: 0 };
+        // Each of the generator's lots is rounded to 0.001 units (the P7 remap may merge them).
+        const tolerance = 1e-6 * wanted + 5e-4 * Math.max(1, entry.producerLots);
+        expect(Math.abs(held.quantity - wanted)).toBeLessThanOrEqual(tolerance);
+        expect(Math.abs(entry.producerStock - held.quantity)).toBeLessThanOrEqual(tolerance);
+        if (wanted > 0) checked += 1;
+      }
+      // No producer stock of a good the report does not list.
+      for (const goodKey of producers.keys()) expect(byGood![goodKey]).toBeDefined();
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+
+  test("a market that imports a storable good opens with the modelled import times the transit days (Q65, Q78 a)", () => {
+    const report = opening();
+    const routes = p5b("trade_routes_1900.json") as { marketAKey: string; marketBKey: string; distanceUnits: number }[];
+    const days = (distance: number) => Math.max(1, Math.ceil(distance));
+    const all = buildings();
+    const warehouseKeys = new Set(all.filter((row) => row.definitionKey === "warehouse").map((row) => row.key));
+    let checked = 0;
+    for (const market of markets()) {
+      const provinceIds = new Set(market.provinceIds);
+      const hasWarehouse = all.some((row) => row.definitionKey === "warehouse" && provinceIds.has(row.provinceId));
+      const { warehouses } = lotSums(market.stockLots, warehouseKeys);
+      for (const [goodKey, entry] of Object.entries(report.byMarket[market.key]!)) {
+        const imported = entry.demandPerDay - entry.outputPerDay;
+        // A balance residual below the lots' rounding (0.001 units) is not an import.
+        if (!(imported >= 5e-4)) continue;
+        expect(hasWarehouse).toBe(true);
+        const surplus = (key: string) => {
+          const other = report.byMarket[key]?.[goodKey];
+          return other !== undefined && other.outputPerDay > other.demandPerDay;
+        };
+        const makes = (key: string) => (report.byMarket[key]?.[goodKey]?.outputPerDay ?? 0) > 0;
+        const reach = (accept: (key: string) => boolean) => {
+          let best = Number.POSITIVE_INFINITY;
+          for (const route of routes) {
+            const other = route.marketAKey === market.key ? route.marketBKey : route.marketBKey === market.key ? route.marketAKey : null;
+            if (other !== null && accept(other)) best = Math.min(best, days(route.distanceUnits));
+          }
+          return best;
+        };
+        let transit = reach(surplus);
+        if (!Number.isFinite(transit)) transit = reach(makes);
+        if (!Number.isFinite(transit)) transit = report.openingStockDays;
+        transit = Math.max(transit, report.openingStockDays);
+        expect(entry.transitDays).toBe(transit);
+        expect(warehouses.get(goodKey) ?? 0).toBeGreaterThanOrEqual(imported * transit - 5e-4);
+        checked += 1;
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+
+  // Day 0 of the 1900 world, shared by the two tests below.
+  let firstDayCache: { economy: NonNullable<ReturnType<typeof tickPhaseMode>["economy"]>; world: World; scenario: EconomyScenarioDef } | undefined;
+  const firstDay = () => {
+    if (firstDayCache === undefined) {
+      const scenario = loadM11World();
+      const world = createEconomyWorld(scenario, { seed: 20_261_023 });
+      const context: TickContext = {
+        population: { definitions: scenario.population.definitions },
+        economy: { definitions: scenario.definitions },
+        detail: "full",
+      };
+      firstDayCache = { economy: tickPhaseMode(world, context).economy!, world, scenario };
+    }
+    return firstDayCache;
+  };
+
+  test("on day 0 every market's wool covers its mills' funded wool demand (Q73 a, Q80 a)", () => {
+    const { economy, scenario } = firstDay();
+    const woolId = scenario.definitions.goods.find((good) => good.key === "wool")!.id;
+    const uncovered: number[] = [];
+    let marketsChecked = 0;
+    for (const market of economy.markets) {
+      let funded = 0;
+      for (const demand of market.productionDemands) if (demand.goodId === woolId) funded += demand.fundedQuantity;
+      if (!(funded > 0)) continue;
+      const stock = market.inventory.find((flow) => flow.goodId === woolId)?.openingStock ?? 0;
+      if (stock < funded * (1 - 1e-9)) uncovered.push(market.marketId);
+      marketsChecked += 1;
+    }
+    expect(marketsChecked).toBeGreaterThan(0);
+    expect(uncovered).toEqual([]);
+  }, 3_600_000);
+
+  test("dairy farms and food processors produce on day 0 in every market that has them (Q65, Q79 a)", () => {
+    const { economy, world, scenario } = firstDay();
+    const goodId = (key: string) => scenario.definitions.goods.find((good) => good.key === key)!.id;
+    const marketOf = new Map(world.provinceEconomies.map((province) => [province.id, province.marketId]));
+    for (const key of ["dairy", "food-products"]) {
+      const id = goodId(key);
+      const makers = new Set(
+        scenario.definitions.buildings
+          .filter((definition) => definition.outputs.some((output) => output.goodId === id))
+          .map((definition) => definition.id),
+      );
+      const marketsWith = new Set(world.buildings.filter((building) => makers.has(building.definitionId)).map((building) => marketOf.get(building.provinceId)));
+      expect(marketsWith.size).toBeGreaterThan(0);
+      const idle: number[] = [];
+      for (const market of economy.markets) {
+        if (!marketsWith.has(market.marketId)) continue;
+        if (!((market.inventory.find((flow) => flow.goodId === id)?.production ?? 0) > 0)) idle.push(market.marketId);
+      }
+      expect({ good: key, idle }).toEqual({ good: key, idle: [] });
+    }
+  }, 3_600_000);
+});
+
 describe("M11 country selection and persistence", () => {
   test.each([
     ["USA", "Americas"],

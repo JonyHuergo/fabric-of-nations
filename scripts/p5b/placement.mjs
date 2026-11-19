@@ -186,6 +186,7 @@ export function placeCatalogue(ctx) {
     householdQuantities = null,
     ranchWool = undefined,
     cottonSpinning = [],
+    routes = [],
   } = ctx;
   const goodById = new Map(goods.map((good) => [good.id, good]));
   const goodByKey = new Map(goods.map((good) => [good.key, good]));
@@ -1133,9 +1134,18 @@ export function placeCatalogue(ctx) {
     const definition = defByKey.get(row.definitionKey);
     for (const item of definition.maintenanceInputs ?? []) add(inputByMarket, marketOfProvince.get(row.provinceId).key, item.goodId, row.level * item.quantityPerLevelPerDay);
   }
-  // Merchant stock (D-148): a market that makes none of a storable good its producers or
-  // households buy opens with opening-stock-days of that demand, held by its largest
-  // warehouse, until trade brings more (the D-136 rule assumed local producers).
+  // Opening stock (S1 F7b; Q65, Q77 b, Q78 a; replaces and widens D-148's merchant stock).
+  // For each storable good, a market's day-0 demand d is its producers' inputs and upkeep
+  // plus its households' planned quantities, and its own output is o (both a day, at the
+  // generator's balance).
+  // - Producers' stock (Q77 b): min(d, o) x opening-stock-days, split among the market's
+  //   producers of the good by output (D-136 with households counted). Where o < d the
+  //   rest is the import below, so day-0 stock is not counted twice.
+  // - Import stock (Q78 a): where d > o, the modelled import (d - o) x the transit days of
+  //   the shortest route to a market whose output of the good exceeds its demand (else to
+  //   any market that makes it; else opening-stock-days), held by the market's largest
+  //   warehouse (the "merchant"). The import is the trade the placement assumes, not a
+  //   sourced flow: no 1900 import table by good exists (plan §16.2).
   const householdByMarket = marketTotals(newHouseholds);
   const merchantOf = new Map();
   for (const row of warehouses) {
@@ -1143,36 +1153,71 @@ export function placeCatalogue(ctx) {
     const current = merchantOf.get(key);
     if (current === undefined || row.level > current.level || (row.level === current.level && row.key < current.key)) merchantOf.set(key, row);
   }
+  const demandOf = (marketKey, goodId) => (inputByMarket.get(marketKey).get(goodId) ?? 0) + (householdByMarket.get(marketKey)?.get(goodId) ?? 0);
+  const marketOutput = (marketKey, goodId) => outputByMarket.get(marketKey).get(goodId) ?? 0;
+  const routeDays = (route) => Math.max(1, Math.ceil(route.distanceUnits));
+  const neighbours = new Map(markets.map((market) => [market.key, []]));
+  for (const route of routes) {
+    neighbours.get(route.marketAKey)?.push({ key: route.marketBKey, days: routeDays(route), distance: route.distanceUnits });
+    neighbours.get(route.marketBKey)?.push({ key: route.marketAKey, days: routeDays(route), distance: route.distanceUnits });
+  }
+  const closest = (marketKey, accept) => {
+    let best;
+    for (const next of neighbours.get(marketKey)) {
+      if (!accept(next.key)) continue;
+      if (best === undefined || next.days < best.days || (next.days === best.days && (next.distance < best.distance || (next.distance === best.distance && next.key < best.key)))) best = next;
+    }
+    return best;
+  };
   const merchantByMarket = new Map(markets.map((market) => [market.key, new Map()]));
   const lotsByMarket = new Map();
+  const openingReport = {};
   for (const market of markets) {
     const lots = [];
     const producers = solved.filter((building) => building.market === market);
+    const marketReport = {};
     for (const good of goods) {
       if (good.storable === false) continue;
-      const total = outputByMarket.get(market.key).get(good.id) ?? 0;
-      if (!(total > 0)) {
-        const imported = ((inputByMarket.get(market.key).get(good.id) ?? 0) + (householdByMarket.get(market.key)?.get(good.id) ?? 0)) * rows.openingStockDays;
-        const merchant = merchantOf.get(market.key);
-        const quantity = round(imported, 3);
-        if (quantity > 0 && merchant !== undefined) {
+      const total = marketOutput(market.key, good.id);
+      const demand = demandOf(market.key, good.id);
+      if (!(demand > 0) && !(total > 0)) continue;
+      const entry = { demandPerDay: demand, outputPerDay: total, producerStock: 0, producerLots: 0, importPerDay: 0, transitDays: null, fromMarket: null, importStock: 0 };
+      const wanted = Math.min(demand, total) * rows.openingStockDays;
+      if (wanted > 0) {
+        for (const building of producers) {
+          const output = building.definition.outputs.find((item) => item.goodId === good.id);
+          if (output === undefined) continue;
+          const quantity = round((wanted * building.capacityOut * output.quantityPerThroughputUnit * building.tf) / total, 3);
+          if (quantity > 0) {
+            lots.push({ goodKey: good.key, ownerBuildingKey: building.outRow.key, quantity });
+            entry.producerStock += quantity;
+            entry.producerLots += 1;
+          }
+        }
+      }
+      const imported = demand - total;
+      const merchant = merchantOf.get(market.key);
+      if (imported > 0 && merchant !== undefined) {
+        const source = closest(market.key, (key) => marketOutput(key, good.id) > demandOf(key, good.id)) ?? closest(market.key, (key) => marketOutput(key, good.id) > 0);
+        const days = source === undefined ? rows.openingStockDays : Math.max(rows.openingStockDays, source.days);
+        const quantity = round(imported * days, 3);
+        if (quantity > 0) {
           lots.push({ goodKey: good.key, ownerBuildingKey: merchant.key, quantity });
           merchantByMarket.get(market.key).set(good.id, quantity);
+          Object.assign(entry, { importPerDay: imported, transitDays: days, fromMarket: source?.key ?? null, importStock: quantity });
         }
-        continue;
       }
-      const wanted = (inputByMarket.get(market.key).get(good.id) ?? 0) * rows.openingStockDays;
-      if (!(wanted > 0)) continue;
-      for (const building of producers) {
-        const output = building.definition.outputs.find((entry) => entry.goodId === good.id);
-        if (output === undefined) continue;
-        const quantity = round((wanted * building.capacityOut * output.quantityPerThroughputUnit * building.tf) / total, 3);
-        if (quantity > 0) lots.push({ goodKey: good.key, ownerBuildingKey: building.outRow.key, quantity });
-      }
+      marketReport[good.key] = entry;
     }
     lots.sort((left, right) => left.ownerBuildingKey.localeCompare(right.ownerBuildingKey) || left.goodKey.localeCompare(right.goodKey));
     lotsByMarket.set(market.key, lots);
+    openingReport[market.key] = marketReport;
   }
+  report.openingStock = {
+    method: "S1 F7b (Q77 b, Q78 a): producers min(demand, output) x opening-stock-days split by output; the largest warehouse (demand - output) x transit days of the shortest route to a surplus market (else to a maker; else opening-stock-days). Demand = producer inputs, upkeep and counted optional inputs + household planned quantities, a day.",
+    openingStockDays: rows.openingStockDays,
+    byMarket: openingReport,
+  };
   // Warehouse capacity per level and good (C-19): the largest, over markets, of
   // storage-headroom-days of the market's output or producer demand, per warehouse level.
   const warehouseLevels = new Map();
