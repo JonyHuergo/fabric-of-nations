@@ -94,6 +94,10 @@ recommended:
 | Q74 (F7a) | (a): the cotton mills' 1900 share is cotton spun ÷ (cotton + bast fibre spun) in the territory, from sourced 1900 figures; stop and ask if none is found |
 | Q75 (F7a) | (a): a fibre Q11 finds adds production rows only; spinning only where a source prints it |
 | Q76 (F7a) | Yes: `world-1900.test.ts:429` (wool 34.4) becomes "the ranch's wool per unit equals the calibration's solved value"; every other line of that test unchanged |
+| Q77 (F7b) | (b) (2026-11-19, "All as recommended"): producers open with one day of the market's demand (households and producers), split by output; read as at most their own output, the rest being the import of Q78 (§16, departures) |
+| Q78 (F7b) | (a): the import is the generator's modelled one, (demand − own output) × the transit days, held by the largest warehouse; documented as modelled, not sourced |
+| Q79 (F7b) | (a): the food processors' grain is reported in F7b and carried on as a simulation question |
+| Q80 (F7b) | (a): the market-level wool is asserted on day 0 and reported on day 1 |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -243,6 +247,23 @@ recommended:
   (`out/f7b-*.mjs`). Two premises do not hold: no per-good 1900 import data exists (Q9's "same
   trade data" has only route capacities), and no pair lacks a route (Q66). Questions Q77 to Q80.
   Waiting for the answers.
+- 2026-11-19, F7b steps 2 to 4 (answers all as recommended): producers open with min(demand,
+  output) of the market's day, split by output (Q77 (b), read as at most their own output; the
+  rest is the import); the largest warehouse holds the modelled import × the transit days of the
+  shortest route to a surplus market (Q78 (a)), replacing D-148's merchant stock. Lots 5,337 →
+  9,708; opening stock 359.5 → 1,331.6 M RUSD. Four tests in `world-1900.test.ts`; three fail on
+  `5bcb6ab`'s data, the day-0 wool test already passed there. Commits `5382929` and `06fd007`.
+  Generator `--check`, typecheck, lint, check:sim-deps, check:worker and the 21 touched suites
+  pass, except the allowed Q6 pin. Two 24-month runs (seeds 20261023 and 20261024, no failure):
+  unemployment at 24 months 15.9 % and 12.3 % (F7a 15.5 % and 14.0 %); the first months are
+  better (month 2: 3.7 % against 6.3 %). The opening stock covers days 0 and 1; from day 3 the
+  shortages are back near F7a's. Day-1 wool by market (Q80 (a)): 26 of 62 markets short. Timing
+  alternated with `5bcb6ab`: ordinary day median 1,054.0 against 1,050.2 ms, labour-month mean
+  day 1,166.6 against 1,155.8 ms. Correction to §16.3: its count of pairs "with no supply" used
+  `sellableSupply`, which is net of producers' funded demand; diagnosis §9 F7b measures demand
+  met instead. Full `pnpm test`: 1,610 tests, 1,604 pass, the 6 failures the allowed Q6 pins;
+  `world-1900.test.ts` ran out of its 900 MB heap through the new day-0 cache, which now keeps
+  only the figures asserted, and passes alone (38 tests). Diagnosis §3 rows and §9 F7b.
 
 ---
 

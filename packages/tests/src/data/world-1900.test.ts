@@ -703,9 +703,14 @@ describe("S1 F7b: the opening supply of the 1900 world", () => {
     expect(checked).toBeGreaterThan(0);
   });
 
-  // Day 0 of the 1900 world, shared by the two tests below.
-  let firstDayCache: { economy: NonNullable<ReturnType<typeof tickPhaseMode>["economy"]>; world: World; scenario: EconomyScenarioDef } | undefined;
-  const firstDay = () => {
+  // Day 0 of the 1900 world, shared by the two tests below. Only the figures they need are
+  // kept, so the world and its day-0 snapshot can be collected (the suite runs in 900 MB).
+  type DayZero = {
+    woolByMarket: { marketId: number; funded: number; stock: number }[];
+    producersByGood: Record<string, { marketsWith: number; idle: number[] }>;
+  };
+  let firstDayCache: DayZero | undefined;
+  const firstDay = (): DayZero => {
     if (firstDayCache === undefined) {
       const scenario = loadM11World();
       const world = createEconomyWorld(scenario, { seed: 20_261_023 });
@@ -714,22 +719,42 @@ describe("S1 F7b: the opening supply of the 1900 world", () => {
         economy: { definitions: scenario.definitions },
         detail: "full",
       };
-      firstDayCache = { economy: tickPhaseMode(world, context).economy!, world, scenario };
+      const economy = tickPhaseMode(world, context).economy!;
+      const goodId = (key: string) => scenario.definitions.goods.find((good) => good.key === key)!.id;
+      const woolId = goodId("wool");
+      const woolByMarket = economy.markets.map((market) => {
+        let funded = 0;
+        for (const demand of market.productionDemands) if (demand.goodId === woolId) funded += demand.fundedQuantity;
+        return { marketId: market.marketId, funded, stock: market.inventory.find((flow) => flow.goodId === woolId)?.openingStock ?? 0 };
+      });
+      const marketOf = new Map(world.provinceEconomies.map((province) => [province.id, province.marketId]));
+      const producersByGood: DayZero["producersByGood"] = {};
+      for (const key of ["dairy", "food-products"]) {
+        const id = goodId(key);
+        const makers = new Set(
+          scenario.definitions.buildings
+            .filter((definition) => definition.outputs.some((output) => output.goodId === id))
+            .map((definition) => definition.id),
+        );
+        const marketsWith = new Set(world.buildings.filter((building) => makers.has(building.definitionId)).map((building) => marketOf.get(building.provinceId)));
+        const idle: number[] = [];
+        for (const market of economy.markets) {
+          if (!marketsWith.has(market.marketId)) continue;
+          if (!((market.inventory.find((flow) => flow.goodId === id)?.production ?? 0) > 0)) idle.push(market.marketId);
+        }
+        producersByGood[key] = { marketsWith: marketsWith.size, idle };
+      }
+      firstDayCache = { woolByMarket, producersByGood };
     }
     return firstDayCache;
   };
 
   test("on day 0 every market's wool covers its mills' funded wool demand (Q73 a, Q80 a)", () => {
-    const { economy, scenario } = firstDay();
-    const woolId = scenario.definitions.goods.find((good) => good.key === "wool")!.id;
     const uncovered: number[] = [];
     let marketsChecked = 0;
-    for (const market of economy.markets) {
-      let funded = 0;
-      for (const demand of market.productionDemands) if (demand.goodId === woolId) funded += demand.fundedQuantity;
+    for (const { marketId, funded, stock } of firstDay().woolByMarket) {
       if (!(funded > 0)) continue;
-      const stock = market.inventory.find((flow) => flow.goodId === woolId)?.openingStock ?? 0;
-      if (stock < funded * (1 - 1e-9)) uncovered.push(market.marketId);
+      if (stock < funded * (1 - 1e-9)) uncovered.push(marketId);
       marketsChecked += 1;
     }
     expect(marketsChecked).toBeGreaterThan(0);
@@ -737,23 +762,9 @@ describe("S1 F7b: the opening supply of the 1900 world", () => {
   }, 3_600_000);
 
   test("dairy farms and food processors produce on day 0 in every market that has them (Q65, Q79 a)", () => {
-    const { economy, world, scenario } = firstDay();
-    const goodId = (key: string) => scenario.definitions.goods.find((good) => good.key === key)!.id;
-    const marketOf = new Map(world.provinceEconomies.map((province) => [province.id, province.marketId]));
     for (const key of ["dairy", "food-products"]) {
-      const id = goodId(key);
-      const makers = new Set(
-        scenario.definitions.buildings
-          .filter((definition) => definition.outputs.some((output) => output.goodId === id))
-          .map((definition) => definition.id),
-      );
-      const marketsWith = new Set(world.buildings.filter((building) => makers.has(building.definitionId)).map((building) => marketOf.get(building.provinceId)));
-      expect(marketsWith.size).toBeGreaterThan(0);
-      const idle: number[] = [];
-      for (const market of economy.markets) {
-        if (!marketsWith.has(market.marketId)) continue;
-        if (!((market.inventory.find((flow) => flow.goodId === id)?.production ?? 0) > 0)) idle.push(market.marketId);
-      }
+      const { marketsWith, idle } = firstDay().producersByGood[key]!;
+      expect(marketsWith).toBeGreaterThan(0);
       expect({ good: key, idle }).toEqual({ good: key, idle: [] });
     }
   }, 3_600_000);

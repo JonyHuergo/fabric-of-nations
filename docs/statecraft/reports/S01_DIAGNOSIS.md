@@ -218,6 +218,8 @@ All at 24 months (1 January 1901 and 1902). Cash at the close of month 24, bn RU
 | **F7a** | **fix: the textile chain (F5 + ranch wool solved to the 1900 clip, the Russian and Italian cotton mills at their 1900 share, the fibre rows Q11 found; data v18; §9)** | 10.4 % / 15.5 % | 77.1 % / 90.4 % | 4,381,333 / 491,890 | 289 / 96 | 55.0 / 25.2 / 24.8 / 4.6 / 1.0 / 0.0 | 1,556.5 |
 | F5, seed 2 | F5 with seed 20261024 (§9 F7a) | 10.4 % / 12.1 % | 76.5 % / 89.9 % | 3,654,455 / 122,780 | 263 / 77 | 56.8 / 23.1 / 25.5 / 3.6 / 1.0 / 0.0 | 1,554.7 |
 | F7a, seed 2 | F7a with seed 20261024 (§9 F7a) | 10.5 % / 14.0 % | 75.8 % / 94.5 % | 4,052,310 / 156,901 | 274 / 80 | 52.1 / 29.4 / 23.2 / 4.9 / 1.0 / 0.0 | 1,553.7 |
+| **F7b** | **fix: the opening supply (F7a + producers' opening stock of one day of the market's demand, up to their output; the modelled import × transit days in the largest warehouse; data v18; §9)** | 10.2 % / 15.9 % | 76.6 % / 94.0 % | 4,323,488 / 575,741 | 284 / 95 | 54.7 / 28.0 / 20.7 / 6.1 / 1.0 / 0.0 | 1,558.4 |
+| F7b, seed 2 | F7b with seed 20261024 (§9 F7b) | 9.7 % / 12.3 % | 76.6 % / 93.3 % | 4,026,489 / 520,150 | 281 / 105 | 51.3 / 25.9 / 26.4 / 5.8 / 1.0 / 0.0 | 1,559.1 |
 
 "Below subsistence" in this table is the P7 measure (its 1900 value is the artefact of §2.1; the
 12- and 24-month values are correct). Textile output in year 1 is the mean of 1900, in year 2 of
@@ -855,3 +857,136 @@ dist/longRun.js --years 2 --out out/f7a --funds` in `packages/bench`, on a scrat
   - `out/f7-wool.mjs` hard-codes 34.4 kg in its "at capacity" line. That line is stale; the
     measured day-0 lines are the ones used here.
   - A second-seed pair (F5 and F7a) was run at the designer's request; the brief named one run.
+
+### F7b — the opening supply (2026-11-19)
+
+Design and answers: plan §16 (the F7b plan note) and §0 (Q77 (b), Q78 (a), Q79 (a), Q80 (a)).
+Commits `5382929` (generator, data, tests) and `06fd007` (worker scenario and bundle); data
+version `m3-economy-v18` (Q71), simulation 0.33.0, schema 37 and protocol 26 unchanged. Runs:
+`node --max-old-space-size=4096 dist/longRun.js --years 2 --out out/f7b --funds` and the same
+with `--seed 20261024 --out out/f7b-s2`, in `packages/bench` on a scratch worktree at `06fd007`,
+two runs in parallel, 730 days each, no failure, 1,065 s and 1,055 s; final hashes
+`e4f1989e8113f180` and `f19a6a6c3d2534d6`.
+
+- **What changed** (generator only, `scripts/p5b/placement.mjs` step 7; the routes are passed in
+  from `p2b/trade_routes_1900.json`). For each storable good and market, d is the day's demand at
+  the generator's balance (producers' inputs, upkeep and counted optional inputs, plus the
+  households' planned quantities) and o the market's own output.
+  - *Producers (Q77 (b)).* They open with min(d, o) × `opening-stock-days` (1), split by output.
+    Before, they held one day of producer demand only, so households, who buy first (tier 1),
+    took the stock the processors needed.
+  - *Imports (Q78 (a)).* Where d > o, the largest warehouse holds (d − o) × the transit days of
+    the shortest route to a market whose output exceeds its demand (else to any maker; else 1
+    day). This replaces D-148's merchant stock, which covered only goods the market made none
+    of, for one day. Transit days: 1 for 1,271 market-good pairs, 2 for 13, 3 for 3, 4 for 1,
+    5 for 4. The import is the trade the placement assumes, not a sourced flow (§16.2).
+  - The placement report records every figure (`calibration_1900.json`,
+    `placement.openingStock`). Lots 5,337 → 9,708; opening stock of storable goods 359.5 →
+    1,331.6 M RUSD at opening prices. The warehouses' capacity per level (C-19) follows the
+    larger import stocks: two goods' capacities rise (good 29: 1,258 → 1,288; good 34: 113 →
+    157).
+- **The opening week** (`out/f7b-short.mjs`, at `5bcb6ab` → `06fd007`; short is the share of
+  funded demand not met at opening prices, households' unmet funded quantity plus producers'
+  funded quantity not used; %, days 0 / 1 / 2 / 3 / 6):
+
+  | Good | F7a | F7b |
+  |---|---|---|
+  | grain | 35 / 9 / 10 / 11 / 12 | **0 / 1 / 4** / 10 / 13 |
+  | food products | 53 / 35 / 23 / 26 / 34 | **2 / 5 / 16** / 29 / 35 |
+  | dairy | 100 / 23 / 28 / 26 / 27 | **1 / 4 / 16** / 39 / 35 |
+  | livestock | 7 / 16 / 11 / 8 / 12 | **0 / 2** / 8 / 21 / 17 |
+  | produce | 11 / 32 / 20 / 16 / 21 | **1 / 5 / 17** / 29 / 29 |
+  | sugar | 59 / 66 / 66 / 66 / 60 | **2 / 40** / 64 / 69 / 55 |
+  | clothing | 18 / 34 / 36 / 41 / 39 | **2 / 5 / 17** / 32 / 38 |
+  | household goods | 26 / 41 / 77 / 88 / 80 | **5 / 11 / 52** / 85 / 85 |
+  | textiles | 2 / 18 / 48 / 48 / 44 | 0 / **2** / 53 / 56 / 50 |
+  | wool, cotton | 0 / 50 / 47 / 48 / 41; 0 / 51 / 49 / 52 / 45 | the same within 5 points |
+  | machinery | 31 / 51 / 58 / 54 / 62 | **27 / 33** / 51 / 55 / 56 |
+  | ships, electrical equipment | 50 / 70 / 69; 50 / 82 / 97 | the same |
+  | fertiliser | 42 / 66 / 88 / 99 / 99 | 42 / 51 / 87 / 100 / 100 |
+  | rubber, tin, silk | 0 on day 0, 78 to 98 after | the same |
+
+  The opening stock covers the first one to two days; from day 3 the shortages are back at
+  F7a's level or a few points above it. Rubber, tin and silk were already covered on day 0 by
+  D-148's merchant stock, and they are empty from day 1 on both, because their makers ship only
+  their own surplus. The upkeep goods (machinery, ships, electrical equipment) and fertiliser
+  stay short on day 0: the simulation's day-0 demand for them is larger than the generator's
+  (fertiliser: the farms buy it where the generator does not count it, C-9), so the import
+  stock, sized on the generator's demand, covers only part.
+- **The tested day 0.** Dairy farms and food processors produce on day 0 in every market that has
+  them (before: 41 markets with dairy farms made none). Every market's wool covers its mills'
+  funded wool demand on day 0 (62 markets). On day 1 (Q80 (a), reported, `out/f7b-wool1.mjs`),
+  26 of the 62 are short: the United States 66 %, Britain 93 %, the Netherlands 61 %, Australia
+  65 %, Mexico 68 % and others; the world total still covers the mills (the F7a test).
+- **Q79 (a), the food processors' grain.** The opening grain now covers both households and
+  processors on day 0 and day 1 (grain short 0 % and 1 %). From day 3 it is back near 10 %:
+  each day's opening stock is the previous day's closing stock, and Pass A still serves
+  households' subsistence (tier 1) before the processors' inputs (tier 5). Carried on as a
+  simulation question.
+- **Outcomes, against F7a** (§3): unemployment 10.2 % / 15.9 % at 12 / 24 months (F7a 10.4 % /
+  15.5 %); laborers 21.7 % / 36.6 % (21.8 % / 33.9 %); below subsistence 76.6 % / 94.0 %
+  (77.1 % / 90.4 %); textile output 4,323,488 / 575,741 kg a day (4,381,333 / 491,890); product
+  per head 284 / 95 (289 / 96); population 1,558.4 M (1,556.5 M). Seed 2: unemployment 9.7 % /
+  **12.3 %** (F7a 10.5 % / 14.0 %); laborers at 24 months 25.5 % (30.1 %); below subsistence
+  76.6 % / 93.3 % (75.8 % / 94.5 %); textile output 4,026,489 / 520,150 (4,052,310 / 156,901);
+  product per head 281 / 105 (274 / 80).
+  - By month (`out/f7a-months.mjs`, seed 1): F7b's unemployment is lower in months 2 and 3
+    (3.7 % and 5.5 % against 6.3 % and 7.8 %) and in months 13 to 17 (by 1 to 3 points), and
+    equal from month 18.
+  - Stock cover at month 24: livestock 0 days (F7a 3), cotton 933 (22,484), textiles 46 (702),
+    clothing 61 (342). Pairs at a price bound at month 24: 1,665 lower / 811 upper (1,691 / 780).
+
+  **Reading.** F7b does what it was for: the empty opening shelves are filled, and the first
+  months have less unemployment. It does not change the 24-month outcome beyond the seeds'
+  spread (−1.7 points on seed 2, +0.4 on seed 1), and the year-2 regression left open by F7a is
+  still open. The shortages that remain after day 2 are daily ones: the purchase order of Pass A,
+  trade that ships only own surplus, and upkeep and fertiliser demand larger than the generator
+  plans for. None of them is opening data.
+- **Cost.** `perfPhases 2 12` and `perfPhases 0 32`, three runs each, alternated in one sitting
+  with F7a's commit (`5bcb6ab`), both from temporary worktrees (`out/f7b-perf.txt`; Windows 11
+  Pro, AMD Ryzen 5 2600, 8 GB, Node 24.22.1). F7b changes data only.
+  - Ordinary days (2 to 11): F7a 1,074.4 / 1,050.2 / 1,038.9 ms, median 1,050.2; F7b 1,065.8 /
+    1,054.0 / 1,039.7 ms, median 1,054.0 (+0.4 %).
+  - The labour month (days 0 to 31): mean day F7a 1,160.0 / 1,152.2 / 1,155.8 ms (median
+    1,155.8), F7b 1,166.6 / 1,163.7 / 1,171.0 ms (median 1,166.6, +0.9 %). Day 31: F7a 4,104.9 /
+    4,218.9 / 4,112.9 ms (median 4,112.9), F7b 4,152.7 / 4,125.1 / 4,168.0 ms (median 4,152.7,
+    +1.0 %).
+  - Both ordinary-day medians are within 1 % of the 1,042.6 ms guide on this sitting (F7a
+    +0.7 %, F7b +1.1 %).
+- **Tests.** Added in `packages/tests/src/data/world-1900.test.ts`, `S1 F7b`: four tests.
+  - Producers hold min(d, o) of each good, split by output (lots against the placement report;
+    tolerance 1e-6 relative plus 0.0005 a generator lot, the lots' rounding).
+  - Every import of at least 0.0005 units a day is stocked by the market's warehouses at
+    (d − o) × the transit days, the transit days recomputed from the routes file.
+  - Every market's wool covers its mills' funded demand on day 0.
+  - Dairy farms and food processors produce on day 0 in every market that has them.
+
+  The first, second and fourth fail on `5bcb6ab`'s data; the wool test already passed there
+  (F7a's wool), so it was not seen to fail first. The touched suites (21, 345 tests) pass
+  except the allowed Q6 pin in `naming-audits`.
+- **The full `pnpm test`** (111 min 40 s): 122 suites, 1,610 tests; 1,604 pass, and the 6 that
+  fail are the allowed Q6 pins (`perf-hash-equality`, `naming-audits`, `replay`, `tick-validation`,
+  `economy-roundtrip`, the population `calibration` WPP test). One more suite did not run:
+  `world-1900.test.ts` ran out of its 900 MB heap (reported by jest as SIGTERM), because the new
+  day-0 tests kept the whole world and its day-0 snapshot alive for the rest of the suite. The
+  tests now keep only the figures they assert, with the assertions unchanged; run alone under the
+  same command and heap, the suite passes (38 tests, 988 s).
+- **Departures from the plan** (also in the plan's progress notes):
+  - Q77 (b) is read as "one day of the market's demand, at most the producers' own output":
+    where a market makes less than it uses, the rest is the import of Q78 in the warehouse.
+    Read literally, (b) would stock the imported part twice (with the producers and with the
+    warehouse), and a market making 1 % of a good would have its producers hold 100 days of
+    their output.
+  - The plan note expected (b) to give "about the size of day-0 demand". It gives that as
+    opening stock; with the day's output on top, day-0 supply of a good the market makes is
+    about twice its demand (grain: stock 243.5, output 188.1, funded 195.3 M RUSD), as (a)
+    would have. The stock stays below the goods' cover targets (grain 60 days), and the grain
+    stock holds level over days 0 to 2 (243.5, 243.1, 244.5); dwellings' grows (174.4, 237.6,
+    268.3; funded 53.7).
+  - §16.3's "302 pairs with no supply all week" used `sellableSupply`, which is net of
+    producers' funded demand, so a stock that exactly meets producers' inputs counts as none.
+    The table above uses demand met instead. The F7a opening-week table used `sellableSupply`
+    too, so the two are not comparable.
+  - A residual below 0.0005 units a day (dwellings in 32 markets, fuel oil in one) is a rounding
+    of the balance, not an import, and is not stocked or tested.
+  - A second seed was run for F7b, as for F7a; the brief named one run.
