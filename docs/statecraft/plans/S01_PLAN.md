@@ -239,6 +239,10 @@ recommended:
   1,102.6 ms; labour-month mean day 1,208.0 against 1,175.9 ms, within the sitting's spread.
   Diagnosis §3 rows (F7a, and F5 and F7a on seed 2) and §9 F7a. Scratch worktrees removed.
   Full `pnpm test` (6,413 s): 1,644 tests, 1,638 pass; the 6 failures are the Q6 hash pins.
+- 2026-11-19, F7b step 1 (no code): the F7b plan note is §16, measured at `5bcb6ab`
+  (`out/f7b-*.mjs`). Two premises do not hold: no per-good 1900 import data exists (Q9's "same
+  trade data" has only route capacities), and no pair lacks a route (Q66). Questions Q77 to Q80.
+  Waiting for the answers.
 
 ---
 
@@ -2226,3 +2230,174 @@ into cloth.
 `toBeCloseTo(34.4, 6)`, and F7a replaces that value with the rule. **Recommended:** replace that
 one assertion with "the ranch's wool per unit equals the calibration's solved value" (test 1
 checks the clip). The cotton band and every other line of that test stay unchanged.
+
+---
+
+## 16. F7b plan note: opening supply (2026-11-19, before any change)
+
+The task is Q65 (opening stocks, including Q9) and Q66 (the pairs with no supply), and the
+market-level wool assertion left to F7b by Q73 (a). Every measurement is on the 1900 world at
+`5bcb6ab` (F7a, data v18), seed 20261023, from scratch scripts in `packages/bench/out/`
+(git-ignored): `f7b-measure.mjs`, `f7b-inputs.mjs`, `f7b-empty.mjs`, `f7b-food.mjs`,
+`f7b-size.mjs`. Two premises of the approved answers do not hold in the code or the data
+(§16.2); the questions of §16.6 ask how to proceed.
+
+### 16.1 What the code does today
+
+- **Opening stock (D-136, D-148; `scripts/p5b/placement.mjs`, step 7).** For a storable good the
+  market makes, its producers open with one day (`opening-stock-days` = 1) of the market's
+  *producer* demand for it, split by output; households' demand is not counted. For a storable
+  good the market makes none of, the market's largest warehouse (the "merchant") opens with one
+  day of producer plus household demand. Non-storable goods (services, electricity) have none.
+  Today: 5,337 lots, 359.5 M RUSD at opening prices.
+- **Who buys the opening stock (`market.ts`, Pass A).** The opening stock is allocated by tier:
+  households' subsistence (1), producers' first inputs (2), households' basic (3), producers'
+  other inputs (5), comfort (6). Producers buy inputs only from the opening stock (D-136);
+  households also buy the same day's output (Pass B). So households at tier 1 take the opening
+  grain before food processors and dairy farms at tier 5, and this happens every day, not only
+  on day 0: the next day's opening stock is the previous day's closing stock.
+- **Trade (`trade.ts`).** A producer ships only its own surplus after clearing, when the
+  destination price covers origin value, freight, duty and the margin. Routes are market pairs
+  with a distance and a capacity; they carry no goods. Transit is `ceil(distance)` days: 163 of
+  the 168 routes take 1 day, 2 take 2, and one each take 3, 4 and 5.
+
+### 16.2 Two premises that do not hold
+
+- **"1900 imports" (Q9, Q65).** No per-good import figure exists in the repository: the routes
+  file (`p5b/trade_routes_1900.json`) holds capacities in RUSD only, and the one trade table
+  (USGS DS-140) is US minerals. Q9 said the stock would be taken "from the same trade data"; it
+  cannot be. The only import figure the generator has is its own: a market's demand less its
+  own output at the generator's balance (the trade the placement assumes).
+- **"Add the routes the 1900 trade data records" (Q66).** No market lacks a route, and no pair is
+  empty for want of one (`f7b-empty.mjs`, "market has no route": 0 of 302). The causes are
+  others (§16.3).
+
+### 16.3 Measurements
+
+**The opening day** (`f7b-measure.mjs`, world, M RUSD a day at opening prices):
+
+| Good | Opening stock, day 0 / 1 / 2 | Output, day 0 / 1 / 2 | Funded day 0: producers / households |
+|---|---|---|---|
+| grain | 111.7 / 184.2 / 199.3 | 188.1 / 186.3 / 180.2 | 109.2 / 86.1 |
+| food products | 0.0 / 0.1 / 21.0 | 55.9 / 101.6 / 95.9 | 0 / 118.6 |
+| dairy | 0.0 / 0.0 / 4.4 | **0.0** / 37.6 / 29.5 | 0 / 40.6 |
+| clothing | 0.0 / 32.4 / 65.8 | 177.5 / 151.5 / 94.1 | 0 / 175.8 |
+| livestock | 0.0 / 6.1 / 20.8 | 95.6 / 95.0 / 93.3 | 0 / 95.9 |
+| produce | 0.0 / 7.1 / 20.0 | 56.9 / 51.9 / 52.1 | 0 / 55.5 |
+| sugar | 1.4 / 9.0 / 15.2 | 15.6 / 13.2 / 13.0 | 0 / 18.7 |
+| textiles | 87.6 / 87.1 / 61.9 | 101.6 / 48.4 / 51.3 | 86.8 / 17.6 |
+| wool | 30.8 / 29.8 / 41.9 | 28.2 / 28.2 / 28.4 | 30.0 / 0 |
+
+Dairy farms make nothing on day 0: they want 12.7 M RUSD of grain and get none (`f7b-inputs.mjs`;
+households took the opening grain at tier 1). Food processors get 47.8 of the 96.5 M they want.
+
+**The pairs with no supply all week (Q66)** (`f7b-empty.mjs`, days 0 to 6, 302 pairs in 63
+markets; k RUSD a day of funded demand):
+
+| Good | Pairs | Demand | Who demands | The market makes it | A neighbour makes it | Markets that make it |
+|---|---:|---:|---|---:|---:|---:|
+| machinery | 54 | 8,872 | upkeep (F1) 100 % | 1 | 38 | 10 of 63 |
+| food products | 20 | 4,016 | households 100 % | **20** | 20 | 63 |
+| finance services | 39 | 1,068 | upkeep 98 % | 39 | 39 | 63 |
+| ships | 61 | 1,008 | upkeep 100 % | 7 | 52 | 9 |
+| fertiliser | 54 | 391 | farm inputs | 0 | 29 | 4 |
+| electrical equipment | 62 | 189 | upkeep 100 % | 0 | 31 | 1 |
+| transport, construction materials, commerce | 12 | 101 | upkeep 76 to 81 % | | | |
+
+- *Food products, 20 markets* (China, Russia, the Netherlands, Romania, Korea, Afghanistan,
+  Nepal, Thailand, Ethiopia, Brazil, Haiti, the Dominican Republic and eight others;
+  `f7b-food.mjs`): the market has food processors, and their grain is never served. In each, the
+  households' grain demand exceeds the opening grain stock, so the processors at tier 5 get none,
+  on every day of the week. This is the tier order of Pass A, not missing data. One day of
+  output as opening stock helps on day 0 only.
+- *Upkeep goods* (machinery, ships, electrical equipment; 177 pairs, 10.1 M RUSD a day): F1's
+  upkeep demand in markets that make none of the good. The makers are few and short themselves
+  (machinery 62 % short in the world), so they have no surplus to ship; a neighbour makes the
+  good in 121 of the 177 pairs.
+- *Fertiliser:* a farm input made in 4 markets.
+- *Finance services:* non-storable; the market's own banks serve its households, and their
+  upkeep demand is left (98 % of the demand).
+
+**The US first week (Q9)** (`f7b-empty.mjs`): goods with no supply on some of days 0 to 6:
+electrical equipment 7 days; rubber, bauxite, nitrates, tin, silk and bast fibre 6; aluminium,
+fertiliser and household goods 5; dairy, ships and jewellery 1. Wool is no longer on the list
+(F7a).
+
+**The size of the change** (`f7b-size.mjs`): one day of every producer's day-0 output of storable
+goods is 1,106.4 M RUSD (14,448 producer-good pairs), against today's 359.5 M (5,337 lots) and a
+world day-0 funded demand of 1,422.4 M. After today's opening stock and day-0 output, 475
+market-good pairs are still short on day 0, by 123.5 M RUSD (food products 49.2, dairy 37.7,
+sugar 9.3, coffee, tea and cocoa 6.7, household goods 6.1).
+
+### 16.4 The changes proposed (generator only; `scripts/p5b/placement.mjs`, step 7)
+
+1. **Producers' opening stock (Q65; the basis is Q77).** Each producer of a storable good opens
+   with one day of that good in its own lots. Approved as "one day of its output", this
+   is 1,106 M RUSD, on top of day-0 output. Opening stock plus day-0 output against day-0 funded
+   demand would be about 1.9 for grain, 2.0 for clothing and 4.6 for dwellings, and 0.94 for
+   food products.
+   The alternative is one day of the market's demand (households plus producers) split among
+   its producers by output. That fills the day-0 gaps of §16.3 without a glut, and it is D-136's
+   own rule with households counted.
+2. **Market imports (Q65, Q9; the basis is Q78).** A market whose demand for a storable good
+   exceeds its own output at the generator's balance opens with the difference × the transit
+   days of the shortest route to a market with a surplus of it. The stock is held by the market's
+   largest warehouse, as in D-148's merchant stock, which this replaces and widens (today it covers
+   only goods the market makes none of). Mostly 1 day.
+3. **The pairs with no supply (Q66; Q79).** No route is added, since none is missing. The causes
+   above are reported; nothing is placed. Items 1 and 2 give the upkeep goods, fertiliser and the
+   US goods an opening stock, which lasts until it is used.
+4. **Data.** No version, save or protocol change: data v18 (Q71), and `stockLots` exists. The
+   number of lots grows from 5,337 to about 14,500 (under item 1 as approved) or to between
+   5,337 and 14,500 (under the alternative), plus the imports' lots; measured.
+
+### 16.5 Tests first (`packages/tests/src/data/world-1900.test.ts`; each fails on today's data)
+
+- Every producer of a storable good holds its opening stock under the chosen basis of Q77
+  (sum of its lots by good, within 1e-6 relative to the generator's figure).
+- Every market's opening stock of each storable good it imports is at least the generator's
+  import × transit days (Q78).
+- Q73's market-level wool: in every market with textile mills, the opening stock of wool covers
+  the mills' funded wool demand on day 0. Day 1 is measured and reported (Q80).
+- Dairy farms and food processors produce on day 0 (world output > 0 in every market with
+  either). This is a test of the stock, and it can fail through the tier order (§16.3); if it
+  does, I report it.
+
+Runs and records as in F7a: the generator `--check`, typecheck, lint and check:sim-deps; the
+touched suites; the worker bundle; one 24-month run, plus the second seed if you want it; the
+comparison and per-good scripts; timing alternated with `5bcb6ab`; the diagnosis §3 row and §9
+section; the full suite.
+
+### 16.6 Questions
+
+**Q77. The basis of the producers' opening stock.**
+- (a) **One day of each producer's output**, as approved: 1,106 M RUSD. Day-0 supply of grain
+  and clothing is about twice their funded demand, and of dwellings 4.6 times, so their prices
+  fall from day 1.
+- (b) **One day of the market's demand** (households plus producers), split among the market's
+  producers by output. This is D-136 with households counted: about the size of day-0 demand,
+  where it is.
+
+**Recommended: (b).** It fills the shelves Q65 was about (food products, dairy, livestock,
+produce) without moving opening prices, which F7e is to set.
+
+**Q78. "1900 imports."**
+- (a) **The generator's modelled import**, the market's demand less its own output, × the
+  transit days, documented as the trade the placement assumes, not a sourced flow.
+- (b) **A sourced import table.** None is in the repository; I would search for 1900 imports by
+  good and country, with a fallback to (a) where none is found.
+- (c) **Leave the merchant stock as it is.**
+
+**Recommended: (a).** No sourced table of imports by good exists for the 63 markets, and the
+modelled import is the quantity the generator already balances to.
+
+**Q79. The food processors' grain (20 markets).** The processors are present and starved by
+the tier order every day, not by the opening data. (a) Report it in F7b and carry it to a later
+stage as a simulation question; (b) a data change in F7b, so that a market's opening grain
+covers its households and its processors. That holds for day 0 only.
+**Recommended: (a).** A stock cannot fix a daily allocation; a rule change is simulation work
+outside F7b.
+
+**Q80. The market-level wool on day 1.** (a) Assert day 0 by market and report day 1, since day 1
+depends on the first day's trade, not on the opening data; (b) assert day 1 by market as well,
+and stop if it fails. **Recommended: (a).**
