@@ -441,19 +441,27 @@ function build() {
       }];
     }
   }
-  // D-148 item 13: cotton and wool calibration of the P2b ranch and textile mill.
+  // D-148 item 13: cotton and wool calibration of the P2b textile mill. The ranch's wool per
+  // throughput unit is solved by placement to the listed 1900 clip (S1 F7a, Q64 a).
   for (const definition of definitions) {
-    if (definition.key === "ranch") {
-      const wool = definition.outputs.find((output) => output.goodId === gid("wool"));
-      if (wool === undefined) throw new Error("ranch makes no wool");
-      wool.quantityPerThroughputUnit = TEXTILE_CALIBRATION.ranchWoolPerTU;
-    }
+    if (definition.key === "ranch" && !definition.outputs.some((output) => output.goodId === gid("wool"))) throw new Error("ranch makes no wool");
+    if (definition.key === "ranch" && TEXTILE_CALIBRATION.ranchWool.solvedTo !== "woolWorld1900") throw new Error("ranch wool: unknown rule");
     if (definition.key === "textile-mill") {
       for (const [key, quantity] of Object.entries(TEXTILE_CALIBRATION.millFibrePerTU)) {
         const input = definition.inputs.find((entry) => entry.goodId === gid(key));
         if (input === undefined) throw new Error(`textile-mill buys no ${key}`);
         input.quantityPerThroughputUnit = quantity;
       }
+    }
+  }
+  // S1 F7a: the fibre farms' shares (outputs1900["bast-fibre"]) are the production rows summed.
+  {
+    const byTerritory = new Map();
+    for (const row of src.bastFibre1900.production) byTerritory.set(row.territory, (byTerritory.get(row.territory) ?? 0) + row.kgPerYear);
+    const entries = src.outputs1900["bast-fibre"].entries;
+    if (entries.length !== byTerritory.size) throw new Error("outputs1900 bast-fibre: territories differ from bastFibre1900.production");
+    for (const [territory, kg] of entries) {
+      if (!(Math.abs(kg - (byTerritory.get(territory) ?? Number.NaN)) <= 1e-9 * kg)) throw new Error(`outputs1900 bast-fibre ${territory}: not the production rows' sum`);
     }
   }
   // D-148 item 12: raw silk as an optional input of the textile mill, at the 1900 world ratio
@@ -966,6 +974,19 @@ function placeAndCalibrate({ goods, definitions, needs, oldNeeds, professions: p
       // at the residual (provisional rule, D-148).
       residualCapCoverage: 0.8,
     },
+    // S1 F7a (Q64 a, Q72 a): the ranch's wool is solved to the listed 1900 clip.
+    ranchWool: {
+      clipKgPerYear: src.woolWorld1900.rows.reduce((acc, [, millionLb]) => acc + millionLb, 0) * 1e6 * src.units.find((row) => row.id === "kg-per-lb").value,
+      basis: `${src.woolWorld1900.sourceId}, ${src.woolWorld1900.locator}`,
+    },
+    // S1 F7a (Q10 b, Q74 a): cotton spun around 1900 where the bast spinning would displace the cotton mills.
+    cottonSpinning: (src.cottonSpinning1900?.rows ?? []).map((row) => {
+      const lb = src.units.find((entry) => entry.id === "kg-per-lb").value;
+      const factor = row.importedUnit === "kg" ? 1 : row.importedUnit === "pood" ? src.units.find((entry) => entry.id === "lb-per-pood").value * lb : Number.NaN;
+      if (!Number.isFinite(factor)) throw new Error(`cottonSpinning1900 ${row.territory}: unknown unit ${row.importedUnit}`);
+      const bales = row.homeCrop ? (src.outputs1900.cotton.entries.find((entry) => entry[0] === row.territory)?.[1] ?? 0) : 0;
+      return { territory: row.territory, importedKgPerYear: row.imported * factor, homeCropKgPerYear: bales * 478 * lb };
+    }),
   });
   }
 
@@ -1347,6 +1368,26 @@ function beforeAfterReport(calibration) {
     for (const [territory, entry] of Object.entries(placement.bastMills)) {
       lines.push(`| ${territory} | ${entry.market ?? "—"} | ${num(entry.sourcedFibreKgPerYear)} | ${num(entry.sourcedClothPerDay ?? 0)} | ${num(entry.placedClothPerDay)} | ${entry.cutClothPerDay === undefined ? "—" : num(entry.cutClothPerDay)} |`);
     }
+    lines.push("");
+  }
+  if (placement.cottonShare !== undefined) {
+    lines.push("## Cotton mills at their 1900 share (S1 F7a, Q10 b, Q74 a)");
+    lines.push("");
+    lines.push("Where the sources give the cotton a territory spun (`sources_1900.json` `cottonSpinning1900`: raw cotton entered for home consumption + the home crop), the P2b cotton mills keep the share `s` = cotton ÷ (cotton + bast spinning) of the market's textiles and the bast mills make at most the rest (the cut is in the table above). Kg a year of fibre; kg a day of cloth.");
+    lines.push("");
+    lines.push("| Territory | Market | Cotton spun | Bast spun | s | Textile demand | Cotton mills' cloth | Bast mills' cloth |");
+    lines.push("|---|---|---:|---:|---:|---:|---:|---:|");
+    for (const [territory, entry] of Object.entries(placement.cottonShare)) {
+      lines.push(`| ${territory} | ${entry.market} | ${num(entry.cottonSpunKgPerYear)} | ${num(entry.bastSpunKgPerYear)} | ${entry.s.toFixed(3)} | ${num(entry.textileDemandPerDay)} | ${num(entry.cottonClothPerDay)} | ${num(entry.bastClothPerDay)} |`);
+    }
+    lines.push("");
+  }
+  if (placement.ranchWool !== undefined) {
+    const wool = placement.ranchWool;
+    const ranches = placement.buildingsByDefinition.ranch ?? { buildings: 0, levels: 0 };
+    lines.push("## Ranch wool solved to the 1900 clip (S1 F7a, Q64 a, Q72 a)");
+    lines.push("");
+    lines.push(`The ranch's joint wool per throughput unit is solved after placement has sized the ranches by livestock demand: the listed 1900 clip (${num(wool.clipKgPerYear)} kg a year, Cherington 1916) ÷ 365 ÷ the ranches' capacity × technology factor (${num(wool.capacityTimesTechnologyFactorPerDay)} throughput units a day, placed and fully staffed) = **${wool.perThroughputUnit} kg** (the P5 definition has ${wool.beforePerThroughputUnit}; 34.4 from D-148 item 13 to data v17). World wool output at that capacity: ${num(wool.outputKgPerYear)} kg a year. Level and technique then re-solve by D-135 A3: ${ranches.buildings} ranches, ${num(ranches.levels)} levels.`);
     lines.push("");
   }
   lines.push("## A12 crops: coverage and placement (D-148 additions, item 9)");

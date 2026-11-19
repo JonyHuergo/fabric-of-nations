@@ -141,7 +141,7 @@
    },
    {
     "goodId": 4,
-    "quantityPerThroughputUnit": 34.4
+    "quantityPerThroughputUnit": 89.2369
    }
   ],
   "jobs": [
@@ -550,7 +550,7 @@
    },
    {
     "goodId": 16,
-    "quantity": 77109
+    "quantity": 77445
    },
    {
     "goodId": 17,
@@ -562,11 +562,11 @@
    },
    {
     "goodId": 19,
-    "quantity": 1705
+    "quantity": 1750
    },
    {
     "goodId": 20,
-    "quantity": 97
+    "quantity": 100
    },
    {
     "goodId": 21,
@@ -582,7 +582,7 @@
    },
    {
     "goodId": 24,
-    "quantity": 76
+    "quantity": 79
    },
    {
     "goodId": 25,
@@ -606,11 +606,11 @@
    },
    {
     "goodId": 31,
-    "quantity": 1802
+    "quantity": 1850
    },
    {
     "goodId": 32,
-    "quantity": 100
+    "quantity": 103
    },
    {
     "goodId": 33,
@@ -630,11 +630,11 @@
    },
    {
     "goodId": 37,
-    "quantity": 27612
+    "quantity": 28545
    },
    {
     "goodId": 38,
-    "quantity": 1468
+    "quantity": 1517
    },
    {
     "goodId": 39,
@@ -694,7 +694,7 @@
    },
    {
     "goodId": 58,
-    "quantity": 4268
+    "quantity": 4422
    },
    {
     "goodId": 59,
@@ -702,7 +702,7 @@
    },
    {
     "goodId": 60,
-    "quantity": 432451
+    "quantity": 400157
    }
   ],
   "resourceRequirements": [],
@@ -5598,7 +5598,7 @@
   "outputs": [
    {
     "goodId": 60,
-    "quantityPerThroughputUnit": 8522.95
+    "quantityPerThroughputUnit": 8528.48
    }
   ],
   "jobs": [
@@ -5664,13 +5664,13 @@
   "inputs": [
    {
     "goodId": 60,
-    "quantityPerThroughputUnit": 3217.84
+    "quantityPerThroughputUnit": 3217.39
    }
   ],
   "outputs": [
    {
     "goodId": 5,
-    "quantityPerThroughputUnit": 2798.12
+    "quantityPerThroughputUnit": 2797.73
    }
   ],
   "jobs": [

@@ -78,14 +78,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 3149212837.65,
+  "initialTreasuryCashRUSD": 3200986423.25,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 21431737883.68,
+   "maxOutstandingPrincipalRUSD": 21784079237.94,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -99,7 +99,7 @@
     "labor": "labor-association",
     "trade": "trade-open"
    },
-   "institutionFundingRUSDPerYear": 5460345269.28
+   "institutionFundingRUSDPerYear": 5550114258.49
   },
   "technology": {
    "researchedTechnologyKeys": [
@@ -113,7 +113,7 @@
     "chemical-fertilizer",
     "geological-surveying"
    ],
-   "educationFundingRUSDPerYear": 1575591163.3,
+   "educationFundingRUSDPerYear": 1601494145.47,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -129,7 +129,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 100569648.72,
+   "trainingBudgetRUSDPerYear": 102223030.56,
    "healthStaffShare": 0.106061
   }
  },
@@ -383,14 +383,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 1665802099.47,
+  "initialTreasuryCashRUSD": 1681063221.57,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 0,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 11336494483.67,
+   "maxOutstandingPrincipalRUSD": 11440352935.17,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -404,7 +404,7 @@
     "labor": "labor-protected",
     "trade": "trade-open"
    },
-   "institutionFundingRUSDPerYear": 2888294657.21
+   "institutionFundingRUSDPerYear": 2914755554.01
   },
   "technology": {
    "researchedTechnologyKeys": [
@@ -418,7 +418,7 @@
     "chemical-fertilizer",
     "geological-surveying"
    ],
-   "educationFundingRUSDPerYear": 833421938.44,
+   "educationFundingRUSDPerYear": 841057271.58,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -434,7 +434,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 53197145.01,
+   "trainingBudgetRUSDPerYear": 53684506.7,
    "healthStaffShare": 0.106061
   }
  },
@@ -545,14 +545,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 963241969.01,
+  "initialTreasuryCashRUSD": 982839817.06,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 6555272845.23,
+   "maxOutstandingPrincipalRUSD": 6688644568.29,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -566,7 +566,7 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 1670142349.8
+   "institutionFundingRUSDPerYear": 1704122592.6
   },
   "technology": {
    "researchedTechnologyKeys": [
@@ -580,7 +580,7 @@
     "chemical-fertilizer",
     "geological-surveying"
    ],
-   "educationFundingRUSDPerYear": 481922185.87,
+   "educationFundingRUSDPerYear": 491727238.06,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -596,7 +596,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 30760990.59,
+   "trainingBudgetRUSDPerYear": 31386844.98,
    "healthStaffShare": 0.106061
   }
  },
@@ -810,14 +810,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 623421635.54,
+  "initialTreasuryCashRUSD": 633417758.5,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 4242650393.22,
+   "maxOutstandingPrincipalRUSD": 4310678277.67,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -831,7 +831,7 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 1080935952.54
+   "institutionFundingRUSDPerYear": 1098267992.48
   },
   "technology": {
    "researchedTechnologyKeys": [
@@ -845,7 +845,7 @@
     "chemical-fertilizer",
     "geological-surveying"
    ],
-   "educationFundingRUSDPerYear": 311905758.87,
+   "educationFundingRUSDPerYear": 316906946.09,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -861,7 +861,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 19908878.23,
+   "trainingBudgetRUSDPerYear": 20228102.94,
    "healthStaffShare": 0.106061
   }
  },
@@ -1037,14 +1037,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 320530636.32,
+  "initialTreasuryCashRUSD": 321122669.38,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 2181347827.39,
+   "maxOutstandingPrincipalRUSD": 2185376865.13,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -1058,7 +1058,7 @@
     "labor": "labor-repression",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 555760449.97
+   "institutionFundingRUSDPerYear": 556786962.02
   },
   "technology": {
    "researchedTechnologyKeys": [
@@ -1071,7 +1071,7 @@
     "electrical-generation",
     "geological-surveying"
    ],
-   "educationFundingRUSDPerYear": 160365546.63,
+   "educationFundingRUSDPerYear": 160661748.28,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -1087,7 +1087,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 10236098.72,
+   "trainingBudgetRUSDPerYear": 10255005.21,
    "healthStaffShare": 0.106061
   }
  },
@@ -1120,14 +1120,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 171872495.94,
+  "initialTreasuryCashRUSD": 174755596.88,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 1169665714.01,
+   "maxOutstandingPrincipalRUSD": 1189286446.87,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -1141,7 +1141,7 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 298005634.58
+   "institutionFundingRUSDPerYear": 303004574.77
   },
   "technology": {
    "researchedTechnologyKeys": [
@@ -1152,7 +1152,7 @@
     "printing-industry",
     "geological-surveying"
    ],
-   "educationFundingRUSDPerYear": 85989991.71,
+   "educationFundingRUSDPerYear": 87432443.72,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -1168,7 +1168,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 5488722.88,
+   "trainingBudgetRUSDPerYear": 5580794.28,
    "healthStaffShare": 0.106061
   }
  },
@@ -1216,14 +1216,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 253489539.9,
+  "initialTreasuryCashRUSD": 253570100.84,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 1725104543.73,
+   "maxOutstandingPrincipalRUSD": 1725652795.33,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -1237,7 +1237,7 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 439519486.73
+   "institutionFundingRUSDPerYear": 439659169.43
   },
   "technology": {
    "researchedTechnologyKeys": [
@@ -1249,7 +1249,7 @@
     "steelmaking",
     "geological-surveying"
    ],
-   "educationFundingRUSDPerYear": 126824034.97,
+   "educationFundingRUSDPerYear": 126864340.63,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -1265,7 +1265,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 8095151.17,
+   "trainingBudgetRUSDPerYear": 8097723.87,
    "healthStaffShare": 0.106061
   }
  },
@@ -1340,14 +1340,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 103943766.19,
+  "initialTreasuryCashRUSD": 105312929.48,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 707381706.65,
+   "maxOutstandingPrincipalRUSD": 716699447.33,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -1361,7 +1361,7 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 180225625.03
+   "institutionFundingRUSDPerYear": 182599584.69
   },
   "technology": {
    "researchedTechnologyKeys": [
@@ -1373,7 +1373,7 @@
     "steelmaking",
     "geological-surveying"
    ],
-   "educationFundingRUSDPerYear": 52004385.84,
+   "educationFundingRUSDPerYear": 52689395.61,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -1389,7 +1389,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 3319428.88,
+   "trainingBudgetRUSDPerYear": 3363152.91,
    "healthStaffShare": 0.106061
   }
  },
@@ -1463,14 +1463,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 34502414.08,
+  "initialTreasuryCashRUSD": 35024804.97,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 234803658.28,
+   "maxOutstandingPrincipalRUSD": 238358751.32,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -1484,7 +1484,7 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 59822915.51
+   "institutionFundingRUSDPerYear": 60728676.66
   },
   "technology": {
    "researchedTechnologyKeys": [
@@ -1495,7 +1495,7 @@
     "printing-industry",
     "geological-surveying"
    ],
-   "educationFundingRUSDPerYear": 17261995.79,
+   "educationFundingRUSDPerYear": 17523354.59,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -1511,7 +1511,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 1101829.52,
+   "trainingBudgetRUSDPerYear": 1118511.99,
    "healthStaffShare": 0.106061
   }
  },
@@ -1569,14 +1569,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 172040583.94,
+  "initialTreasuryCashRUSD": 173956793.43,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 1170809624.62,
+   "maxOutstandingPrincipalRUSD": 1183850248.32,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -1590,7 +1590,7 @@
     "labor": "labor-association",
     "trade": "trade-open"
    },
-   "institutionFundingRUSDPerYear": 298297078.37
+   "institutionFundingRUSDPerYear": 301619548.45
   },
   "technology": {
    "researchedTechnologyKeys": [
@@ -1603,7 +1603,7 @@
     "printing-industry",
     "chemical-fertilizer"
    ],
-   "educationFundingRUSDPerYear": 86074088.27,
+   "educationFundingRUSDPerYear": 87032792.21,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -1619,7 +1619,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 5494090.74,
+   "trainingBudgetRUSDPerYear": 5555284.61,
    "healthStaffShare": 0.106061
   }
  },
@@ -1660,14 +1660,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 174191721.67,
+  "initialTreasuryCashRUSD": 176303221.74,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 1185449035.33,
+   "maxOutstandingPrincipalRUSD": 1199818694.76,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -1681,7 +1681,7 @@
     "labor": "labor-association",
     "trade": "trade-open"
    },
-   "institutionFundingRUSDPerYear": 302026884.95
+   "institutionFundingRUSDPerYear": 305687964.71
   },
   "technology": {
    "researchedTechnologyKeys": [
@@ -1695,7 +1695,7 @@
     "chemical-fertilizer",
     "geological-surveying"
    ],
-   "educationFundingRUSDPerYear": 87150329.79,
+   "educationFundingRUSDPerYear": 88206740.08,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -1711,7 +1711,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 5562787.01,
+   "trainingBudgetRUSDPerYear": 5630217.45,
    "healthStaffShare": 0.106061
   }
  },
@@ -1758,14 +1758,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 79230311.22,
+  "initialTreasuryCashRUSD": 80846866.32,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 539196094.43,
+   "maxOutstandingPrincipalRUSD": 550197442.03,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -1779,7 +1779,7 @@
     "labor": "labor-association",
     "trade": "trade-open"
    },
-   "institutionFundingRUSDPerYear": 137375553
+   "institutionFundingRUSDPerYear": 140178459.44
   },
   "technology": {
    "researchedTechnologyKeys": [
@@ -1792,7 +1792,7 @@
     "printing-industry",
     "chemical-fertilizer"
    ],
-   "educationFundingRUSDPerYear": 39639930.57,
+   "educationFundingRUSDPerYear": 40448713.61,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -1808,7 +1808,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 2530208.33,
+   "trainingBudgetRUSDPerYear": 2581832.78,
    "healthStaffShare": 0.106061
   }
  },
@@ -1850,14 +1850,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 41704559.87,
+  "initialTreasuryCashRUSD": 42306223.37,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 283817335.26,
+   "maxOutstandingPrincipalRUSD": 287911912.24,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -1871,7 +1871,7 @@
     "labor": "labor-association",
     "trade": "trade-open"
    },
-   "institutionFundingRUSDPerYear": 72310544.87
+   "institutionFundingRUSDPerYear": 73353754.91
   },
   "technology": {
    "researchedTechnologyKeys": [
@@ -1884,7 +1884,7 @@
     "electrical-generation",
     "geological-surveying"
    ],
-   "educationFundingRUSDPerYear": 20865320.77,
+   "educationFundingRUSDPerYear": 21166340.65,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -1900,7 +1900,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 1331828.98,
+   "trainingBudgetRUSDPerYear": 1351043.02,
    "healthStaffShare": 0.106061
   }
  },
@@ -1941,14 +1941,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 17526539.81,
+  "initialTreasuryCashRUSD": 17775324,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 119275586.15,
+   "maxOutstandingPrincipalRUSD": 120968668.8,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -1962,7 +1962,7 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 30388850.69
+   "institutionFundingRUSDPerYear": 30820211.69
   },
   "technology": {
    "researchedTechnologyKeys": [
@@ -1974,7 +1974,7 @@
     "electrical-generation",
     "geological-surveying"
    ],
-   "educationFundingRUSDPerYear": 8768750.37,
+   "educationFundingRUSDPerYear": 8893220.26,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -1990,7 +1990,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 559707.47,
+   "trainingBudgetRUSDPerYear": 567652.36,
    "healthStaffShare": 0.106061
   }
  },
@@ -2023,14 +2023,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 34376059.22,
+  "initialTreasuryCashRUSD": 34944593.96,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 233943759.52,
+   "maxOutstandingPrincipalRUSD": 237812881.11,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -2044,7 +2044,7 @@
     "labor": "labor-association",
     "trade": "trade-open"
    },
-   "institutionFundingRUSDPerYear": 59603831.83
+   "institutionFundingRUSDPerYear": 60589600.69
   },
   "technology": {
    "researchedTechnologyKeys": [
@@ -2054,7 +2054,7 @@
     "basic-sanitation",
     "printing-industry"
    ],
-   "educationFundingRUSDPerYear": 17198778.85,
+   "educationFundingRUSDPerYear": 17483223.99,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -2070,7 +2070,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 1097794.39,
+   "trainingBudgetRUSDPerYear": 1115950.47,
    "healthStaffShare": 0.106061
   }
  },
@@ -2103,14 +2103,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 8945428.25,
+  "initialTreasuryCashRUSD": 9087291.35,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 60877458.39,
+   "maxOutstandingPrincipalRUSD": 61842897.34,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -2124,14 +2124,14 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 15510265.37
+   "institutionFundingRUSDPerYear": 15756238.42
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 4475511.31,
+   "educationFundingRUSDPerYear": 4546487.23,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -2147,7 +2147,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 285670.94,
+   "trainingBudgetRUSDPerYear": 290201.31,
    "healthStaffShare": 0.106061
   }
  },
@@ -2173,14 +2173,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 5286720.61,
+  "initialTreasuryCashRUSD": 5356592.37,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 35978390.85,
+   "maxOutstandingPrincipalRUSD": 36453897.99,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -2194,14 +2194,14 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 9166519.18
+   "institutionFundingRUSDPerYear": 9287668.15
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 2645013.44,
+   "educationFundingRUSDPerYear": 2679971.16,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -2217,7 +2217,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 168830.64,
+   "trainingBudgetRUSDPerYear": 171061.99,
    "healthStaffShare": 0.106061
   }
  },
@@ -2241,14 +2241,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 727514.5,
+  "initialTreasuryCashRUSD": 735778.34,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 4951046.8,
+   "maxOutstandingPrincipalRUSD": 5007285.71,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -2262,14 +2262,14 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 1261420.1
+   "institutionFundingRUSDPerYear": 1275748.56
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 363984.74,
+   "educationFundingRUSDPerYear": 368119.25,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -2285,7 +2285,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 23233.07,
+   "trainingBudgetRUSDPerYear": 23496.97,
    "healthStaffShare": 0.106061
   }
  },
@@ -2311,14 +2311,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 13331820.99,
+  "initialTreasuryCashRUSD": 13518319.04,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 90728733.75,
+   "maxOutstandingPrincipalRUSD": 91997932.57,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -2332,14 +2332,14 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 23115727.47
+   "institutionFundingRUSDPerYear": 23439092
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 6670079.3,
+   "educationFundingRUSDPerYear": 6763386.64,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -2355,7 +2355,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 425749.74,
+   "trainingBudgetRUSDPerYear": 431705.53,
    "healthStaffShare": 0.106061
   }
  },
@@ -2382,14 +2382,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 8618625.36,
+  "initialTreasuryCashRUSD": 8724939.87,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 58653425.22,
+   "maxOutstandingPrincipalRUSD": 59376940.82,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -2403,14 +2403,14 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 14943629.62
+   "institutionFundingRUSDPerYear": 15127965.81
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 4312007.69,
+   "educationFundingRUSDPerYear": 4365198.18,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -2426,7 +2426,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 275234.53,
+   "trainingBudgetRUSDPerYear": 278629.67,
    "healthStaffShare": 0.106061
   }
  },
@@ -2504,14 +2504,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 95159648.35,
+  "initialTreasuryCashRUSD": 96449380.94,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 647602034.41,
+   "maxOutstandingPrincipalRUSD": 656379215.36,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -2525,14 +2525,14 @@
     "labor": "labor-repression",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 164995051.93
+   "institutionFundingRUSDPerYear": 167231288.61
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 47609580.16,
+   "educationFundingRUSDPerYear": 48254849.75,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -2548,7 +2548,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 3038909.37,
+   "trainingBudgetRUSDPerYear": 3080096.79,
    "healthStaffShare": 0.106061
   }
  },
@@ -2572,14 +2572,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 4045067.11,
+  "initialTreasuryCashRUSD": 4123321.96,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 27528408.69,
+   "maxOutstandingPrincipalRUSD": 28060966.37,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -2593,7 +2593,7 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 7013645.7
+   "institutionFundingRUSDPerYear": 7149329.92
   },
   "technology": {
    "researchedTechnologyKeys": [
@@ -2603,7 +2603,7 @@
     "basic-sanitation",
     "printing-industry"
    ],
-   "educationFundingRUSDPerYear": 2023798.43,
+   "educationFundingRUSDPerYear": 2062950.33,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -2619,7 +2619,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 129178.62,
+   "trainingBudgetRUSDPerYear": 131677.68,
    "healthStaffShare": 0.106061
   }
  },
@@ -2641,14 +2641,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 963445.76,
+  "initialTreasuryCashRUSD": 995495.98,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 6556659.7,
+   "maxOutstandingPrincipalRUSD": 6774775.19,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -2662,7 +2662,7 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 1670495.69
+   "institutionFundingRUSDPerYear": 1726066.82
   },
   "technology": {
    "researchedTechnologyKeys": [
@@ -2672,7 +2672,7 @@
     "basic-sanitation",
     "printing-industry"
    ],
-   "educationFundingRUSDPerYear": 482024.14,
+   "educationFundingRUSDPerYear": 498059.28,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -2688,7 +2688,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 30767.5,
+   "trainingBudgetRUSDPerYear": 31791.02,
    "healthStaffShare": 0.106061
   }
  },
@@ -2842,14 +2842,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 229491.13,
+  "initialTreasuryCashRUSD": 230524.33,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 1561785.14,
+   "maxOutstandingPrincipalRUSD": 1568816.46,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -2863,7 +2863,7 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 397909.22
+   "institutionFundingRUSDPerYear": 399700.65
   },
   "technology": {
    "researchedTechnologyKeys": [
@@ -2873,7 +2873,7 @@
     "basic-sanitation",
     "printing-industry"
    ],
-   "educationFundingRUSDPerYear": 114817.32,
+   "educationFundingRUSDPerYear": 115334.25,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -2889,7 +2889,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 7328.77,
+   "trainingBudgetRUSDPerYear": 7361.76,
    "healthStaffShare": 0.106061
   }
  },
@@ -2942,14 +2942,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 607282824.73,
+  "initialTreasuryCashRUSD": 615630706.48,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 4132818895.37,
+   "maxOutstandingPrincipalRUSD": 4189629794.7,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -2963,14 +2963,14 @@
     "labor": "labor-repression",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 1052953252.16
+   "institutionFundingRUSDPerYear": 1067427445.86
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 303831306.93,
+   "educationFundingRUSDPerYear": 308007858.15,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -2986,7 +2986,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 19393487.68,
+   "trainingBudgetRUSDPerYear": 19660076.05,
    "healthStaffShare": 0.106061
   }
  },
@@ -3016,14 +3016,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 23365330.82,
+  "initialTreasuryCashRUSD": 23725814.76,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 159011051.8,
+   "maxOutstandingPrincipalRUSD": 161464298.95,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -3037,14 +3037,14 @@
     "labor": "labor-repression",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 40512591.62
+   "institutionFundingRUSDPerYear": 41137626.15
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 11689971.64,
+   "educationFundingRUSDPerYear": 11870326.34,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -3060,7 +3060,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 746168.4,
+   "trainingBudgetRUSDPerYear": 757680.4,
    "healthStaffShare": 0.106061
   }
  },
@@ -3092,14 +3092,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 23779919.99,
+  "initialTreasuryCashRUSD": 24113906.49,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 161832508.12,
+   "maxOutstandingPrincipalRUSD": 164105428.86,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -3113,14 +3113,14 @@
     "labor": "labor-repression",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 41231437.92
+   "institutionFundingRUSDPerYear": 41810529.18
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 11897395.86,
+   "educationFundingRUSDPerYear": 12064493.55,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -3136,7 +3136,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 759408.25,
+   "trainingBudgetRUSDPerYear": 770074.06,
    "healthStaffShare": 0.106061
   }
  },
@@ -3163,14 +3163,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 7576588.8,
+  "initialTreasuryCashRUSD": 7666826.36,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 51561921.5,
+   "maxOutstandingPrincipalRUSD": 52176026.66,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -3184,14 +3184,14 @@
     "labor": "labor-repression",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 13136867.19
+   "institutionFundingRUSDPerYear": 13293327.96
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 3790663.56,
+   "educationFundingRUSDPerYear": 3835810.56,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -3207,7 +3207,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 241957.25,
+   "trainingBudgetRUSDPerYear": 244838.97,
    "healthStaffShare": 0.106061
   }
  },
@@ -3230,14 +3230,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 8092881.78,
+  "initialTreasuryCashRUSD": 8194453.4,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 55075515.65,
+   "maxOutstandingPrincipalRUSD": 55766753.93,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -3251,14 +3251,14 @@
     "labor": "labor-repression",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 14032055.31
+   "institutionFundingRUSDPerYear": 14208167.94
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 4048971.49,
+   "educationFundingRUSDPerYear": 4099789.07,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -3274,7 +3274,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 258444.99,
+   "trainingBudgetRUSDPerYear": 261688.66,
    "healthStaffShare": 0.106061
   }
  },
@@ -3306,14 +3306,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 11829313.71,
+  "initialTreasuryCashRUSD": 11974277.81,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 80503530.22,
+   "maxOutstandingPrincipalRUSD": 81490072.8,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -3327,14 +3327,14 @@
     "labor": "labor-repression",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 20510565.82
+   "institutionFundingRUSDPerYear": 20761915.62
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 5918355.83,
+   "educationFundingRUSDPerYear": 5990883.21,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -3350,7 +3350,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 377767.39,
+   "trainingBudgetRUSDPerYear": 382396.8,
    "healthStaffShare": 0.106061
   }
  },
@@ -3374,14 +3374,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 1179292.68,
+  "initialTreasuryCashRUSD": 1196592.69,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 8025590.17,
+   "maxOutstandingPrincipalRUSD": 8143324.15,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -3395,14 +3395,14 @@
     "labor": "labor-repression",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 2044747.54
+   "institutionFundingRUSDPerYear": 2074743.62
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 590015.1,
+   "educationFundingRUSDPerYear": 598670.52,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -3418,7 +3418,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 37660.54,
+   "trainingBudgetRUSDPerYear": 38213.01,
    "healthStaffShare": 0.106061
   }
  },
@@ -3449,14 +3449,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 20195155.58,
+  "initialTreasuryCashRUSD": 20426345.97,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 137436655.81,
+   "maxOutstandingPrincipalRUSD": 139010005.15,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -3470,14 +3470,14 @@
     "labor": "labor-repression",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 35015900.13
+   "institutionFundingRUSDPerYear": 35416755.66
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 10103892.72,
+   "educationFundingRUSDPerYear": 10219560.21,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -3493,7 +3493,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 644929.32,
+   "trainingBudgetRUSDPerYear": 652312.35,
    "healthStaffShare": 0.106061
   }
  },
@@ -3520,14 +3520,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 1552330.01,
+  "initialTreasuryCashRUSD": 1571532.91,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 10564268.48,
+   "maxOutstandingPrincipalRUSD": 10694952.42,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -3541,14 +3541,14 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 2691548.1
+   "institutionFundingRUSDPerYear": 2724843.56
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 776650.41,
+   "educationFundingRUSDPerYear": 786257.87,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -3564,7 +3564,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 49573.43,
+   "trainingBudgetRUSDPerYear": 50186.67,
    "healthStaffShare": 0.106061
   }
  },
@@ -3594,14 +3594,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 12627979.01,
+  "initialTreasuryCashRUSD": 12790148.88,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 85938788.57,
+   "maxOutstandingPrincipalRUSD": 87042423.73,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -3615,14 +3615,14 @@
     "labor": "labor-repression",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 21895352.59
+   "institutionFundingRUSDPerYear": 22176535.06
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 6317938.22,
+   "educationFundingRUSDPerYear": 6399073.86,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -3638,7 +3638,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 403272.65,
+   "trainingBudgetRUSDPerYear": 408451.52,
    "healthStaffShare": 0.106061
   }
  },
@@ -3663,14 +3663,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 3604097.92,
+  "initialTreasuryCashRUSD": 3644686.97,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 24527425.09,
+   "maxOutstandingPrincipalRUSD": 24803650.86,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -3684,14 +3684,14 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 6249059.7
+   "institutionFundingRUSDPerYear": 6319436.08
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 1803175.94,
+   "educationFundingRUSDPerYear": 1823483.16,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -3707,7 +3707,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 115096.34,
+   "trainingBudgetRUSDPerYear": 116392.54,
    "healthStaffShare": 0.106061
   }
  },
@@ -3729,14 +3729,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 798325.53,
+  "initialTreasuryCashRUSD": 808436.08,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 5432946.09,
+   "maxOutstandingPrincipalRUSD": 5501752.69,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -3750,14 +3750,14 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 1384197.66
+   "institutionFundingRUSDPerYear": 1401728.1
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 399412.4,
+   "educationFundingRUSDPerYear": 404470.83,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -3773,7 +3773,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 25494.41,
+   "trainingBudgetRUSDPerYear": 25817.29,
    "healthStaffShare": 0.106061
   }
  },
@@ -3826,14 +3826,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 47026205.34,
+  "initialTreasuryCashRUSD": 47660992.02,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 320033404.66,
+   "maxOutstandingPrincipalRUSD": 324353399.06,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -3847,14 +3847,14 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 81537619.42
+   "institutionFundingRUSDPerYear": 82638260.96
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 23527807.55,
+   "educationFundingRUSDPerYear": 23845399.38,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -3870,7 +3870,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 1501774.95,
+   "trainingBudgetRUSDPerYear": 1522046.77,
    "healthStaffShare": 0.106061
   }
  },
@@ -3913,14 +3913,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 3081484.86,
+  "initialTreasuryCashRUSD": 3111219.53,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 20970820.08,
+   "maxOutstandingPrincipalRUSD": 21173177.22,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -3934,14 +3934,14 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 5342913.34
+   "institutionFundingRUSDPerYear": 5394469.58
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 1541705.99,
+   "educationFundingRUSDPerYear": 1556582.63,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -3957,7 +3957,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 98406.77,
+   "trainingBudgetRUSDPerYear": 99356.34,
    "healthStaffShare": 0.106061
   }
  },
@@ -3996,14 +3996,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 932492.85,
+  "initialTreasuryCashRUSD": 943256.63,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 6346011.95,
+   "maxOutstandingPrincipalRUSD": 6419264.09,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -4017,14 +4017,14 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 1616827.18
+   "institutionFundingRUSDPerYear": 1635490.25
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 466538.01,
+   "educationFundingRUSDPerYear": 471923.27,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -4040,7 +4040,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 29779.02,
+   "trainingBudgetRUSDPerYear": 30122.76,
    "healthStaffShare": 0.106061
   }
  },
@@ -4075,14 +4075,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 2092301,
+  "initialTreasuryCashRUSD": 2110964.52,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 14239001.56,
+   "maxOutstandingPrincipalRUSD": 14366014.82,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -4096,14 +4096,14 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 3627790.95
+   "institutionFundingRUSDPerYear": 3660151.2
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 1046804.76,
+   "educationFundingRUSDPerYear": 1056142.35,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -4119,7 +4119,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 66817.32,
+   "trainingBudgetRUSDPerYear": 67413.34,
    "healthStaffShare": 0.106061
   }
  },
@@ -4157,14 +4157,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 869593.37,
+  "initialTreasuryCashRUSD": 878021.5,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 5917954.11,
+   "maxOutstandingPrincipalRUSD": 5975311.18,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -4178,14 +4178,14 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 1507767.26
+   "institutionFundingRUSDPerYear": 1522380.61
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 435068.6,
+   "educationFundingRUSDPerYear": 439285.3,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -4201,7 +4201,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 27770.34,
+   "trainingBudgetRUSDPerYear": 28039.49,
    "healthStaffShare": 0.106061
   }
  },
@@ -4229,14 +4229,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 1046937.84,
+  "initialTreasuryCashRUSD": 1052801.07,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 7124859.01,
+   "maxOutstandingPrincipalRUSD": 7164760.78,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -4250,14 +4250,14 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 1815260.64
+   "institutionFundingRUSDPerYear": 1825426.75
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 523796.29,
+   "educationFundingRUSDPerYear": 526729.74,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -4273,7 +4273,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 33433.81,
+   "trainingBudgetRUSDPerYear": 33621.05,
    "healthStaffShare": 0.106061
   }
  },
@@ -4331,14 +4331,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 8256891.19,
+  "initialTreasuryCashRUSD": 8337715.99,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 56191669.73,
+   "maxOutstandingPrincipalRUSD": 56741717.02,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -4352,14 +4352,14 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 14316427.33
+   "institutionFundingRUSDPerYear": 14456567.53
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 4131027.48,
+   "educationFundingRUSDPerYear": 4171465.16,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -4375,7 +4375,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 263682.61,
+   "trainingBudgetRUSDPerYear": 266263.73,
    "healthStaffShare": 0.106061
   }
  },
@@ -4421,14 +4421,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 9943560.08,
+  "initialTreasuryCashRUSD": 10050263.24,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 67670171.66,
+   "maxOutstandingPrincipalRUSD": 68396332.19,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -4442,14 +4442,14 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 17240902.43
+   "institutionFundingRUSDPerYear": 17425912.49
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 4974889.35,
+   "educationFundingRUSDPerYear": 5028274.29,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -4465,7 +4465,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 317546.13,
+   "trainingBudgetRUSDPerYear": 320953.68,
    "healthStaffShare": 0.106061
   }
  },
@@ -4510,14 +4510,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 3286285.37,
+  "initialTreasuryCashRUSD": 3315955.87,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 22364574.97,
+   "maxOutstandingPrincipalRUSD": 22566495.4,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -4531,14 +4531,14 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 5698012.07
+   "institutionFundingRUSDPerYear": 5749457.05
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 1644170.29,
+   "educationFundingRUSDPerYear": 1659014.82,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -4554,7 +4554,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 104947.04,
+   "trainingBudgetRUSDPerYear": 105894.56,
    "healthStaffShare": 0.106061
   }
  },
@@ -4599,14 +4599,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 8788602.97,
+  "initialTreasuryCashRUSD": 8870218.53,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 59810195.38,
+   "maxOutstandingPrincipalRUSD": 60365624.14,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -4620,14 +4620,14 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 15238349.74
+   "institutionFundingRUSDPerYear": 15379861.03
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 4397049.64,
+   "educationFundingRUSDPerYear": 4437882.95,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -4643,7 +4643,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 280662.74,
+   "trainingBudgetRUSDPerYear": 283269.12,
    "healthStaffShare": 0.106061
   }
  },
@@ -4674,14 +4674,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 5736744.53,
+  "initialTreasuryCashRUSD": 5807245.37,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 39040995.8,
+   "maxOutstandingPrincipalRUSD": 39520784.07,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -4695,14 +4695,14 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 9946804.96
+   "institutionFundingRUSDPerYear": 10069044.68
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 2870166.12,
+   "educationFundingRUSDPerYear": 2905438.58,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -4718,7 +4718,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 183202.09,
+   "trainingBudgetRUSDPerYear": 185453.53,
    "healthStaffShare": 0.106061
   }
  },
@@ -4758,14 +4758,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 27802055.28,
+  "initialTreasuryCashRUSD": 28271278.5,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 189204855.95,
+   "maxOutstandingPrincipalRUSD": 192398120.31,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -4779,7 +4779,7 @@
     "labor": "labor-association",
     "trade": "trade-open"
    },
-   "institutionFundingRUSDPerYear": 48205322.67
+   "institutionFundingRUSDPerYear": 49018897.66
   },
   "technology": {
    "researchedTechnologyKeys": [
@@ -4789,7 +4789,7 @@
     "basic-sanitation",
     "printing-industry"
    ],
-   "educationFundingRUSDPerYear": 13909721.21,
+   "educationFundingRUSDPerYear": 14144479.55,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -4805,7 +4805,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 887854.55,
+   "trainingBudgetRUSDPerYear": 902839.12,
    "healthStaffShare": 0.106061
   }
  },
@@ -4851,14 +4851,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 64351304.59,
+  "initialTreasuryCashRUSD": 65365670.38,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 437938101.85,
+   "maxOutstandingPrincipalRUSD": 444841294.16,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -4872,7 +4872,7 @@
     "labor": "labor-association",
     "trade": "trade-open"
    },
-   "institutionFundingRUSDPerYear": 111577197.13
+   "institutionFundingRUSDPerYear": 113335981.87
   },
   "technology": {
    "researchedTechnologyKeys": [
@@ -4882,7 +4882,7 @@
     "basic-sanitation",
     "printing-industry"
    ],
-   "educationFundingRUSDPerYear": 32195774.65,
+   "educationFundingRUSDPerYear": 32703274.74,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -4898,7 +4898,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 2055049.45,
+   "trainingBudgetRUSDPerYear": 2087443.07,
    "healthStaffShare": 0.106061
   }
  },
@@ -4938,14 +4938,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 6446475.8,
+  "initialTreasuryCashRUSD": 6547471.32,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 43871020.06,
+   "maxOutstandingPrincipalRUSD": 44558337.73,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -4959,7 +4959,7 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 11177391.13
+   "institutionFundingRUSDPerYear": 11352504.87
   },
   "technology": {
    "researchedTechnologyKeys": [
@@ -4969,7 +4969,7 @@
     "basic-sanitation",
     "printing-industry"
    ],
-   "educationFundingRUSDPerYear": 3225253.68,
+   "educationFundingRUSDPerYear": 3275783.03,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -4985,7 +4985,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 205867.26,
+   "trainingBudgetRUSDPerYear": 209092.53,
    "healthStaffShare": 0.106061
   }
  },
@@ -5024,14 +5024,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 1596993.03,
+  "initialTreasuryCashRUSD": 1615766.5,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 10868219.4,
+   "maxOutstandingPrincipalRUSD": 10995980.86,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -5045,14 +5045,14 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 2768988.25
+   "institutionFundingRUSDPerYear": 2801539.12
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 798995.89,
+   "educationFundingRUSDPerYear": 808388.49,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -5068,7 +5068,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 50999.74,
+   "trainingBudgetRUSDPerYear": 51599.27,
    "healthStaffShare": 0.106061
   }
  },
@@ -5109,14 +5109,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 48112593.27,
+  "initialTreasuryCashRUSD": 48478168.65,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 327426738.38,
+   "maxOutstandingPrincipalRUSD": 329914634.92,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -5130,14 +5130,14 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 83421281.64
+   "institutionFundingRUSDPerYear": 84055144.1
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 24071341.22,
+   "educationFundingRUSDPerYear": 24254243.23,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -5153,7 +5153,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 1536468.59,
+   "trainingBudgetRUSDPerYear": 1548143.18,
    "healthStaffShare": 0.106061
   }
  },
@@ -5184,14 +5184,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 3196709.79,
+  "initialTreasuryCashRUSD": 3226848.53,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 21754974.91,
+   "maxOutstandingPrincipalRUSD": 21960081.92,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -5205,14 +5205,14 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 5542699.1
+   "institutionFundingRUSDPerYear": 5594955.95
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 1599354.49,
+   "educationFundingRUSDPerYear": 1614433.29,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -5228,7 +5228,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 102086.46,
+   "trainingBudgetRUSDPerYear": 103048.93,
    "healthStaffShare": 0.106061
   }
  },
@@ -5254,14 +5254,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 1429090.85,
+  "initialTreasuryCashRUSD": 1440692.41,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 9725573.4,
+   "maxOutstandingPrincipalRUSD": 9804526.93,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -5275,14 +5275,14 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 2477866.66
+   "institutionFundingRUSDPerYear": 2497982.32
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 714992.29,
+   "educationFundingRUSDPerYear": 720796.7,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -5298,7 +5298,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 45637.81,
+   "trainingBudgetRUSDPerYear": 46008.3,
    "healthStaffShare": 0.106061
   }
  },
@@ -5331,14 +5331,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 75050504.05,
+  "initialTreasuryCashRUSD": 76362707.66,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 510750722.1,
+   "maxOutstandingPrincipalRUSD": 519680827.89,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -5352,7 +5352,7 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 130128284.71
+   "institutionFundingRUSDPerYear": 132403483.35
   },
   "technology": {
    "researchedTechnologyKeys": [
@@ -5363,7 +5363,7 @@
     "printing-industry",
     "geological-surveying"
    ],
-   "educationFundingRUSDPerYear": 37548719.97,
+   "educationFundingRUSDPerYear": 38205232.1,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -5379,7 +5379,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 2396726.81,
+   "trainingBudgetRUSDPerYear": 2438631.84,
    "healthStaffShare": 0.106061
   }
  },
@@ -5411,14 +5411,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 169876533.93,
+  "initialTreasuryCashRUSD": 172853391.77,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 1156082340.37,
+   "maxOutstandingPrincipalRUSD": 1176341128.94,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -5432,7 +5432,7 @@
     "labor": "labor-protected",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 294544883.5
+   "institutionFundingRUSDPerYear": 299706386.54
   },
   "technology": {
    "researchedTechnologyKeys": [
@@ -5443,7 +5443,7 @@
     "printing-industry",
     "geological-surveying"
    ],
-   "educationFundingRUSDPerYear": 84991386.58,
+   "educationFundingRUSDPerYear": 86480746.35,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -5459,7 +5459,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 5424982.12,
+   "trainingBudgetRUSDPerYear": 5520047.64,
    "healthStaffShare": 0.106061
   }
  },
@@ -5505,14 +5505,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 19979933.03,
+  "initialTreasuryCashRUSD": 20302024.26,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 135971974.47,
+   "maxOutstandingPrincipalRUSD": 138163942.84,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -5526,7 +5526,7 @@
     "labor": "labor-protected",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 34642730.87
+   "institutionFundingRUSDPerYear": 35201197.2
   },
   "technology": {
    "researchedTechnologyKeys": [
@@ -5537,7 +5537,7 @@
     "printing-industry",
     "geological-surveying"
    ],
-   "educationFundingRUSDPerYear": 9996214.15,
+   "educationFundingRUSDPerYear": 10157360.48,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -5553,7 +5553,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 638056.22,
+   "trainingBudgetRUSDPerYear": 648342.16,
    "healthStaffShare": 0.106061
   }
  },
@@ -5581,14 +5581,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 10363060.18,
+  "initialTreasuryCashRUSD": 10421548.73,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 70525048.89,
+   "maxOutstandingPrincipalRUSD": 70923088.48,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -5602,14 +5602,14 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 17968263.66
+   "institutionFundingRUSDPerYear": 18069675.58
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 5184770.57,
+   "educationFundingRUSDPerYear": 5214033.13,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -5625,7 +5625,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 330942.8,
+   "trainingBudgetRUSDPerYear": 332810.63,
    "healthStaffShare": 0.106061
   }
  },
@@ -5701,14 +5701,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 462939497.16,
+  "initialTreasuryCashRUSD": 471186908.56,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 3150500925.35,
+   "maxOutstandingPrincipalRUSD": 3206628081.09,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -5722,7 +5722,7 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 802679788.12
+   "institutionFundingRUSDPerYear": 816979778.68
   },
   "technology": {
    "researchedTechnologyKeys": [
@@ -5735,7 +5735,7 @@
     "electrical-generation",
     "geological-surveying"
    ],
-   "educationFundingRUSDPerYear": 231614507.65,
+   "educationFundingRUSDPerYear": 235740792.28,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -5751,7 +5751,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 14783904.74,
+   "trainingBudgetRUSDPerYear": 15047284.61,
    "healthStaffShare": 0.106061
   }
  },
@@ -5777,14 +5777,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 32112.65,
+  "initialTreasuryCashRUSD": 32493.86,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 218540.29,
+   "maxOutstandingPrincipalRUSD": 221134.6,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -5798,14 +5798,14 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 55679.36
+   "institutionFundingRUSDPerYear": 56340.33
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 16066.37,
+   "educationFundingRUSDPerYear": 16257.09,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -5821,7 +5821,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 1025.51,
+   "trainingBudgetRUSDPerYear": 1037.69,
    "healthStaffShare": 0.106061
   }
  },
@@ -5846,14 +5846,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 17056478.03,
+  "initialTreasuryCashRUSD": 17269245.16,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 116076615.06,
+   "maxOutstandingPrincipalRUSD": 117524586.23,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -5867,14 +5867,14 @@
     "labor": "labor-repression",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 29573821.75
+   "institutionFundingRUSDPerYear": 29942733.62
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 8533572.49,
+   "educationFundingRUSDPerYear": 8640022.6,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -5890,7 +5890,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 544696.12,
+   "trainingBudgetRUSDPerYear": 551490.8,
    "healthStaffShare": 0.106061
   }
  },
@@ -5913,14 +5913,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 1664531.72,
+  "initialTreasuryCashRUSD": 1686562.46,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 11327849,
+   "maxOutstandingPrincipalRUSD": 11477777.57,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -5934,14 +5934,14 @@
     "labor": "labor-repression",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 2886091.97
+   "institutionFundingRUSDPerYear": 2924290.55
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 832786.35,
+   "educationFundingRUSDPerYear": 843808.61,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -5957,7 +5957,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 53156.58,
+   "trainingBudgetRUSDPerYear": 53860.12,
    "healthStaffShare": 0.106061
   }
  },
@@ -5980,14 +5980,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 950952.42,
+  "initialTreasuryCashRUSD": 963784.06,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 6471637.19,
+   "maxOutstandingPrincipalRUSD": 6558961.99,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -6001,14 +6001,14 @@
     "labor": "labor-repression",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 1648833.79
+   "institutionFundingRUSDPerYear": 1671082.26
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 475773.56,
+   "educationFundingRUSDPerYear": 482193.4,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -6024,7 +6024,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 30368.53,
+   "trainingBudgetRUSDPerYear": 30778.3,
    "healthStaffShare": 0.106061
   }
  },
@@ -6048,14 +6048,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 2294873.69,
+  "initialTreasuryCashRUSD": 2327436.41,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 15617595.25,
+   "maxOutstandingPrincipalRUSD": 15839198.47,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -6069,14 +6069,14 @@
     "labor": "labor-repression",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 3979026.94
+   "institutionFundingRUSDPerYear": 4035486.67
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 1148154.45,
+   "educationFundingRUSDPerYear": 1164445.99,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -6092,7 +6092,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 73286.45,
+   "trainingBudgetRUSDPerYear": 74326.34,
    "healthStaffShare": 0.106061
   }
  },
@@ -6114,14 +6114,14 @@
    "incomeTaxRate": 0.078,
    "welfareBudgetRUSDPerYear": 0
   },
-  "initialTreasuryCashRUSD": 1071287.93,
+  "initialTreasuryCashRUSD": 1088964.53,
   "debt": {
    "enabled": true,
    "creditorKind": "country",
    "creditorId": 1,
    "annualCouponRate": 0.04,
    "termDays": 365,
-   "maxOutstandingPrincipalRUSD": 7290571.73,
+   "maxOutstandingPrincipalRUSD": 7410868.55,
    "refinanceOnMaturity": true,
    "arrearsGraceDays": 365
   },
@@ -6135,14 +6135,14 @@
     "labor": "labor-association",
     "trade": "trade-restricted"
    },
-   "institutionFundingRUSDPerYear": 1857480.67
+   "institutionFundingRUSDPerYear": 1888129.71
   },
   "technology": {
    "researchedTechnologyKeys": [
     "steam-power",
     "primary-schooling"
    ],
-   "educationFundingRUSDPerYear": 535978.95,
+   "educationFundingRUSDPerYear": 544822.78,
    "researchStaffShare": 0.053604
   },
   "sourceIds": [
@@ -6158,7 +6158,7 @@
    "project-authored-1900"
   ],
   "labor": {
-   "trainingBudgetRUSDPerYear": 34211.42,
+   "trainingBudgetRUSDPerYear": 34775.92,
    "healthStaffShare": 0.106061
   }
  }

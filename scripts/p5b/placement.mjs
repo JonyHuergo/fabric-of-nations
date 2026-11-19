@@ -184,6 +184,8 @@ export function placeCatalogue(ctx) {
     provinceShares = new Map(),
     hydro,
     householdQuantities = null,
+    ranchWool = undefined,
+    cottonSpinning = [],
   } = ctx;
   const goodById = new Map(goods.map((good) => [good.id, good]));
   const goodByKey = new Map(goods.map((good) => [good.key, good]));
@@ -487,6 +489,29 @@ export function placeCatalogue(ctx) {
   for (const row of sources.bastFibre1900?.spinning ?? []) bastSpinning.set(row.territory, (bastSpinning.get(row.territory) ?? 0) + row.kgPerYear);
   const bastDefinition = defByKey.get(BAST_MILL);
   if (bastSpinning.size > 0 && bastDefinition === undefined) throw new Error("bast spinning is sourced but no bast-fibre mill is defined");
+  /**
+   * S1 F7a (plan §15, Q10 b, Q74 a): the P2b cotton mills' 1900 share of a market's textiles,
+   * where the sources give the cotton its territories spun: `s = C ÷ (C + B)`, C the cotton
+   * spun (raw cotton entered for home consumption + the home crop, kg a year) and B the same
+   * territories' bast spinning (kg of fibre a year). Dimensionless, 0 to 1; computed once.
+   * The market's bast mills then make at most `(1 − s)` of its textile demand, and its cotton
+   * mills the rest. Markets without a row keep the D-166 rule (cotton mills make the demand
+   * the bast cloth leaves).
+   */
+  const cottonShareByMarket = new Map();
+  for (const row of [...cottonSpinning].sort((left, right) => left.territory.localeCompare(right.territory))) {
+    const first = provinces.find((province) => province.territoryKey === row.territory);
+    if (first === undefined) throw new Error(`cotton spinning: territory ${row.territory} not in the 1900 world`);
+    const cotton = row.importedKgPerYear + row.homeCropKgPerYear;
+    if (!(cotton > 0) || !Number.isFinite(cotton)) throw new Error(`cotton spinning ${row.territory}: invalid quantity`);
+    const market = marketOfProvince.get(first.id);
+    const entry = cottonShareByMarket.get(market.key) ?? { territories: [], cottonKgPerYear: 0, bastKgPerYear: 0 };
+    entry.territories.push(row.territory);
+    entry.cottonKgPerYear += cotton;
+    entry.bastKgPerYear += bastSpinning.get(row.territory) ?? 0;
+    entry.s = entry.cottonKgPerYear / (entry.cottonKgPerYear + entry.bastKgPerYear);
+    cottonShareByMarket.set(market.key, entry);
+  }
 
   // 3. Iterate placement to a fixed point.
   /** entries: key -> { province, definition, market, capacityTU, deposit, origin } */
@@ -680,13 +705,23 @@ export function placeCatalogue(ctx) {
         const market = marketOfProvince.get(first.id);
         const cloth = kgPerYear / fibrePerCloth / 365;
         const wanted = marketDemand.get(market.key)?.get(textilesId) ?? 0;
-        const placed = Math.min(cloth, Math.max(0, wanted - (bastClothByMarket.get(market.key) ?? 0)));
+        // S1 F7a (Q10 b): where the cotton mills' 1900 share is sourced, the bast mills make at most the rest.
+        const share = cottonShareByMarket.get(market.key);
+        const room = share === undefined ? wanted : (1 - share.s) * wanted;
+        const placed = Math.min(cloth, Math.max(0, room - (bastClothByMarket.get(market.key) ?? 0)));
         bastReport[territory] = {
           market: market.key,
           sourcedFibreKgPerYear: kgPerYear,
           sourcedClothPerDay: cloth,
           placedClothPerDay: placed,
-          ...(placed < cloth ? { cutClothPerDay: cloth - placed, reason: "the market's textile demand is smaller than the sourced spinning" } : {}),
+          ...(placed < cloth
+            ? {
+              cutClothPerDay: cloth - placed,
+              reason: share === undefined
+                ? "the market's textile demand is smaller than the sourced spinning"
+                : "the market's cotton mills keep their 1900 share of its textiles (S1 F7a, Q10 b)",
+            }
+            : {}),
         };
         if (!(placed > 0)) continue;
         placeInTerritory(territory, bastDefinition, placed);
@@ -889,6 +924,69 @@ export function placeCatalogue(ctx) {
     if (change <= CONVERGENCE * Math.max(1, scale)) break;
   }
   report.converged = report.iterations < ITERATIONS;
+
+  // 3c. S1 F7a (plan §15, Q64 a, Q72 a): the ranch's joint wool per throughput unit, solved so
+  // that the world's ranches make the listed 1900 clip at their placed capacity, fully staffed,
+  // with the technology factor: w = clip (kg a year) ÷ 365 ÷ Σ (capacity TU a day × tf). The
+  // ranches' capacity follows livestock demand alone (no placement decision uses their wool),
+  // so w needs no fixed point; step 4 then re-solves each ranch's level and technique by
+  // D-135 A3 from the larger value added, and capacity is unchanged. D-148 item 12's rule.
+  const outputOf = (entry, goodId) => {
+    const output = entry.definition.outputs.find((item) => item.goodId === goodId);
+    return output === undefined ? 0 : entry.capacityTU * output.quantityPerThroughputUnit * techFactor(countryOf.get(entry.province.id), entry.definition.sector);
+  };
+  if (ranchWool !== undefined) {
+    const ranch = defByKey.get("ranch");
+    const woolId = gid("wool");
+    const before = ranch.outputs.find((output) => output.goodId === woolId)?.quantityPerThroughputUnit;
+    if (before === undefined) throw new Error("ranch makes no wool");
+    let capacityTimesTf = 0;
+    let ranches = 0;
+    for (const entry of entries.values()) {
+      if (entry.definition !== ranch) continue;
+      capacityTimesTf += entry.capacityTU * techFactor(countryOf.get(entry.province.id), entry.definition.sector);
+      ranches += 1;
+    }
+    if (!(capacityTimesTf > 0) || !(ranchWool.clipKgPerYear > 0)) throw new Error("ranch wool: no ranch capacity or no clip");
+    const perThroughputUnit = Number((ranchWool.clipKgPerYear / 365 / capacityTimesTf).toPrecision(6));
+    // A new outputs array: the output objects are shared with the P5 definitions read from disk.
+    ranch.outputs = ranch.outputs.map((output) => (output.goodId === woolId ? { ...output, quantityPerThroughputUnit: perThroughputUnit } : output));
+    report.ranchWool = {
+      rule: "S1 F7a (Q64 a, Q72 a): wool per throughput unit = listed 1900 clip ÷ 365 ÷ Σ ranch capacity × technology factor (placed, fully staffed)",
+      basis: ranchWool.basis,
+      clipKgPerYear: ranchWool.clipKgPerYear,
+      ranches,
+      capacityTimesTechnologyFactorPerDay: capacityTimesTf,
+      beforePerThroughputUnit: before,
+      perThroughputUnit,
+      outputKgPerYear: capacityTimesTf * perThroughputUnit * 365,
+    };
+  }
+  // S1 F7a (Q10 b): the cotton mills' share of the markets where it is sourced (report and test).
+  if (cottonShareByMarket.size > 0) {
+    const textilesId = gid("textiles");
+    const settledDemand = marketTotals(sumRows(newHouseholds, producerDemand(entries)));
+    report.cottonShare = {};
+    for (const [marketKey, share] of [...cottonShareByMarket].sort((left, right) => left[0].localeCompare(right[0]))) {
+      let cottonCloth = 0;
+      let bastCloth = 0;
+      for (const entry of entries.values()) {
+        if (entry.market.key !== marketKey) continue;
+        if (entry.definition.key === "textile-mill") cottonCloth += outputOf(entry, textilesId);
+        if (entry.definition.key === BAST_MILL) bastCloth += outputOf(entry, textilesId);
+      }
+      const row = {
+        market: marketKey,
+        cottonSpunKgPerYear: share.cottonKgPerYear,
+        bastSpunKgPerYear: share.bastKgPerYear,
+        s: share.s,
+        textileDemandPerDay: settledDemand.get(marketKey)?.get(textilesId) ?? 0,
+        cottonClothPerDay: cottonCloth,
+        bastClothPerDay: bastCloth,
+      };
+      for (const territory of share.territories) report.cottonShare[territory] = row;
+    }
+  }
 
   // 4. Levels and techniques.
   const solved = [];

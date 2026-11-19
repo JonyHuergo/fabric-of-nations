@@ -306,7 +306,7 @@
    "url": "https://archive.org/details/statisticalabstr2930grea",
    "accessDate": "2026-11-16",
    "license": "Public domain (UK Parliamentary paper of 1903, Crown copyright expired)",
-   "notes": "Bound with no. 30. Table 20, Russian Empire, principal articles exported, pp. 76-77 (PDF 86-87); weights and measures p. 6 (PDF 16). Read from the page images."
+   "notes": "Bound with no. 30. Table 20, Russian Empire, principal articles exported, pp. 76-77 (PDF 86-87); weights and measures p. 6 (PDF 16). Read from the page images. S1 F7a: table 20 also gives the principal articles imported and entered for home consumption, Russian Empire pp. 74-75 (PDF 84-85) and Italy pp. 118-119 (PDF 128-129); raw cotton is not among Russia's principal exports (pp. 76-77). Read from the page images."
   },
   {
    "id": "statabs-british-india-1903-04",
@@ -316,6 +316,33 @@
    "accessDate": "2026-11-16",
    "license": "Public domain (UK parliamentary paper, c. 1904; Crown copyright expired)",
    "notes": "Exports by sea to foreign countries, p. 163 (PDF 175), raw jute in cwt; table 155, exports of jute raw and manufactured by country, p. 190 (PDF 202), in pounds sterling. Cached at .cache-p7/ind-statabs-1904; read from the page images."
+  },
+  {
+   "id": "census-abstract-1900",
+   "title": "Abstract of the Twelfth Census of the United States, 1900",
+   "author": "Census Office, Department of the Interior (1902)",
+   "url": "https://archive.org/details/cu31924083921282",
+   "accessDate": "2026-11-18",
+   "license": "Public domain (U.S. government work)",
+   "notes": "S1 F7a: table 133, p. 267, acreage, production and value of flaxseed and hemp in 1899 (from Twelfth Census vol. VI, pp. 436-437). Read from the djvu text (.cache-s1/f7a-us-abstract-1900)."
+  },
+  {
+   "id": "japan-fea-1906",
+   "title": "The Sixth Financial and Economic Annual of Japan, 1906",
+   "author": "Department of Finance, Tokyo (1906)",
+   "url": "https://archive.org/details/financialeconomi5190japa",
+   "accessDate": "2026-11-18",
+   "license": "Public domain (published 1906 by the Japanese Department of Finance; Internet Archive, digitised by Google)",
+   "notes": "S1 F7a: p. 51, agricultural products, 1894-1903 (hemp in kwan; kwan = 8.2673297 lb, the page's footnote); table 89, p. 176, Formosa, agricultural products, 1896-1904 (ramie and jute in kin; kin = 1.3227727 lb). Read from the page images (leaves n86 and n211, .cache-s1/f7a-jpn-fea-1906)."
+  },
+  {
+   "id": "sweden-arsbok-1917",
+   "title": "Statistisk årsbok för Sverige (the edition with data to 1916)",
+   "author": "Statistiska centralbyrån, Stockholm",
+   "url": "https://archive.org/details/statistiskarsbok4519swed",
+   "accessDate": "2026-11-18",
+   "license": "Public domain (Swedish official statistics, published 1917; Internet Archive)",
+   "notes": "S1 F7a: tab. 79, pp. 76-77, the harvest in tonnes by county for 1915 and 1916 and for the kingdom in five-year means 1866-1915; flax and hemp ('Lin o. hampa') in seed and fibre ('Tågor'). Read from the page image (leaf n96, .cache-s1/f7a-swe-arsbok-1914)."
   }
  ],
  "units": [
@@ -514,6 +541,22 @@
    "status": "sourced",
    "sourceId": "webb-1911",
    "note": "Webb p. 358: the Indian jute crop is stated in bales of 400 lb."
+  },
+  {
+   "id": "lb-per-pood",
+   "value": 36,
+   "unit": "lb per pood (Russia)",
+   "status": "sourced",
+   "sourceId": "bot-foreign-abstract-29",
+   "note": "Board of Trade foreign abstract no. 29, weights and measures, p. 6: the pood of 36 lb."
+  },
+  {
+   "id": "kg-per-kwan",
+   "value": 3.75,
+   "unit": "kg per kwan (Japan)",
+   "status": "sourced",
+   "sourceId": "p5b-provisional",
+   "note": "Japanese Weights and Measures Act of 1891: 1 kwan = 1,000 monme = 3.75 kg (the Financial and Economic Annual prints 8.2673297 lb)."
   }
  ],
  "prices1900": [
@@ -2470,11 +2513,11 @@
   },
   "bast-fibre": {
    "sourceId": "webb-1911",
-   "locator": "flax p. 272 (1904-1906; Ireland 1897-1906), hemp p. 296 (1895-1906), jute p. 358 (1900-01 to 1902-03): see bastFibre1900.production",
+   "locator": "flax p. 272 (1904-1906; Ireland 1897-1906), hemp p. 296 (1895-1906), jute p. 358 (1900-01 to 1902-03): see bastFibre1900.production; S1 F7a: United States hemp (Twelfth Census, 1899), Japanese hemp and Formosan ramie and jute (Financial and Economic Annual of Japan 1906, 1900), Swedish flax and hemp (Statistisk årsbok, 1896-1900 mean)",
    "unit": "kg",
    "status": "sourced",
-   "total": 2445981494,
-   "note": "Fibre output by territory, flax, hemp and jute summed (bastFibre1900.production); the nearest years the sources give to 1900.",
+   "total": 2464414558.923693,
+   "note": "Fibre output by territory, the bastFibre1900.production rows summed (flax, hemp, jute; S1 F7a adds ramie and Sweden's flax and hemp); the nearest years the sources give to 1900.",
    "entries": [
     [
      "aut-home",
@@ -2513,6 +2556,12 @@
      "hemp 76 M kg"
     ],
     [
+     "jpn-home",
+     9947902.5,
+     "sourced",
+     "hemp 10 M kg"
+    ],
+    [
      "nld-home",
      9652445.634,
      "sourced",
@@ -2529,6 +2578,24 @@
      906313842.6,
      "sourced",
      "flax 585 M kg, hemp 321 M kg"
+    ],
+    [
+     "swe-home",
+     1653000,
+     "sourced",
+     "flax and hemp 2 M kg"
+    ],
+    [
+     "twn",
+     1502166.5999999999,
+     "sourced",
+     "ramie 1 M kg, jute 1 M kg"
+    ],
+    [
+     "usa-home",
+     5329996.1106931,
+     "sourced",
+     "hemp 5 M kg"
     ]
    ]
   }
@@ -4513,7 +4580,7 @@
   ]
  },
  "bastFibre1900": {
-  "description": "P7 close (D-166; P7 plan §8, option Q16a, designer 2026-11-15): flax, hemp and jute fibre around 1900. `production` gives the output of each fibre by territory (kg a year): the fibre farms' 1900 output shares. `spinning` gives the fibre the mills of each territory worked (kg a year): the bast-fibre mills are placed there, 1.15 kg of fibre per kg of cloth (the mass balance of the textile mill). Not covered (no figure in the sources read): flax in Germany, Italy, Sweden and Japan; hemp in the United States, Japan and China; the ramie of China. Hard fibres (manila, sisal) are cordage, not bast, and are left out.",
+  "description": "P7 close (D-166; P7 plan §8, option Q16a, designer 2026-11-15): flax, hemp and jute fibre around 1900. `production` gives the output of each fibre by territory (kg a year): the fibre farms' 1900 output shares. `spinning` gives the fibre the mills of each territory worked (kg a year): the bast-fibre mills are placed there, 1.15 kg of fibre per kg of cloth (the mass balance of the textile mill). S1 F7a (Q11): United States hemp (1899 census), Japanese hemp (1900), Formosan ramie and jute (1900) and Swedish flax with hemp (one figure, 1896-1900) were found and are production rows only (Q75 a: spinning only where a source prints it). The bast fibre's reference price is weighted by flax, hemp and jute output; the ramie and the Swedish row, which have no sourced 1900 price, are not in its weights. Not covered (no figure for about 1900 in the sources read): flax in Germany (Statistisches Jahrbuch 1909 and 1910: trade and works only), Italy (Annuario statistico 1900: flax output not published after 1896) and Japan (the Annual leaves out Hokkaido, where it grew); hemp and ramie in China (the China Year Books give exports only). Hard fibres (manila, sisal) are cordage, not bast, and are left out.",
   "production": [
    {
     "fibre": "flax",
@@ -4630,6 +4697,51 @@
     "sourceId": "webb-1911",
     "locator": "p. 358: estimated yield in British India and certain native states, 1900-01 to 1902-03, 6,850,000 bales of 400 lb a year",
     "basis": "mean of 1900-01 to 1902-03",
+    "status": "sourced"
+   },
+   {
+    "fibre": "hemp",
+    "territory": "usa-home",
+    "kgPerYear": 5329996.1106931,
+    "sourceId": "census-abstract-1900",
+    "locator": "table 133, p. 267: hemp in 1899, continental United States 16,042 acres, 11,750,630 pounds (Twelfth Census vol. VI, pp. 436-437)",
+    "basis": "the census year 1899",
+    "status": "sourced"
+   },
+   {
+    "fibre": "hemp",
+    "territory": "jpn-home",
+    "kgPerYear": 9947902.5,
+    "sourceId": "japan-fea-1906",
+    "locator": "p. 51, agricultural products: hemp, 1900, 2,652,774 kwan (the raw products of Hokkaido are not included)",
+    "basis": "1900",
+    "status": "sourced"
+   },
+   {
+    "fibre": "ramie",
+    "territory": "twn",
+    "kgPerYear": 613237.7999999999,
+    "sourceId": "japan-fea-1906",
+    "locator": "table 89, p. 176: Formosa, agricultural products, ramie, 1900, 1,022,063 kin",
+    "basis": "1900",
+    "status": "sourced"
+   },
+   {
+    "fibre": "jute",
+    "territory": "twn",
+    "kgPerYear": 888928.7999999999,
+    "sourceId": "japan-fea-1906",
+    "locator": "table 89, p. 176: Formosa, agricultural products, jute, 1900, 1,481,548 kin",
+    "basis": "1900",
+    "status": "sourced"
+   },
+   {
+    "fibre": "flax and hemp",
+    "territory": "swe-home",
+    "kgPerYear": 1653000,
+    "sourceId": "sweden-arsbok-1917",
+    "locator": "tab. 79, p. 77: the kingdom's harvest in five-year means, flax and hemp fibre ('Tågor'), 1896/1900, 1,653 tonnes",
+    "basis": "mean of 1896-1900; flax and hemp are not separated in the source",
     "status": "sourced"
    }
   ],
@@ -4974,6 +5086,29 @@
     "targetDays": null,
     "status": "provisional",
     "note": "Monetary metal: the mints' standing purchases are not market offtake."
+   }
+  ]
+ },
+ "cottonSpinning1900": {
+  "description": "S1 F7a (plan §15, Q10 b, Q74 a): cotton spun around 1900 in the territories whose sourced bast spinning would otherwise leave their cotton mills nothing. Cotton spun = raw cotton entered for home consumption (imported) + the territory's own crop (outputs1900.cotton, bales of 478 lb lint) when homeCrop is true. The cotton mills' 1900 share of the market's textiles is cotton ÷ (cotton + the territory's bastFibre1900.spinning); the bast mills make at most the rest.",
+  "rows": [
+   {
+    "territory": "rus-home",
+    "imported": 10289000,
+    "importedUnit": "pood",
+    "homeCrop": true,
+    "sourceId": "bot-foreign-abstract-29",
+    "locator": "table 20, Russian Empire, principal articles imported and entered for home consumption, 1900: cotton, raw, 10,289,000 poods (p. 75, PDF 85); the home crop is Asiatic Russia's in outputs1900.cotton; raw cotton is not among the principal exports (pp. 76-77)",
+    "status": "sourced"
+   },
+   {
+    "territory": "ita-home",
+    "imported": 122689000,
+    "importedUnit": "kg",
+    "homeCrop": true,
+    "sourceId": "bot-foreign-abstract-29",
+    "locator": "table 20 continued, Italy, principal articles imported and entered for home consumption, 1900: cotton, raw, 122,689,000 kilog. (p. 119, PDF 129); the home crop is outputs1900.cotton's 2,700 bales",
+    "status": "sourced"
    }
   ]
  }

@@ -89,6 +89,11 @@ recommended:
 | Q69 (F7) | (a): an instrument with a bound relative to each market's opening price, then the decision; the eight markets then open at their own price levels |
 | Q70 (F7) | Yes: Q37 after F7e, with one instrument run of the full-cost daily rule |
 | Q71 (F7) | Yes: data v18 at F7a's commit, covering every F7 sub-stage; simulation 0.34.0 only with F7e; no save or protocol change; the pins once at the close |
+| Q72 (F7a) | (a) (2026-11-18, "I approve"): wool solved on the placed ranch capacity, fully staffed, with the technology factor (D-148's basis); the day-0 staffed output reported beside it |
+| Q73 (F7a) | (a): the day-1 test asserts the world total; the market-level shortage is reported, and asserted in F7b |
+| Q74 (F7a) | (a): the cotton mills' 1900 share is cotton spun ÷ (cotton + bast fibre spun) in the territory, from sourced 1900 figures; stop and ask if none is found |
+| Q75 (F7a) | (a): a fibre Q11 finds adds production rows only; spinning only where a source prints it |
+| Q76 (F7a) | Yes: `world-1900.test.ts:429` (wool 34.4) becomes "the ranch's wool per unit equals the calibration's solved value"; every other line of that test unchanged |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -212,6 +217,17 @@ recommended:
 - 2026-11-18, F7 step 1 (no code): §14 written from measurements on the 1900 world at
   `2b22a6f` (`out/f7-*.mjs`). Questions Q63 to Q71, all answered as recommended the same day.
   Next: F7a.
+- 2026-11-18, F7a step 2 (no code): the F7a plan note is §15, measured at `4cdef11`
+  (`out/f7a-ranch.mjs`, `f7a-markets.mjs`). Questions Q72 to Q76. Waiting for the answers.
+- 2026-11-18, F7a steps 3 and 4 (data v18): the designer approved §15 with Q72 to Q76 as
+  recommended. The ranch's wool is solved in the placement to the 1900 clip (89.2369 kg a
+  throughput unit, was 34.4; ranch levels 12,196 → 13,982); the Russian and Italian cotton
+  mills keep their sourced share (s 0.4277 and 0.4741) and the bast mills take the cut; Q11
+  found five production rows (United States and Japanese hemp, Formosan ramie and jute,
+  Swedish flax and hemp) and nothing for the others. Four new tests in `world-1900.test.ts`,
+  each failing on `4cdef11`'s data. Generator `--check`, typecheck, lint, check:sim-deps,
+  check:worker and the 20 touched suites pass, except the allowed Q6 pin in naming-audits.
+  The long run, the timing and the diagnosis records follow.
 
 ---
 
@@ -2006,3 +2022,196 @@ the choice. **Recommended: yes.**
 commit, covering every F7 sub-stage; simulation 0.34.0 only with F7e; no save or protocol change;
 the pins once at the close. **Recommended: yes.** The alternative, changing the data under v17,
 would leave two different worlds with one data version.
+
+---
+
+## 15. F7a plan note: the textile chain (2026-11-18, before any change)
+
+F7a applies Q64 (a), Q10 (b) and Q11, with data v18 (Q71). It changes only the data generator
+and the data it writes. Simulation 0.33.0, schema 37 and protocol 26 stay. Every figure below
+was measured on the 1900 world at `4cdef11`, whose simulation equals F5's `339491c`. The
+scratch scripts are `packages/bench/out/f7a-ranch.mjs` and `f7a-markets.mjs` (git-ignored).
+
+### 15.1 What the code does today
+
+- **Ranch size.** The ranch is a P2b producer. Placement scales its main good, livestock, to
+  each market's livestock demand (`placement.mjs` `SCALED_P2B_GOODS`). Wool is a fixed joint
+  output (`FIXED_P2B_OUTPUT`), 34.4 kg per throughput unit, typed into `catalogue.mjs`
+  `TEXTILE_CALIBRATION.ranchWoolPerTU` and applied in `build-goods-1900.mjs:444`. Step 4 of
+  placement then solves level and technique by D-135 A3:
+  `level = round(capacity × value added per unit ÷ target)`, and `technique` keeps the capacity.
+  So **capacity does not depend on the wool per unit**. A larger wool output raises the value
+  added per unit, so the level rises and the technique falls by the same factor, and output is
+  unchanged. Wool can therefore be solved in closed form once the placement iteration has
+  settled. No fixed point is needed.
+- **Wool on day 0** (300 ranches). The simulation's output is capacity × wool per unit × the
+  technology factor (`production.ts:1282`). The plan's 329 M kg (§14.1) left out the
+  technology factor. Measured:
+
+  | Basis | M kg a year |
+  |---|---:|
+  | Placed capacity, fully staffed (the generator's basis; its P5b report says 352.0) | 351.0 |
+  | Day-0 capacity in the simulation (`computeBuildingCapacity`, staffing^0.6); equals day-0 output | 337.4 |
+  | The listed clip (Cherington's eight producers, 2,013 M lb) | 913.1 |
+  | The mills' wool at capacity | 836 |
+
+  192 of the 300 ranches are understaffed on day 0 (the lowest at 2.6 %).
+- **Where the wool is.** The ranches stand where meat is eaten, not where the 1900 clip was
+  shorn (Australia, Argentina, New Zealand). With every ranch's wool scaled to the clip, a
+  market's own ranches can cover 84 % of its mills' wool. The rest has to be shipped. The
+  largest gaps are in the two largest mill markets (market 0: 249 M kg a year of demand
+  against 166 M kg of its own wool; market 1: 188 against 176). The remaining 16 % is a trade
+  and opening-stock question, which is F7b's (Q65: imports in transit at the opening).
+- **The Russian and Italian cut** (`placement.mjs` step 3, `textileMillsReplaced`). The bast
+  mills are placed first, at the sourced spinning, up to the market's textile demand. The P2b
+  cotton mills make whatever is left, so in Russia (61 provinces) and Italy (13) they make
+  nothing and are not placed.
+- **Fibres.** `bastFibre1900.production` sets the fibre farms' output shares and the bast
+  fibre's reference price, which is weighted by each fibre's sourced output
+  (`build-goods-1900.mjs:288`). `spinning` places the bast mills. Hemp spinning is
+  provisional: the crop where it grew.
+
+### 15.2 The changes
+
+1. **Wool (Q64 a).** `TEXTILE_CALIBRATION.ranchWoolPerTU` (34.4) becomes a rule that names its
+   source: `ranchWool: { clip: "woolWorld1900" }`. Inside placement, after the iteration has
+   converged and before step 4:
+   `w = (Σ woolWorld1900.rows × kg-per-lb ÷ 365) ÷ Σ_ranches (capacityTU × technology factor)`,
+   on the basis Q72 fixes. The value is written to the ranch definition (6 significant figures)
+   and reported in `calibration_1900.json`, with the clip, the capacity and the output. Step 4
+   then re-solves level and technique. The P5b report gains a section "ranch re-solve": levels,
+   technique, jobs and value added, before and after. Expected value: about 89.5 kg on basis
+   (a), 93.1 kg on basis (b).
+2. **The cotton mills of Russia and Italy (Q10 b).** In a market where the sourced bast cloth
+   would leave the P2b cotton mills less than their 1900 share `s` of the market's textiles,
+   the cotton mills make `s × demand` and the bast mills make the rest. The cut of bast cloth
+   is reported by territory. Every other market is unchanged (cotton mills make demand less
+   bast cloth). Q74 asks how `s` is defined; today only Russia and Italy qualify. The 61 + 13
+   mills are placed again and staffed by the P7 steps. Cotton demand rises, and the cotton
+   farms follow it at the USDA shares. The band "cotton within 0.85 to 1.15 of the 1905 crop"
+   is expected to hold (0.893 today).
+3. **Fibre coverage (Q11).** Search first the sources already cached, then archive.org
+   (licences as in D-166):
+   - Statistisches Jahrbuch für das Deutsche Reich 1909 and 1910 (flax and hemp areas and
+     harvests);
+   - the Japan Year Book 1905 and 1907 and the Financial and Economic Annual 1906 (flax, hemp);
+   - the China Year Book 1919, 1922 and 1925 (hemp, ramie);
+   - the Italian yearbook `ita-1901` (flax);
+   - Sveriges officiella statistik (flax);
+   - Historical Statistics of the US 1975 and the USDA Yearbooks 1900 to 1906 (hemp);
+   - Webb 1911 and Mulhall 1899, already read for D-166 (Webb has no ramie entry).
+
+   A row is added only where a figure for about 1900 is printed (the same rule as D-166:
+   nearest years where the source gives a run). No estimate and no later-year figure. Each
+   gap is recorded as found, with its locator, or not found, with what was read. A site that
+   blocks scripted downloads is not worked around; I will ask you to fetch the file. A new
+   production row moves the fibre farms' shares and the bast fibre's reference-price weights;
+   what it means for spinning is Q75.
+4. **Data v18** (Q71): `m3-economy-v17` → `v18` in the 15 files that carry it (the data package,
+   scenarios, fixtures, `technology.json`, `politics.json`, the sim's default,
+   `scripts/m11/build-world-data.mjs`, the generated worker files). The P2b and P5 build
+   reports' input checksums refresh, as in D-166. Then `node scripts/p7/build-labour-1900.mjs`;
+   `--check` must pass. The worker scenario and bundle are regenerated.
+
+### 15.3 Tests first (`packages/tests/src/data/world-1900.test.ts`; each fails on today's data)
+
+1. **Wool at the clip.** World wool output at day-0 capacity (the Q72 basis, with the
+   technology factor) is within 0.5 % of 2,013 M lb × 0.45359237 kg a year, and the ranch's
+   wool per unit equals the value the calibration reports. Today: 351.0 (or 337.4) against
+   913.1 M kg.
+2. **The mills' wool is covered on day 1.** Tick the world twice. On day 1, world wool sellable
+   supply (opening stock + output) is at least the mills' funded wool demand. Today: 10.9 M
+   RUSD of output against about 29 M of funded demand. The market-level shortage on day 1 is
+   measured and reported, not asserted (Q73).
+3. **Russia and Italy keep their cotton mills.** In the Russian and Italian markets, the P2b
+   cotton mills' cloth capacity is `s × textile demand` within 1 % (`s` from the calibration
+   report). The bast mills make at most the rest, and the cut is reported. Today neither
+   market has a cotton mill.
+4. **Fibre rows** (only if Q11 finds any): each new production row carries a source, a locator
+   and status `sourced`, and the bast price weights follow.
+
+Older test that F7a changes by design (asked here, as instructed): `world-1900.test.ts:429`
+pins the ranch's wool at `34.4` (Q76). No other test outside the Q6 pins encodes the wool or the
+cut. `naming-audits` mentions 34.4 only in a comment above its hash pin.
+
+### 15.4 Runs and records (as the task sets them)
+
+- **Checks before the commit.** Typecheck, lint, `check:sim-deps`, the touched suites (data,
+  `p7-*-1900`, `upkeep-split-1900`, `p6-world`, `catalogue-coverage`), the generator
+  `--check`, `pnpm -F @century/app build:worker`, then `pnpm run check:worker`.
+- **Run.** One 24-month run, `out/f7a`, from a scratch worktree outside the repository.
+- **Comparisons.** `compare-f.mjs f3b f5 f7a`, `compare-f2.mjs f5 f7a`, and the goods, days,
+  chain and wool scripts again.
+- **Timing.** `perfPhases 2 12` and `0 32`, three runs each, alternated with `2b22a6f`.
+- **Records.** The diagnosis §3 row and §9 F7a section; a plan progress note; a full
+  `pnpm test` in the background.
+- **Hash pins** (Q6) are expected to fail.
+- **Stop conditions:** mass unemployment, a failed day, a disagreement with the code, or work
+  that would touch F7b to F7e.
+
+### 15.5 What I expect the run to show (risks)
+
+- **Wool by market.** If 16 % of the mills' wool must be shipped, mills in the importing markets
+  may still idle in the first weeks. F7a then fixes the world total but not the first days'
+  textile output in the UK and on the continent. That is F7b's opening stock in transit, and I
+  will report it rather than work around it.
+- **Thin margin.** At the clip on basis (a), day-0 staffed output is about 0.96 × 913 =
+  876 M kg, against the mills' 836 M kg plus the Russian and Italian cotton mills' wool (about
+  15 to 25 M kg). The re-solve adds ranch jobs (levels up by about the rise in value added per
+  unit, roughly 15 to 20 %), so day-0 staffing may fall further. Test 2 may fail on basis (a).
+  If it does, I stop and report rather than move the target.
+- **Incomes.** The ranch owners' profits rise, and P7's measured opening incomes and the F5
+  floor move with them.
+
+### 15.6 Questions
+
+**Q72. The basis of "output at day-0 capacity."**
+- (a) **The placed capacity, fully staffed.** This is the generator's own capacity and the basis
+  D-148 used ("912 M kg against the clip of 913"). `w` ≈ 89.5 kg, and day-0 staffed output is
+  then about 0.96 of the clip.
+- (b) **The simulation's day-0 capacity, with day-0 staffing.** The generator would also have
+  to compute each ranch's day-1 staffing. That staffing depends on the re-solved levels, so
+  this is a small fixed point inside the P7 steps. `w` ≈ 93 kg or more.
+
+**Recommended: (a).** It is D-148's rule applied to the ranches the world now has, and
+understaffing is a labour fact the run should show rather than hide. The day-0 staffed output
+is reported beside it.
+
+**Q73. What "covered on day 1" asserts.**
+- (a) **The world total:** wool supply on day 1 is at least the mills' funded demand, and the
+  market-level shortage is reported.
+- (b) **Every market.** This cannot pass in F7a: wool from other markets has not arrived by
+  day 1, and opening stocks in transit belong to F7b (Q65).
+
+**Recommended: (a).** F7b then adds the market-level assertion.
+
+**Q74. The cotton mills' "1900 share" `s` (Q10 b).**
+- (a) **A sourced fibre share.** `s` = cotton spun ÷ (cotton spun + bast fibre spun) in the
+  market's territories around 1900. Cotton spun is taken as net raw-cotton imports plus the home
+  crop less exports: for Italy, net imports; for Russia, imports plus the Central Asian crop
+  already in `outputs1900.cotton`. Sources to read: the Board of Trade foreign abstract no. 29
+  (cached) and the Italian yearbook (`ita-1901`, cached). Already read and not usable: Mulhall's
+  per-country cotton tables end at 1881–87, and Webb's are for 1907–08, a later year. If no 1900
+  figure is found, I stop and ask. Rough expectation: Russia `s` ≈ 0.4, Italy `s` ≈ 0.5.
+- (b) **Cotton first.** The cotton mills keep all the demand they had before D-166, and the bast
+  mills get only what is left: nothing in either market. This removes the sourced linen and hemp
+  spinning there.
+- (c) **No new source.** Split the market's demand by the world ratio of cotton to bast cloth.
+
+**Recommended: (a).** It is the only reading that keeps both industries at sourced sizes.
+
+**Q75. Spinning for a fibre Q11 newly finds.** A new *production* row (German, Italian, Swedish
+or Japanese flax) moves only the farms' shares and the price weights. A new hemp or ramie row
+(United States, Japan, China) also raises the question of spinning. D-166's provisional hemp
+rule ("spun where it grew") would place bast mills in those markets, which would cut their
+cotton mills (or, under Q74, their bast mills).
+- (a) Production rows only; spinning only where a source prints it.
+- (b) D-166's provisional rule for every new hemp or ramie row.
+
+**Recommended: (a).** US hemp in 1900 went mostly to cordage and twine, and (b) would turn it
+into cloth.
+
+**Q76. The older wool line.** `world-1900.test.ts:429` expects the ranch's wool
+`toBeCloseTo(34.4, 6)`, and F7a replaces that value with the rule. **Recommended:** replace that
+one assertion with "the ranch's wool per unit equals the calibration's solved value" (test 1
+checks the clip). The cotton band and every other line of that test stay unchanged.

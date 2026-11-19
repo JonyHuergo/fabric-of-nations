@@ -20,6 +20,13 @@ import {
   type World,
   countryProvinceIds,
   hydroCapacityPerDay,
+  buildBuildingCapacityIndex,
+  buildProvinceOwnerMap,
+  computeBuildingCapacity,
+  FARM_LABOUR_ELASTICITY,
+  technologyProductivityFactor,
+  tickPhaseMode,
+  type TickContext,
 } from "@century/sim";
 import {
   PROTOCOL_VERSION,
@@ -426,13 +433,173 @@ describe("P5b 1900 world: A12 crops at their recorded 1900 producers (D-148 addi
     const scenario = loadM11World();
     const goodId = (key: string) => scenario.definitions.goods.find((good) => good.key === key)!.id;
     const ranch = scenario.definitions.buildings.find((definition) => definition.key === "ranch")!;
-    expect(ranch.outputs.find((output) => output.goodId === goodId("wool"))!.quantityPerThroughputUnit).toBeCloseTo(34.4, 6);
+    // S1 F7a (Q76): the ranch's wool per unit is the value the generator solves to the clip
+    // (D-148 item 12's rule on the ranches the world has); it was 34.4 until data v17.
+    const ranchWool = (calibration as unknown as { placement: { ranchWool: { perThroughputUnit: number } } }).placement.ranchWool;
+    expect(ranch.outputs.find((output) => output.goodId === goodId("wool"))!.quantityPerThroughputUnit).toBe(ranchWool.perThroughputUnit);
     const mill = scenario.definitions.buildings.find((definition) => definition.key === "textile-mill")!;
     const fibre = (key: string) => mill.inputs.find((input) => input.goodId === goodId(key))!.quantityPerThroughputUnit;
     expect(fibre("cotton") + fibre("wool")).toBeCloseTo(316.666667, 4);
     // Cotton farms stand in China and Asiatic Russia, which the commercial crop left out.
     const cottonFarms = levelsIn("cotton-farm");
     for (const territory of ["usa-home", "bin", "egy", "chn-home", "rus-home"]) expect(cottonFarms.get(territory) ?? 0).toBeGreaterThan(0);
+  });
+});
+
+/**
+ * S1 F7a (plan §15; Q64 a, Q72 a, Q73 a, Q10 b, Q74 a): the textile chain of the 1900 world.
+ * Each test failed on the data of `4cdef11` (data v17).
+ */
+describe("S1 F7a: the textile chain of the 1900 world", () => {
+  type Sources = {
+    units: { id: string; value: number }[];
+    woolWorld1900: { rows: [string, number][] };
+    outputs1900: { cotton: { entries: [string, number, string, string][] } };
+    bastFibre1900: {
+      production: { fibre: string; territory: string; kgPerYear: number; sourceId: string; locator: string; status: string }[];
+      spinning: { fibre: string; territory: string; kgPerYear: number }[];
+    };
+    cottonSpinning1900: { rows: { territory: string; imported: number; importedUnit: string; homeCrop: boolean; sourceId: string; locator: string; status: string }[] };
+  };
+  type Calibration = {
+    placement: {
+      ranchWool: { clipKgPerYear: number; perThroughputUnit: number; outputKgPerYear: number };
+      cottonShare: Record<string, { s: number; textileDemandPerDay: number; cottonClothPerDay: number; bastClothPerDay: number }>;
+    };
+  };
+  const p5b = (file: string) => JSON.parse(readFileSync(join(DATA_ROOT, "historical/p5b", file), "utf8")) as unknown;
+  const unit = (sources: Sources, id: string) => {
+    const row = sources.units.find((entry) => entry.id === id);
+    if (row === undefined) throw new Error(`missing unit ${id}`);
+    return row.value;
+  };
+  const clipKgPerYear = (sources: Sources) =>
+    sources.woolWorld1900.rows.reduce((acc, [, millionLb]) => acc + millionLb, 0) * 1e6 * unit(sources, "kg-per-lb");
+
+  test("world wool output at day-0 capacity, fully staffed, equals the listed 1900 clip (Q64 a, Q72 a)", () => {
+    const sources = p5b("sources_1900.json") as Sources;
+    const calibration = p5b("calibration_1900.json") as Calibration;
+    const clip = clipKgPerYear(sources);
+    expect(clip).toBeCloseTo(2_013e6 * 0.45359237, -3);
+    const scenario = loadM11World();
+    const definitions = scenario.definitions;
+    const woolId = definitions.goods.find((good) => good.key === "wool")!.id;
+    const ranch = definitions.buildings.find((definition) => definition.key === "ranch")!;
+    const woolPerTU = ranch.outputs.find((output) => output.goodId === woolId)!.quantityPerThroughputUnit;
+    // The generator's solved value is the one the definition carries (Q76).
+    expect(woolPerTU).toBe(calibration.placement.ranchWool.perThroughputUnit);
+    expect(calibration.placement.ranchWool.clipKgPerYear).toBeCloseTo(clip, -3);
+    expect(Math.abs(calibration.placement.ranchWool.outputKgPerYear / clip - 1)).toBeLessThan(1e-5);
+    // The world as created: each ranch's day-0 capacity brought to full staffing. A ranch uses
+    // land, so its staffing term is staffing^FARM_LABOUR_ELASTICITY × land × weather; the
+    // labour productivity is that of the job mix it requires rather than of the workers it has.
+    // Then × the technology factor × wool per unit.
+    const world = createEconomyWorld(scenario, { seed: 20_261_023 });
+    const index = buildBuildingCapacityIndex(world, definitions);
+    const owners = buildProvinceOwnerMap(world);
+    const modifier = new Map(definitions.professions.map((profession) => [profession.id, profession.laborProductivityModifier]));
+    let woolPerDay = 0;
+    let staffedPerDay = 0;
+    for (const building of world.buildings) {
+      if (building.definitionId !== ranch.id) continue;
+      const capacity = computeBuildingCapacity(world, definitions, building.id, index);
+      expect(capacity.staffingRatio).toBeGreaterThan(0);
+      const required = capacity.requiredWorkersByProfession.reduce((acc, job) => acc + job.requiredWorkers, 0);
+      const productivity = capacity.requiredWorkersByProfession.reduce((acc, job) => acc + job.requiredWorkers * modifier.get(job.professionId)!, 0) / required;
+      const country = world.countries.find((entry) => entry.id === owners.get(building.provinceId));
+      const tf = country === undefined ? 1 : technologyProductivityFactor(country, definitions, ranch.sector);
+      const full = (capacity.capacityTU * (productivity / capacity.productivityFactor)) / capacity.staffingRatio ** FARM_LABOUR_ELASTICITY;
+      woolPerDay += full * tf * woolPerTU;
+      staffedPerDay += capacity.capacityTU * tf * woolPerTU;
+    }
+    expect(Math.abs((woolPerDay * 365) / clip - 1)).toBeLessThan(0.005);
+    // Day-0 staffing is below full in many ranches, so the day-0 output is below the clip (reported).
+    expect(staffedPerDay).toBeLessThanOrEqual(woolPerDay);
+  });
+
+  test("on day 1 the world's wool covers the mills' funded demand (Q73 a)", () => {
+    const scenario = loadM11World();
+    const woolId = scenario.definitions.goods.find((good) => good.key === "wool")!.id;
+    const world = createEconomyWorld(scenario, { seed: 20_261_023 });
+    const context: TickContext = {
+      population: { definitions: scenario.population.definitions },
+      economy: { definitions: scenario.definitions },
+      detail: "full",
+    };
+    tickPhaseMode(world, context);
+    const day1 = tickPhaseMode(world, context).economy!;
+    // Producers buy only from the opening stock (market.ts, the day's clearing), so the wool
+    // the mills can buy on day 1 is the world's opening stock of day 1: day 0's closing stock.
+    let openingStock = 0;
+    let funded = 0;
+    for (const market of day1.markets) {
+      for (const flow of market.inventory) if (flow.goodId === woolId) openingStock += flow.openingStock;
+      for (const demand of market.productionDemands) if (demand.goodId === woolId) funded += demand.fundedQuantity;
+    }
+    expect(funded).toBeGreaterThan(0);
+    expect(openingStock).toBeGreaterThanOrEqual(funded);
+  }, 3_600_000);
+
+  test("the Russian and Italian markets keep their cotton mills at the 1900 share (Q10 b, Q74 a)", () => {
+    const sources = p5b("sources_1900.json") as Sources;
+    const calibration = p5b("calibration_1900.json") as Calibration;
+    const kgPerLb = unit(sources, "kg-per-lb");
+    const toKg = (value: number, label: string) => {
+      if (label === "kg") return value;
+      if (label === "pood") return value * unit(sources, "lb-per-pood") * kgPerLb;
+      throw new Error(`unknown unit ${label}`);
+    };
+    const buildings = p5b("buildings_1900.json") as { provinceId: number; definitionKey: string; level: number; technique: number }[];
+    const provinces = p5b("provinces_1900.json") as { id: number; territoryKey: string }[];
+    const territoryOf = new Map(provinces.map((province) => [province.id, province.territoryKey]));
+    for (const territory of ["rus-home", "ita-home"]) {
+      const row = sources.cottonSpinning1900.rows.find((entry) => entry.territory === territory)!;
+      expect(row.status).toBe("sourced");
+      // Cotton spun = raw cotton entered for home consumption + the home crop (bales of 478 lb lint).
+      const bales = sources.outputs1900.cotton.entries.find((entry) => entry[0] === territory)?.[1] ?? 0;
+      const cotton = toKg(row.imported, row.importedUnit) + (row.homeCrop ? bales * 478 * kgPerLb : 0);
+      const bast = sources.bastFibre1900.spinning.filter((entry) => entry.territory === territory).reduce((acc, entry) => acc + entry.kgPerYear, 0);
+      const s = cotton / (cotton + bast);
+      const share = calibration.placement.cottonShare[territory]!;
+      expect(share.s).toBeCloseTo(s, 6);
+      // The sourced bast spinning exceeds the room in both markets, so the bast mills make
+      // exactly (1 − s) of the textile demand.
+      expect(Math.abs(share.bastClothPerDay / ((1 - s) * share.textileDemandPerDay) - 1)).toBeLessThan(1e-6);
+      // The P2b cotton mills scale their P2b output by the market's demand less the bast
+      // cloth (D-166); Italy's P2b mills covered 98.6 % of its P2b demand, so within 2 %.
+      expect(Math.abs(share.cottonClothPerDay / (s * share.textileDemandPerDay) - 1)).toBeLessThan(0.02);
+      const mills = buildings.filter((building) => building.definitionKey === "textile-mill" && territoryOf.get(building.provinceId) === territory);
+      expect(mills.length).toBeGreaterThan(0);
+      expect(mills.reduce((acc, building) => acc + building.level * building.technique, 0)).toBeGreaterThan(0);
+    }
+  });
+
+  test("the fibres Q11 found are sourced production rows, and the fibre farms' shares are their sums (Q11, Q75 a)", () => {
+    const sources = p5b("sources_1900.json") as Sources & { outputs1900: { "bast-fibre": { entries: [string, number, string, string][]; total: number } } };
+    const found = [
+      ["hemp", "usa-home"],
+      ["hemp", "jpn-home"],
+      ["ramie", "twn"],
+      ["jute", "twn"],
+      ["flax and hemp", "swe-home"],
+    ] as const;
+    for (const [fibre, territory] of found) {
+      const row = sources.bastFibre1900.production.find((entry) => entry.fibre === fibre && entry.territory === territory);
+      expect(row?.status).toBe("sourced");
+      expect(row!.kgPerYear).toBeGreaterThan(0);
+      expect(row!.locator.length).toBeGreaterThan(0);
+      expect(row!.sourceId.length).toBeGreaterThan(0);
+      // Q75 (a): no spinning is added for them.
+      expect(sources.bastFibre1900.spinning.some((entry) => entry.territory === territory && entry.fibre === fibre)).toBe(false);
+    }
+    const sums = new Map<string, number>();
+    for (const row of sources.bastFibre1900.production) sums.set(row.territory, (sums.get(row.territory) ?? 0) + row.kgPerYear);
+    const entries = sources.outputs1900["bast-fibre"].entries;
+    expect(entries).toHaveLength(sums.size);
+    // Relative 1e-9: the D-166 rows were stored to 0.1 kg (the generator checks the same).
+    for (const [territory, kg] of entries) expect(Math.abs(kg / sums.get(territory)! - 1)).toBeLessThan(1e-9);
+    const total = entries.reduce((acc, entry) => acc + entry[1], 0);
+    expect(Math.abs(sources.outputs1900["bast-fibre"].total / total - 1)).toBeLessThan(1e-9);
   });
 });
 

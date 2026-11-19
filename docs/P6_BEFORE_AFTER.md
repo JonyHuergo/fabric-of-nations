@@ -116,7 +116,7 @@ Each knot holds the local slopes of its budget set (category spending ÷ committ
 | ROM | 6,000,000 | 82.64 | 80.79 | 72.0 % | 0 |
 | RUS | 138,800,000 | 56.67 | 60.64 | 72.4 % | 0 |
 | SAL | 900,000 | 51.53 | 59.07 | 73.8 % | 0 |
-| SHM | 1,000,000 | 89.08 | 88.25 | 71.6 % | 0 |
+| SHM | 1,000,000 | 89.07 | 88.25 | 71.6 % | 0 |
 | SMR | 11,000 | 384.8 | 351.1 | 62.5 % | 0 |
 | SOK | 10,000,000 | 49.93 | 52.29 | 73.7 % | 0 |
 | SRB | 2,500,000 | 73.66 | 73.09 | 72.1 % | 0 |
@@ -133,7 +133,7 @@ A block spends above its income only below subsistence, when it dissaves to buy 
 
 ## Coverage
 
-Covered value added 495.9 bn RUSD a year, 47.8 % of world GDP (P2b before: 46.5 %; P5b close: 40.7 %).
+Covered value added 502.9 bn RUSD a year, 48.5 % of world GDP (P2b before: 46.5 %; P5b close: 40.7 %).
 
 Territories above 100 % of GDP: 19 (mco-home, cos-home, bra-home, dom-home, cub-home, mal, bwi, fji, bpo, fca, gea, gng, gsa, sur, dgc, phl, pri, asm, dwi).
 
@@ -144,19 +144,19 @@ Territories above 100 % of GDP: 19 (mco-home, cos-home, bra-home, dom-home, cub-
 | coal | 0.83 |
 | crude-oil | 0.84 |
 | iron-ore | 0.29 |
-| steel | 0.46 |
-| copper-ore | 0.52 |
-| tin | 0.54 |
+| steel | 0.47 |
+| copper-ore | 0.53 |
+| tin | 0.56 |
 | gold | 0.50 |
 | silver | 0.19 |
 | bauxite | 0.39 |
 | aluminium | 1.22 |
 | nitrates | 0.38 |
 | sugar | 0.73 |
-| cotton | 0.89 |
+| cotton | 0.93 |
 | jewellery | 0.90 |
-| silk | 0.89 |
-| bast-fibre | 0.83 |
+| silk | 0.93 |
+| bast-fibre | 0.77 |
 | coffee-tea-cocoa | 1.16 |
 | tobacco | 0.99 |
 | rubber | 0.95 |

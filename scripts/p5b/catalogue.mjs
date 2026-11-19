@@ -251,15 +251,19 @@ export const SILK_OPTIONAL = { buildings: ["textile-mill"], perKgCotton: 4072400
  *    of every tier (P2b historical_1900_needs.json). 0.52 = world lint / modelled cotton
  *    before calibration (3,446 / 6,678 M kg a year), so households buy about 3.6 garments a
  *    year instead of 7; the tiers keep their 1901 budget proportions.
- *  - ranchWoolPerTU (kg per throughput unit): the ranch's joint wool output, 533.333 in
- *    P2b. 34.4 = 533.333 x 913 / 14,146 (the modelled world wool output before calibration,
- *    M kg a year), so world wool output equals the listed 1900 clip (a lower bound; the
- *    clip is mostly greasy wool while the good is priced as Boston wool, provisional).
+ *  - ranchWool: the ranch's joint wool output per throughput unit (533.333 kg in P2b) is
+ *    solved by placement, not typed (S1 F7a, plan §15, Q64 a and Q72 a): after the
+ *    placement iteration has settled the ranches' capacity (sized by livestock demand),
+ *    wool per unit = the listed 1900 clip (`sources.woolWorld1900`, Cherington's eight
+ *    producers, 2,013 M lb) ÷ 365 ÷ the world's ranch capacity x technology factor, fully
+ *    staffed. D-148 item 12's rule (34.4 kg on the P5b ranch levels of 2026-11-08), applied
+ *    to the ranches the world now has. The clip is a lower bound and mostly greasy wool
+ *    while the good is priced as Boston wool (provisional).
  *  - millFibrePerTU (kg per throughput unit): the textile mill's fibre, 266.667 cotton +
  *    50 wool in P2b. The 316.667 kg of fibre per 275.362 kg of cloth are kept; wool rises to
  *    70 so that, after the cloth-demand factor, the mills take the 1900 clip.
  */
-export const TEXTILE_CALIBRATION = { clothDemandFactor: 0.52, ranchWoolPerTU: 34.4, millFibrePerTU: { cotton: 246.666667, wool: 70 } };
+export const TEXTILE_CALIBRATION = { clothDemandFactor: 0.52, ranchWool: { solvedTo: "woolWorld1900" }, millFibrePerTU: { cotton: 246.666667, wool: 70 } };
 /** Fertiliser as an optional input of the farms that can use it (C-9): kg N per kg grain, elasticity. */
 export const FERTILISER_OPTIONAL = { buildings: ["commercial-farm", "commercial-farm-peasant", "mechanized-farm"], perOutput: 0.002, outputElasticity: 0.2 };
 

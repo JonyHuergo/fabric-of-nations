@@ -144,9 +144,10 @@ export const SAVE_FORMAT_VERSION = 2;
  * with the 57-good catalogue (goods, buildings, need items, two technologies), so it
  * bumps the content version to `m3-economy-v13` (D-146, D-148); P6 to `m3-economy-v14` (D-153);
  * P7 to `m3-economy-v15` (D-154); the P7 close (the fibre good, good 60) to `m3-economy-v16` (D-166);
- * Statecraft S1 to `m3-economy-v17` (F1: the whole upkeep bought as goods and services).
+ * Statecraft S1 to `m3-economy-v17` (F1: the whole upkeep bought as goods and services) and
+ * `m3-economy-v18` (F7: the opening calibration, from F7a's textile chain on).
  */
-export const DEFAULT_DATA_VERSION = "m3-economy-v17";
+export const DEFAULT_DATA_VERSION = "m3-economy-v18";
 
 /** Scenario identifier used by a world created without an explicit scenario. */
 export const DEFAULT_SCENARIO_ID = "m3-empty";
