@@ -264,6 +264,15 @@ recommended:
   met instead. Full `pnpm test`: 1,610 tests, 1,604 pass, the 6 failures the allowed Q6 pins;
   `world-1900.test.ts` ran out of its 900 MB heap through the new day-0 cache, which now keeps
   only the figures asserted, and passes alone (38 tests). Diagnosis §3 rows and §9 F7b.
+- 2026-11-19, after F7b (designer: "record anything you think needs to be addressed later"):
+  the items found in F7a and F7b and outside their scope are §17 (C1 to C7), kept current and
+  moved to `DECISIONS.md` at the close.
+- 2026-11-19, F7c step 1 (no code): the F7c plan note is §18, measured at `0aa3c86` with a
+  prototype in a removed worktree. §14.1's 157 provinces compared the floor with the market's
+  reference wage; against each province's own wage there are 128 (53 above twice). S12's
+  limit leaves room for hires in nine territories only: the prototype raises 58 farms, adds
+  459,000 laborer jobs, and brings the provinces above twice the wage from 53 to 16. Questions
+  Q81 to Q83.
 
 ---
 
@@ -2422,3 +2431,151 @@ outside F7b.
 **Q80. The market-level wool on day 1.** (a) Assert day 0 by market and report day 1, since day 1
 depends on the first day's trade, not on the opening data; (b) assert day 1 by market as well,
 and stop if it fails. **Recommended: (a).**
+
+---
+
+## 17. Items carried to later work (kept current; moved to `DECISIONS.md` at the close)
+
+Each item was found in an F7 sub-stage and is outside that sub-stage's scope. "Kind" says where a
+fix would live; none is scheduled yet.
+
+| # | Item | Found | Evidence | Kind |
+|---|---|---|---|---|
+| C1 | **Pass A serves households before producers' inputs every day.** Households' subsistence (tier 1) takes the opening grain before food processors and dairy farms (tier 5); with F7b's opening stock grain is short 0 % and 1 % on days 0 and 1, and about 10 % again from day 3. | F7b (Q79 (a)) | diagnosis §9 F7b, opening-week table | simulation: the market's purchase order |
+| C2 | **Trade ships only a maker's own surplus after clearing.** Imports stop after day 0: rubber, tin and silk are 78 to 98 % short from day 1; on day 1 the wool of 26 of the 62 markets with mills is short (the United States 66 %, Britain 93 %). | F7b (Q80 (a)) | diagnosis §9 F7b; `out/f7b-wool1.mjs` | simulation: `trade.ts` |
+| C3 | **The simulation's demand for upkeep goods and fertiliser is larger than the generator's.** The import stock, sized on the generator's demand, covers part: on day 0 machinery is 27 % short, fertiliser 42 % (the farms buy fertiliser where the generator does not count it, C-9; F1's upkeep is not in the generator's balance). | F7b | diagnosis §9 F7b | generator: count the simulation's demand |
+| C4 | **Dwellings' opening supply exceeds demand.** Opening stock plus output is about 4.6 times funded demand; the stock grows from 174.4 to 268.3 M RUSD over days 0 to 2 (funded 53.7). | F7b | diagnosis §9 F7b (departures) | data or prices (F7e) |
+| C5 | **Unemployment rises in year 2.** At 24 months, seed 20261023: F5 11.3 %, F7a 15.5 %, F7b 15.9 %; seed 20261024: F5 12.1 %, F7a 14.0 %, F7b 12.3 %. F7b moved it within the seeds' spread. | F7a | diagnosis §3, §9 F7a and F7b | open: diagnose after F7e |
+| C6 | **The 1900-world tests run near their heap.** `world-1900.test.ts` (38 tests) runs in 900 MB and ran out once in the full suite when a test kept a world alive; a new test that builds a world must keep only what it asserts. | F7b | diagnosis §9 F7b, full suite | tests |
+| C7 | **The Q6 hash pins** (`perf-hash-equality`, `naming-audits`, `replay`, `tick-validation`, `economy-roundtrip`, the population `calibration` WPP test) fail until one re-recording commit at the close. | S1 (Q6) | full-suite runs of F7a and F7b | close |
+
+---
+
+## 18. F7c plan note: the family farms (2026-11-19, before any change)
+
+The task is Q67 (a): the S12 labour-share rule (`restoreLabourShare`) applied to peasant-owned
+farms, output and owners unchanged. Every measurement is on the 1900 world at `0aa3c86` (F7b,
+data v18), seed 20261023, from scratch files in `packages/bench/out/` (git-ignored):
+`f7c-farms2.mjs` (the floors), `f7c-wage.mjs` (the wages), and a prototype of the rule in a
+temporary worktree (`f7c-proto.patch`, `f7c-proto-gen.log`, `f7c-proto-p7.diff`,
+`f7c-farms2-proto.txt`; the worktree is removed). Two findings change the premise of §14.1
+(§18.2); the questions of §18.6 ask how to proceed.
+
+### 18.1 What the code does today
+
+- **S12 (`scripts/p7/labour-build.mjs`, `restoreLabourShare`).** For each building owned by a
+  profession with the `owns-capital` or `owns-land` role (capitalists, aristocrats), k = labour
+  share × value added ÷ wage bill, at opening prices and the reference throughput; above 1, the
+  level is raised by k and the technique lowered by k, so output is unchanged, and all the
+  building's jobs grow by k. The extra jobs of a territory and profession are scaled down to
+  fit 95 % of its ungated workforce less its jobs already placed (`LABOUR_SHARE_WORKFORCE_LIMIT`).
+  The labour share is 0.5 for agriculture (`labour-share-agriculture`, provisional) and 0.58 for
+  the rest.
+- **Peasant farms are outside it.** Peasants have the `subsistence` role, not an owner role, so
+  their 1,026 subsistence farms and 219 peasant commercial farms (P5b counts) keep the output P5b
+  gave them, worked by the province's peasants. R8 (`assignJobMixes`, which runs after S12) turns
+  a share h_t of their peasant jobs into laborer jobs, the census farm hands.
+- **The floor (F5, `measureLandIncome`).** floor = VA ÷ (L + H): the family farms' value added,
+  over the province's eligible peasants (assigned or not) plus the hired workers on those farms.
+  Every wage profession's wage in the province is at least the floor.
+
+### 18.2 Two findings that change §14.1
+
+- **§14.1 compared the floor with the wrong wage.** Its 157 provinces "above the laborers'
+  market wage" used the market's reference wage, the population-weighted mean of the market's
+  provinces. Britain's market 1 holds 233 British provinces, and its laborers' reference wage is
+  732 RUSD a year, while each British home province pays 5,194 (the P2b, P5 and P5b province
+  tables agree; a province keeps its own wage through its differential). Against each
+  province's own wage (`f7c-farms2.mjs`): **128 provinces** have a floor above their laborers'
+  wage and **53** above twice (Britain 46, the Netherlands 11, the Ottoman Empire 10, the United
+  States 7, Belgium and Canada 6, Switzerland, Brazil and Australia 5, and 21 others); the
+  ratio's quartiles are 1.16 / 1.54 / 3.79, the largest 8.7 (New South Wales: floor 62,556
+  against 7,333).
+- **Almost no territory has laborers to hire.** S12's limit is the territory's free laborers.
+  The prototype (§18.3) finds 749 peasant-owned farms that pay less than the labour share,
+  wanting 8.78 M hired workers (China 3.50 M, British India 1.58 M, Russia 0.92 M, the
+  Philippines 0.49 M, Britain 0.43 M, Brazil 0.42 M), and room in only nine territories: Britain
+  (room 1.94 M), Belgium, Switzerland, Germany, New Zealand, Iceland, Khiva, Bukhara, and
+  Australia (14 % of its want). Everywhere else P7 has already placed 95 % of the laborers.
+
+### 18.3 The prototype (measured, not committed)
+
+The rule as §14.3 describes it, run in the generator after R8: a peasant-owned peasant farm
+whose wage bill (its own peasants and R8's farm hands at their province wages) is below the
+labour share of its value added hires laborers, at the province's laborers' wage, until the
+wage bill is the labour share. Its level rises by the jobs added and its technique falls by the
+same factor (output unchanged); its owner and its own peasant jobs are unchanged; the hires of
+a territory are scaled to its room as in S12. Levels are whole numbers.
+
+| | Today (`0aa3c86`) | Prototype |
+|---|---:|---:|
+| Farms that want hires | | 749 |
+| Farms raised | | 58 (most in Britain) |
+| Laborer jobs added | | 459,000 |
+| Provinces with floor > laborers' wage | 128 | 126 |
+| Provinces with floor > 2 × laborers' wage | 53 | **16** |
+| Britain: floor ÷ laborers' wage, the five highest | 8.4, 6.2, 6.0, 5.7, 5.7 | 2.8, 2.2, 2.1, 1.9, 1.9 |
+| Britain: provinces above the wage | 46 | 46 |
+| Australia (New South Wales and others) | 6.2 to 8.7 | 3.9 to 5.5 |
+| The Netherlands, Canada, the Ottoman Empire, Brazil | | unchanged (no room) |
+| Generator day-1 unemployment, Britain / world | 15.1 % / 2.0 % | 10.9 % / 1.9 % |
+
+The hires are laborers P7 had placed nowhere, so Britain's day-1 unemployment falls; R3's
+conserving split moves them inside the territory to the farms' provinces. Other data changes:
+the P7 pops and demography files (the split), and the P5b buildings and calibration report.
+
+Where the rule applies in full the floor settles near **twice** the wage, not at it: the farm
+pays half its value added in wages, and the floor divides all of it by the workers, so with
+hires dominating, floor ≈ wage ÷ labour share (Britain's 46 provinces stay above the wage, the
+highest at 2.8 times; above 2 where a
+level-1 farm rounds down, or where the simulation's capacity differs from the generator's
+reference throughput, the item 5g note in `build-labour-1900.mjs`).
+
+### 18.4 The change proposed (generator only; `scripts/p7`)
+
+1. A step after R8, `restoreFamilyFarmLabourShare` in `labour-build.mjs`, as in §18.3 (the basis
+   of the hires is Q81; the limit is Q82). Peasant workshops are left out, as R8 leaves them out
+   of the farm hands (Q67 names farms).
+2. The placement report records, per territory, the hires wanted, the room and the scale, and
+   the farms raised and jobs added (`calibration_1900.json`, `placement.familyFarmHires`).
+3. No simulation change; data v18 (Q71); no save or protocol change; the pins move (Q6).
+
+### 18.5 Tests first (`packages/tests/src/data/world-1900.test.ts`; each fails on today's data)
+
+- Every raised farm keeps its owner, its own peasant jobs and its output (level × technique,
+  within the technique's 7-digit rounding), and its added jobs are laborers.
+- Every peasant-owned farm in a territory with room for all its hires pays the labour share of
+  its value added at the generator's prices, within one level's rounding; elsewhere its hires
+  are scaled by the territory's scale in the report.
+- No territory's laborer jobs exceed 95 % of its laborer workforce through the rule.
+- Day 0 (reported, not asserted, because the simulation's capacity differs from the generator's
+  reference throughput): the floor against each province's laborers' wage, by country.
+
+Runs and records as in F7b: the generator `--check`, typecheck, lint, check:sim-deps and
+check:worker; the touched suites; two 24-month runs (both seeds); the floor script and the §3
+comparison; timing alternated with `0aa3c86`; the diagnosis §3 rows and §9 section; the full
+suite.
+
+### 18.6 Questions
+
+**Q81. The size of the hires.** (a) **Hire laborers until the wage bill is the labour share**,
+each hire at the laborers' wage (§18.3); (b) S12's k read literally: level × k with
+k = labour share × VA ÷ today's wage bill, every added job a laborer. Laborers earn twice what
+peasants do, so (b) adds about twice the jobs (a) does and pays out more than the labour share.
+**Recommended: (a).** It meets the rule's target, the labour share, with the workers it hires.
+
+**Q82. The territories with no laborers to hire.** (a) **Keep S12's limit** and report the rest:
+the Netherlands, Canada, the Ottoman Empire, Brazil and most of Australia keep their floors (126
+provinces above the wage, 16 above twice), carried as an item (§17); (b) as (a), and where the
+limit leaves a farm short, Q67 (b) for that farm: cap its technique at its country's other farms
+and move the excess output to the province's commercial farm (output moves owner); (c) lift the
+limit for these farms: the jobs would stay unfilled, and the farm's output would fall with its
+staffing (`FARM_LABOUR_ELASTICITY`), which Q67 (a) excludes.
+**Recommended: (a).** It is the rule you approved; hiring workers who do not exist cannot lower
+the floor, and (b) is the option Q67 set aside.
+
+**Q83. The floor after the rule is about twice the wage.** (a) **Accept**: F7c changes staffing,
+and the floor stays F5's measure (the average product on the land, the owner's return included;
+Q45 and Q57 (b)); (b) also change the floor, a simulation change outside F7c.
+**Recommended: (a)**, with the result reported; whether the floor should sit nearer the wage is
+a question for F5's rule, carried as an item.
