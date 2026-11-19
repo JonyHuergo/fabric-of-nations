@@ -200,6 +200,8 @@ recommended:
   every column (diagnosis §9, F5). Departures: mobility and migration share one tally of the
   room used; a household mover uses room at the destination's earners per person; rule 3 was
   built before its tests, to measure the stop condition. Stopped before F7.
+- 2026-11-18, F7 step 1 (no code): §14 written from measurements on the 1900 world at
+  `2b22a6f` (`out/f7-*.mjs`). Questions Q63 to Q71.
 
 ---
 
@@ -1808,3 +1810,189 @@ the base still equalled the table, which was wrong). **Recommended:** require th
 wages to be the larger of the table wage and the province's floor, where the floor applies (the
 statutory minimum case unchanged). The alternative, opening the floor at 0 and letting the first labour
 month set it, would leave the day-0 world without the rule Q57 chose.
+
+---
+
+## 14. F7 design: the opening calibration (step 1 findings and proposal)
+
+F7 holds eight items, all from earlier answers: the family farms of Q61; the per-good table of
+Q23 (day-0 funded demand against supply); the eight markets at the price floor (Q5); the US first
+week (Q9); the Russian and Italian mills (Q10); fibre coverage (Q11); the opening deficit (Q50);
+and, last, Q37 (F2's daily rule, inputs only) revisited once opening prices are set. Every
+measurement below is on the 1900 world at `2b22a6f` (F5), seed 20261023, from scratch scripts in
+`packages/bench/out/f7-*.mjs` (git-ignored). The data generator
+(`node scripts/p7/build-labour-1900.mjs --check`) reproduces today's data: "P5b outputs are
+current".
+
+### 14.1 Measurements
+
+**Day 0 balances in total, not by good** (`f7-goods.mjs`, full detail, M RUSD a day at opening
+prices). World funded demand is 1,408.3 (households 1,165.8, producers 369.0) against 1,429.1 of
+sellable supply, and 220.3 (15.6 %) is short. Households' day-0 funded spending is 425.5 bn a
+year against the P6 plan the supply was sized to, 419.8 bn (`f7-spend.mjs`, ratio 1.01; the
+largest gaps are Russia 1.41 and China 1.17). So the demand side is not too high in aggregate
+(Q23): the shortages are in particular goods and places.
+
+| Good | Short, day 0 (share of funded) | Short, days 1 to 9 | Kind |
+|---|---|---|---|
+| wool | 63 % | 72 to 94 % | input too small (below) |
+| machinery | 62 % | 65 to 77 % | made far from buyers (steel countries); 18 markets short |
+| construction materials | 49 % | 56 to 70 % | input too small, 23 markets short |
+| textiles | 2 % | 69 to 85 % | follows wool: output 101.6 → 31.0 on day 1 |
+| clothing | 1 % | 0 to 50 % | follows textiles from day 2 |
+| household goods | 18 % | 26 to 100 % | follows textiles from day 2 |
+| food products | 46 % | 9 to 18 % | no opening stock; 19 markets short |
+| dairy | 100 % | 3 to 17 % | no opening stock, no output on day 0 |
+| sugar | 55 % | 44 to 64 % | made far from buyers |
+| coffee, tea and cocoa | 72 % | 74 to 84 % | made far from buyers, and too little |
+| transport services | 19 % | 19 to 31 % | |
+| grain, livestock, produce, timber, dwellings | 0 to 3 % | 0 to 5 % | balanced or in surplus |
+
+**Wool caps the textile chain** (`f7-chain.mjs`, `f7-wool.mjs`). Every mill uses one recipe,
+246.7 kg of cotton and 70 kg of wool a throughput unit, so wool limits all of them. The ranches'
+joint wool (34.4 kg a unit, D-148 item 12) makes 329 M kg a year at today's ranch capacity
+against the mills' 836 M kg. D-148 item 12 set 34.4 kg so that wool output met the listed 1900
+clip (913 M kg, Cherington 1916) at the P5b ranch levels (46,767); the ranches now have 12,196
+levels, because P5b sizes them to livestock demand, which the P6 demand system lowered. Nothing
+re-checked the mills' wool. The mills burn their one day of opening wool on day 0; on day 1 textile
+output falls from 101.6 to 31.0 M RUSD a day, and clothing and household goods follow. This is
+the first link of the textile collapse that every S1 run has shown.
+
+**Goods with demand and no supply all week** (`f7-us.mjs`): 302 market-good pairs in 63 markets,
+the largest China's food products (2.4 M RUSD a day) and machinery (3.8 M). The US first week
+(Q9) is not fixed: 14 goods have no supply on 5 to 7 of the first 7 days (wool, rubber, bauxite,
+nitrates, tin, silk, bast fibre, textiles, aluminium, fertiliser, household goods, electrical
+equipment and, for a day, dairy and ships). Opening stocks exist only for the P2b goods (one day,
+DECISIONS line 2454).
+
+**The eight markets at the floor** (`calibration_1900.json`). China, Afghanistan, Nepal,
+Thailand, Brazil, Haiti, the Dominican Republic and Tonga have population-weighted price levels of
+0.218 to 0.239; the P2b generator clamps them to 0.25 (`build-money-calibration.mjs:442`), the
+data validator's minimum and the simulation's world bound `0.25 × basePrice1900RUSD`. They open at
+the bound, so their prices can never fall. Opening them at their own level would put them below
+the simulation's bound, so the data alone cannot fix them (Q5).
+
+**The family farms of Q61** (`f7-farms.mjs`, `f7-grain.mjs`). In 157 provinces the day-0 land
+income per worker is above the laborers' market wage (38 British, 31 French, 10 Dutch, 10 Belgian,
+9 German, 9 Ottoman, 6 Canadian, 5 Australian, 5 Portuguese, 5 Brazilian and 29 others). The
+worst are British and Australian: one subsistence farm a province, with a capacity of 60 to 1,570
+throughput units a day against a staff sized for 1 to 14 (Wexford: technique 149, 766 peasants),
+40,000 to 85,000 RUSD a year per worker, where the same country's other farms make 8,000 to
+15,000. The cause: P5b scales the farm's grain to the market's demand (D-148), and P7 staffs it
+with the province's peasant block. P7's labour-share rule (S12, `restoreLabourShare`) ties staff
+to value added only for capitalist and aristocrat buildings, so a peasant farm keeps the output
+P5b gave it with whatever peasants the province has.
+
+**The opening deficit (Q50)** (`f7-fiscal.mjs`, January, annualised): revenue 14.70 bn RUSD a year
+against appropriations of 21.91 bn (1.49 times); 64 of 67 countries appropriate more than they
+raise, the median 3.25 times (quartiles 1.90 and 4.72). Britain (0.72) and Australia (0.68) raise
+more, through wages lifted by the Q61 floor.
+
+**The mills and fibres (Q10, Q11).** Approved, not built: keep the P2b cotton mills of the Russian
+and Italian markets at their 1900 share and cut the bast mills instead (Q10 (b)); search the
+sources for flax, hemp and ramie coverage, with no estimate where none is found (Q11).
+
+### 14.2 Proposal: five sub-stages, then Q37
+
+Each sub-stage changes the data generator (no simulation code, except F7e), regenerates the
+data, adds its data test to `data/world-1900.test.ts`, and runs 24 months against F5 with the
+per-good table of §14.1 again. Order, by what each unblocks:
+
+1. **F7a, the textile chain.** Wool (Q64), then Q10 (b) and Q11 as approved.
+2. **F7b, opening supply.** Opening stocks (Q65, including Q9) and the pairs with no supply
+   (Q66).
+3. **F7c, the family farms** (Q67).
+4. **F7d, the opening budgets** (Q68), measured again after F7a to F7c, since revenue follows
+   wages and output.
+5. **F7e, the price bound and the eight markets** (Q69): the only sub-stage with simulation code.
+
+Then Q37 with one instrument run (Q70). Each sub-stage is its own task: plan note, approval, the
+change, the run, the record, then stop (handbook §5).
+
+### 14.3 What each sub-stage would change
+
+- **Wool (F7a).** Re-solve the ranch's joint wool per throughput unit so world wool output at
+  today's ranch capacity equals the listed 1900 clip, by D-148 item 12's own rule (34.4 kg × 913 ÷
+  today's output, about 95 kg; computed in the generator, not typed). The ranch's value added
+  rises, so its D-135 A3 technique or level re-solves; the run measures it.
+- **Opening stocks (F7b).** Every producer opens with one day of its output in its own lots (the
+  P2b goods' rule extended to all goods), and every market opens with each imported good's 1900
+  imports over the route's transit time (Q9, approved for the US; here every market).
+- **No supply (F7b).** For the 302 pairs: add the 1900 trade routes where the trade data records
+  the flow; report the rest with their cause (a good placed by share proxy, upkeep demand from F1,
+  a missing basic producer) and bring them back as a question. No producer is placed without a
+  sourced output or workers.
+- **Family farms (F7c).** Apply the S12 labour-share rule to peasant-owned farms: a farm whose
+  value added would pay its workers more than the labour share raises its level by `k` with its
+  job mix's hired workers (laborers), its technique lowered by the same factor, output unchanged,
+  within 95 % of the province's ungated workforce (`LABOUR_SHARE_WORKFORCE_LIMIT`). The hired
+  workers then share the farm's value added, so F5's floor there falls toward the market wage.
+- **Opening budgets (F7d).** Size each country's appropriations to the revenue its 1900 world
+  raises on the opening rules (income tax on wages, business tax, customs), keeping the
+  institutions' shares. Posts fall by about a third on day 0; the bureaucrats and teachers left
+  without posts are a consequence to measure (P7 sized those professions from the census).
+- **The bound (F7e).** One instrument (E16) with a bound relative to each market's opening price,
+  `[0.25, 4] × opening price`, against F7d; then the decision. The eight markets then open at
+  their own price levels (the generator's clamp removed, the validator's minimum lowered).
+
+### 14.4 State, save, data and protocol
+
+No save field or protocol change is expected. Q14 allowed one bump each of schema, simulation and
+data for S1, and F1 used it (simulation 0.33.0, schema 37, data v17). F7 changes the data, so the
+data version must move again: v18 at F7a's commit, with every F7 sub-stage landing in v18 (Q71).
+F7e changes simulation code, so it would also move the simulation version (0.34.0). The hash pins move with every sub-stage and are re-recorded once at the close
+(Q6). The before/after reports the generator writes (`docs/P5B_BEFORE_AFTER.md`,
+`docs/P6_BEFORE_AFTER.md`, `docs/P7_BEFORE_AFTER.md`) regenerate with each change.
+
+### 14.5 Cost
+
+Data only: no day cost, except opening stocks (more lots on day 0, sold within days; measured in
+F7b). F7e changes one comparison in `updateMarketPrices`.
+
+### 14.6 Questions
+
+**Q63. The split and the order.** Five sub-stages, F7a to F7e in the order of §14.2, each its own
+task; then Q37. **Recommended: yes.** The textile chain first, because wool breaks it on day 1 in
+every run; the budgets after the farms and supply, because revenue follows wages and output.
+
+**Q64. Wool.** (a) Re-solve the ranch's wool per unit so world output meets the listed 1900 clip
+at today's ranch capacity (D-148 item 12's rule, about 95 kg a unit); (b) lower the mill's wool
+share to today's ranch wool (70 → about 28 kg, cotton up), which leaves cotton short (the mills
+would want about 3,450 M kg against 2,844 M kg from the cotton farms); (c) a wool-led sheep run
+placed at the clip in the eight sourced producers (a new definition, with workers to find).
+**Recommended: (a).** It is the rule you approved in D-148, applied to the ranches the world now
+has.
+
+**Q65. Opening stocks.** One day of output for every producer, and 1900 imports over transit time
+for every market (Q9 widened from the US to all markets). **Recommended: yes.** Day 0 is then not
+a day with nothing on the shelves for goods made daily (food products, dairy) or imported.
+
+**Q66. Goods with no supply.** Add the routes the 1900 trade data records; report the rest by
+cause and ask before placing anything. **Recommended: yes.** Your rule of 2026-11-10 (buildings
+follow sourced output or workers) holds.
+
+**Q67. The family farms.** (a) The S12 labour-share rule for peasant-owned farms (more hired
+workers, output and owners unchanged); (b) cap the farm's technique at its country's other farms
+and move the excess output to the province's commercial farm (output moves owner).
+**Recommended: (a).** It changes only staffing, by a rule you already approved for the other
+owners.
+
+**Q68. The opening budgets.** (a) Appropriations sized to the revenue the 1900 world raises on
+the opening rules; (b) raise the opening income-tax rate until revenue meets the appropriations
+(a tax on wages far above 1900's); (c) leave it to F3's rule. **Recommended: (a)**, measured in
+F7d after F7a to F7c.
+
+**Q69. The bound and the eight markets.** (a) An instrument with a bound relative to each
+market's opening price, then the decision, and the eight markets opened at their own levels;
+(b) lower the world bound and the validator's minimum to 0.2 × base, so the eight open just above
+it (a smaller change; the bound stays a world safety bound that binds in 1,727 market-good pairs
+by month 24); (c) leave both. **Recommended: (a)**, because the floor binds everywhere by month
+24, not only in the eight markets; E5 (no floor) failed before F2, so the instrument comes first.
+
+**Q70. Q37 last.** After F7e, one instrument run with the full-cost daily rule (short time), then
+the choice. **Recommended: yes.**
+
+**Q71. Versions.** F1 used Q14's one bump for S1. F7 needs a second data bump: v18 at F7a's
+commit, covering every F7 sub-stage; simulation 0.34.0 only with F7e; no save or protocol change;
+the pins once at the close. **Recommended: yes.** The alternative, changing the data under v17,
+would leave two different worlds with one data version.
