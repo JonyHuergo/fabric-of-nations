@@ -80,6 +80,15 @@ recommended:
 | Q60 (F5) | Yes (2026-11-18): the cash concentration (half the lower stratum's cash in 4.7 % of its persons at day 333, 94 % below subsistence) is recorded on the diagnosis's F6 row as evidence for F6 and for the buffer-stock question; decided after F5's results |
 | Q61 (F5) | Keep rule 3 as built (2026-11-18; the designer left it to the agent's judgement): on day 0 it floors 15.7 M workers (stop condition of Q57), 80 % of the added 101.5 bn a year in 17 UK and Australian provinces whose one subsistence farm adds 18,000 to 63,000 RUSD a year per worker, against laborers' wages of 5,194 to 7,333. The measure is right; those farms' opening data are not. They are fixed in F7 (opening data). Measured on day 333 of the final F3 run, the same rule floors only 0.18 M workers |
 | Q62 (F5) | (a) (2026-11-18): `money-calibration.test.ts` now requires every day-0 wage (base and paid) to be the larger of the table wage and the province's floor where the floor applies, and that the floor binds somewhere but not for most province-professions |
+| Q63 (F7) | Yes (2026-11-18): five sub-stages in this order, each its own task (plan note, approval, change, run, record, stop): F7a the textile chain, F7b opening supply, F7c the family farms, F7d the opening budgets, F7e the price bound; then Q37 |
+| Q64 (F7) | (a): re-solve the ranch's joint wool per throughput unit so world wool output at today's ranch capacity equals the listed 1900 clip (D-148 item 12's rule, computed in the generator) |
+| Q65 (F7) | Yes: every producer opens with one day of its output; every market opens with each imported good's 1900 imports over the route's transit time (Q9 widened to all markets) |
+| Q66 (F7) | Yes: add the routes the 1900 trade data records; report the remaining pairs by cause and ask before placing anything |
+| Q67 (F7) | (a): the S12 labour-share rule (`restoreLabourShare`) applied to peasant-owned farms; output and owners unchanged |
+| Q68 (F7) | (a): appropriations sized to the revenue the 1900 world raises on the opening rules, measured in F7d after F7a to F7c |
+| Q69 (F7) | (a): an instrument with a bound relative to each market's opening price, then the decision; the eight markets then open at their own price levels |
+| Q70 (F7) | Yes: Q37 after F7e, with one instrument run of the full-cost daily rule |
+| Q71 (F7) | Yes: data v18 at F7a's commit, covering every F7 sub-stage; simulation 0.34.0 only with F7e; no save or protocol change; the pins once at the close |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -201,7 +210,8 @@ recommended:
   room used; a household mover uses room at the destination's earners per person; rule 3 was
   built before its tests, to measure the stop condition. Stopped before F7.
 - 2026-11-18, F7 step 1 (no code): §14 written from measurements on the 1900 world at
-  `2b22a6f` (`out/f7-*.mjs`). Questions Q63 to Q71.
+  `2b22a6f` (`out/f7-*.mjs`). Questions Q63 to Q71, all answered as recommended the same day.
+  Next: F7a.
 
 ---
 
