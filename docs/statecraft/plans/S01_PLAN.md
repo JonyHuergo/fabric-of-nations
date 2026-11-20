@@ -105,6 +105,8 @@ recommended:
 | Q85 (F7d) | (a): a diagnosis step before F7e, no code committed: E17 and E18 on F7c, 24 months, seed 20261023, then a plan note with the options |
 | Q86 (F7d) | (a): a production probe before F7e, no code committed: one F7c run with checkpoints, a scratch script on the worlds of days 31, 365 and 730, then a plan note |
 | Q87 (F7d) | (a): E19, F7c without the ceiling's utilisation cap c × ū, 24 months, seed 20261023, in a scratch worktree, no code committed; the probe on its days 365 and 730; then a plan note |
+| Q88 (F7d) | (a): a sub-stage F7f, the staffing ceiling, before F7e; first E20 (no cap, the profitability rule at the month's utilisation, R × ū), with E19 and E20 on both seeds, then the F7f plan note |
+| Q89 (F7d) | (a): after F7f, a scratch probe of the capacity factors (productivity, qualification, hours), then a plan note on them and the input chains |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -318,6 +320,10 @@ recommended:
   committed, 730 days, seed 20261023: unemployment 6.4 % / 7.5 % at 12 / 24 months (F7c 8.7 % /
   13.0 %), product per head 321 / 170 (310 / 125); output at day 730 23.9 % of nameplate (20.0 %).
   §22 and diagnosis §3 and §9 Q87; questions Q88 and Q89. Waiting for the answers.
+- 2026-11-20, Q88 (a) and Q89 (a): E20 (no cap, the rule at R × ū) on both seeds and E19 on
+  seed 20261024, scratch worktrees, no code committed, no failure. Unemployment at 24 months:
+  E19 7.5 % / 6.8 %, E20 11.5 % / 8.4 % (F7c 13.0 % / 12.5 %). The F7f plan note is §23;
+  questions Q90 to Q93. Waiting for the answers.
 
 ---
 
@@ -2836,3 +2842,74 @@ the next layers. (a) **After F7f, one probe of the capacity factors** (each buil
 productivity, qualification and hours factors on days 365 and 730, scratch script only), then
 a plan note on them and the input chains; (b) leave them to the program's later stages.
 **Recommended: (a).**
+
+---
+
+## 23. F7f plan note: the staffing ceiling (2026-11-20, before any change)
+
+The task is Q88 (a): a sub-stage for F2's staffing-ceiling rule, before F7e. The instruments
+are in diagnosis §9 ("Q87" and "Q88"): E19 (no cap) and E20 (no cap, the rule at the month's
+utilisation), each on both seeds.
+
+### 23.1 What the code does today
+
+`updateStaffingCeilings` (`labourMarket.ts`), at each labour month, for each building with
+hired jobs: fromProfit = clamp(c + 0.5 × (R − 1), 0, 1), with R the value added per throughput
+unit at smoothed prices ÷ the wage bill (`buildingProfitability`, plan §4.3); then the cap
+(Q38, plan §11.4): the ceiling is min(fromProfit, c × ū), ū the month's mean utilisation from
+the record `utilisationDays` / `utilisationShortfall` (`utilisationRecord.ts`, saved state,
+schema 37), which the market phase adds to each day and the labour month resets. Nothing else
+reads the record.
+
+### 23.2 What the instruments show
+
+| Unemployment at 24 months, seeds 1 / 2 | F7c | E19 | E20 |
+|---|---:|---:|---:|
+| | 13.0 % / 12.5 % | **7.5 % / 6.8 %** | 11.5 % / 8.4 % |
+| Product per head, year 2 | 125 / 122 | **170 / 189** | 106 / 176 |
+
+E19 is better on both seeds and on every outcome of §3; E20 keeps part of the ratchet (R × ū
+falls below 1 when the stock cover holds a building back, and the ceiling then falls).
+
+### 23.3 The change proposed (simulation; `packages/sim/src/economy/labourMarket.ts`)
+
+1. The ceiling is the profitability rule alone: min(1, max(0, c + 0.5 × (R − 1))). The day's
+   utilisation still limits output every day (F2's supply response is unchanged); the ceiling
+   no longer compounds it into the staff.
+2. The utilisation record: Q92.
+3. Simulation version 0.33.0 → 0.34.0 (Q93); data v18 unchanged; the hash pins move (Q6).
+4. No player-facing change: outside the labour market only `mobility.ts` reads the ceilings
+   (the posts movers look for), and the app reaches them only through the worker bundle; no Desk
+   card, lens, Gazette event or AI rule reads the cap.
+
+### 23.4 Tests first (`packages/tests/src/economy/supply-response.test.ts`)
+
+The two tests of "F2 ceiling: the labour month keeps at most the share of capacity used (Q38)"
+assert the cap: (1) "ū = 0.4 caps the ceiling at 0.4 of its previous value", (2) the
+regression's second expectation, "ū = 0.5 caps it at 0.25". They fail with the change (Q91).
+Proposed in their place, failing on today's code: at ū = 0.4 the ceiling equals the rule's; a
+ceiling of 0.5 with R ≫ 1 rises with the rule at ū = 0.5 as at ū = 1. The record test (each
+market day adds 1 − u) stays or goes with Q92. Then the touched suites, two 24-month runs (both
+seeds) against F7c, the probe on days 365 and 730, timing alternated with the parent commit,
+the diagnosis records and the full suite.
+
+### 23.5 Questions
+
+**Q90. The rule.** (a) **E19's: the profitability rule alone**; (b) E20's: the rule at the
+month's utilisation; (c) keep the cap. **Recommended: (a)**: better on both seeds, and the
+simplest. Its cost is idle staff paid while the day's utilisation is low; the
+profitability rule still lowers the ceiling of a building that cannot pay its wages.
+
+**Q91. The two tests that assert the cap.** (a) **Replace them with the two tests of §23.4**,
+which assert the new rule; (b) keep them and do not change the rule. **Recommended: (a)**; they
+test the rule being changed, not a property it must keep.
+
+**Q92. The utilisation record** (saved state with no reader once the cap is gone). (a) **Keep
+it, recorded and reset as today**; no schema change; (b) remove it, with a schema bump (37 → 38, old saves rejected,
+per the no-legacy-saves rule). **Recommended: (a)** for F7f, with its removal carried as an
+item for the close of S1, where the schema moves anyway (Q6's re-recording); keeping a record
+no rule reads is the smaller change now.
+
+**Q93. The simulation version.** F7f changes simulation code, as F7e will. (a) **0.34.0 at
+F7f, and F7e lands in 0.34.0 too** (as Q71 did for the data); (b) 0.34.0 at F7f and 0.35.0 at
+F7e. **Recommended: (a).**

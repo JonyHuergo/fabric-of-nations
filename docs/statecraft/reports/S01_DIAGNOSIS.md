@@ -225,6 +225,9 @@ All at 24 months (1 January 1901 and 1902). Cash at the close of month 24, bn RU
 | E17 | F7c with the middle and upper strata's propensity to consume at the lower's 0.94 (plan Q85; §9) | 9.0 % / 12.4 % | 77.0 % / 88.9 % | 5,201,579 / 1,039,030 | 312 / 124 | 50.1 / 23.9 / 29.9 / 5.7 / 1.0 / 0.0 | 1,559.2 |
 | E18 | E17 + wealth consumption 0.25 a year instead of 0.04 (plan Q85; §9) | 8.4 % / 13.3 % | 75.1 % / 92.2 % | 5,246,027 / 1,034,629 | 312 / 120 | 52.7 / 27.7 / 23.1 / 6.0 / 1.0 / 0.0 | 1,559.6 |
 | E19 | F7c without the staffing ceiling's utilisation cap c × ū (plan Q87; §9) | 6.4 % / 7.5 % | 74.9 % / 81.8 % | 5,003,323 / 1,738,014 | 321 / 170 | 49.2 / 21.7 / 33.7 / 4.9 / 1.0 / 0.0 | 1,568.7 |
+| E19, seed 2 | E19 with seed 20261024 (§9 Q88) | 6.6 % / 6.8 % | 74.3 % / 80.4 % | 5,254,443 / 1,886,359 | 332 / 189 | 48.9 / 26.3 / 28.5 / 5.7 / 1.1 / 0.0 | 1,570.7 |
+| E20 | F7c without the cap; the profitability rule at the month's utilisation, R × ū (plan Q88; §9) | 8.6 % / 11.5 % | 77.4 % / 86.5 % | 4,849,625 / 544,972 | 298 / 106 | 59.7 / 22.3 / 24.4 / 3.1 / 1.0 / 0.0 | 1,559.1 |
+| E20, seed 2 | E20 with seed 20261024 (§9 Q88) | 7.6 % / 8.4 % | 77.0 % / 82.1 % | 5,076,317 / 2,249,174 | 322 / 176 | 44.0 / 23.9 / 35.2 / 6.5 / 1.0 / 0.0 | 1,567.6 |
 
 "Below subsistence" in this table is the P7 measure (its 1900 value is the artefact of §2.1; the
 12- and 24-month values are correct). Textile output in year 1 is the mean of 1900, in year 2 of
@@ -1244,3 +1247,34 @@ The probes of §9 Q86 ran on its checkpoints inside the same worktree (`out/e19-
   wages paid lift consumption, sales, wages paid and revenue by 20 to 50 % at month 24. Real output still
   falls, to 24 % of nameplate: inputs not in the market (23 points), unidentified capacity
   factors (19) and unsold stock (12) remain. One seed only.
+
+### Q88 — E20, and E19 on the second seed (2026-11-20)
+
+Plan §22 (Q88 (a)) and §23. Two scratch worktrees at `f030850` (data v18), one comparison
+changed in `updateStaffingCeilings` (`labourMarket.ts`), not committed. E19 as in "Q87": the
+ceiling is the profitability rule alone. E20: no cap, and the rule reads the month's
+utilisation, `min(1, max(0, c + 0.5 × (R × ū − 1)))`. Runs: `longRun.js --years 2 --funds`
+(E20 seed 20261023 also `--checkpoints`), 730 days each, no failure; final hashes E20
+`1794b741525e5833`, E20 seed 2 `3bff78a9e27a4c33`, E19 seed 2 `303ca53a0cc3dbec`. The probes
+ran on E20's checkpoints inside its worktree (`out/e20-production.txt`, `out/e20-ceilings.txt`;
+the ceiling probe's bands read R at full capacity, not E20's R × ū).
+
+| At 12 / 24 months | F7c | E19 | E20 |
+|---|---|---|---|
+| Unemployment, seed 20261023 | 8.7 % / 13.0 % | **6.4 % / 7.5 %** | 8.6 % / 11.5 % |
+| Unemployment, seed 20261024 | 8.7 % / 12.5 % | **6.6 % / 6.8 %** | 7.6 % / 8.4 % |
+| Laborers unemployed, 24 months, seeds 1 / 2 | 27.3 % / 26.1 % | 13.4 % / 11.9 % | 23.7 % / 15.1 % |
+| Below subsistence, 24 months, seeds 1 / 2 | 92.4 % / 91.6 % | 81.8 % / 80.4 % | 86.5 % / 82.1 % |
+| Product per head, year 2, seeds 1 / 2 | 125 / 122 | 170 / 189 | 106 / 176 |
+| Output, % of nameplate, day 730, seed 1 | 20.0 | 23.9 | 16.3 |
+| Buildings' cash, month 24, bn, seeds 1 / 2 | 5.7 / 5.8 | 4.9 / 5.7 | 3.1 / 6.5 |
+
+- **E19 holds on both seeds**, with the smallest spread between them (24-month unemployment
+  7.5 % and 6.8 %).
+- **E20 is between F7c and E19, and seed-dependent.** At day 730 on seed 1 its ceilings
+  withhold 34.4 points of nameplate (F7c 39.0, E19 17.5) and its output is 16.3 % of nameplate,
+  below F7c's: R × ū still falls below 1 for a building held by its stock cover, the ceiling
+  falls, and the ratchet returns through the rule.
+- **Idle staff.** Without the cap a building below capacity keeps paying its staff. E19's
+  buildings hold 4.9 and 5.7 bn at month 24 (F7c 5.7 and 5.8) and no day failed; the cost of
+  idle staff is visible in the cash, not in failures.
