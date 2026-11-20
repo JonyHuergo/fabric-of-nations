@@ -113,6 +113,8 @@ recommended:
 | Q93 (F7f) | (a): simulation 0.34.0 at F7f; F7e lands in 0.34.0 too |
 | Q94 (Q89) | (a): an instrument, E21, no code committed: F7f with `productionStrikeFactor` held at 1 (the crisis stages, unrest and revolutions as today), 24 months on both seeds, the production probe on day 730, then a plan note |
 | Q95 (Q89) | (a): after E21, one plan note ordering the remaining layers: the inputs not in the market (C1 to C3), the strikes, F7e |
+| Q96 (Q95) | (a): the approved order: F7e, then Q37's instrument, then F4 (investment), then F6 (informal work, relief); the input chains (C1 to C3) after F6, measured again then |
+| Q97 (Q95) | (a): no change to the strike rule in S1; C11 recorded as a symptom, looked at again in the ten-year run after F6 |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -3012,3 +3014,83 @@ of the rule's parameters now. **Recommended: (a).**
 
 **Progress (2026-11-20, for the next session):** Q94 (a) done (E21); Q96 and Q97 wait for the
 designer.
+
+---
+
+## 26. F7e plan note: the price bound and the eight markets (2026-11-20, before any change)
+
+The task is Q96 (a): F7e as designed in §14.3 and approved in Q69 (a), "an instrument with a
+bound relative to each market's opening price, then the decision; the eight markets then open
+at their own price levels". F7e lands in simulation 0.34.0 (Q93) and data v18 (Q71).
+
+### 26.1 What the code and the data do today
+
+- **The bound.** `updateMarketPrices` (`market.ts`) clamps every price to
+  `[M3_PRICE_MIN_RATIO, M3_PRICE_MAX_RATIO] × basePrice1900RUSD`, 0.25 to 4, the same for every
+  market. A market opens at `basePrice1900RUSD × initialPriceMultiplier` (an internationally
+  priced good at its base price; `historical.ts`, `createEconomyWorld`). The multipliers are 0.25
+  to 1.435, mean 0.3957 (diagnosis §2.1).
+- **The eight markets.** P2b's generator (`build-money-calibration.mjs`) sets each market's
+  multiplier to clamp(population-weighted price level of its territories, 0.25, 4), and the
+  validator (`historical.ts`) requires 0.25 to 4. Eight markets are clamped up to 0.25: China
+  0.2347, Afghanistan and Nepal 0.2319, Thailand and Tonga 0.2389, Brazil 0.2182, Haiti and the
+  Dominican Republic 0.2270. Every one of their goods opens at the lower bound.
+- **What a market stores.** `Market` (`types.ts`) holds prices, smoothed prices, offtake, lots and
+  the customs country. **Nothing records its opening price level**, so a bound relative to it
+  cannot be computed after a save is restored without new saved state (§26.3).
+- **F7f's run, pairs (market, good) at a bound,** of 63 × 61 = 3,843: month 1, 1,003 at the lower
+  bound and 36 at the upper; month 12, 1,617 and 692; month 24, 1,774 and 636. The longest run at a
+  bound is 730 days, against the acceptance band of under a year.
+
+### 26.2 Step 1: the instrument E16 (scratch, never committed)
+
+On F7f (`9673836`): the bound becomes `[0.25, 4] × the market's opening price of the good`. In the
+scratch build each market's opening prices are taken from the first price update of a fresh run
+(day 0, before any change), kept in the scratch module for the run (a fresh run only; no save is
+restored in `longRun.js`), and the bench's `pairsAtBound` measures the same relative bound. Data
+unchanged: the eight markets stay at 0.25, so their floor becomes 0.0625 × base. Runs: 24 months,
+both seeds, seed 20261023 with checkpoints, the production and subsistence probes on day 730;
+then the decision (§26.5), recorded in the diagnosis.
+
+### 26.3 Step 2, if E16 is adopted: the change
+
+1. **Simulation (`market.ts`, `types.ts`, serialization).** Each market keeps its opening price
+   level as saved state (Q99), set when the world is created; the bound is
+   `[0.25, 4] × basePrice1900RUSD × (internationalPrice ? 1 : openingPriceLevel)`. Validation:
+   the level must be finite and in the validator's range.
+2. **Data (generator, validator).** The clamp in `build-money-calibration.mjs` is removed and the
+   validator's minimum lowered (Q100), so the eight markets open at their own levels (0.2182 to
+   0.2389); data v18 regenerated, generator `--check`, the before/after reports.
+3. **Versions.** Simulation 0.34.0 (Q93), data v18 (Q71); schema per Q99; the pins move (Q6).
+4. **Player-facing.** None: the bound has no Desk card or lens; the AI does not read it. The
+   bench's bound measure (`flowOfFunds.ts` `pairsAtBound`, `longRunTable.ts`) follows the rule.
+
+### 26.4 Tests first
+
+A market whose opening level is L stops falling at 0.25 L and rising at 4 L (fails today, which
+stops at 0.25 and 4 × base); an internationally priced good keeps the base bound; the level
+survives a save round trip and an invalid level is rejected; the data validator accepts the eight
+markets' levels; the bench's bound counter counts against the relative bound. No existing test
+names `M3_PRICE_MIN_RATIO` or `M3_PRICE_MAX_RATIO`; any older test that fails because the bound
+moves is reported before it is touched (the standing rule).
+
+### 26.5 Questions
+
+**Q98. E16 first.** (a) **E16 as §26.2: the relative bound alone, data unchanged, both seeds**,
+then the decision with the results; (b) E16 with the eight markets' unclamped levels in the same
+scratch run. **Recommended: (a)**: one cause per instrument; the eight markets' levels differ
+from 0.25 by 5 to 13 % and are measured by step 2's data change.
+
+**Q99. Where the opening level is kept, if E16 is adopted** (asked now, decided after E16).
+(a) **A saved scalar per market, `openingPriceLevel`, schema 37 → 38**, old saves rejected (no
+legacy saves); this is a second schema bump in S1, beyond Q14's one; (b) the opening price of
+every good saved per market (63 × 61 numbers), schema 38 too; (c) no saved state: the level in
+the market definitions of the data, which the simulation does not have today (a larger change to
+`EconomyDefinitions` and the loader). **Recommended: (a)**: the smallest state that states the
+rule; the bump is the designer's to grant (Q14).
+
+**Q100. The validator's range for the opening level.** (a) **0.2 to 4**, which admits the eight
+markets (lowest 0.2182) and keeps a stated minimum; (b) any positive value. **Recommended: (a).**
+
+**Progress (2026-11-20, for the next session):** F7e's plan note written; Q98 to Q100 wait for
+the designer. No code changed.
