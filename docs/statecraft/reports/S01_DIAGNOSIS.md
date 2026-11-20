@@ -234,6 +234,8 @@ All at 24 months (1 January 1901 and 1902). Cash at the close of month 24, bn RU
 | E21, seed 2 | E21 with seed 20261024 (§9 Q94) | 6.5 % / 6.7 % | 74.0 % / 80.3 % | 5,385,252 / 3,105,570 | 337 / 255 | 45.1 / 22.7 / 34.6 / 7.1 / 1.1 / 0.0 | 1,581.2 |
 | E16 | F7f with the price bound relative to each market's opening price, [0.25, 4] × opening (plan Q98; §9 F7e) | 14.8 % / 14.6 % | 79.8 % / 85.0 % | 2,435,329 / 31,775 | 225 / 88 | 70.3 / 25.3 / 11.1 / 2.8 / 1.0 / 0.0 | 1,566.4 |
 | E16, seed 2 | E16 with seed 20261024 (§9 F7e) | 14.7 % / 14.7 % | 79.8 % / 86.2 % | 2,495,751 / 12,279 | 222 / 87 | 71.7 / 26.4 / 8.7 / 2.7 / 1.0 / 0.0 | 1,566.0 |
+| E22 | F7f with short time and a full-cost daily rule, Q37 (A) (plan Q70; §9 Q37) | 6.9 % / 8.4 % | 78.9 % / 88.1 % | 3,446,286 / 265,100 | 236 / 77 | 58.1 / 20.3 / 22.5 / 8.6 / 1.0 / 0.0 | 1,552.1 |
+| E22, seed 2 | E22 with seed 20261024: **failed on day 80** (monetary phase, one ulp; C15) | – | – | – | – | – | – |
 
 "Below subsistence" in this table is the P7 measure (its 1900 value is the artefact of §2.1; the
 12- and 24-month values are correct). Textile output in year 1 is the mean of 1900, in year 2 of
@@ -1450,3 +1452,35 @@ also `--checkpoints`), 730 days each, no failed day; final hashes `aed2e1a55c469
 - **Seen in passing.** The lower stratum's cash rises to 70.3 bn (F7f 49.2) while it consumes 2.50
   bn a month and 85.0 % of it is below subsistence: the money is held by few (plan Q60's
   concentration), or the goods it would buy are not supplied (the upper bound). To verify in F6.
+
+### Q37 — E22, short time with a full-cost daily rule (2026-11-20)
+
+Plan Q37 (A), Q70 and §28. A scratch worktree at the commit after `269af15` (F7f, simulation
+0.34.0, data v18), not committed: the daily rule's cost per throughput unit is the inputs plus
+the building's hired wage bill of the last settlement ÷ its capacity, `c = I + W ÷ K` (§11.2,
+option A; day 0 has no bill yet and runs as F7f); settlement owes each hired worker `wage × u`,
+u the building's utilisation of the day (an owner block's residual unchanged). Runs:
+`longRun.js --years 2 --funds` (seed 20261023 also `--checkpoints`).
+
+**Seed 20261023** ran 730 days, final hash `309e07ba7bb87fa0`. **Seed 20261024 failed on day
+80** in the monetary phase: `insufficient funds; posting would make asset account 450352
+negative: 189103.23372242055 + -189103.23372242058 < 0`. Account 450352 is the reserve of
+Mexico's silver peso (currency 38, convertible); the mint's purchases spend the reserve to its
+last unit and the batch exceeds the balance by one ulp (item C15).
+
+| Seed 20261023 | F7f | E22 |
+|---|---|---|
+| Unemployment at 12 / 24 months | 6.4 % / 7.5 % | 6.9 % / 8.4 % |
+| Laborers unemployed, 24 months | 13.4 % | 15.7 % |
+| Below subsistence, 12 / 24 months | 74.9 % / 81.8 % | 78.9 % / 88.1 % |
+| Product per head, years 1 / 2 | 321 / 170 | 236 / 77 |
+| Textiles, kg a day, 1 January 1902 | 1,738,014 | 265,100 |
+| Wages paid, month 1 / month 24, bn a month | 19.16 / 4.18 | 12.56 / 2.26 |
+| Household consumption, month 1 / month 24, bn a month | 21.69 / 6.39 | 14.56 / 3.14 |
+| Buildings' cash, month 24, bn | 4.94 | 8.56 |
+| Population, 1 January 1902, M | 1,568.7 | 1,552.1 |
+
+- **Short time cuts a third of the wages in the first month** (12.56 against 19.16 bn), as Q37
+  foresaw (food processing and most mills have R below 1 at full cost at opening prices); sales
+  and consumption fall with them, and the buildings keep the difference as cash.
+- **Every outcome is worse than F7f's**, on the one seed that ran.

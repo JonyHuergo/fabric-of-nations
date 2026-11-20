@@ -2518,6 +2518,7 @@ fix would live; none is scheduled yet.
 | C12 | **Britain's middle and upper strata start below a quarter of their subsistence basket.** On day 0, 55.9 M people spend under ¼ of the basket's cost, nearly all in Britain's territories (shopkeepers 14.0 M, bureaucrats 4.5 M, clerks 4.2 M). To verify: which market and which goods. | Q89 (a) | diagnosis §9 Q89 | open: verify |
 | C13 | **Hunger barely moves mortality.** Food intake falls from 2,533 to 1,512 kcal a head a day over two years while population falls 1.0 %. | Q89 (a) | diagnosis §9 Q89 | open: demography (to verify against the famine model) |
 | C14 | **Prices sit at the bound for the whole run.** F7f: 1,774 market-good pairs at the lower bound and 636 at the upper at month 24; the longest run at a bound 730 days (acceptance: under a year). E16 (a bound relative to the opening price) doubled unemployment; prices reach any floor because demand falls. | F7e (Q101 (a)) | plan §26, §27; diagnosis §9 F7e | open: measure again after F4 and F6 |
+| C15 | **A mint can overdraw its reserve by one ulp.** E22 seed 20261024 failed on day 80: the monetary phase's batch would leave Mexico's silver reserve (account 450352) at 189,103.23372242055 − 189,103.23372242058. Reading of `mint.ts` (to reproduce): the purchase loop's running cash and the ledger's sum of postings round differently. | Q37 (E22) | plan §28; diagnosis §9 Q37 | open: Q103 |
 
 ---
 
@@ -3126,3 +3127,39 @@ decision. (c) Adopt E16's rule. **Recommended: (a).** E16 shows the bound is not
 down; (b) would measure the ceiling's share of a slump whose floor side already rules the rule out.
 
 **Progress (2026-11-20, for the next session):** E16 done; Q101 waits for the designer.
+
+---
+
+## 28. Q37: what E22 shows, and a failed day (2026-11-20, no code committed)
+
+E22 is in diagnosis §9 ("Q37 — E22"). Short time with a full-cost daily rule cuts a third of
+the wages in the first month and is worse than F7f on every outcome of the seed that ran
+(24-month unemployment 8.4 %, below subsistence 88.1 %, product per head in year 2 77 against
+170). The second seed failed on day 80, so I stop here (standing rule).
+
+**The failed day (C15).** `runMonetaryPhase` posts the day's mint purchases in one batch; the
+batch would leave the reserve of Mexico's silver peso (account 450352) one ulp below zero
+(189,103.23372242055 against 189,103.23372242058). In `mint.ts` the purchase loop keeps the
+reserve's cash in a running variable (`reserveCash -= amount`) and spends "exactly the cash left"
+on the last purchase; the ledger checks the sum of the postings against the balance, which can
+round the other way. **This is my reading of the code, not yet reproduced.** The code is committed
+(P2b, D-149), so any world in which a mint spends its whole reserve in one day over two or more
+lots can fail the same way; E22 reached that state, F7f's runs have not.
+
+### 28.1 Questions
+
+**Q102. Q37.** (a) **Keep (B)**: the daily rule counts inputs only and wages stay a monthly
+decision through the staffing ceiling; Q37 is closed; then F4 (Q96 (a)). (b) A second E22 run on
+seed 20261024 once C15 is fixed, before deciding. **Recommended: (a)**: the seed that ran is worse
+on every outcome, and the mechanism (a third of the wage bill cut on day 1) does not depend on
+the seed.
+
+**Q103. The failed day (C15).** (a) **A small sub-stage, F7g, before F4**: a plan note, then a
+regression test that reproduces the overshoot on a fixture (a reserve spent to its last unit over
+several sellers' lots), then the fix in `mint.ts` (the last purchase spends the ledger's
+remaining balance, so the batch's sum cannot exceed it), simulation 0.34.0, the touched suites
+and both seeds; (b) record C15 and fix it at the close of S1; (c) leave it to the money stage.
+**Recommended: (a)**: S1's acceptance asks for no failed day, the fault is in committed code, and
+F4 and F6 will move money through more paths.
+
+**Progress (2026-11-20, for the next session):** E22 done; Q102 and Q103 wait for the designer.
