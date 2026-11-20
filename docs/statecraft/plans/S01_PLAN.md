@@ -115,6 +115,9 @@ recommended:
 | Q95 (Q89) | (a): after E21, one plan note ordering the remaining layers: the inputs not in the market (C1 to C3), the strikes, F7e |
 | Q96 (Q95) | (a): the approved order: F7e, then Q37's instrument, then F4 (investment), then F6 (informal work, relief); the input chains (C1 to C3) after F6, measured again then |
 | Q97 (Q95) | (a): no change to the strike rule in S1; C11 recorded as a symptom, looked at again in the ten-year run after F6 |
+| Q98 (F7e) | (a): E16 first, the relative bound alone, data unchanged, both seeds, then the decision |
+| Q99 (F7e) | (a), if E16 is adopted: a saved scalar per market, `openingPriceLevel`, schema 37 → 38, old saves rejected (a second schema bump in S1, granted) |
+| Q100 (F7e) | (a): the validator's range for the opening level is 0.2 to 4 |
 
 **How F1 was built** (differences from §10, for the report):
 
