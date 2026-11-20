@@ -232,6 +232,8 @@ All at 24 months (1 January 1901 and 1902). Cash at the close of month 24, bn RU
 | F7f, seed 2 | F7f with seed 20261024 (§9 F7f) | 6.6 % / 6.8 % | 74.3 % / 80.4 % | 5,254,443 / 1,886,359 | 332 / 189 | 48.9 / 26.3 / 28.5 / 5.7 / 1.1 / 0.0 | 1,570.7 |
 | E21 | F7f with the strike factor held at 1 (plan Q94; §9) | 6.2 % / 7.1 % | 73.6 % / 81.3 % | 5,196,626 / 2,075,877 | 331 / 216 | 47.5 / 22.9 / 32.8 / 6.3 / 1.0 / 0.0 | 1,571.9 |
 | E21, seed 2 | E21 with seed 20261024 (§9 Q94) | 6.5 % / 6.7 % | 74.0 % / 80.3 % | 5,385,252 / 3,105,570 | 337 / 255 | 45.1 / 22.7 / 34.6 / 7.1 / 1.1 / 0.0 | 1,581.2 |
+| E16 | F7f with the price bound relative to each market's opening price, [0.25, 4] × opening (plan Q98; §9 F7e) | 14.8 % / 14.6 % | 79.8 % / 85.0 % | 2,435,329 / 31,775 | 225 / 88 | 70.3 / 25.3 / 11.1 / 2.8 / 1.0 / 0.0 | 1,566.4 |
+| E16, seed 2 | E16 with seed 20261024 (§9 F7e) | 14.7 % / 14.7 % | 79.8 % / 86.2 % | 2,495,751 / 12,279 | 222 / 87 | 71.7 / 26.4 / 8.7 / 2.7 / 1.0 / 0.0 | 1,566.0 |
 
 "Below subsistence" in this table is the P7 measure (its 1900 value is the artefact of §2.1; the
 12- and 24-month values are correct). Textile output in year 1 is the mean of 1900, in year 2 of
@@ -1408,3 +1410,43 @@ probes ran on E21's day-730 world inside its worktree (`out/e21-production.txt`,
   moves by under half a point on either seed.
 - **The crisis runs on without them.** Hunger, militancy (0.764 against 0.763) and the crisis
   stages are as in F7f: the strikes are a symptom of the fall in incomes, not its cause.
+
+### F7e — E16, the bound relative to each market's opening price (2026-11-20)
+
+Plan §26 (Q98 (a)) and §27. A scratch worktree at `ffffc28` (F7f, simulation 0.34.0, data v18),
+not committed: `updateMarketPrices` keeps each market's prices from its first update (day 0,
+the opening prices) and bounds each price to `[0.25, 4] ×` that opening price; the bench's two
+bound counters (`flowOfFunds.ts` `pairsAtBound`, `longRun.ts`) measure the same bound. Data
+unchanged (the eight markets open at 0.25). Runs: `longRun.js --years 2 --funds` (seed 20261023
+also `--checkpoints`), 730 days each, no failed day; final hashes `aed2e1a55c469043` and, seed
+20261024, `afb70880e3e2a4be`.
+
+| | F7f | E16 |
+|---|---|---|
+| Unemployment at 12 / 24 months, seed 20261023 (monthly record) | 6.4 % / 7.5 % | **14.9 % / 14.6 %** |
+| Unemployment at 12 / 24 months, seed 20261024 | 6.6 % / 6.8 % | **14.7 % / 14.7 %** |
+| Laborers unemployed, 24 months, seed 1 | 13.4 % | 32.3 % |
+| Product per head, year 2, seeds 1 / 2 | 170 / 189 | 88 / 87 |
+| Textiles, kg a day, 1 January 1902, seed 1 | 1,738,014 | 31,775 |
+| Buildings' sales, month 24, bn a month, seed 1 | 6.36 | 1.96 |
+| Wages paid, month 24, bn a month, seed 1 | 4.18 | 1.66 |
+| Revenue, month 24, bn a year, seed 1 | 2.52 | 1.10 |
+| Household consumption, month 24, bn a month, seed 1 | 6.39 | 2.50 |
+| Lower stratum's cash, month 24, bn, seed 1 | 49.2 | 70.3 |
+| Pairs at the lower / upper bound, month 1, seed 1 | 1,003 / 36 | 420 / 705 |
+| Pairs at the lower / upper bound, month 24, seed 1 | 1,774 / 636 | 1,235 / 971 |
+| Longest run at a bound, days, 1 January 1902 | 730 | 703 |
+
+- **E16 deepens the slump on both seeds.** From month 2 sales, wages and consumption fall faster
+  than in F7f; unemployment doubles by month 9 and stays there.
+- **Both sides of the bound move against it.** The floor is lower (0.25 × the opening price, so
+  0.0625 to 0.36 × base instead of 0.25 × base): prices fall further, the buildings' sales and
+  cash fall with them (2.77 against 4.94 bn at month 24), and the profitability rule lowers the
+  staffing ceilings while wages fall slowly. The ceiling is also lower in the cheap markets (4 ×
+  an opening price of 0.25 to 0.4 × base, instead of 4 × base): 705 pairs reach it in the first
+  month (F7f 36), so a good in shortage cannot draw supply by its price.
+- **Prices still reach the floor**, at any floor: 1,235 pairs at the lower bound at month 24.
+  Prices at a bound are a symptom of the fall in demand, not its cause.
+- **Seen in passing.** The lower stratum's cash rises to 70.3 bn (F7f 49.2) while it consumes 2.50
+  bn a month and 85.0 % of it is below subsistence: the money is held by few (plan Q60's
+  concentration), or the goods it would buy are not supplied (the upper bound). To verify in F6.

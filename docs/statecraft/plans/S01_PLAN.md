@@ -3097,3 +3097,30 @@ markets (lowest 0.2182) and keeps a stated minimum; (b) any positive value. **Re
 
 **Progress (2026-11-20, for the next session):** F7e's plan note written; Q98 to Q100 wait for
 the designer. No code changed.
+
+---
+
+## 27. F7e: what E16 shows, and the decision (2026-11-20, no code committed)
+
+E16 is in diagnosis §9 ("F7e — E16"). The bound relative to each market's opening price doubles
+unemployment on both seeds (24 months: 14.6 % and 14.7 %, F7f 7.5 % and 6.8 %), halves product
+per head in year 2 (88 and 87, F7f 170 and 189) and nearly ends textile output. Both sides move
+against it: the lower floor lets prices, sales and the buildings' cash fall further, and the
+lower ceiling in the cheap markets stops a good in shortage from drawing supply by its price
+(705 pairs at the upper bound in month 1, F7f 36). Prices reach the floor at any floor: they are
+at a bound because demand falls.
+
+This is a long run with mass unemployment, so I stop here (standing rule).
+
+### 27.1 Questions
+
+**Q101. F7e.** (a) **Do not adopt the relative bound; F7e closes with no simulation or data
+change**: the bound stays `[0.25, 4] × base`, the eight markets stay at 0.25 (at their own levels,
+0.218 to 0.239, they would open below the absolute floor), Q99's schema bump is not used, and the
+acceptance band "no price at a bound for more than a year" is carried as an item (C14) to measure
+again after F4 and F6; then Q37's instrument (Q96 (a)). (b) One more instrument, E16b: the floor
+relative to the opening price and the ceiling at 4 × base, to separate the two sides; then the
+decision. (c) Adopt E16's rule. **Recommended: (a).** E16 shows the bound is not what holds prices
+down; (b) would measure the ceiling's share of a slump whose floor side already rules the rule out.
+
+**Progress (2026-11-20, for the next session):** E16 done; Q101 waits for the designer.
