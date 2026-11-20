@@ -127,7 +127,8 @@ function applyTransfer(
     )
     .sort((left, right) => left.id - right.id);
   for (const project of projects) {
-    cancelConstruction(world, { countryId: project.countryId, projectId: project.id }, request.day);
+    // S1 F4: an owner's expansion on the moving land ends too (it is in the old country's pool).
+    cancelConstruction(world, { countryId: project.countryId, projectId: project.id }, request.day, { allowExpansion: true });
     cancelledProjectIds.push(project.id);
   }
 

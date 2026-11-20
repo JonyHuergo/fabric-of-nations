@@ -122,6 +122,14 @@ recommended:
 | Q102 (Q37) | (a): keep (B); the daily rule counts inputs only, wages stay a monthly decision through the staffing ceiling; Q37 closed |
 | Q103 (C15) | (a): a sub-stage F7g before F4: plan note, a regression test reproducing the overshoot on a fixture, the fix in `mint.ts`, simulation 0.34.0, the touched suites and both seeds |
 | Q104 (F7g) | (a): the ledger-consistent remainder with an ulp step-down guard, for the mint's purchases and its sales to the dealer |
+| Q105 (F4) | (a) (2026-11-20, "I approve your recommendations"): the brief's year of profit and full staff, plus the month's ū ≥ 0.95 and an expected return of at least 5 % a year on the cost of a level |
+| Q106 (F4) | (a): a spend-rate rule for expansions (the labour cost ÷ 365 days at most a day); public projects keep the crew cap, their pace recorded as C16 for S9 |
+| Q107 (F4) | (a): the owner's household cash above its reserve, tested at the order against the whole cost and the unpaid cost of its live expansions, then paid day by day |
+| Q108 (F4) | (a): no capital asset; the owner's booked equity falls by what it pays |
+| Q109 (F4) | (a): idle eligible workers of the project's province first, then the rest of the country, in block-id order |
+| Q110 (F4) | (a): a project that cannot pay waits; after 365 days with no progress it is abandoned, what was spent stays spent |
+| Q111 (F4) | (a): nothing new for the player; the snapshot leaves expansions out; the indicator and the event recorded for S5 and S6 |
+| Q112 (F4) | (a): schema 37 → 38 (a second schema bump in S1, granted), simulation 0.35.0, data v18 and protocol 26 unchanged |
 
 **How F1 was built** (differences from §10, for the report):
 

@@ -475,7 +475,8 @@ function constructionProjectSnapshots(
     for (const provinceId of marketProvinceIds(world, market.id)) marketByProvince.set(provinceId, market);
   }
   return [...world.construction.projects]
-    .filter((project) => project.countryId === countryId)
+    // S1 F4 (Q111): an owner's expansion is not the state's; the player sees public projects only.
+    .filter((project) => project.kind === "public" && project.countryId === countryId)
     .sort((left, right) => left.id - right.id)
     .map((project) => {
       const definition = definitionById.get(project.definitionId);

@@ -286,6 +286,7 @@ export function createInitialWorld(options: CreateWorldOptions = {}): World {
       history: [],
       nextProjectId: 1,
       nextBuildingId: 1,
+      profitRuns: [],
     },
     politics: {
       enabled: false,

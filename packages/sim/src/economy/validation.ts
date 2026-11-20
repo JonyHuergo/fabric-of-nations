@@ -31,6 +31,7 @@ import {
   assertTrainingPostingStructure,
   assertOwnerEquityTallies,
   assertProfitAllocationStructure,
+  assertExpansionPostingStructure,
   assertDebtPostingStructure,
   assertSemanticJournalLine,
   assertValidAccountCategory,
@@ -452,6 +453,9 @@ export function assertValidJournalPosting(
       transactionKind === "state-enterprise-remittance"
     ) {
       assertProfitAllocationStructure(transactionKind, journalLines, accounts, path);
+    }
+    if (transactionKind === "expansion-wage" || transactionKind === "expansion-material-purchase") {
+      assertExpansionPostingStructure(transactionKind, journalLines, accounts, path);
     }
     if (
       transactionKind === "debt-issuance" ||

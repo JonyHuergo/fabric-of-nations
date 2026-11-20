@@ -1,0 +1,549 @@
+/**
+ * S1 F4 (plan §30, Q105 to Q112): private investment. An owner whose building has been
+ * profitable for a year, is staffed to its ceiling and sells what it makes orders one more
+ * level through the construction system, paid from the owner's household cash above its
+ * reserve; the project buys materials and pays wages from that cash; on completion the
+ * building's level rises by one.
+ *
+ * The small M3 economy: one country, one province, every building private and owned by the
+ * capitalists' block (3). The workshop (building 6) is made fully staffed by its 500 clerks.
+ */
+
+import {
+  EXPANSION_ABANDON_DAYS,
+  EXPANSION_BUILD_DAYS,
+  EXPANSION_PROFITABLE_MONTHS,
+  applyCountryAction,
+  asRusdPerCurrencyUnit,
+  buildProvinceOwnerMap,
+  constructionIdleWorkersAll,
+  createEconomyWorld,
+  createReserveMeasure,
+  designatedCashTotal,
+  deserializeWorld,
+  expansionCostRUSD,
+  hashWorld,
+  listAccounts,
+  orderExpansions,
+  postJournalBatch,
+  runConstructionPhase,
+  serializeWorld,
+  tick,
+  updateProfitRuns,
+  validateCountryAction,
+  type ConstructionProject,
+  type EconomyScenarioDef,
+  type ProfitDistributionResult,
+  type TickContext,
+  type World,
+} from "@century/sim";
+import { buildSimulationSnapshot } from "@century/sim-worker/snapshot";
+import { loadM3SmallEconomy, loadM5Sample } from "../fixtures/smallWorlds.js";
+
+const SEED = 20_261_023;
+const COUNTRY = 0;
+const OWNER_BLOCK = 3;
+const WORKSHOP = 6;
+const MILL = 5;
+const CLERKS = 2;
+
+interface Fixture {
+  readonly scenario: EconomyScenarioDef;
+  readonly world: World;
+  readonly context: TickContext;
+}
+
+function fixture(ownerSavingsRUSD = 1_000_000): Fixture {
+  const scenario = loadM3SmallEconomy();
+  scenario.countries = [
+    {
+      id: COUNTRY,
+      tag: "TST",
+      name: "Test Country",
+      monetary: { kind: "own", currencyId: 0 },
+      provinceIds: [0],
+      treasuryAccountId: 1000,
+      initialTreasuryCashRUSD: 100_000,
+      fiscal: { incomeTaxRate: 0.1, welfareBudgetRUSDPerYear: 0 },
+    },
+  ];
+  scenario.currencies = [{ id: 0, key: "tst", name: "Test Currency", issuer: { kind: "country", countryId: COUNTRY } }];
+  scenario.currencyValuations = [
+    { currencyId: 0, status: "specified", rusdPerUnit: asRusdPerCurrencyUnit(1), setOnDay: 0, source: "scenario" },
+  ];
+  scenario.profitDistribution = { enabled: true, privatePayoutRate: 0.5, stateRemittanceRate: 1 };
+  scenario.playerCountryId = COUNTRY;
+  // The workshop's jobs are the 500 clerks the fixture employs there, so it is fully staffed.
+  const workshop = scenario.definitions.buildings.find((definition) => definition.id === WORKSHOP)!;
+  workshop.jobs = [{ professionId: CLERKS, workersPerThroughputUnit: 500 }];
+  // The textile mill has no jobs, so it is "fully staffed" too (a second candidate).
+  const mill = scenario.definitions.buildings.find((definition) => definition.id === MILL)!;
+  mill.jobs = [];
+  const owner = scenario.population.popBlocks.find((block) => block.id === OWNER_BLOCK)!;
+  owner.initialSavingsRUSD = ownerSavingsRUSD;
+  const world = createEconomyWorld(scenario, { seed: SEED });
+  const context: TickContext = {
+    population: { definitions: scenario.population.definitions },
+    economy: { definitions: scenario.definitions },
+  };
+  return { scenario, world, context };
+}
+
+function balance(world: World, ownerKind: "country" | "building" | "popBlock", ownerId: number, subtype: string): number {
+  const account = listAccounts(world.finance.accounts).find(
+    (entry) => entry.ownerKind === ownerKind && entry.ownerId === ownerId && entry.subtype === subtype,
+  );
+  if (account === undefined) throw new Error(`missing ${ownerKind} ${String(ownerId)} ${subtype}`);
+  return account.balanceRUSD;
+}
+
+/** A run of `months` profitable months worth `monthlyNet` each, for each building given. */
+function giveRuns(world: World, entries: readonly (readonly [number, number, number])[]): void {
+  world.construction = {
+    ...world.construction,
+    profitRuns: entries
+      .map(([buildingId, months, monthlyNet]) => ({ buildingId, months, netSumRUSD: months * monthlyNet }))
+      .sort((left, right) => left.buildingId - right.buildingId),
+  };
+}
+
+/** The owner block's reserve on day 0 (savings do not move it: it is 30 days of committed cost). */
+function reserveOfOwner(f: Fixture): number {
+  return createReserveMeasure(f.world, f.scenario.definitions, f.scenario.population.definitions, f.world.dayIndex)(OWNER_BLOCK)!;
+}
+
+function order(f: Fixture) {
+  return orderExpansions(f.world, f.scenario.definitions, f.scenario.population.definitions, f.world.dayIndex);
+}
+
+function expansions(world: World): ConstructionProject[] {
+  return world.construction.projects.filter((project) => project.kind === "expansion");
+}
+
+function profitResult(rows: readonly { buildingId: number; ownerKind: "private" | "state"; net: number }[]): ProfitDistributionResult {
+  return {
+    applied: true,
+    dayIndex: 30,
+    periodEndDay: 30,
+    buildings: rows.map((row) => ({
+      buildingId: row.buildingId,
+      ownerKind: row.ownerKind,
+      ownerId: OWNER_BLOCK,
+      periodNetRUSD: row.net,
+      retainedProfitBeforeRUSD: 0,
+      retainedProfitAfterRUSD: 0,
+      distributableRUSD: 0,
+      distributedRUSD: 0,
+      retainedRUSD: 0,
+    })),
+    totalPrivateDistributionRUSD: 0,
+    totalStateRemittanceRUSD: 0,
+    totalRetainedRUSD: 0,
+    postingIds: [],
+  };
+}
+
+describe("S1 F4: the run of profitable months (rule 1)", () => {
+  test("a positive month adds one month and its net; a month at a loss ends the run; state buildings keep none", () => {
+    const { world } = fixture();
+    updateProfitRuns(world, profitResult([
+      { buildingId: 1, ownerKind: "private", net: 10 },
+      { buildingId: 2, ownerKind: "private", net: -5 },
+      { buildingId: 3, ownerKind: "state", net: 7 },
+    ]));
+    expect(world.construction.profitRuns).toEqual([{ buildingId: 1, months: 1, netSumRUSD: 10 }]);
+    for (let month = 0; month < 11; month += 1) {
+      updateProfitRuns(world, profitResult([{ buildingId: 1, ownerKind: "private", net: 20 }]));
+    }
+    expect(world.construction.profitRuns).toEqual([{ buildingId: 1, months: 12, netSumRUSD: 230 }]);
+    updateProfitRuns(world, profitResult([{ buildingId: 1, ownerKind: "private", net: 0 }]));
+    expect(world.construction.profitRuns).toEqual([]);
+  });
+});
+
+describe("S1 F4: the order (rule 2)", () => {
+  test("a building profitable for a year, fully staffed, at full output, whose owner can pay, orders one level", () => {
+    const f = fixture();
+    giveRuns(f.world, [[WORKSHOP, EXPANSION_PROFITABLE_MONTHS, 100]]);
+    const result = order(f);
+    expect(result.ordered).toBe(1);
+    const [project] = expansions(f.world);
+    const definition = f.scenario.definitions.buildings.find((entry) => entry.id === WORKSHOP)!;
+    expect(project).toMatchObject({
+      kind: "expansion",
+      buildingId: WORKSHOP,
+      countryId: COUNTRY,
+      status: "authorized",
+      totalCostRUSD: definition.constructionCostRUSD,
+      workingCapitalRUSD: 0,
+      spentRUSD: 0,
+      lastProgressDay: null,
+    });
+    expect(project?.materials.map((material) => [material.goodId, material.requiredQuantity])).toEqual(
+      definition.constructionMaterials.map((material) => [material.goodId, material.quantity]),
+    );
+    expect(result.orderedCostRUSD).toBeCloseTo(expansionCostRUSD(definition, f.world.markets[0]!)!, 9);
+  });
+
+  test("eleven months, a month below full output, a ceiling below 1, a low return or a live expansion: no order", () => {
+    const cases: ((f: Fixture) => void)[] = [
+      (f) => giveRuns(f.world, [[WORKSHOP, EXPANSION_PROFITABLE_MONTHS - 1, 100]]),
+      (f) => {
+        giveRuns(f.world, [[WORKSHOP, 12, 100]]);
+        // ū = 1 − 3 ÷ 30 = 0.9: the stock cover held it back.
+        f.world.labourMarket.utilisationDays = 30;
+        f.world.labourMarket.utilisationShortfall = [{ buildingId: WORKSHOP, shortfall: 3 }];
+      },
+      (f) => {
+        giveRuns(f.world, [[WORKSHOP, 12, 100]]);
+        f.world.labourMarket.staffingCeilings = [{ buildingId: WORKSHOP, ceiling: 0.5 }];
+      },
+      (f) => {
+        // 12 × 10 RUSD a year on a level costing about 3,500: under 5 %.
+        giveRuns(f.world, [[WORKSHOP, 12, 10]]);
+      },
+      (f) => {
+        giveRuns(f.world, [[WORKSHOP, 12, 100]]);
+        order(f);
+      },
+    ];
+    for (const [caseIndex, arrange] of cases.entries()) {
+      const f = fixture();
+      arrange(f);
+      const before = expansions(f.world).length;
+      const result = order(f);
+      expect({ caseIndex, ordered: result.ordered }).toEqual({ caseIndex, ordered: 0 });
+      expect(expansions(f.world).length).toBe(before);
+    }
+  });
+
+  test("an owner whose cash above its reserve is short of the cost, or of the cost plus its unpaid expansions, orders nothing", () => {
+    const probe = fixture();
+    const reserve = reserveOfOwner(probe);
+    const definition = (id: number) => probe.scenario.definitions.buildings.find((entry) => entry.id === id)!;
+    const millCost = expansionCostRUSD(definition(MILL), probe.world.markets[0]!)!;
+    const workshopCost = expansionCostRUSD(definition(WORKSHOP), probe.world.markets[0]!)!;
+    const poor = fixture(reserve + workshopCost * 0.9);
+    giveRuns(poor.world, [[WORKSHOP, 12, 100]]);
+    expect(order(poor).ordered).toBe(0);
+    const enough = fixture(reserve + workshopCost * 1.1);
+    giveRuns(enough.world, [[WORKSHOP, 12, 100]]);
+    expect(order(enough).ordered).toBe(1);
+
+    // Enough for one level, not two: the mill's live expansion leaves too little for the workshop.
+    const f = fixture(reserve + Math.max(millCost, workshopCost) * 1.5);
+    giveRuns(f.world, [[MILL, 12, 1_000]]);
+    expect(order(f).ordered).toBe(1);
+    giveRuns(f.world, [[WORKSHOP, 12, 1_000]]);
+    expect(order(f).ordered).toBe(0);
+  });
+
+  test("one owner's candidates are taken by expected return, highest first", () => {
+    const probe = fixture();
+    const definitions = probe.scenario.definitions.buildings;
+    const cost = (id: number) => expansionCostRUSD(definitions.find((entry) => entry.id === id)!, probe.world.markets[0]!)!;
+    // Cash for one of the two; the mill earns more per RUSD of cost.
+    const f = fixture(reserveOfOwner(probe) + Math.max(cost(MILL), cost(WORKSHOP)) * 1.5);
+    giveRuns(f.world, [
+      [WORKSHOP, 12, cost(WORKSHOP) * 0.01],
+      [MILL, 12, cost(MILL) * 0.02],
+    ]);
+    expect(order(f).ordered).toBe(1);
+    expect(expansions(f.world).map((project) => project.buildingId)).toEqual([MILL]);
+  });
+});
+
+describe("S1 F4: the expansion's money and its completion", () => {
+  test("the owner pays exactly the wages and materials, designated cash is unchanged, the level rises by one", () => {
+    const f = fixture();
+    giveRuns(f.world, [[WORKSHOP, 12, 100]]);
+    order(f);
+    const [ordered] = expansions(f.world);
+    const projectId = ordered!.id;
+    const levelBefore = f.world.buildings.find((building) => building.id === WORKSHOP)!.level;
+    const accounts = listAccounts(f.world.finance.accounts);
+    const ownerCashId = accounts.find((entry) => entry.ownerKind === "popBlock" && entry.ownerId === OWNER_BLOCK && entry.subtype === "household-cash")!.id;
+    const ownerEquityId = accounts.find((entry) => entry.ownerKind === "popBlock" && entry.ownerId === OWNER_BLOCK && entry.subtype === "owner-equity")!.id;
+    const cashBefore = designatedCashTotal(f.world.finance);
+    let completedOn: number | null = null;
+    for (let day = 0; day < EXPANSION_BUILD_DAYS + 40 && completedOn === null; day += 1) {
+      const before = f.world.construction.projects.find((project) => project.id === projectId)!;
+      const spentBefore = before.spentRUSD + before.materialsSpentRUSD;
+      const result = tick(f.world, f.context);
+      const construction = result.economy?.construction;
+      const after = f.world.construction.projects.find((project) => project.id === projectId);
+      if (after === undefined) throw new Error("the expansion was compacted before completing");
+      const paid = after.spentRUSD + after.materialsSpentRUSD - spentBefore;
+      expect(construction?.expansionSpentRUSD ?? 0).toBeCloseTo(paid, 6);
+      expect(construction?.investedByBlock.get(OWNER_BLOCK) ?? 0).toBeCloseTo(paid, 6);
+      // The day's expansion postings take exactly that from the owner's cash, against its equity.
+      const ids = new Set(construction?.postingIds ?? []);
+      let fromOwnerCash = 0;
+      let againstEquity = 0;
+      for (const posting of f.world.finance.postings) {
+        if (!ids.has(posting.id)) continue;
+        if (posting.transactionKind !== "expansion-wage" && posting.transactionKind !== "expansion-material-purchase") continue;
+        for (const line of posting.lines) {
+          if (line.accountId === ownerCashId && line.side === "credit") fromOwnerCash += line.amountRUSD;
+          if (line.accountId === ownerEquityId && line.side === "debit") againstEquity += line.amountRUSD;
+        }
+      }
+      expect(fromOwnerCash).toBeCloseTo(paid, 6);
+      expect(againstEquity).toBeCloseTo(paid, 6);
+      expect(designatedCashTotal(f.world.finance)).toBeCloseTo(cashBefore, 4);
+      // A day's wages are at most the labour cost ÷ the build days.
+      expect(after.spentRUSD - before.spentRUSD).toBeLessThanOrEqual(after.totalCostRUSD / EXPANSION_BUILD_DAYS + 1e-9);
+      if (after.status === "completed") completedOn = f.world.dayIndex;
+    }
+    const project = f.world.construction.projects.find((entry) => entry.id === projectId)!;
+    expect(project.status).toBe("completed");
+    // About a year: the materials first (one day or more), then 365 days of wages.
+    expect(completedOn).toBeGreaterThanOrEqual(EXPANSION_BUILD_DAYS);
+    expect(completedOn).toBeLessThanOrEqual(EXPANSION_BUILD_DAYS + 5);
+    expect(f.world.buildings.find((building) => building.id === WORKSHOP)!.level).toBe(levelBefore + 1);
+    expect(project.spentRUSD).toBe(project.totalCostRUSD);
+    expect(project.materialsSpentRUSD).toBeGreaterThan(0);
+    // The run of the expanded building ended at completion (it may have restarted since).
+    const run = f.world.construction.profitRuns.find((entry) => entry.buildingId === WORKSHOP);
+    expect(run === undefined || run.months <= 2).toBe(true);
+  });
+
+  test("with idle labour to spare, a day's wages are the labour cost ÷ the build days", () => {
+    const f = fixture();
+    giveRuns(f.world, [[WORKSHOP, 12, 100]]);
+    order(f);
+    const projectId = expansions(f.world)[0]!.id;
+    const project = () => f.world.construction.projects.find((entry) => entry.id === projectId)!;
+    // Day 1 buys the materials (and pays the first wages once they are in).
+    for (let day = 0; day < 3; day += 1) tick(f.world, f.context);
+    const before = project().spentRUSD;
+    tick(f.world, f.context);
+    expect(project().spentRUSD - before).toBeCloseTo(project().totalCostRUSD / EXPANSION_BUILD_DAYS, 9);
+    expect(project().lastWorkers).toBeGreaterThan(0);
+  });
+
+  test("an expansion whose owner cannot pay waits, and after the abandonment period ends with nothing written off", () => {
+    const f = fixture();
+    giveRuns(f.world, [[WORKSHOP, 12, 100]]);
+    order(f);
+    const projectId = expansions(f.world)[0]!.id;
+    // The owner's cash leaves (a migration transfer to the clerks' block), so nothing can be paid.
+    const accounts = listAccounts(f.world.finance.accounts);
+    const ownerCash = accounts.find((entry) => entry.ownerKind === "popBlock" && entry.ownerId === OWNER_BLOCK && entry.subtype === "household-cash")!;
+    const clerksCash = accounts.find((entry) => entry.ownerKind === "popBlock" && entry.ownerId === CLERKS && entry.subtype === "household-cash")!;
+    postJournalBatch(f.world.finance, f.world.dayIndex, [
+      {
+        transactionKind: "migration-transfer",
+        lines: [
+          { accountId: clerksCash.id, side: "debit", amountRUSD: ownerCash.balanceRUSD },
+          { accountId: ownerCash.id, side: "credit", amountRUSD: ownerCash.balanceRUSD },
+        ],
+        sourceEntityId: OWNER_BLOCK,
+        targetEntityId: CLERKS,
+      },
+    ]);
+    const writtenOff = () => balance(f.world, "country", COUNTRY, "owner-equity");
+    const equityBefore = writtenOff();
+    const phase = (day: number) => {
+      f.world.dayIndex = day;
+      return runConstructionPhase(f.world, f.scenario.definitions, day, undefined, { validateWorld: false });
+    };
+    const authorized = expansions(f.world)[0]!.authorizedDay;
+    const waiting = phase(authorized + 1).projects.find((entry) => entry.projectId === projectId);
+    expect(waiting).toMatchObject({ status: "waiting", blockedReason: "funds" });
+    expect(phase(authorized + EXPANSION_ABANDON_DAYS - 1).projects.find((entry) => entry.projectId === projectId)?.status).toBe("waiting");
+    expect(phase(authorized + EXPANSION_ABANDON_DAYS).projects.find((entry) => entry.projectId === projectId)?.status).toBe("cancelled");
+    expect(writtenOff()).toBe(equityBefore);
+  });
+});
+
+describe("S1 F4: who pays and whom the project hires", () => {
+  test("the payer is the building's owner at each payment: a new owner block pays from then on", () => {
+    const f = fixture();
+    giveRuns(f.world, [[WORKSHOP, 12, 100]]);
+    order(f);
+    for (let day = 0; day < 3; day += 1) tick(f.world, f.context);
+    // What reclassify.ts does when the owner block retires: its buildings move to the recipient.
+    const clerksCash = listAccounts(f.world.finance.accounts).find(
+      (entry) => entry.ownerKind === "popBlock" && entry.ownerId === CLERKS && entry.subtype === "household-cash",
+    )!;
+    f.world.buildings.find((building) => building.id === WORKSHOP)!.ownerAccountId = clerksCash.id;
+    const result = tick(f.world, f.context);
+    const invested = result.economy?.construction.investedByBlock;
+    expect(invested?.get(CLERKS) ?? 0).toBeGreaterThan(0);
+    expect(invested?.has(OWNER_BLOCK)).toBe(false);
+  });
+
+  test("an owner's payments are saving spent: the day's measured income is the same as without the expansion", () => {
+    const withExpansion = fixture();
+    const without = fixture();
+    giveRuns(withExpansion.world, [[WORKSHOP, 12, 100]]);
+    giveRuns(without.world, [[WORKSHOP, 12, 100]]);
+    order(withExpansion);
+    // The order day itself runs no project; the next day buys the materials from the owner's cash.
+    tick(withExpansion.world, withExpansion.context);
+    tick(without.world, without.context);
+    const result = tick(withExpansion.world, withExpansion.context);
+    tick(without.world, without.context);
+    expect(result.economy?.construction.investedByBlock.get(OWNER_BLOCK) ?? 0).toBeGreaterThan(0);
+    const income = (world: World) => world.popBlocks.find((block) => block.id === OWNER_BLOCK)!.incomeSmoothedRUSDPerCapitaDay;
+    expect(income(withExpansion.world)).toBeCloseTo(income(without.world), 12);
+  });
+
+  test("an expansion hires in its own province first, then in the rest of its country (Q109)", () => {
+    const scenario = loadM5Sample();
+    const world = createEconomyWorld(scenario, { seed: SEED });
+    const context: TickContext = {
+      population: { definitions: scenario.population.definitions },
+      economy: { definitions: scenario.definitions },
+    };
+    tick(world, context);
+    const definitions = scenario.definitions;
+    const idle = constructionIdleWorkersAll(world, definitions);
+    const owners = buildProvinceOwnerMap(world);
+    const professionById = new Map(definitions.professions.map((profession) => [profession.id, profession]));
+    const provinceById = new Map(world.provinceEconomies.map((province) => [province.id, province]));
+    const wageOf = (block: World["popBlocks"][number]) =>
+      (provinceById.get(block.provinceId)?.wageRUSDPerYearByProfession?.[block.professionId] ??
+        professionById.get(block.professionId)!.baseWage1900RUSDPerYear) / 365;
+    // A private building whose province does not hold its country's first block with idle
+    // workers, and whose province's idle workers can earn a day's target on their own.
+    const blocks = [...world.popBlocks].sort((left, right) => left.id - right.id);
+    const firstIdleProvince = new Map<number, number>();
+    for (const block of blocks) {
+      const country = owners.get(block.provinceId);
+      if (country === undefined || (idle.get(block.id) ?? 0) <= 0 || firstIdleProvince.has(country)) continue;
+      firstIdleProvince.set(country, block.provinceId);
+    }
+    const definitionById = new Map(definitions.buildings.map((definition) => [definition.id, definition]));
+    const building = world.buildings.find((candidate) => {
+      const country = owners.get(candidate.provinceId);
+      const definition = definitionById.get(candidate.definitionId);
+      if (candidate.ownerKind !== "private" || country === undefined || definition === undefined) return false;
+      if (!(definition.constructionCostRUSD > 0) || firstIdleProvince.get(country) === candidate.provinceId) return false;
+      const capacity = blocks
+        .filter((block) => block.provinceId === candidate.provinceId)
+        .reduce((total, block) => total + (idle.get(block.id) ?? 0) * wageOf(block), 0);
+      return capacity > (2 * definition.constructionCostRUSD) / EXPANSION_BUILD_DAYS;
+    });
+    if (building === undefined) throw new Error("the M5 sample has no building for this test");
+    const definition = definitionById.get(building.definitionId)!;
+    const country = owners.get(building.provinceId)!;
+    const project: ConstructionProject = {
+      id: world.construction.nextProjectId,
+      kind: "expansion",
+      countryId: country,
+      provinceId: building.provinceId,
+      definitionId: definition.id,
+      status: "authorized",
+      authorizedDay: world.dayIndex - 1,
+      startedDay: null,
+      completedDay: null,
+      cancelledDay: null,
+      totalCostRUSD: definition.constructionCostRUSD,
+      workingCapitalRUSD: 0,
+      workingCapitalPaidRUSD: 0,
+      spentRUSD: 0,
+      materialsSpentRUSD: 0,
+      // Delivered already, so the day pays wages.
+      materials: definition.constructionMaterials.map((material) => ({ goodId: material.goodId, requiredQuantity: material.quantity, deliveredQuantity: material.quantity })),
+      lastWorkers: 0,
+      blockedReason: null,
+      buildingId: building.id,
+      lastProgressDay: null,
+    };
+    world.construction = {
+      ...world.construction,
+      projects: [...world.construction.projects, project],
+      nextProjectId: project.id + 1,
+    };
+    const wageIncome = () => new Map(
+      listAccounts(world.finance.accounts)
+        .filter((entry) => entry.ownerKind === "popBlock" && entry.subtype === "wage-income")
+        .map((entry) => [entry.ownerId, entry.balanceRUSD] as const),
+    );
+    const before = wageIncome();
+    const result = runConstructionPhase(world, definitions, world.dayIndex, undefined, { validateWorld: false });
+    expect(result.expansionSpentRUSD).toBeCloseTo(definition.constructionCostRUSD / EXPANSION_BUILD_DAYS, 6);
+    const after = wageIncome();
+    const blockProvince = new Map(world.popBlocks.map((block) => [block.id, block.provinceId]));
+    let inProvince = 0;
+    let elsewhere = 0;
+    for (const [blockId, value] of after) {
+      const paid = value - (before.get(blockId) ?? 0);
+      if (!(paid > 0)) continue;
+      if (blockProvince.get(blockId ?? -1) === building.provinceId) inProvince += paid;
+      else elsewhere += paid;
+    }
+    expect(inProvince).toBeCloseTo(result.expansionSpentRUSD, 6);
+    expect(elsewhere).toBe(0);
+  });
+});
+
+describe("S1 F4: what the player sees and may do", () => {
+  test("the player cannot cancel or pause an owner's expansion, and the snapshot lists only public projects", () => {
+    const f = fixture();
+    giveRuns(f.world, [[WORKSHOP, 12, 100]]);
+    order(f);
+    const project = expansions(f.world)[0]!;
+    for (const action of [
+      { kind: "cancel-construction", countryId: COUNTRY, dayIndex: f.world.dayIndex, source: "player", projectId: project.id },
+      { kind: "set-construction-paused", countryId: COUNTRY, dayIndex: f.world.dayIndex, source: "player", projectId: project.id, paused: true },
+    ] as const) {
+      const validation = validateCountryAction(f.world, action, f.scenario.definitions);
+      expect(validation.valid).toBe(false);
+      expect(() => applyCountryAction(f.world, action, f.scenario.definitions)).toThrow();
+    }
+    const snapshot = buildSimulationSnapshot(
+      f.world,
+      f.scenario.definitions,
+      { sequence: 1, running: false, speedDaysPerSecond: 1, achievedDaysPerSecond: 0 },
+      f.scenario.population.definitions,
+    );
+    for (const country of snapshot.countries) expect(country.constructionProjects).toEqual([]);
+  });
+});
+
+describe("S1 F4: determinism and the save", () => {
+  test("a world with a live expansion and profit runs round-trips to an equal hash, and two runs agree", () => {
+    const build = () => {
+      const f = fixture();
+      giveRuns(f.world, [[WORKSHOP, 12, 100], [MILL, 3, 50]]);
+      order(f);
+      for (let day = 0; day < 40; day += 1) tick(f.world, f.context);
+      return f;
+    };
+    const first = build();
+    const second = build();
+    expect(hashWorld(first.world)).toBe(hashWorld(second.world));
+    expect(expansions(first.world).length).toBe(1);
+    const restored = deserializeWorld(serializeWorld(first.world));
+    expect(hashWorld(restored)).toBe(hashWorld(first.world));
+    expect(restored.construction.profitRuns).toEqual(first.world.construction.profitRuns);
+  });
+
+  test("a save with an invalid profit run or an expansion without its building is rejected", () => {
+    const f = fixture();
+    giveRuns(f.world, [[WORKSHOP, 12, 100]]);
+    order(f);
+    const text = serializeWorld(f.world);
+    const tamper = (edit: (payload: Record<string, unknown>) => void) => {
+      const envelope = JSON.parse(text) as { payload: Record<string, unknown> };
+      edit(envelope.payload);
+      return JSON.stringify(envelope);
+    };
+    const construction = (payload: Record<string, unknown>) => payload.construction as {
+      profitRuns: [number, number, number][];
+      projects: { buildingId: number | null; kind: string }[];
+    };
+    for (const bad of [
+      tamper((payload) => { construction(payload).profitRuns = [[999_999, 12, 1]]; }),
+      tamper((payload) => { construction(payload).profitRuns = [[WORKSHOP, 0, 1]]; }),
+      tamper((payload) => { construction(payload).profitRuns = [[WORKSHOP, 12, Number.NaN]]; }),
+      tamper((payload) => { construction(payload).projects[0]!.buildingId = null; }),
+      tamper((payload) => { construction(payload).projects[0]!.kind = "grant"; }),
+    ]) {
+      expect(() => deserializeWorld(bad)).toThrow();
+    }
+  });
+});

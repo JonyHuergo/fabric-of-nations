@@ -19,6 +19,7 @@ import {
   CONSTRUCTION_WORKING_CAPITAL_DAYS,
 } from "./constants.js";
 import { labourEligibleWorkforce } from "./labourMarket.js";
+import type { BlockTotals } from "../population/blockTotals.js";
 import type {
   BuildingDef,
   ConstructionProject,
@@ -129,20 +130,18 @@ export function constructionDailyWage(
 }
 
 /**
- * Eligible-but-unassigned workers for one country, by block.
+ * Eligible-but-unassigned workers of every block of the world (S1 F4: counted once for a
+ * construction day, with the day's block totals when given; D-158).
  *
  * The construction queue may hire only workers who are not already assigned to
- * a production job, so the same worker is never counted twice. Returned counts
- * are whole workers in ascending block id order.
+ * a production job or an institution post, so the same worker is never counted twice.
+ * Returned counts are whole workers by block id.
  */
-export function constructionIdleWorkersByBlock(
+export function constructionIdleWorkersAll(
   world: World,
   definitions: EconomyDefinitions,
-  countryId: Id,
+  totals?: BlockTotals,
 ): Map<Id, number> {
-  const country = world.countries.find((candidate) => candidate.id === countryId);
-  if (country === undefined) throw new RangeError(`unknown country ${String(countryId)}`);
-  const provinceIds = new Set(countryProvinceIds(world, country.id));
   const assigned = new Map<Id, number>();
   for (const assignment of world.employment) {
     assigned.set(
@@ -158,14 +157,35 @@ export function constructionIdleWorkersByBlock(
     definitions.professions.map((profession) => [profession.id, profession]),
   );
   const idle = new Map<Id, number>();
-  for (const block of [...world.popBlocks].sort((left, right) => left.id - right.id)) {
-    if (!provinceIds.has(block.provinceId)) continue;
+  for (const block of world.popBlocks) {
     const profession = professionById.get(block.professionId);
     if (profession === undefined) continue;
-    const eligible = labourEligibleWorkforce(block, profession);
+    const eligible = labourEligibleWorkforce(block, profession, totals);
     const already = assigned.get(block.id) ?? 0;
     const available = Math.floor(eligible - already);
     idle.set(block.id, Math.max(0, available));
+  }
+  return idle;
+}
+
+/**
+ * Eligible-but-unassigned workers for one country, by block, in ascending block id order
+ * (`constructionIdleWorkersAll` restricted to the country's provinces).
+ */
+export function constructionIdleWorkersByBlock(
+  world: World,
+  definitions: EconomyDefinitions,
+  countryId: Id,
+): Map<Id, number> {
+  const country = world.countries.find((candidate) => candidate.id === countryId);
+  if (country === undefined) throw new RangeError(`unknown country ${String(countryId)}`);
+  const provinceIds = new Set(countryProvinceIds(world, country.id));
+  const all = constructionIdleWorkersAll(world, definitions);
+  const idle = new Map<Id, number>();
+  for (const block of [...world.popBlocks].sort((left, right) => left.id - right.id)) {
+    if (!provinceIds.has(block.provinceId)) continue;
+    const count = all.get(block.id);
+    if (count !== undefined) idle.set(block.id, count);
   }
   return idle;
 }
@@ -199,6 +219,25 @@ function requireProjectState(project: ConstructionProject): void {
   const path = `world.construction.projects[${String(project.id)}]`;
   if (!Number.isInteger(project.id) || project.id < 1) {
     throw new RangeError(`${path}.id must be a positive integer`);
+  }
+  if (project.kind !== "public" && project.kind !== "expansion") {
+    throw new RangeError(`${path}.kind is invalid`);
+  }
+  // S1 F4: an expansion names its building from the start, carries no working capital and is
+  // never paused (it is not the state's).
+  const expansion = project.kind === "expansion";
+  if (expansion) {
+    if (project.buildingId === null) throw new RangeError(`${path} expansion must name its building`);
+    if (project.workingCapitalRUSD !== 0 || project.workingCapitalPaidRUSD !== 0) {
+      throw new RangeError(`${path} expansion must carry no working capital`);
+    }
+    if (project.status === "paused") throw new RangeError(`${path} expansion cannot be paused`);
+  }
+  if (project.lastProgressDay !== null) {
+    assertValidDayIndex(project.lastProgressDay);
+    if (project.lastProgressDay < project.authorizedDay) {
+      throw new RangeError(`${path}.lastProgressDay must not precede authorizedDay`);
+    }
   }
   if (
     project.status !== "authorized" &&
@@ -311,14 +350,14 @@ function requireProjectState(project: ConstructionProject): void {
     ) {
       throw new RangeError(`${path} authorized project must not have procured materials`);
     }
-    if (project.buildingId !== null || project.completedDay !== null) {
+    if ((!expansion && project.buildingId !== null) || project.completedDay !== null) {
       throw new RangeError(`${path} authorized project must not be completed`);
     }
     if (project.cancelledDay !== null || project.blockedReason !== null) {
       throw new RangeError(`${path} authorized project has an invalid terminal/blocked state`);
     }
   } else if (project.status === "active") {
-    if (project.buildingId !== null || project.completedDay !== null) {
+    if ((!expansion && project.buildingId !== null) || project.completedDay !== null) {
       throw new RangeError(`${path} active project must not have a building`);
     }
     if (project.cancelledDay !== null || project.blockedReason !== null) {
@@ -328,7 +367,7 @@ function requireProjectState(project: ConstructionProject): void {
       throw new RangeError(`${path} active project must have spending`);
     }
   } else if (project.status === "waiting") {
-    if (project.buildingId !== null || project.completedDay !== null) {
+    if ((!expansion && project.buildingId !== null) || project.completedDay !== null) {
       throw new RangeError(`${path} waiting project must not have a building`);
     }
     if (project.cancelledDay !== null || project.blockedReason === null) {
@@ -361,7 +400,7 @@ function requireProjectState(project: ConstructionProject): void {
       throw new RangeError(`${path} completed project has an invalid terminal/blocked state`);
     }
   } else {
-    if (project.buildingId !== null || project.completedDay !== null) {
+    if ((!expansion && project.buildingId !== null) || project.completedDay !== null) {
       throw new RangeError(`${path} cancelled project must not have a building`);
     }
     if (project.cancelledDay === null || project.blockedReason !== null) {
@@ -387,8 +426,12 @@ export function assertValidConstructionState(world: World): void {
   }
   const countryIds = new Set(world.countries.map((country) => country.id));
   const provinceOwners = buildProvinceOwnerMap(world);
-  const buildingIds = new Set(world.buildings.map((building) => building.id));
+  const buildingById = new Map(world.buildings.map((building) => [building.id, building]));
+  const buildingIds = new Set(buildingById.keys());
+  const provinceIds = new Set(world.provinceEconomies.map((province) => province.id));
   const projectIds = new Set<Id>();
+  // S1 F4: at most one live expansion per building.
+  const expandingBuildings = new Set<Id>();
   let active = 0;
   let terminated = 0;
   let previousId = 0;
@@ -407,7 +450,7 @@ export function assertValidConstructionState(world: World): void {
         `construction project ${String(project.id)} references unknown country ${String(project.countryId)}`,
       );
     }
-    if (!world.provinceEconomies.some((province) => province.id === project.provinceId)) {
+    if (!provinceIds.has(project.provinceId)) {
       throw new RangeError(
         `construction project ${String(project.id)} references unknown province ${String(project.provinceId)}`,
       );
@@ -417,10 +460,17 @@ export function assertValidConstructionState(world: World): void {
         `construction project ${String(project.id)} province must be owned by its country`,
       );
     }
-    if (constructionProjectIsTerminal(project.status)) terminated += 1;
-    else active += 1;
+    const live = !constructionProjectIsTerminal(project.status);
+    if (!live) terminated += 1;
+    else if (project.kind === "public") active += 1;
+    if (project.kind === "expansion" && live) {
+      if (expandingBuildings.has(project.buildingId ?? -1)) {
+        throw new RangeError(`building ${String(project.buildingId)} has more than one live expansion`);
+      }
+      expandingBuildings.add(project.buildingId ?? -1);
+    }
     if (project.buildingId !== null) {
-      const building = world.buildings.find((candidate) => candidate.id === project.buildingId);
+      const building = buildingById.get(project.buildingId);
       if (building === undefined) {
         throw new RangeError(
           `construction project ${String(project.id)} references unknown building ${String(project.buildingId)}`,
@@ -431,9 +481,14 @@ export function assertValidConstructionState(world: World): void {
           `construction project ${String(project.id)} building does not match its definition/province`,
         );
       }
-      if (building.ownerKind !== "state") {
+      if (project.kind === "public" && building.ownerKind !== "state") {
         throw new RangeError(
           `construction project ${String(project.id)} building must be state-owned`,
+        );
+      }
+      if (project.kind === "expansion" && building.ownerKind !== "private") {
+        throw new RangeError(
+          `construction project ${String(project.id)} expansion must expand a private building`,
         );
       }
     }
@@ -482,6 +537,7 @@ export function assertValidConstructionState(world: World): void {
       )} entries`,
     );
   }
+  assertValidProfitRuns(world, buildingById);
   const historyCountries = new Set<Id>();
   for (const aggregate of construction.history) {
     if (!countryIds.has(aggregate.countryId)) {
@@ -498,6 +554,8 @@ export function assertValidConstructionState(world: World): void {
     for (const [field, value] of [
       ["projectsCompleted", aggregate.projectsCompleted],
       ["projectsCancelled", aggregate.projectsCancelled],
+      ["expansionsCompleted", aggregate.expansionsCompleted],
+      ["expansionsAbandoned", aggregate.expansionsAbandoned],
     ] as const) {
       if (!Number.isInteger(value) || value < 0) {
         throw new RangeError(`construction history ${field} must be a non-negative integer`);
@@ -506,10 +564,38 @@ export function assertValidConstructionState(world: World): void {
     for (const [field, value] of [
       ["totalSpentRUSD", aggregate.totalSpentRUSD],
       ["totalWrittenOffRUSD", aggregate.totalWrittenOffRUSD],
+      ["expansionSpentRUSD", aggregate.expansionSpentRUSD],
     ] as const) {
       if (!Number.isFinite(value) || value < 0) {
         throw new RangeError(`construction history ${field} must be finite and non-negative`);
       }
+    }
+  }
+}
+
+/**
+ * S1 F4: the private buildings' runs of profitable months: ascending unique ids of existing
+ * private buildings, at least one month each, and a positive finite sum (every month in a run
+ * has a positive net).
+ */
+function assertValidProfitRuns(world: World, buildingById: ReadonlyMap<Id, World["buildings"][number]>): void {
+  const runs = (world.construction as ConstructionState).profitRuns as ConstructionState["profitRuns"] | undefined;
+  if (!Array.isArray(runs)) throw new RangeError("world.construction.profitRuns must be an array");
+  let previous = -1;
+  for (let index = 0; index < runs.length; index += 1) {
+    const run = runs[index];
+    const path = `world.construction.profitRuns[${String(index)}]`;
+    if (run === undefined) throw new RangeError(`${path} is missing`);
+    if (!Number.isInteger(run.buildingId) || run.buildingId <= previous) {
+      throw new RangeError(`${path}.buildingId must be an integer above the previous run's`);
+    }
+    previous = run.buildingId;
+    const building = buildingById.get(run.buildingId);
+    if (building === undefined) throw new RangeError(`${path} references unknown building ${String(run.buildingId)}`);
+    if (building.ownerKind !== "private") throw new RangeError(`${path} building must be private`);
+    if (!Number.isInteger(run.months) || run.months < 1) throw new RangeError(`${path}.months must be a positive integer`);
+    if (!Number.isFinite(run.netSumRUSD) || !(run.netSumRUSD > 0)) {
+      throw new RangeError(`${path}.netSumRUSD must be positive and finite`);
     }
   }
 }

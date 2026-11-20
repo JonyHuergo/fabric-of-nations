@@ -41,8 +41,9 @@
  * procurement are purchases from producers; F2 to F7c keep this version.
  * Statecraft S1 F7f (0.34.0, plan §23, Q90 and Q93): the staffing ceiling follows the
  * profitability rule alone (F2's utilisation cap removed); F7e lands in this version too.
+ * Statecraft S1 F4 (0.35.0, plan §30, Q112): private owners expand their profitable buildings.
  */
-export const SIM_VERSION = "0.34.0";
+export const SIM_VERSION = "0.35.0";
 
 /**
  * Version of the serialized world schema. M5 added `Country.immigrationOpen`;
@@ -112,8 +113,12 @@ export const SIM_VERSION = "0.34.0";
  * (D-155).
  * Statecraft S1 (schema 37): `TradeState.freightOwed` (transport services owed by
  * shippers) and no system-reserve account (F1). Schema-36 saves are rejected.
+ * Statecraft S1 F4 (schema 38, plan §30, Q112): construction projects carry a kind (public
+ * or an owner's expansion) and their last day of progress; the construction state keeps the
+ * private buildings' runs of profitable months and the expansions' history. Schema-37 saves
+ * are rejected.
  */
-export const WORLD_SCHEMA_VERSION = 37;
+export const WORLD_SCHEMA_VERSION = 38;
 
 /** Version of the save envelope itself. */
 export const SAVE_FORMAT_VERSION = 2;

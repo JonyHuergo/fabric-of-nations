@@ -1,5 +1,5 @@
 /**
- * E3 public construction (D-074).
+ * E3 public construction (D-074); S1 F4 owners' expansions (plan §30).
  *
  * Public projects are state-owned productive buildings. Construction consumes
  * actual idle labor, money, and time; materials are not consumed because the
@@ -50,6 +50,8 @@ import {
 } from "./accounts.js";
 import { accumulateBudgetMemo } from "./budget.js";
 import {
+  EXPANSION_ABANDON_DAYS,
+  EXPANSION_BUILD_DAYS,
   MAX_ACTIVE_CONSTRUCTION_PROJECTS,
   MAX_CONSTRUCTION_HISTORY_AGGREGATES,
   MAX_RETAINED_TERMINATED_CONSTRUCTION_PROJECTS,
@@ -57,7 +59,7 @@ import {
 import {
   constructionCanProgress,
   constructionDailyWage,
-  constructionIdleWorkersByBlock,
+  constructionIdleWorkersAll,
   constructionMaterialRemaining,
   constructionMaterialsProgress,
   constructionMaterialsReady,
@@ -80,9 +82,11 @@ import type {
   FinanceState,
   FinancialAccount,
   Market,
+  ProfessionDef,
 } from "./types.js";
+import type { BlockTotals } from "../population/blockTotals.js";
 import { lotRemainder } from "./lotQuantity.js";
-import { buildProvinceOwnerMap, countryProvinceIds } from "./country.js";
+import { buildProvinceOwnerMap } from "./country.js";
 
 import { appendAccount, accountView } from "./accountTable.js";
 import { cloneLotList, filterLots, firstLotOfGood } from "./lotList.js";
@@ -119,8 +123,16 @@ export interface ConstructionPhaseResult {
   readonly dayIndex: DayIndex;
   readonly projects: readonly ConstructionProjectResult[];
   readonly completedProjectIds: readonly Id[];
+  /** Public projects' wages and materials paid today (RUSD). */
   readonly spentRUSD: number;
   readonly materialsSpentRUSD: number;
+  /** S1 F4: owners' expansions' wages and materials paid today (RUSD). */
+  readonly expansionSpentRUSD: number;
+  /**
+   * S1 F4: what each owner block paid for its expansions today (RUSD): saving spent, which
+   * the day's income measure adds back (`updateHouseholdIncomeAndHousing`).
+   */
+  readonly investedByBlock: ReadonlyMap<Id, number>;
   readonly postingIds: readonly number[];
   /** S1 F2 (plan §11.3): materials taken from each market's lots today, physical units. */
   readonly materialsTaken: readonly MarketTaking[];
@@ -141,6 +153,8 @@ function emptyResult(dayIndex: DayIndex): ConstructionPhaseResult {
     completedProjectIds: [],
     spentRUSD: 0,
     materialsSpentRUSD: 0,
+    expansionSpentRUSD: 0,
+    investedByBlock: new Map(),
     postingIds: [],
     materialsTaken: [],
   };
@@ -155,6 +169,7 @@ function cloneConstructionState(state: ConstructionState): ConstructionState {
     history: state.history.map((aggregate) => ({ ...aggregate })),
     nextProjectId: state.nextProjectId,
     nextBuildingId: state.nextBuildingId,
+    profitRuns: state.profitRuns.map((run) => ({ ...run })),
   };
 }
 
@@ -178,15 +193,83 @@ function provinceOwner(world: World, provinceId: Id): Id | null {
   return buildProvinceOwnerMap(world).get(provinceId) ?? null;
 }
 
-function projectMarket(world: World, project: ConstructionProject): Market {
-  const province = world.provinceEconomies.find((candidate) => candidate.id === project.provinceId);
+/**
+ * D-165: a payer's cash account in the construction phase's posting batch (a country's
+ * treasury for a public project; S1 F4: the owner block's household cash for an expansion).
+ * Every line of the batch on that account adds to one running delta in entry order, and the
+ * batch posts only if `balance + delta` is not negative (`assertBatchAffordable`). The phase
+ * keeps that delta itself, line by line, and sizes every debit against it, so a purchase or
+ * payroll that spends the payer's last cash can never make the batch fail by a rounding residue.
+ */
+interface PayerInBatch {
+  /** The account's balance before the batch (the staged finance is unchanged until it posts). */
+  readonly balance: number;
+  /** The sum of the batch's lines on the account so far, debits positive, in line order. */
+  delta: number;
+}
+
+/** Cash left for further debits, as the batch will see it. */
+function cashLeft(payer: PayerInBatch): number {
+  return payer.balance + payer.delta;
+}
+
+/** Whether a further debit of `amount` keeps the batch affordable, in the batch's arithmetic. */
+function canDebit(payer: PayerInBatch, amount: number): boolean {
+  return payer.balance + (payer.delta - amount) >= 0;
+}
+
+/**
+ * The largest debit not above `wanted` that keeps the batch affordable: `wanted` itself, or
+ * `wanted` stepped down by at least one ulp at a time (0 when nothing is left).
+ */
+function affordableDebit(payer: PayerInBatch, wanted: number): number {
+  let debit = wanted;
+  for (let guard = 0; debit > 0 && !canDebit(payer, debit) && guard < 64; guard += 1) {
+    const over = -(payer.balance + (payer.delta - debit));
+    debit = Math.max(0, debit - Math.max(over, debit * Number.EPSILON * 2));
+  }
+  return debit > 0 && canDebit(payer, debit) ? debit : 0;
+}
+
+/**
+ * Who pays for a project and how its postings read. A public project pays from its country's
+ * treasury into the country's work in progress; S1 F4: an expansion pays from its building's
+ * current owner block (so it follows `reclassify.ts` when that block retires), debiting the
+ * owner's equity (no private capital is booked, Q108).
+ */
+interface ProjectPayer {
+  readonly kind: ConstructionProject["kind"];
+  readonly cash: FinancialAccount;
+  /** The debit leg against the payment: the country's work in progress or the owner's equity. */
+  readonly counter: FinancialAccount;
+  readonly batch: PayerInBatch;
+  readonly entityId: Id;
+  /** S1 F4: the owner block, for the day's investment by block (null for a public project). */
+  readonly ownerBlockId: Id | null;
+}
+
+/** The staged lookups of one construction day (built once, D-158 style; never stored). */
+interface ConstructionDayLookups {
+  readonly buildingById: Map<Id, BuildingInstance>;
+  readonly provinceById: Map<Id, World["provinceEconomies"][number]>;
+  readonly marketById: Map<Id, Market>;
+  readonly definitionById: Map<Id, BuildingDef>;
+  readonly professionById: Map<Id, ProfessionDef>;
+  /** Blocks of each country and of each province, ascending id. */
+  readonly blocksByCountry: Map<Id, World["popBlocks"][number][]>;
+  readonly blocksByProvince: Map<Id, World["popBlocks"][number][]>;
+  readonly wagesByProvince: Map<Id, readonly number[] | undefined>;
+}
+
+function projectMarket(lookups: ConstructionDayLookups, project: ConstructionProject): Market {
+  const province = lookups.provinceById.get(project.provinceId);
   if (province === undefined) {
     throw new RangeError(`construction project province ${String(project.provinceId)} is missing`);
   }
   if (province.marketId === null) {
     throw new RangeError(`construction project province ${String(province.id)} has no market`);
   }
-  const market = world.markets.find((candidate) => candidate.id === province.marketId);
+  const market = lookups.marketById.get(province.marketId);
   if (market === undefined) {
     throw new RangeError(`construction project market ${String(province.marketId)} is missing`);
   }
@@ -194,60 +277,24 @@ function projectMarket(world: World, project: ConstructionProject): Market {
 }
 
 /**
- * D-165: a country's treasury in the construction phase's posting batch. Every treasury line
- * of the batch adds to one running delta in entry order, and the batch posts only if
- * `balance + delta` is not negative (`assertBatchAffordable`). The phase keeps that delta
- * itself, line by line, and sizes every debit against it, so a purchase or payroll that spends
- * the treasury's last cash can never make the batch fail by a rounding residue (it formerly
- * kept the cash by repeated subtraction and allowed a debit up to the money tolerance above it).
- */
-interface TreasuryInBatch {
-  /** The treasury's balance before the batch (the staged finance is unchanged until it posts). */
-  readonly balance: number;
-  /** The sum of the batch's treasury lines so far, debits positive, in line order. */
-  delta: number;
-}
-
-/** Cash left for further debits, as the batch will see it. */
-function cashLeft(treasury: TreasuryInBatch): number {
-  return treasury.balance + treasury.delta;
-}
-
-/** Whether a further debit of `amount` keeps the batch affordable, in the batch's arithmetic. */
-function canDebit(treasury: TreasuryInBatch, amount: number): boolean {
-  return treasury.balance + (treasury.delta - amount) >= 0;
-}
-
-/**
- * The largest debit not above `wanted` that keeps the batch affordable: `wanted` itself, or
- * `wanted` stepped down by at least one ulp at a time (0 when nothing is left).
- */
-function affordableDebit(treasury: TreasuryInBatch, wanted: number): number {
-  let debit = wanted;
-  for (let guard = 0; debit > 0 && !canDebit(treasury, debit) && guard < 64; guard += 1) {
-    const over = -(treasury.balance + (treasury.delta - debit));
-    debit = Math.max(0, debit - Math.max(over, debit * Number.EPSILON * 2));
-  }
-  return debit > 0 && canDebit(treasury, debit) ? debit : 0;
-}
-
-/**
  * Buy missing project materials from actual market stock and immediately deliver
  * them to the project. Each purchase is a real seller sale: the seller's market
  * lot shrinks, the seller receives operating cash and sales revenue, and the
- * country capitalizes the purchase into work-in-progress. A shortage leaves the
- * requirement unfilled and the project waits; an order is never counted as stock.
+ * payer capitalizes the purchase into work-in-progress (a public project) or pays
+ * it from the owner's cash against the owner's equity (S1 F4, an expansion). A
+ * shortage leaves the requirement unfilled and the project waits; an order is never
+ * counted as stock.
  *
  * Market lots are consumed in canonical (goodId, sellerBuildingId) order. The
  * delivered counters cap every purchase, so retrying a day or replaying the phase
  * cannot duplicate a delivery or consumption.
  */
 function procureProjectMaterials(
-  world: World,
+  lookups: ConstructionDayLookups,
   project: ConstructionProject,
   market: Market,
   index: ReturnType<typeof buildFinanceIndex>,
-  treasury: TreasuryInBatch,
+  payer: ProjectPayer,
   entries: JournalEntryInput[],
   taken: MarketTaking[],
 ): {
@@ -257,8 +304,7 @@ function procureProjectMaterials(
   const materials = [...project.materials].sort((left, right) => left.goodId - right.goodId);
   let spentRUSD = 0;
   let blockedReason: "funds" | "materials" | null = null;
-  const countryTreasury = index.get("country", project.countryId, "treasury-cash");
-  const wip = index.get("country", project.countryId, "construction-in-progress");
+  const batch = payer.batch;
   // D-159: lots used up here, removed from the list at the end (indices stay valid until then).
   const removedLots = new Set<number>();
   for (const material of materials) {
@@ -276,11 +322,11 @@ function procureProjectMaterials(
       // D-159: the good's lots are one run of the canonical list, in ascending owner order.
       const stock = market.stockLots;
       const lots: number[] = [];
-      for (let index = firstLotOfGood(stock, material.goodId); index < stock.count; index += 1) {
-        if (stock.good[index] !== material.goodId) break;
-        const quantity = stock.quantity[index] ?? 0;
-        if (removedLots.has(index) || !(quantity > toleranceMoney(quantity))) continue;
-        lots.push(index);
+      for (let lotIndex = firstLotOfGood(stock, material.goodId); lotIndex < stock.count; lotIndex += 1) {
+        if (stock.good[lotIndex] !== material.goodId) break;
+        const quantity = stock.quantity[lotIndex] ?? 0;
+        if (removedLots.has(lotIndex) || !(quantity > toleranceMoney(quantity))) continue;
+        lots.push(lotIndex);
       }
       if (lots.length === 0) {
         blockedReason = "materials";
@@ -289,7 +335,7 @@ function procureProjectMaterials(
       for (const lotIndex of lots) {
         const lot = { quantity: stock.quantity[lotIndex] ?? 0, ownerBuildingId: stock.owner[lotIndex] ?? 0 };
         if (remaining <= toleranceMoney(remaining)) break;
-        const remainingCash = cashLeft(treasury);
+        const remainingCash = cashLeft(batch);
         if (remainingCash <= toleranceMoney(remainingCash)) {
           blockedReason = "funds";
           break;
@@ -301,13 +347,13 @@ function procureProjectMaterials(
           break;
         }
         // D-165: the cost the batch can still debit (the last purchase may step down by an ulp).
-        const cost = affordableDebit(treasury, quantity * price);
+        const cost = affordableDebit(batch, quantity * price);
         if (!(cost > 0)) {
           blockedReason = "funds";
           break;
         }
         if (cost < quantity * price) quantity = cost / price;
-        const seller = world.buildings.find((building) => building.id === lot.ownerBuildingId);
+        const seller = lookups.buildingById.get(lot.ownerBuildingId);
         if (seller === undefined) {
           throw new RangeError(
             `market lot ${String(material.goodId)} references unknown seller building ${String(lot.ownerBuildingId)}`,
@@ -325,17 +371,18 @@ function procureProjectMaterials(
         );
         taken.push({ marketId: market.id, goodId: material.goodId, quantity });
         remaining = constructionMaterialRemaining(material);
-        treasury.delta -= cost;
+        batch.delta -= cost;
         spentRUSD += cost;
         entries.push({
-          transactionKind: "construction-material-purchase",
+          transactionKind:
+            payer.kind === "public" ? "construction-material-purchase" : "expansion-material-purchase",
           lines: [
-            { accountId: wip.id, side: "debit", amountRUSD: cost },
-            { accountId: countryTreasury.id, side: "credit", amountRUSD: cost },
+            { accountId: payer.counter.id, side: "debit", amountRUSD: cost },
+            { accountId: payer.cash.id, side: "credit", amountRUSD: cost },
             { accountId: sellerCash.id, side: "debit", amountRUSD: cost },
             { accountId: sellerRevenue.id, side: "credit", amountRUSD: cost },
           ],
-          sourceEntityId: project.countryId,
+          sourceEntityId: payer.entityId,
           targetEntityId: seller.id,
         });
         progressed = true;
@@ -346,7 +393,7 @@ function procureProjectMaterials(
     if (blockedReason !== null) break;
   }
   // A lot used up is removed (the list stays in canonical order).
-  if (removedLots.size > 0) filterLots(market.stockLots, (index) => !removedLots.has(index));
+  if (removedLots.size > 0) filterLots(market.stockLots, (lotIndex) => !removedLots.has(lotIndex));
   return { spentRUSD, blockedReason };
 }
 
@@ -442,35 +489,39 @@ function mergeConstructionHistory(
   state: ConstructionState,
   project: ConstructionProject,
 ): void {
-  const existing = state.history.find((entry) => entry.countryId === project.countryId);
-  const addCompleted = project.status === "completed" ? 1 : 0;
-  const addCancelled = project.status === "cancelled" ? 1 : 0;
-  if (existing === undefined) {
-    state.history.push({
-      countryId: project.countryId,
-      projectsCompleted: addCompleted,
-      projectsCancelled: addCancelled,
-      totalSpentRUSD: project.spentRUSD + project.materialsSpentRUSD,
-      totalWrittenOffRUSD:
-        project.status === "cancelled"
-          ? project.spentRUSD + project.materialsSpentRUSD
-          : 0,
-    });
-  } else {
-    const index = state.history.findIndex((entry) => entry.countryId === project.countryId);
-    state.history[index] = {
-      ...existing,
-      projectsCompleted: existing.projectsCompleted + addCompleted,
-      projectsCancelled: existing.projectsCancelled + addCancelled,
-      totalSpentRUSD:
-        existing.totalSpentRUSD + project.spentRUSD + project.materialsSpentRUSD,
-      totalWrittenOffRUSD:
-        existing.totalWrittenOffRUSD +
-        (project.status === "cancelled"
-          ? project.spentRUSD + project.materialsSpentRUSD
-          : 0),
-    };
-  }
+  const spent = project.spentRUSD + project.materialsSpentRUSD;
+  const expansion = project.kind === "expansion";
+  const completed = project.status === "completed" ? 1 : 0;
+  const cancelled = project.status === "cancelled" ? 1 : 0;
+  const existing = state.history.find((entry) => entry.countryId === project.countryId) ?? {
+    countryId: project.countryId,
+    projectsCompleted: 0,
+    projectsCancelled: 0,
+    totalSpentRUSD: 0,
+    totalWrittenOffRUSD: 0,
+    expansionsCompleted: 0,
+    expansionsAbandoned: 0,
+    expansionSpentRUSD: 0,
+  };
+  // S1 F4: an owner's expansion is kept apart from the country's public projects; an abandoned
+  // one writes nothing off (its owner's equity fell as it paid).
+  const next = expansion
+    ? {
+        ...existing,
+        expansionsCompleted: existing.expansionsCompleted + completed,
+        expansionsAbandoned: existing.expansionsAbandoned + cancelled,
+        expansionSpentRUSD: existing.expansionSpentRUSD + spent,
+      }
+    : {
+        ...existing,
+        projectsCompleted: existing.projectsCompleted + completed,
+        projectsCancelled: existing.projectsCancelled + cancelled,
+        totalSpentRUSD: existing.totalSpentRUSD + spent,
+        totalWrittenOffRUSD: existing.totalWrittenOffRUSD + (cancelled === 1 ? spent : 0),
+      };
+  const position = state.history.findIndex((entry) => entry.countryId === project.countryId);
+  if (position < 0) state.history.push(next);
+  else state.history[position] = next;
   state.history.sort((left, right) => left.countryId - right.countryId);
   if (state.history.length > MAX_CONSTRUCTION_HISTORY_AGGREGATES) {
     throw new RangeError(
@@ -499,13 +550,23 @@ function compactConstructionProjects(state: ConstructionState): void {
 /**
  * Run the construction phase on a staged world copy. Exported for direct tests
  * and `runEconomicDay`; not re-exported as an app/UI operation.
+ *
+ * S1 F4 (plan §30.4): an owner's expansion is processed in the same id order as a public
+ * project. It buys its materials and pays its wages from its building's owner's household
+ * cash; it spends at most its labour cost ÷ `EXPANSION_BUILD_DAYS` on wages a day, with no
+ * crew cap, hiring idle eligible workers of its province first and then of the rest of its
+ * country (Q106, Q109); on completion its building's level rises by one. An expansion with no
+ * progress for `EXPANSION_ABANDON_DAYS` is abandoned (Q110).
  */
 export function runConstructionPhase(
   world: World,
   definitions: EconomyDefinitions,
   dayIndex: DayIndex,
   settlement?: MarketSettlementResult,
-  options: PhaseValidationOptions = {},
+  options: PhaseValidationOptions & {
+    /** D-158: the day's measured block totals (working-age persons; cells summed when absent). */
+    readonly blockTotals?: BlockTotals;
+  } = {},
 ): ConstructionPhaseResult {
   assertValidDayIndex(dayIndex);
   if (isTerminalDayIndex(dayIndex)) {
@@ -533,6 +594,15 @@ export function runConstructionPhase(
     }
   }
   if (world.construction.projects.length === 0) return emptyResult(dayIndex);
+  // S1 F4: with expansions the list always holds terminated records; a day on which no project
+  // can progress and nothing needs compacting stages nothing.
+  if (
+    !world.construction.projects.some((project) => constructionCanProgress(project, dayIndex)) &&
+    world.construction.projects.filter((project) => constructionProjectIsTerminal(project.status)).length <=
+      MAX_RETAINED_TERMINATED_CONSTRUCTION_PROJECTS
+  ) {
+    return emptyResult(dayIndex);
+  }
   if (options.validateWorld !== false) assertValidWorldForTick(world);
 
   // Opening designated cash before any posting (D-137, see `phaseFinance`).
@@ -562,25 +632,61 @@ export function runConstructionPhase(
   const index = buildFinanceIndex(stagedFinance);
   const yearDays = daysInYear(dayIndexToCivilDate(dayIndex).year);
   const settledWages = settlement === undefined ? undefined : settledHouseholds(settlement);
-  const idleCache = new Map<Id, Map<Id, number>>();
+  const owners = buildProvinceOwnerMap(staged);
+  const blocksByCountry = new Map<Id, World["popBlocks"][number][]>();
+  const blocksByProvince = new Map<Id, World["popBlocks"][number][]>();
+  for (const block of [...staged.popBlocks].sort((left, right) => left.id - right.id)) {
+    const inProvince = blocksByProvince.get(block.provinceId);
+    if (inProvince === undefined) blocksByProvince.set(block.provinceId, [block]);
+    else inProvince.push(block);
+    const owner = owners.get(block.provinceId);
+    if (owner === undefined) continue;
+    const list = blocksByCountry.get(owner);
+    if (list === undefined) blocksByCountry.set(owner, [block]);
+    else list.push(block);
+  }
+  const lookups: ConstructionDayLookups = {
+    buildingById: new Map(stagedBuildings.map((building) => [building.id, building])),
+    provinceById: new Map(stagedProvinces.map((province) => [province.id, province])),
+    marketById: new Map(stagedMarkets.map((market) => [market.id, market])),
+    definitionById: new Map(definitions.buildings.map((definition) => [definition.id, definition])),
+    professionById: new Map(definitions.professions.map((profession) => [profession.id, profession])),
+    blocksByCountry,
+    blocksByProvince,
+    wagesByProvince: new Map(stagedProvinces.map((province) => [province.id, province.wageRUSDPerYearByProfession])),
+  };
+  // S1 F4: idle workers of every block, counted once for the day (was once per country with
+  // a project, each recounting every block's eligible workers).
+  let idle: Map<Id, number> | null = null;
   const claimed = new Map<Id, number>();
-  const treasuryByCountry = new Map<Id, TreasuryInBatch>();
+  const batches = new Map<Id, PayerInBatch>();
+  const batchOf = (account: FinancialAccount): PayerInBatch => {
+    let batch = batches.get(account.id);
+    if (batch === undefined) {
+      batch = { balance: account.balanceRUSD, delta: 0 };
+      batches.set(account.id, batch);
+    }
+    return batch;
+  };
   const entries: JournalEntryInput[] = [];
-  const results: ConstructionProjectResult[] = [];
+  const results = new Map<Id, ConstructionProjectResult>();
   const completions: ConstructionProject[] = [];
+  const investedByBlock = new Map<Id, number>();
   let totalSpent = 0;
   let totalMaterialsSpent = 0;
+  let expansionSpent = 0;
   const materialsTaken: MarketTaking[] = [];
 
   for (const project of [...stagedConstruction.projects].sort((left, right) => left.id - right.id)) {
     if (!constructionCanProgress(project, dayIndex)) continue;
-    const definition = definitions.buildings.find((entry) => entry.id === project.definitionId);
+    const expansion = project.kind === "expansion";
+    const definition = lookups.definitionById.get(project.definitionId);
     if (definition === undefined) {
       throw new RangeError(
         `construction project ${String(project.id)} references unknown definition ${String(project.definitionId)}`,
       );
     }
-    if (!definition.ownershipAllowed.includes("state")) {
+    if (!expansion && !definition.ownershipAllowed.includes("state")) {
       throw new RangeError(
         `construction project ${String(project.id)} definition does not permit state ownership`,
       );
@@ -591,206 +697,197 @@ export function runConstructionPhase(
         `construction project ${String(project.id)} references unknown country`,
       );
     }
-    if (provinceOwner(staged, project.provinceId) !== country.id) {
+    if (owners.get(project.provinceId) !== country.id) {
       throw new RangeError(
         `construction project ${String(project.id)} province is not owned by its country`,
       );
     }
     const treasury = index.get("country", country.id, "treasury-cash");
-    let inBatch = treasuryByCountry.get(country.id);
-    if (inBatch === undefined) {
-      inBatch = { balance: treasury.balanceRUSD, delta: 0 };
-      treasuryByCountry.set(country.id, inBatch);
+    const treasuryBatch = batchOf(treasury);
+    let payer: ProjectPayer;
+    if (expansion) {
+      const building = lookups.buildingById.get(project.buildingId ?? -1);
+      if (building === undefined || building.ownerKind !== "private") {
+        throw new RangeError(`expansion ${String(project.id)} has no private building`);
+      }
+      const cash = index.byId.get(building.ownerAccountId);
+      if (cash === undefined || cash.ownerKind !== "popBlock" || cash.subtype !== "household-cash" || cash.ownerId === null) {
+        throw new RangeError(`expansion ${String(project.id)} owner account is not a household's cash`);
+      }
+      payer = {
+        kind: "expansion",
+        cash,
+        counter: index.get("popBlock", cash.ownerId, "owner-equity"),
+        batch: batchOf(cash),
+        entityId: cash.ownerId,
+        ownerBlockId: cash.ownerId,
+      };
+    } else {
+      payer = {
+        kind: "public",
+        cash: treasury,
+        counter: index.get("country", country.id, "construction-in-progress"),
+        batch: treasuryBatch,
+        entityId: country.id,
+        ownerBlockId: null,
+      };
     }
-    const market = projectMarket(staged, project);
+    const market = projectMarket(lookups, project);
+    let progressedToday = false;
+    let blockedToday: "labor" | "funds" | "materials" | null = null;
     if (!constructionMaterialsReady(project)) {
       const procurement = procureProjectMaterials(
-        staged,
+        lookups,
         project,
         market,
         index,
-        inBatch,
+        payer,
         entries,
         materialsTaken,
       );
-      totalMaterialsSpent += procurement.spentRUSD;
       project.materialsSpentRUSD += procurement.spentRUSD;
       if (procurement.spentRUSD > 0) {
-        accumulateBudgetMemo(stagedFinance, country.id, {
-          constructionSpentRUSD: procurement.spentRUSD,
-          constructionMaterialsSpentRUSD: procurement.spentRUSD,
-        });
+        progressedToday = true;
+        if (expansion) {
+          expansionSpent += procurement.spentRUSD;
+          investedByBlock.set(payer.entityId, (investedByBlock.get(payer.entityId) ?? 0) + procurement.spentRUSD);
+        } else {
+          totalMaterialsSpent += procurement.spentRUSD;
+          accumulateBudgetMemo(stagedFinance, country.id, {
+            constructionSpentRUSD: procurement.spentRUSD,
+            constructionMaterialsSpentRUSD: procurement.spentRUSD,
+          });
+        }
       }
-      if (!constructionMaterialsReady(project)) {
-        project.status = "waiting";
-        project.lastWorkers = 0;
-        project.blockedReason = procurement.blockedReason ?? "materials";
-        results.push({
-          projectId: project.id,
-          countryId: project.countryId,
-          status: project.status,
-          workersHired: 0,
-          spentRUSD: project.spentRUSD,
-          materialsSpentRUSD: project.materialsSpentRUSD,
-          totalCostRUSD: project.totalCostRUSD,
-          progress:
-            project.totalCostRUSD > 0 ? project.spentRUSD / project.totalCostRUSD : 1,
-          materialsProgress: constructionMaterialsProgress(project),
-          blockedReason: project.blockedReason,
-          buildingId: project.buildingId,
-        });
-        continue;
-      }
+      if (!constructionMaterialsReady(project)) blockedToday = procurement.blockedReason ?? "materials";
     }
-    const remaining = constructionProjectRemaining(project);
-    if (!(remaining > toleranceMoney(remaining, project.totalCostRUSD))) {
-      completions.push(project);
-      continue;
-    }
-    let idle = idleCache.get(country.id);
-    if (idle === undefined) {
-      idle = constructionIdleWorkersByBlock(staged, definitions, country.id);
-      idleCache.set(country.id, idle);
-    }
-    const professionById = new Map(
-      definitions.professions.map((profession) => [profession.id, profession]),
-    );
-    const ownedProvinces = new Set(countryProvinceIds(staged, country.id));
-    const blocks = [...staged.popBlocks]
-      .filter((block) => ownedProvinces.has(block.provinceId))
-      .sort((left, right) => left.id - right.id);
-    const wagesByProvince = new Map(
-      staged.provinceEconomies.map((province) => [province.id, province.wageRUSDPerYearByProfession]),
-    );
-    const groupGross = new Map<Id, number>();
-    const groupWorkers = new Map<Id, number>();
     let hired = 0;
     let gross = 0;
-    let blocked: "labor" | "funds" | null = null;
-    let minimumWage = Number.POSITIVE_INFINITY;
-    const crewCap = Math.max(
-      1,
-      Math.floor(definition.constructionWorkers * constructionProgressFactor(country)),
-    );
-    for (const block of blocks) {
-      if (hired >= crewCap) break;
-      const profession = professionById.get(block.professionId);
-      if (profession === undefined) continue;
-      const wage = constructionDailyWage(profession, yearDays, wagesByProvince.get(block.provinceId));
-      if (!(wage > 0)) continue;
-      minimumWage = Math.min(minimumWage, wage);
-      const totalIdle = idle.get(block.id) ?? 0;
-      const alreadyClaimed = claimed.get(block.id) ?? 0;
-      const available = Math.max(0, totalIdle - alreadyClaimed);
-      const blockHired = Math.min(
-        available,
-        crewCap - hired,
-        Math.ceil(remaining / wage) + 1,
-      );
-      for (let indexInBlock = 0; indexInBlock < blockHired; indexInBlock += 1) {
-        const left = remaining - gross;
-        if (left <= toleranceMoney(left, remaining)) break;
-        const pay = Math.min(wage, left);
-        // D-165: the wage line debits the whole gross once; this worker is hired only if the
-        // batch can still debit the gross with their pay.
-        if (!canDebit(inBatch, gross + pay)) {
-          blocked = "funds";
-          break;
+    if (blockedToday === null) {
+      const remaining = constructionProjectRemaining(project);
+      if (!(remaining > toleranceMoney(remaining, project.totalCostRUSD))) {
+        completions.push(project);
+        results.set(project.id, projectResult(project, 0));
+        continue;
+      }
+      if (idle === null) idle = constructionIdleWorkersAll(staged, definitions, options.blockTotals);
+      const countryBlocks = lookups.blocksByCountry.get(country.id) ?? [];
+      // S1 F4 (Q109): an expansion hires in its own province first, then in the rest of the
+      // country; a public project keeps E3's order (the whole country by block id).
+      const blocks: readonly (readonly World["popBlocks"][number][])[] = expansion
+        ? [lookups.blocksByProvince.get(project.provinceId) ?? [], countryBlocks]
+        : [countryBlocks];
+      // S1 F4 (Q106): an expansion's wages a day are at most its labour cost ÷ the build days,
+      // with no crew cap; a public project keeps the crew cap and pays up to what remains.
+      const target = expansion ? Math.min(remaining, project.totalCostRUSD / EXPANSION_BUILD_DAYS) : remaining;
+      const crewCap = expansion
+        ? Number.MAX_SAFE_INTEGER
+        : Math.max(1, Math.floor(definition.constructionWorkers * constructionProgressFactor(country)));
+      const groupGross = new Map<Id, number>();
+      let blocked: "labor" | "funds" | null = null;
+      let minimumWage = Number.POSITIVE_INFINITY;
+      scan: for (let segment = 0; segment < blocks.length; segment += 1) {
+        for (const block of blocks[segment] ?? []) {
+          // The second segment of an expansion is the rest of the country (its province came first).
+          if (segment === 1 && block.provinceId === project.provinceId) continue;
+          if (hired >= crewCap) break scan;
+          const profession = lookups.professionById.get(block.professionId);
+          if (profession === undefined) continue;
+          const wage = constructionDailyWage(profession, yearDays, lookups.wagesByProvince.get(block.provinceId));
+          if (!(wage > 0)) continue;
+          minimumWage = Math.min(minimumWage, wage);
+          const totalIdle = idle.get(block.id) ?? 0;
+          const alreadyClaimed = claimed.get(block.id) ?? 0;
+          const available = Math.max(0, totalIdle - alreadyClaimed);
+          const blockHired = Math.min(
+            available,
+            crewCap - hired,
+            Math.ceil((target - gross) / wage) + 1,
+          );
+          for (let indexInBlock = 0; indexInBlock < blockHired; indexInBlock += 1) {
+            const left = target - gross;
+            if (left <= toleranceMoney(left, target)) break;
+            const pay = Math.min(wage, left);
+            // D-165: the wage line debits the whole gross once; this worker is hired only if the
+            // batch can still debit the gross with their pay.
+            if (!canDebit(payer.batch, gross + pay)) {
+              blocked = "funds";
+              break;
+            }
+            gross += pay;
+            hired += 1;
+            claimed.set(block.id, (claimed.get(block.id) ?? 0) + 1);
+            groupGross.set(block.id, (groupGross.get(block.id) ?? 0) + pay);
+            if (pay < wage - toleranceMoney(pay, wage)) break;
+            if (gross >= target - toleranceMoney(gross, target)) break;
+          }
+          if (blocked !== null) break scan;
+          if (gross >= target - toleranceMoney(gross, target)) break scan;
         }
-        gross += pay;
-        hired += 1;
-        claimed.set(block.id, (claimed.get(block.id) ?? 0) + 1);
-        groupGross.set(block.id, (groupGross.get(block.id) ?? 0) + pay);
-        groupWorkers.set(block.id, (groupWorkers.get(block.id) ?? 0) + 1);
-        if (pay < wage - toleranceMoney(pay, wage)) break;
-        if (gross >= remaining - toleranceMoney(gross, remaining)) break;
       }
-      if (blocked !== null) break;
-      if (gross >= remaining - toleranceMoney(gross, remaining)) break;
-    }
-    let taxTotal = 0;
-    if (gross > 0) {
-      const wageLines = [];
-      for (const [popBlockId, amount] of [...groupGross.entries()].sort(
-        (left, right) => left[0] - right[0],
-      )) {
-        const blockCash = index.get("popBlock", popBlockId, "household-cash");
-        const wageIncome = index.get("popBlock", popBlockId, "wage-income");
-        wageLines.push({ accountId: blockCash.id, side: "debit" as const, amountRUSD: amount });
-        wageLines.push({ accountId: wageIncome.id, side: "credit" as const, amountRUSD: amount });
-      }
-      wageLines.push({
-        accountId: index.get("country", country.id, "construction-in-progress").id,
-        side: "debit" as const,
-        amountRUSD: gross,
-      });
-      wageLines.push({
-        accountId: treasury.id,
-        side: "credit" as const,
-        amountRUSD: gross,
-      });
-      entries.push({
-        transactionKind: "construction-wage",
-        lines: wageLines,
-        sourceEntityId: country.id,
-        targetEntityId: null,
-      });
-      const dailyAllowance = country.fiscal.incomeTaxAllowanceRUSDPerYear / yearDays;
-      const taxLines = [];
-      for (const [popBlockId, amount] of [...groupGross.entries()].sort(
-        (left, right) => left[0] - right[0],
-      )) {
-        const marketWage = settledWages?.wagesReceivedRUSD(popBlockId) ?? 0;
-        const remainingAllowance = Math.max(0, dailyAllowance - marketWage);
-        const taxable = Math.max(0, amount - remainingAllowance);
-        const tax = country.fiscal.incomeTaxRate * taxable;
-        if (!(tax > toleranceMoney(tax))) continue;
-        taxLines.push({
-          accountId: index.get("popBlock", popBlockId, "income-tax-expense").id,
-          side: "debit" as const,
-          amountRUSD: tax,
-        });
-        taxLines.push({
-          accountId: index.get("popBlock", popBlockId, "household-cash").id,
-          side: "credit" as const,
-          amountRUSD: tax,
-        });
-        taxTotal += tax;
-      }
-      if (taxTotal > 0) {
-        taxLines.push({
-          accountId: treasury.id,
-          side: "debit" as const,
-          amountRUSD: taxTotal,
-        });
-        taxLines.push({
-          accountId: index.get("country", country.id, "income-tax-revenue").id,
-          side: "credit" as const,
-          amountRUSD: taxTotal,
-        });
+      if (gross > 0) {
+        const wageLines: JournalEntryInput["lines"][number][] = [];
+        for (const [popBlockId, amount] of [...groupGross.entries()].sort(
+          (left, right) => left[0] - right[0],
+        )) {
+          wageLines.push({ accountId: index.get("popBlock", popBlockId, "household-cash").id, side: "debit", amountRUSD: amount });
+          wageLines.push({ accountId: index.get("popBlock", popBlockId, "wage-income").id, side: "credit", amountRUSD: amount });
+        }
+        wageLines.push({ accountId: payer.counter.id, side: "debit", amountRUSD: gross });
+        wageLines.push({ accountId: payer.cash.id, side: "credit", amountRUSD: gross });
         entries.push({
-          transactionKind: "income-tax",
-          lines: taxLines,
-          sourceEntityId: country.id,
+          transactionKind: expansion ? "expansion-wage" : "construction-wage",
+          lines: wageLines,
+          sourceEntityId: payer.entityId,
           targetEntityId: null,
         });
+        const dailyAllowance = country.fiscal.incomeTaxAllowanceRUSDPerYear / yearDays;
+        const taxLines: JournalEntryInput["lines"][number][] = [];
+        let taxTotal = 0;
+        for (const [popBlockId, amount] of [...groupGross.entries()].sort(
+          (left, right) => left[0] - right[0],
+        )) {
+          const marketWage = settledWages?.wagesReceivedRUSD(popBlockId) ?? 0;
+          const remainingAllowance = Math.max(0, dailyAllowance - marketWage);
+          const taxable = Math.max(0, amount - remainingAllowance);
+          const tax = country.fiscal.incomeTaxRate * taxable;
+          if (!(tax > toleranceMoney(tax))) continue;
+          taxLines.push({ accountId: index.get("popBlock", popBlockId, "income-tax-expense").id, side: "debit", amountRUSD: tax });
+          taxLines.push({ accountId: index.get("popBlock", popBlockId, "household-cash").id, side: "credit", amountRUSD: tax });
+          taxTotal += tax;
+        }
+        if (taxTotal > 0) {
+          taxLines.push({ accountId: treasury.id, side: "debit", amountRUSD: taxTotal });
+          taxLines.push({ accountId: index.get("country", country.id, "income-tax-revenue").id, side: "credit", amountRUSD: taxTotal });
+          entries.push({
+            transactionKind: "income-tax",
+            lines: taxLines,
+            sourceEntityId: country.id,
+            targetEntityId: null,
+          });
+        }
+        payer.batch.delta -= gross;
+        if (taxTotal > 0) treasuryBatch.delta += taxTotal;
+        progressedToday = true;
+        if (expansion) {
+          expansionSpent += gross;
+          investedByBlock.set(payer.entityId, (investedByBlock.get(payer.entityId) ?? 0) + gross);
+        } else {
+          totalSpent += gross;
+          accumulateBudgetMemo(stagedFinance, country.id, { constructionSpentRUSD: gross });
+        }
       }
-      inBatch.delta -= gross;
-      if (taxTotal > 0) inBatch.delta += taxTotal;
-      totalSpent += gross;
-      accumulateBudgetMemo(stagedFinance, country.id, {
-        constructionSpentRUSD: gross,
-      });
+      project.spentRUSD += gross;
+      if (project.spentRUSD >= project.totalCostRUSD - toleranceMoney(project.spentRUSD)) {
+        project.spentRUSD = project.totalCostRUSD;
+        completions.push(project);
+      } else if (hired === 0) {
+        blockedToday =
+          Number.isFinite(minimumWage) && !canDebit(payer.batch, minimumWage) ? "funds" : "labor";
+      }
     }
-    project.spentRUSD += gross;
-    if (project.spentRUSD >= project.totalCostRUSD - toleranceMoney(project.spentRUSD)) {
-      project.spentRUSD = project.totalCostRUSD;
-      completions.push(project);
-      project.status = "active";
-      project.lastWorkers = hired;
-      project.blockedReason = null;
-      if (project.startedDay === null) project.startedDay = dayIndex;
-    } else if (hired > 0) {
+    if (progressedToday) project.lastProgressDay = dayIndex;
+    if (blockedToday === null || hired > 0) {
       project.status = "active";
       project.lastWorkers = hired;
       project.blockedReason = null;
@@ -798,25 +895,21 @@ export function runConstructionPhase(
     } else {
       project.status = "waiting";
       project.lastWorkers = 0;
-      project.blockedReason =
-        Number.isFinite(minimumWage) && !canDebit(inBatch, minimumWage)
-          ? "funds"
-          : "labor";
+      project.blockedReason = blockedToday;
     }
-    results.push({
-      projectId: project.id,
-      countryId: project.countryId,
-      status: project.status,
-      workersHired: hired,
-      spentRUSD: project.spentRUSD,
-      materialsSpentRUSD: project.materialsSpentRUSD,
-      totalCostRUSD: project.totalCostRUSD,
-      progress:
-        project.totalCostRUSD > 0 ? project.spentRUSD / project.totalCostRUSD : 1,
-      materialsProgress: constructionMaterialsProgress(project),
-      blockedReason: project.blockedReason,
-      buildingId: project.buildingId,
-    });
+    // S1 F4 (Q110): an expansion that has made no progress for the abandonment period ends;
+    // what it spent stays spent (no write-off: its owner's equity fell as it paid).
+    if (
+      expansion &&
+      !progressedToday &&
+      dayIndex - (project.lastProgressDay ?? project.authorizedDay) >= EXPANSION_ABANDON_DAYS
+    ) {
+      project.status = "cancelled";
+      project.cancelledDay = dayIndex;
+      project.blockedReason = null;
+      project.lastWorkers = 0;
+    }
+    results.set(project.id, projectResult(project, hired));
   }
 
   const wagePostings = postJournalBatch(stagedFinance, dayIndex, entries);
@@ -829,9 +922,23 @@ export function runConstructionPhase(
       continue;
     }
     if (!constructionMaterialsReady(project)) continue;
+    if (project.kind === "expansion") {
+      // S1 F4: the building gains one level; its new jobs are vacancies at the next employment
+      // refresh; its run of profitable months ends (at most one level a year).
+      const building = lookups.buildingById.get(project.buildingId ?? -1);
+      if (building === undefined) throw new RangeError(`expansion ${String(project.id)} building is missing`);
+      building.level += 1;
+      staged.employmentDirty = true;
+      stagedConstruction.profitRuns = stagedConstruction.profitRuns.filter((run) => run.buildingId !== building.id);
+      project.status = "completed";
+      project.completedDay = dayIndex;
+      project.blockedReason = null;
+      results.set(project.id, { ...projectResult(project, project.lastWorkers), progress: 1, materialsProgress: 1 });
+      continue;
+    }
     const country = staged.countries.find((entry) => entry.id === project.countryId);
     if (country === undefined) throw new RangeError("missing completion country");
-    const definition = definitions.buildings.find((entry) => entry.id === project.definitionId);
+    const definition = lookups.definitionById.get(project.definitionId);
     // P5b: an extraction building works the province's richest discovered deposit of
     // its kind at completion; without one it cannot be completed.
     let depositId: Id | null = null;
@@ -859,6 +966,7 @@ export function runConstructionPhase(
     const othersInProgress = staged.construction.projects.some(
       (other) =>
         other.id !== project.id &&
+        other.kind === "public" &&
         other.countryId === project.countryId &&
         !constructionProjectIsTerminal(other.status) &&
         other.spentRUSD + other.materialsSpentRUSD > 0,
@@ -929,7 +1037,7 @@ export function runConstructionPhase(
     project.completedDay = dayIndex;
     project.buildingId = created.building.id;
     project.blockedReason = null;
-    const completedResult: ConstructionProjectResult = {
+    results.set(project.id, {
       projectId: project.id,
       countryId: project.countryId,
       status: project.status,
@@ -941,10 +1049,7 @@ export function runConstructionPhase(
       materialsProgress: 1,
       blockedReason: null,
       buildingId: project.buildingId,
-    };
-    const existingIndex = results.findIndex((entry) => entry.projectId === project.id);
-    if (existingIndex >= 0) results[existingIndex] = completedResult;
-    else results.push(completedResult);
+    });
   }
   const completionPostings = postJournalBatch(stagedFinance, dayIndex, completionEntries);
 
@@ -969,15 +1074,34 @@ export function runConstructionPhase(
   return {
     ran: true,
     dayIndex,
-    projects: results.sort((left, right) => left.projectId - right.projectId),
+    projects: [...results.values()].sort((left, right) => left.projectId - right.projectId),
     completedProjectIds: completions
       .filter((project) => project.status === "completed")
       .map((project) => project.id)
       .sort((left, right) => left - right),
     spentRUSD: totalSpent,
     materialsSpentRUSD: totalMaterialsSpent,
+    expansionSpentRUSD: expansionSpent,
+    investedByBlock,
     postingIds,
     materialsTaken,
+  };
+}
+
+/** One project's result row for the day. */
+function projectResult(project: ConstructionProject, workersHired: number): ConstructionProjectResult {
+  return {
+    projectId: project.id,
+    countryId: project.countryId,
+    status: project.status,
+    workersHired,
+    spentRUSD: project.spentRUSD,
+    materialsSpentRUSD: project.materialsSpentRUSD,
+    totalCostRUSD: project.totalCostRUSD,
+    progress: project.totalCostRUSD > 0 ? project.spentRUSD / project.totalCostRUSD : 1,
+    materialsProgress: constructionMaterialsProgress(project),
+    blockedReason: project.blockedReason,
+    buildingId: project.buildingId,
   };
 }
 
@@ -1107,7 +1231,7 @@ export function validateConstructionStart(
     );
   }
   const active = world.construction.projects.filter(
-    (project) => !constructionProjectIsTerminal(project.status),
+    (project) => project.kind === "public" && !constructionProjectIsTerminal(project.status),
   ).length;
   if (active >= MAX_ACTIVE_CONSTRUCTION_PROJECTS) {
     throw new RangeError(
@@ -1139,6 +1263,7 @@ export function startConstruction(
   if (definition === undefined) throw new RangeError("missing buildable definition");
   const project: ConstructionProject = {
     id: world.construction.nextProjectId,
+    kind: "public",
     countryId: input.countryId,
     provinceId: input.provinceId,
     definitionId: input.definitionId,
@@ -1162,6 +1287,7 @@ export function startConstruction(
     lastWorkers: 0,
     blockedReason: null,
     buildingId: null,
+    lastProgressDay: null,
   };
   const construction: ConstructionState = {
     ...cloneConstructionState(world.construction),
@@ -1192,11 +1318,21 @@ function findProject(world: World, countryId: Id, projectId: Id): ConstructionPr
   return project;
 }
 
-/** Validate a cancellation without mutating. */
-export function validateConstructionCancel(world: World, input: ConstructionProjectInput): void {
+/**
+ * Validate a cancellation without mutating. S1 F4: an owner's expansion is not the state's to
+ * cancel; only a province transfer ends one (`allowExpansion`).
+ */
+export function validateConstructionCancel(
+  world: World,
+  input: ConstructionProjectInput,
+  options: { readonly allowExpansion?: boolean } = {},
+): void {
   const project = findProject(world, input.countryId, input.projectId);
   if (constructionProjectIsTerminal(project.status)) {
     throw new RangeError(`construction project ${String(project.id)} is already terminal`);
+  }
+  if (project.kind === "expansion" && options.allowExpansion !== true) {
+    throw new RangeError(`construction project ${String(project.id)} is an owner's expansion, not the state's`);
   }
 }
 
@@ -1205,8 +1341,9 @@ export function cancelConstruction(
   world: World,
   input: ConstructionProjectInput,
   dayIndex: DayIndex,
+  options: { readonly allowExpansion?: boolean } = {},
 ): { project: ConstructionProject; postingIds: readonly number[] } {
-  validateConstructionCancel(world, input);
+  validateConstructionCancel(world, input, options);
   assertValidDayIndex(dayIndex);
   if (world.dayIndex !== dayIndex) {
     throw new RangeError("construction cancellation day must match the world day");
@@ -1215,7 +1352,8 @@ export function cancelConstruction(
   const stagedFinance = cloneFinanceState(world.finance);
   const index = buildFinanceIndex(stagedFinance);
   let postings: { id: number }[] = [];
-  const writtenOff = project.spentRUSD + project.materialsSpentRUSD;
+  // S1 F4: an expansion has no work in progress to write off (its owner's equity fell as it paid).
+  const writtenOff = project.kind === "expansion" ? 0 : project.spentRUSD + project.materialsSpentRUSD;
   if (writtenOff > toleranceMoney(writtenOff)) {
     const wip = index.get("country", project.countryId, "construction-in-progress");
     const equity = index.get("country", project.countryId, "owner-equity");
@@ -1259,6 +1397,9 @@ export function validateConstructionPause(
 ): void {
   if (typeof paused !== "boolean") throw new TypeError("construction paused flag must be boolean");
   const project = findProject(world, input.countryId, input.projectId);
+  if (project.kind === "expansion") {
+    throw new RangeError(`construction project ${String(project.id)} is an owner's expansion, not the state's`);
+  }
   if (constructionProjectIsTerminal(project.status)) {
     throw new RangeError(`construction project ${String(project.id)} is already terminal`);
   }

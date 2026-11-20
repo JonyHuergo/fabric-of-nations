@@ -89,6 +89,7 @@ import {
 import { runDebtPhase, type DebtPhaseResult } from "./debt.js";
 import type { MigrationDayResult } from "./migrationResult.js";
 import { runLabourMonthPhase, type LabourMonthPhaseResult } from "./mobility.js";
+import { runInvestmentMonth, type InvestmentMonthResult } from "./investment.js";
 import {
   runTradeArrivals,
   runTradeDispatchPhase,
@@ -223,6 +224,8 @@ export interface EconomyDayResult {
     readonly financeClose: FinanceCloseResult | null;
     /** M5a month-end allocation; applied false when the policy is disabled. */
     readonly profitDistribution: ProfitDistributionResult | null;
+    /** S1 F4: the month-end investment step (null on other days). */
+    readonly investment: InvestmentMonthResult | null;
     /**
      * P5 (D-143 §2): food kept by owner households from their own farms today, in
      * (block, building, good) order. Production's outputs are the marketed remainder.
@@ -297,6 +300,7 @@ export function cloneWorld(
         materials: project.materials.map((material) => ({ ...material })),
       })),
       history: source.construction.history.map((aggregate) => ({ ...aggregate })),
+      profitRuns: source.construction.profitRuns.map((run) => ({ ...run })),
     },
     trade: {
       ...source.trade,
@@ -1482,7 +1486,7 @@ export function runEconomicDay(
     economyDefinitions,
     dayIndex,
     settlement,
-    { validateWorld: false, financeInPlace: true },
+    { validateWorld: false, financeInPlace: true, blockTotals },
   );
 
   // S1 F2 (plan §11.3): what left each market's stock today, after dispatch, procurement
@@ -1535,7 +1539,15 @@ export function runEconomicDay(
     financeClose === null
       ? null
       : runProfitDistributionPhase(world, dayIndex, financeClose, { financeInPlace: true });
+  // S1 F4 (plan §30.4): at the month-end, after the profit allocation, the private buildings'
+  // runs of profitable months are updated and owners order their expansions.
+  observe?.("investment");
+  const investment =
+    profitDistribution === null
+      ? null
+      : runInvestmentMonth(world, economyDefinitions, populationDefinitions, dayIndex, profitDistribution);
   // P6 (D-153): the day's income enters the smoothed income; dwellings depreciate.
+  // S1 F4: an owner's payments for its expansions are saving spent, not a fall in income.
   const housing = updateHouseholdIncomeAndHousing(
     world,
     dayIndex,
@@ -1545,6 +1557,7 @@ export function runEconomicDay(
     attempt.markets,
     dwellingsBought,
     blockTotals,
+    construction.investedByBlock,
   );
 
   observe?.("day-result");
@@ -1598,6 +1611,7 @@ export function runEconomicDay(
       fallbackUsed,
       financeClose,
       profitDistribution,
+      investment,
       ownConsumption: attempt.ownConsumption.entries,
       supply: attempt.supply,
       spoilage,

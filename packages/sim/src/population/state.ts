@@ -798,6 +798,7 @@ export function createPopulationWorld(
       history: [],
       nextProjectId: 1,
       nextBuildingId: 1,
+      profitRuns: [],
     },
     playerCountryId: null,
     moneyCoefficients: { ...DEFAULT_MONEY_COEFFICIENTS },

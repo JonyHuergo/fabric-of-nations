@@ -322,6 +322,8 @@ export const SEMANTIC_LINE_RULES: Readonly<
   "construction-material-purchase": [
     { subtype: "sales-revenue", side: "credit" },
   ],
+  "expansion-wage": [{ subtype: "wage-income", side: "credit" }],
+  "expansion-material-purchase": [{ subtype: "sales-revenue", side: "credit" }],
   "production-subsidy": [
     { subtype: "subsidy-expense", side: "debit" },
     { subtype: "subsidy-revenue", side: "credit" },
@@ -950,6 +952,69 @@ export function assertConstructionPostingStructure(
     Math.abs(amount - buildingEquityCredit) > tolerance(amount, buildingEquityCredit)
   ) {
     throw new RangeError(`${path} construction-working-capital legs do not balance`);
+  }
+}
+
+/**
+ * S1 F4: enforce the legs of an owner's expansion postings (plan §30.4 rule 5, Q108). One
+ * household block pays: its `household-cash` is credited and its `owner-equity` debited by
+ * the same amount (no private capital is booked).
+ *
+ * - `expansion-wage`: one or more households are debited (cash) and credited (`wage-income`)
+ *   for the same gross; no building or country account.
+ * - `expansion-material-purchase`: one seller building is paid (operating cash debit, sales
+ *   revenue credit); no country account.
+ *
+ * This is structural validation only; the construction phase proves the amounts.
+ */
+export function assertExpansionPostingStructure(
+  kind: "expansion-wage" | "expansion-material-purchase",
+  lines: readonly JournalLine[],
+  accounts: AccountsById,
+  path = "journal posting",
+): void {
+  if (lines.length === 0) throw new RangeError(`${path} must contain expansion lines`);
+  const payers = new Set<Id>();
+  const buildings = new Set<Id>();
+  let countries = 0;
+  const totals = new Map<string, number>();
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (line === undefined) throw new RangeError(`${path}.lines[${String(index)}] is missing`);
+    if (!Number.isFinite(line.amountRUSD) || !(line.amountRUSD > 0)) {
+      throw new RangeError(`${path}.lines[${String(index)}] requires a strictly positive finite amount`);
+    }
+    const account = accounts.get(line.accountId);
+    if (account === undefined) {
+      throw new RangeError(`${path}.lines[${String(index)}] references unknown account ${String(line.accountId)}`);
+    }
+    if (account.ownerKind === "country") countries += 1;
+    if (account.ownerKind === "building" && account.ownerId !== null) buildings.add(account.ownerId);
+    if (account.ownerKind === "popBlock" && account.ownerId !== null && account.subtype === "owner-equity") payers.add(account.ownerId);
+    const key = `${account.subtype}:${line.side}`;
+    totals.set(key, (totals.get(key) ?? 0) + line.amountRUSD);
+  }
+  const value = (key: string): number => totals.get(key) ?? 0;
+  const tolerance = (left: number, right: number): number =>
+    MONEY_TOLERANCE_RUSD * Math.max(1, Math.abs(left), Math.abs(right));
+  const near = (left: number, right: number): boolean => Math.abs(left - right) <= tolerance(left, right);
+  if (payers.size !== 1 || countries !== 0) {
+    throw new RangeError(`${path} ${kind} must have exactly one paying household and no country account`);
+  }
+  const amount = value("owner-equity:debit");
+  if (!(amount > 0) || !near(amount, value("household-cash:credit"))) {
+    throw new RangeError(`${path} ${kind} payer legs do not balance`);
+  }
+  if (kind === "expansion-wage") {
+    if (buildings.size !== 0) throw new RangeError(`${path} expansion-wage must not reference a building`);
+    if (!near(amount, value("household-cash:debit")) || !near(amount, value("wage-income:credit"))) {
+      throw new RangeError(`${path} expansion-wage legs do not balance`);
+    }
+    return;
+  }
+  if (buildings.size !== 1) throw new RangeError(`${path} expansion-material-purchase must pay exactly one seller`);
+  if (!near(amount, value("operating-cash:debit")) || !near(amount, value("sales-revenue:credit"))) {
+    throw new RangeError(`${path} expansion-material-purchase legs do not balance`);
   }
 }
 

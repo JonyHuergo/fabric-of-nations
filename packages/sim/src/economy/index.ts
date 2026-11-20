@@ -220,6 +220,7 @@ export {
   constructionCanProgress,
   constructionDailyWage,
   constructionIdleWorkers,
+  constructionIdleWorkersAll,
   constructionIdleWorkersByBlock,
   constructionMaterialRemaining,
   constructionMaterialsProgress,
@@ -234,6 +235,14 @@ export {
   summarizeConstructionProject,
   type ConstructionProjectSummary,
 } from "./constructionModel.js";
+export {
+  createReserveMeasure,
+  expansionCostRUSD,
+  orderExpansions,
+  runInvestmentMonth,
+  updateProfitRuns,
+  type InvestmentMonthResult,
+} from "./investment.js";
 export {
   accumulateBudgetMemo,
   addBudgetTotals,

@@ -18,7 +18,7 @@ import { resolveDemandSystem, type ResolvedDemandSystem } from "../population/de
 import { depreciateDwellings } from "../population/housing.js";
 import { } from "../population/state.js";
 import type { PopulationDefinitions } from "../population/types.js";
-import type { DayIndex } from "../types.js";
+import type { DayIndex, Id } from "../types.js";
 import type { World } from "../world.js";
 import { buildFinanceIndex } from "./accounts.js";
 import type { OwnConsumptionPlan } from "./agriculture.js";
@@ -84,6 +84,11 @@ export function updateHouseholdIncomeAndHousing(
   dwellingsBought: number,
   /** D-158: the day's measured block totals (cells summed when absent). */
   totals?: BlockTotals,
+  /**
+   * S1 F4: what each owner block paid today for its expansions (RUSD). It left the block's
+   * cash as saving spent, so it is added back to the day's measured income.
+   */
+  investedByBlock?: ReadonlyMap<Id, number>,
 ): HousingDayResult {
   const year = daysInYear(dayIndexToCivilDate(dayIndex).year);
   const index = buildFinanceIndex(world.finance);
@@ -111,7 +116,11 @@ export function updateHouseholdIncomeAndHousing(
       const accountId = householdIds[block.id] ?? -1;
       const cashAfter = accountId >= 0 ? (index.account(accountId)?.balanceRUSD ?? 0) : 0;
       const income =
-        cashAfter - (cashBeforeMarket[position] ?? 0) + settled.marketPurchasesRUSD(block.id) + (keptValue.get(block.id) ?? 0);
+        cashAfter -
+        (cashBeforeMarket[position] ?? 0) +
+        settled.marketPurchasesRUSD(block.id) +
+        (keptValue.get(block.id) ?? 0) +
+        (investedByBlock?.get(block.id) ?? 0);
       const perCapita = income / persons;
       block.incomeSmoothedRUSDPerCapitaDay = Math.max(
         0,

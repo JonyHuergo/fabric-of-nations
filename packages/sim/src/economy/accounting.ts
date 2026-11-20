@@ -33,6 +33,7 @@ import {
   assertEducationPostingStructure,
   assertTrainingPostingStructure,
   assertProfitAllocationStructure,
+  assertExpansionPostingStructure,
   assertDebtPostingStructure,
   assertTradePostingStructure,
   assertOwnerCapitalInjectionStructure,
@@ -316,6 +317,9 @@ function validatePostingLines(
   }
   if (transactionKind === "customs-duty") {
     assertTradePostingStructure(transactionKind, lines, accounts);
+  }
+  if (transactionKind === "expansion-wage" || transactionKind === "expansion-material-purchase") {
+    assertExpansionPostingStructure(transactionKind, lines, accounts);
   }
   if (transactionKind === "owner-capital-injection") {
     assertOwnerCapitalInjectionStructure(lines, accounts);

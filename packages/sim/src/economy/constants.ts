@@ -341,7 +341,8 @@ export const MAX_DEBT_HISTORY_AGGREGATES = 256;
 /**
  * E3 construction bounds. These are structural safety limits, not tuning.
  *
- * - At most 32 non-terminal construction projects exist at once.
+ * - At most 32 non-terminal public construction projects exist at once (S1 F4: an owner's
+ *   expansion is limited to one live project per building instead).
  * - The newest 32 completed/cancelled project records are retained in detail.
  * - Older terminated records are aggregated per country (defensive cap 256).
  * - A completed building is endowed with 30 days of its definition's daily
@@ -791,6 +792,50 @@ export const PEASANT_ALTERNATIVE_MONTHLY_WEIGHT = 1 / 12;
  * Hiring to the point where revenue covers the wage, over a few months. PROVISIONAL.
  */
 export const STAFFING_CEILING_RATE = 0.5;
+
+/**
+ * S1 F4 (plan §30.4, Q105): the private investment rule. At each month-end an owner orders one
+ * more level of a building that has been profitable (period net after business tax > 0) for
+ * this many consecutive closed months: the brief's "profitable for a year". Months.
+ */
+export const EXPANSION_PROFITABLE_MONTHS = 12;
+
+/**
+ * S1 F4 (Q105): "staffed to its ceiling": the ceiling is 1 and the building's staffing ratio
+ * (assigned ÷ required workers of its scarcest profession) is at least this share. Below 1
+ * because the employment refresh assigns whole workers. Share; PROVISIONAL.
+ */
+export const EXPANSION_STAFFED_SHARE = 0.98;
+
+/**
+ * S1 F4 (Q105): the building made what it could in the month: its mean utilisation ū (F2's
+ * margin and stock-cover rule) is at least this share, so its market buys what it makes and
+ * one more level does not add to unsold stock. Share; PROVISIONAL.
+ */
+export const EXPANSION_MIN_UTILISATION = 0.95;
+
+/**
+ * S1 F4 (Q105): the required return on the cost of one level, per year: the run's mean
+ * monthly net × 12 ÷ the building's level, ÷ (the level's labour cost + its materials at the
+ * market's prices). A stand-in for S10's cost of funds; around the yields of 1900 industrial
+ * shares and above the 2.5 to 3 % of consols. 1/year; PROVISIONAL.
+ */
+export const EXPANSION_REQUIRED_RETURN_PER_YEAR = 0.05;
+
+/**
+ * S1 F4 (Q106): an expansion spends at most its labour cost ÷ this many days on wages a day,
+ * so a level is built in about a year when idle labour is there, and the crew follows the
+ * wages paid (a level's labour is about the yearly wage bill of its jobs). Days; PROVISIONAL
+ * (a factory extension of 1900 took months to two years).
+ */
+export const EXPANSION_BUILD_DAYS = 365;
+
+/**
+ * S1 F4 (Q110): an expansion that buys nothing and pays nothing for this many days is
+ * abandoned; what it spent stays spent (its owner's equity has already fallen). Days;
+ * PROVISIONAL.
+ */
+export const EXPANSION_ABANDON_DAYS = 365;
 
 /**
  * Lowest staffing used to evaluate a land-using building's marginal product, so the

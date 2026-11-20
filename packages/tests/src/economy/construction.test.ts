@@ -670,6 +670,7 @@ describe("E3 cancellation, suspension, and reporting", () => {
     for (let id = 1; id <= 33; id += 1) {
       projects.push({
         id,
+        kind: "public",
         countryId: COUNTRY,
         provinceId: REGION,
         definitionId: FARM,
@@ -687,6 +688,7 @@ describe("E3 cancellation, suspension, and reporting", () => {
         lastWorkers: 0,
         blockedReason: null,
         buildingId: null,
+        lastProgressDay: null,
       });
     }
     f.world.construction.projects = projects;

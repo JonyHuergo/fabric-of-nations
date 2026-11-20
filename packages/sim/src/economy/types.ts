@@ -567,6 +567,10 @@ export const CASH_NEUTRAL_TRANSACTION_KINDS = [
   "construction-writeoff",
   "construction-working-capital",
   "construction-material-purchase",
+  // S1 F4: an owner's expansion pays its workers and buys its materials from the owner's
+  // household cash (owner equity debit: no private capital is booked, Q108).
+  "expansion-wage",
+  "expansion-material-purchase",
   "production-subsidy",
   "public-enterprise-capital-contribution",
   "administration-payroll",
@@ -1136,7 +1140,16 @@ export interface ConstructionProjectMaterial {
 }
 
 /**
- * One persisted public-construction project.
+ * S1 F4 (plan §30.4, Q105 to Q112): what a project builds. `public` is the E3 project of a
+ * country, which creates a new state-owned building at level 1 and is paid from the treasury.
+ * `expansion` is a private owner's: it raises its existing building (`buildingId`, set from
+ * the start) by one level and is paid from that building's owner's household cash. The first
+ * slice of S10's investment (S10 replaces the decision rule, `investment.ts`).
+ */
+export type ConstructionProjectKind = "public" | "expansion";
+
+/**
+ * One persisted construction project (E3 public projects; S1 F4 owners' expansions).
  *
  * `totalCostRUSD` is the building definition's construction **labor** cost
  * snapshot at authorization; construction advances by gross labor payroll until
@@ -1148,6 +1161,9 @@ export interface ConstructionProjectMaterial {
  */
 export interface ConstructionProject {
   id: Id;
+  /** S1 F4: a country's public project or a private owner's expansion. */
+  kind: ConstructionProjectKind;
+  /** The country that owns the project's province (an expansion's hiring pool and tax). */
   countryId: Id;
   provinceId: Id;
   definitionId: Id;
@@ -1169,8 +1185,27 @@ export interface ConstructionProject {
   lastWorkers: number;
   /** Why the most recent construction day made no progress, if it did not. */
   blockedReason: "labor" | "funds" | "materials" | null;
-  /** Building created on completion; null otherwise. */
+  /**
+   * A public project's building, created on completion (null before); an expansion's
+   * building, set when it is ordered.
+   */
   buildingId: Id | null;
+  /**
+   * S1 F4: the last day on which the project bought materials or paid wages, or null before
+   * the first. An expansion with no progress for `EXPANSION_ABANDON_DAYS` is abandoned (Q110).
+   */
+  lastProgressDay: Day | null;
+}
+
+/**
+ * S1 F4 (plan §30.4 rule 1): a private building's current run of consecutive closed months
+ * with a positive period net (after business tax), and the sum of those nets (RUSD). Ended by
+ * a month at a loss or by the completion of its expansion.
+ */
+export interface ConstructionProfitRun {
+  readonly buildingId: Id;
+  readonly months: number;
+  readonly netSumRUSD: MoneyRUSD;
 }
 
 /**
@@ -1183,6 +1218,10 @@ export interface ConstructionHistoryAggregate {
   readonly projectsCancelled: number;
   readonly totalSpentRUSD: MoneyRUSD;
   readonly totalWrittenOffRUSD: MoneyRUSD;
+  /** S1 F4: compacted expansions completed, abandoned, and the money spent on them (RUSD). */
+  readonly expansionsCompleted: number;
+  readonly expansionsAbandoned: number;
+  readonly expansionSpentRUSD: MoneyRUSD;
 }
 
 /** Authoritative E3 construction state. */
@@ -1195,6 +1234,11 @@ export interface ConstructionState {
   nextProjectId: Id;
   /** Deterministic allocator for completed-building ids. */
   nextBuildingId: Id;
+  /**
+   * S1 F4: the private buildings' runs of profitable months, ascending building id, only
+   * runs of at least one month.
+   */
+  profitRuns: ConstructionProfitRun[];
 }
 
 /**

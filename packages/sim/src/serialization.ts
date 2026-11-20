@@ -354,6 +354,7 @@ export type SerializedConstructionMaterial = {
 /** Encoded E3 construction project. */
 export type SerializedConstructionProject = {
   readonly id: number;
+  readonly kind: ConstructionProject["kind"];
   readonly countryId: number;
   readonly provinceId: number;
   readonly definitionId: number;
@@ -371,6 +372,7 @@ export type SerializedConstructionProject = {
   readonly lastWorkers: number;
   readonly blockedReason: "labor" | "funds" | "materials" | null;
   readonly buildingId: number | null;
+  readonly lastProgressDay: number | null;
 };
 
 /** Encoded compacted construction history aggregate. */
@@ -380,14 +382,18 @@ export type SerializedConstructionHistoryAggregate = {
   readonly projectsCancelled: number;
   readonly totalSpentRUSD: number;
   readonly totalWrittenOffRUSD: number;
+  readonly expansionsCompleted: number;
+  readonly expansionsAbandoned: number;
+  readonly expansionSpentRUSD: number;
 };
 
-/** Encoded E3 construction state. */
+/** Encoded E3 construction state. S1 F4: `profitRuns` rows are `[buildingId, months, netSumRUSD]`. */
 export type SerializedConstructionState = {
   readonly projects: readonly SerializedConstructionProject[];
   readonly history: readonly SerializedConstructionHistoryAggregate[];
   readonly nextProjectId: number;
   readonly nextBuildingId: number;
+  readonly profitRuns: readonly (readonly [number, number, number])[];
 };
 
 /** Encoded per-country fiscal totals retained by a compacted summary. Zero fields may be omitted. */
@@ -1779,6 +1785,7 @@ export function encodeWorld(world: World): SerializedWorld {
         .sort((left, right) => left.id - right.id)
         .map((project) => ({
           id: project.id,
+          kind: project.kind,
           countryId: project.countryId,
           provinceId: project.provinceId,
           definitionId: project.definitionId,
@@ -1802,6 +1809,7 @@ export function encodeWorld(world: World): SerializedWorld {
           lastWorkers: project.lastWorkers,
           blockedReason: project.blockedReason,
           buildingId: project.buildingId,
+          lastProgressDay: project.lastProgressDay,
         })),
       history: [...world.construction.history]
         .sort((left, right) => left.countryId - right.countryId)
@@ -1811,9 +1819,15 @@ export function encodeWorld(world: World): SerializedWorld {
           projectsCancelled: aggregate.projectsCancelled,
           totalSpentRUSD: aggregate.totalSpentRUSD,
           totalWrittenOffRUSD: aggregate.totalWrittenOffRUSD,
+          expansionsCompleted: aggregate.expansionsCompleted,
+          expansionsAbandoned: aggregate.expansionsAbandoned,
+          expansionSpentRUSD: aggregate.expansionSpentRUSD,
         })),
       nextProjectId: world.construction.nextProjectId,
       nextBuildingId: world.construction.nextBuildingId,
+      profitRuns: [...world.construction.profitRuns]
+        .sort((left, right) => left.buildingId - right.buildingId)
+        .map((run) => [run.buildingId, run.months, run.netSumRUSD] as const),
     },
     politics: {
       enabled: world.politics.enabled,
@@ -4058,8 +4072,13 @@ function decodeConstructionProject(
   ) {
     throw new SaveFormatError(`${path}.blockedReason is invalid`);
   }
+  const kind = record.kind;
+  if (kind !== "public" && kind !== "expansion") {
+    throw new SaveFormatError(`${path}.kind is invalid`);
+  }
   return {
     id: requireUint32(record.id, `${path}.id`),
+    kind,
     countryId: requireUint32(record.countryId, `${path}.countryId`),
     provinceId: requireUint32(record.provinceId, `${path}.provinceId`),
     definitionId: requireUint32(record.definitionId, `${path}.definitionId`),
@@ -4119,6 +4138,10 @@ function decodeConstructionProject(
       record.buildingId === null
         ? null
         : requireUint32(record.buildingId, `${path}.buildingId`),
+    lastProgressDay:
+      record.lastProgressDay === null
+        ? null
+        : requireInteger(record.lastProgressDay, `${path}.lastProgressDay`, 0, CAMPAIGN_TERMINAL_DAY_INDEX),
   };
 }
 
@@ -4154,6 +4177,31 @@ function decodeConstructionState(value: unknown): ConstructionState {
         entry.totalWrittenOffRUSD,
         `${path}.history[${String(index)}].totalWrittenOffRUSD`,
       ),
+      expansionsCompleted: requireInteger(
+        entry.expansionsCompleted,
+        `${path}.history[${String(index)}].expansionsCompleted`,
+        0,
+        Number.MAX_SAFE_INTEGER,
+      ),
+      expansionsAbandoned: requireInteger(
+        entry.expansionsAbandoned,
+        `${path}.history[${String(index)}].expansionsAbandoned`,
+        0,
+        Number.MAX_SAFE_INTEGER,
+      ),
+      expansionSpentRUSD: requireFiniteNumber(
+        entry.expansionSpentRUSD,
+        `${path}.history[${String(index)}].expansionSpentRUSD`,
+      ),
+    };
+  });
+  const profitRuns = requireArray(record.profitRuns, `${path}.profitRuns`).map((raw, index) => {
+    const row = requireArray(raw, `${path}.profitRuns[${String(index)}]`);
+    if (row.length !== 3) throw new SaveFormatError(`${path}.profitRuns[${String(index)}] must have three fields`);
+    return {
+      buildingId: requireUint32(row[0], `${path}.profitRuns[${String(index)}][0]`),
+      months: requireInteger(row[1], `${path}.profitRuns[${String(index)}][1]`, 1, 0xffff_ffff),
+      netSumRUSD: requireFiniteNumber(row[2], `${path}.profitRuns[${String(index)}][2]`),
     };
   });
   return {
@@ -4171,6 +4219,7 @@ function decodeConstructionState(value: unknown): ConstructionState {
       1,
       Number.MAX_SAFE_INTEGER,
     ),
+    profitRuns,
   };
 }
 
