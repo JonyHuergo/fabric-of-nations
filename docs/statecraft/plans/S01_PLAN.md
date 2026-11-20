@@ -101,6 +101,8 @@ recommended:
 | Q81 (F7c) | (a): a family farm hires laborers, at the province's laborers' wage, until its wage bill is the labour share of its value added |
 | Q82 (F7c) | (a): S12's limit is kept (95 % of the territory's laborers); the territories with no room keep their floors, carried as C8 |
 | Q83 (F7c) | (a): the floor stays F5's measure and settles near twice the wage where the rule applies; carried as C9 |
+| Q84 (F7d) | (b): F7d is held; F3's rule already sizes the state to its means, and the opening deficit costs the posts of month 1 only (C10); reconsidered after Q85 |
+| Q85 (F7d) | (a): a diagnosis step before F7e, no code committed: E17 and E18 on F7c, 24 months, seed 20261023, then a plan note with the options |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -298,6 +300,12 @@ recommended:
   falls sevenfold in 24 months (13.1 → 1.8 bn a year) with the wages actually paid, while the
   upper households' cash rises from 1.5 to 34.3 bn. Questions Q84 and Q85. Waiting for the
   answers.
+- 2026-11-19, Q84 (b) and Q85 (a): F7d held (C10). E17 (middle and upper propensity to consume
+  0.94) and E18 (E17 + wealth consumption 0.25 a year) on F7c, seed 20261023, in scratch
+  worktrees, no code committed; both ran 730 days. They refute §19.2's reading: the upper
+  households' cash falls (34.3 → 29.9 / 23.1 bn) and the lower's rises, with unemployment,
+  revenue and sales unchanged within the seeds' spread; real output falls from about 310 to 120
+  RUSD a head in every run. §20 and diagnosis §9 Q85; question Q86. Waiting for the answer.
 
 ---
 
@@ -2470,11 +2478,12 @@ fix would live; none is scheduled yet.
 | C2 | **Trade ships only a maker's own surplus after clearing.** Imports stop after day 0: rubber, tin and silk are 78 to 98 % short from day 1; on day 1 the wool of 26 of the 62 markets with mills is short (the United States 66 %, Britain 93 %). | F7b (Q80 (a)) | diagnosis §9 F7b; `out/f7b-wool1.mjs` | simulation: `trade.ts` |
 | C3 | **The simulation's demand for upkeep goods and fertiliser is larger than the generator's.** The import stock, sized on the generator's demand, covers part: on day 0 machinery is 27 % short, fertiliser 42 % (the farms buy fertiliser where the generator does not count it, C-9; F1's upkeep is not in the generator's balance). | F7b | diagnosis §9 F7b | generator: count the simulation's demand |
 | C4 | **Dwellings' opening supply exceeds demand.** Opening stock plus output is about 4.6 times funded demand; the stock grows from 174.4 to 268.3 M RUSD over days 0 to 2 (funded 53.7). | F7b | diagnosis §9 F7b (departures) | data or prices (F7e) |
-| C5 | **Unemployment rises in year 2.** At 24 months, seed 20261023: F5 11.3 %, F7a 15.5 %, F7b 15.9 %; seed 20261024: F5 12.1 %, F7a 14.0 %, F7b 12.3 %, F7c 12.5 %; seed 20261023 F7c 13.0 %. F7b moved it within the seeds' spread; F7c lowered it on seed 1 only. | F7a | diagnosis §3, §9 F7a and F7b | open: diagnose after F7e |
+| C5 | **Unemployment rises in year 2.** At 24 months, seed 20261023: F5 11.3 %, F7a 15.5 %, F7b 15.9 %; seed 20261024: F5 12.1 %, F7a 14.0 %, F7b 12.3 %, F7c 12.5 %; seed 20261023 F7c 13.0 %. F7b moved it within the seeds' spread; F7c lowered it on seed 1 only. E17 and E18 (households spend more) leave it unchanged; real output falls from about 310 to 120 RUSD a head in year 2 (plan §20). | F7a | diagnosis §3, §9 F7a and F7b | open: diagnose after F7e |
 | C6 | **The 1900-world tests run near their heap.** `world-1900.test.ts` (38 tests) runs in 900 MB and ran out once in the full suite when a test kept a world alive; a new test that builds a world must keep only what it asserts. | F7b | diagnosis §9 F7b, full suite | tests |
 | C7 | **The Q6 hash pins** (`perf-hash-equality`, `naming-audits`, `replay`, `tick-validation`, `economy-roundtrip`, the population `calibration` WPP test) fail until one re-recording commit at the close. | S1 (Q6) | full-suite runs of F7a and F7b | close |
 | C8 | **Most territories have no laborers for the family farms to hire.** S12's limit leaves room in nine territories; the Netherlands, Canada, the Ottoman Empire, Brazil and most of Australia keep floors above the laborers' wage (after F7c, 126 provinces above the wage, 16 above twice). | F7c (Q82 (a)) | plan §18.2 and §18.3; diagnosis §9 F7c | generator: the farms' output (Q67 (b)) or the territories' labour |
 | C9 | **Where F7c applies the floor settles near twice the wage.** The farm pays the labour share in wages and the floor divides all its value added by its workers, so floor ≈ wage ÷ labour share. | F7c (Q83 (a)) | plan §18.3; diagnosis §9 F7c | simulation: F5's floor rule |
+| C10 | **The opening appropriations exceed revenue (F7d held).** January revenue 13.1 bn RUSD a year against 22.2 bn appropriated (65 of 67 countries); F3's rule funds revenue plus drawdown wherever the means share is below one, so the gap costs the posts of month 1 only. | F7d (Q84 (b)) | plan §19 | generator: Q68 (a), after Q85 |
 
 ---
 
@@ -2703,3 +2712,40 @@ producers or spent on construction); (b) go on to F7e as planned and carry this 
 **Recommended: (a).** It is the largest flow the runs show, it is measured in two days of runs,
 and F7e's instrument (E16, the price bound) is hard to read while the money stock that sets
 prices is shrinking in circulation.
+
+---
+
+## 20. Q85: what E17 and E18 show (2026-11-19, no code committed)
+
+The instruments, their runs and the full table are in diagnosis §9 ("Q85"). In short:
+
+- **Saving is not the cause.** With the middle and upper strata spending like the lower (E17),
+  and with wealth drawn down at 25 % a year instead of 4 % (E18), the upper households' cash at
+  month 24 falls from 34.3 to 29.9 and 23.1 bn, and the lower households' rises from 45.8 to
+  50.1 and 52.7 bn. Consumption, sales, wages paid, revenue and unemployment move by less than
+  the spread between F7c's two seeds (unemployment at 24 months 13.0 / 12.4 / 13.3 %; revenue
+  1.84 / 1.84 / 1.95 bn a year).
+- **Real output falls in every run.** Product per head at 1900 prices falls from about 310 in
+  year 1 to about 120 in year 2. Households hold cash they do not spend because what they would
+  buy is short (690 to 790 market-good pairs at the upper price bound from month 3) or already
+  at its floor (1,100 to 1,700 pairs at the lower bound). §19.2's reading, that the money
+  collecting in the upper households drives the fall, is withdrawn: the cash is where money
+  ends when output falls.
+- **Why output falls is not in the records.** A building produces at most its capacity
+  (staffing) × u, F2's utilisation from its margin and its market's stock cover
+  (`supplyResponse.ts`), and only with the inputs it can buy from its cash (31.5 → 5.7 bn for
+  all buildings). With 1,666 pairs at the lower bound by month 24, margins at the floor are a
+  candidate, as are inputs (C1 to C3) and cash. None is measured by sector over time.
+
+F7d stays held (Q84 (b), C10): revenue follows real output.
+
+### 20.1 Questions
+
+**Q86. The next step.** (a) **A production probe before F7e**, no code committed: one F7c
+24-month run with checkpoints (`longRun.js --checkpoints`, seed 20261023), then a scratch script
+that loads the worlds of days 31, 365 and 730 and reports, by sector and for the largest
+markets, capacity used against capacity, and the limit of each building on its last day:
+utilisation (margin or stock cover), inputs, cash, or staff; then a plan note with the options.
+(b) Go to F7e (E16, the bound relative to each market's opening price) as planned, and read the
+probe's questions from its run. **Recommended: (a).** E16 tests one of the candidate causes;
+the probe says which of them binds, in about one run's time, before any change.

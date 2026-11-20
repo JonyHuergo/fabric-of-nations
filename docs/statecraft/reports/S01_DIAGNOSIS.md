@@ -222,6 +222,8 @@ All at 24 months (1 January 1901 and 1902). Cash at the close of month 24, bn RU
 | F7b, seed 2 | F7b with seed 20261024 (§9 F7b) | 9.7 % / 12.3 % | 76.6 % / 93.3 % | 4,026,489 / 520,150 | 281 / 105 | 51.3 / 25.9 / 26.4 / 5.8 / 1.0 / 0.0 | 1,559.1 |
 | **F7c** | **fix: the family farms (F7b + peasant-owned farms hire laborers until the wage bill is the labour share of value added, within the territory's free laborers; data v18; §9)** | 8.7 % / 13.0 % | 76.8 % / 92.4 % | 5,117,371 / 1,197,836 | 310 / 125 | 45.8 / 23.8 / 34.3 / 5.7 / 1.0 / 0.0 | 1,558.3 |
 | F7c, seed 2 | F7c with seed 20261024 (§9 F7c) | 8.7 % / 12.5 % | 76.4 % / 91.6 % | 5,210,649 / 932,118 | 321 / 122 | 45.6 / 27.4 / 30.6 / 5.8 / 1.0 / 0.0 | 1,560.3 |
+| E17 | F7c with the middle and upper strata's propensity to consume at the lower's 0.94 (plan Q85; §9) | 9.0 % / 12.4 % | 77.0 % / 88.9 % | 5,201,579 / 1,039,030 | 312 / 124 | 50.1 / 23.9 / 29.9 / 5.7 / 1.0 / 0.0 | 1,559.2 |
+| E18 | E17 + wealth consumption 0.25 a year instead of 0.04 (plan Q85; §9) | 8.4 % / 13.3 % | 75.1 % / 92.2 % | 5,246,027 / 1,034,629 | 312 / 120 | 52.7 / 27.7 / 23.1 / 6.0 / 1.0 / 0.0 | 1,559.6 |
 
 "Below subsistence" in this table is the P7 measure (its 1900 value is the artefact of §2.1; the
 12- and 24-month values are correct). Textile output in year 1 is the mean of 1900, in year 2 of
@@ -1106,3 +1108,43 @@ two runs in parallel, 730 days each, no failure, 1,062 s and 1,046 s; final hash
     the hires added within the room plus the rounding to whole levels, since a level-1 farm
     raised to 2 can pass the room by half a level.
   - The day-0 floor is reported, not asserted (§18.5).
+
+### Q85 — the money in the upper households (E17, E18; 2026-11-19)
+
+Plan §19 (Q85 (a)) and §20. Two instruments on F7c (`0254cc0`, data v18), each in its own
+scratch worktree with one constant changed in `packages/sim/src/population/constants.ts`, not
+committed: E17, `MARGINAL_PROPENSITY_TO_CONSUME` middle and upper 0.85 and 0.60 → 0.94 (the
+lower stratum's); E18, E17 plus `WEALTH_CONSUMPTION_RATE_PER_YEAR` 0.04 → 0.25. Runs:
+`node --max-old-space-size=4096 dist/longRun.js --years 2 --out out/e17 --funds` (and `e18`),
+seed 20261023, in parallel, 730 days each, no failure, 1,083 s and 1,072 s; final hashes
+`569094ac7e464ee6` and `d52c847a25b04fa8`. Comparison: `out/e17-compare.mjs` →
+`out/e17-compare.txt`.
+
+| At month 24 (month 12) | F7c | E17 | E18 |
+|---|---:|---:|---:|
+| Upper households' cash, bn | 34.3 (24.0) | 29.9 (22.3) | 23.1 (20.6) |
+| Lower households' cash, bn | 45.8 (44.5) | 50.1 (45.8) | 52.7 (46.8) |
+| Middle households' cash, bn | 23.8 (29.8) | 23.9 (29.5) | 27.7 (30.8) |
+| Household consumption, bn a month | 5.25 (8.98) | 4.54 (9.61) | 4.95 (9.24) |
+| Buildings' sales, bn a month | 4.90 (10.12) | 4.04 (10.49) | 4.13 (10.29) |
+| Wages paid, bn a month | 2.75 (4.29) | 2.64 (4.52) | 2.84 (4.69) |
+| Revenue, bn a year | 1.84 (2.80) | 1.84 (3.27) | 1.95 (3.26) |
+| Means share | 0.091 (0.207) | 0.096 (0.219) | 0.105 (0.223) |
+| Unemployment | 13.0 % (8.7 %) | 12.4 % (9.1 %) | 13.3 % (8.4 %) |
+| Product per head, 1900 RUSD, year 2 (year 1) | 125 (310) | 124 (312) | 120 (312) |
+| Pairs at a price bound, lower / upper | 1,666 / 787 | 1,683 / 746 | 1,672 / 776 |
+
+- **The hypothesis of plan §19.2 is refuted.** Spending more out of income and wealth moves the
+  upper households' cash (34.3 → 23.1 bn at month 24), but it ends in the lower households'
+  cash (45.8 → 52.7 bn), and consumption, sales, wages paid, revenue and unemployment move by
+  less than the run-to-run spread (F7c's two seeds: unemployment 13.0 % and 12.5 %). E18's
+  lower households hold 52.7 bn and could spend a quarter of it a year above their reserve; they
+  spend 4.95 bn a month.
+- **The collapse is in real output.** Product per head at 1900 prices falls from about 310 to
+  about 120 in all three runs, and household consumption follows sales, not cash. The money is
+  not spent because, by month 3, 690 to 790 market-good pairs sit at the upper price bound (short,
+  and unable to ration by price) and 1,100 to 1,700 at the lower bound (unsold at the floor).
+  The rising cash is where unspendable money ends, not the cause of the fall.
+- **What the instruments do not show:** why output falls. The buildings' cash falls from 31.5
+  to 5.7 bn in every run, and settlement pays wages and inputs from it; whether producers are
+  limited by inputs, cash, workers or demand is not in the runs' records (plan §20, Q86).
