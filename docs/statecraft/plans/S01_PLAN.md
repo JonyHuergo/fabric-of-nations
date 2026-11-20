@@ -118,6 +118,7 @@ recommended:
 | Q98 (F7e) | (a): E16 first, the relative bound alone, data unchanged, both seeds, then the decision |
 | Q99 (F7e) | (a), if E16 is adopted: a saved scalar per market, `openingPriceLevel`, schema 37 → 38, old saves rejected (a second schema bump in S1, granted) |
 | Q100 (F7e) | (a): the validator's range for the opening level is 0.2 to 4 |
+| Q101 (F7e) | (a): the relative bound is not adopted; F7e closes with no simulation or data change; the bound stays [0.25, 4] × base, the eight markets stay at 0.25, Q99's schema bump is not used; C14 carries the price-bound band to after F4 and F6; then Q37's instrument |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -2516,6 +2517,7 @@ fix would live; none is scheduled yet.
 | C11 | **Strikes halve the output of the hungriest provinces.** `productionStrikeFactor` (D-076) sets output to 0.5 in provinces with unrest ≥ 0.6 in countries at the strike stage or later: 53.0 % of world nameplate struck on day 365, 68.3 % on day 730 (F7f, seed 20261023); six revolutions in the last 90 days. Driven by unmet subsistence through militancy. | Q89 (a) | plan §24; diagnosis §9 Q89 | symptom (E21, plan §25): holding it at 1 raises output, not jobs; Q97 |
 | C12 | **Britain's middle and upper strata start below a quarter of their subsistence basket.** On day 0, 55.9 M people spend under ¼ of the basket's cost, nearly all in Britain's territories (shopkeepers 14.0 M, bureaucrats 4.5 M, clerks 4.2 M). To verify: which market and which goods. | Q89 (a) | diagnosis §9 Q89 | open: verify |
 | C13 | **Hunger barely moves mortality.** Food intake falls from 2,533 to 1,512 kcal a head a day over two years while population falls 1.0 %. | Q89 (a) | diagnosis §9 Q89 | open: demography (to verify against the famine model) |
+| C14 | **Prices sit at the bound for the whole run.** F7f: 1,774 market-good pairs at the lower bound and 636 at the upper at month 24; the longest run at a bound 730 days (acceptance: under a year). E16 (a bound relative to the opening price) doubled unemployment; prices reach any floor because demand falls. | F7e (Q101 (a)) | plan §26, §27; diagnosis §9 F7e | open: measure again after F4 and F6 |
 
 ---
 
