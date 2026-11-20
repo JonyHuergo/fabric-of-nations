@@ -111,6 +111,8 @@ recommended:
 | Q91 (F7f) | (a): the two tests that assert the cap are replaced by two that assert the new rule |
 | Q92 (F7f) | (a): the utilisation record is kept, recorded and reset as today, with no schema change. Correction to §23.1: F5's land-income floor still reads it (`peekMonthUtilisation`), so it is not without a reader and is not to be removed |
 | Q93 (F7f) | (a): simulation 0.34.0 at F7f; F7e lands in 0.34.0 too |
+| Q94 (Q89) | (a): an instrument, E21, no code committed: F7f with `productionStrikeFactor` held at 1 (the crisis stages, unrest and revolutions as today), 24 months on both seeds, the production probe on day 730, then a plan note |
+| Q95 (Q89) | (a): after E21, one plan note ordering the remaining layers: the inputs not in the market (C1 to C3), the strikes, F7e |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -2506,7 +2508,7 @@ fix would live; none is scheduled yet.
 | C8 | **Most territories have no laborers for the family farms to hire.** S12's limit leaves room in nine territories; the Netherlands, Canada, the Ottoman Empire, Brazil and most of Australia keep floors above the laborers' wage (after F7c, 126 provinces above the wage, 16 above twice). | F7c (Q82 (a)) | plan §18.2 and §18.3; diagnosis §9 F7c | generator: the farms' output (Q67 (b)) or the territories' labour |
 | C9 | **Where F7c applies the floor settles near twice the wage.** The farm pays the labour share in wages and the floor divides all its value added by its workers, so floor ≈ wage ÷ labour share. | F7c (Q83 (a)) | plan §18.3; diagnosis §9 F7c | simulation: F5's floor rule |
 | C10 | **The opening appropriations exceed revenue (F7d held).** January revenue 13.1 bn RUSD a year against 22.2 bn appropriated (65 of 67 countries); F3's rule funds revenue plus drawdown wherever the means share is below one, so the gap costs the posts of month 1 only. | F7d (Q84 (b)) | plan §19 | generator: Q68 (a), after Q85 |
-| C11 | **Strikes halve the output of the hungriest provinces.** `productionStrikeFactor` (D-076) sets output to 0.5 in provinces with unrest ≥ 0.6 in countries at the strike stage or later: 53.0 % of world nameplate struck on day 365, 68.3 % on day 730 (F7f, seed 20261023); six revolutions in the last 90 days. Driven by unmet subsistence through militancy. | Q89 (a) | plan §24; diagnosis §9 Q89 | open: Q94 |
+| C11 | **Strikes halve the output of the hungriest provinces.** `productionStrikeFactor` (D-076) sets output to 0.5 in provinces with unrest ≥ 0.6 in countries at the strike stage or later: 53.0 % of world nameplate struck on day 365, 68.3 % on day 730 (F7f, seed 20261023); six revolutions in the last 90 days. Driven by unmet subsistence through militancy. | Q89 (a) | plan §24; diagnosis §9 Q89 | symptom (E21, plan §25): holding it at 1 raises output, not jobs; Q97 |
 | C12 | **Britain's middle and upper strata start below a quarter of their subsistence basket.** On day 0, 55.9 M people spend under ¼ of the basket's cost, nearly all in Britain's territories (shopkeepers 14.0 M, bureaucrats 4.5 M, clerks 4.2 M). To verify: which market and which goods. | Q89 (a) | diagnosis §9 Q89 | open: verify |
 | C13 | **Hunger barely moves mortality.** Food intake falls from 2,533 to 1,512 kcal a head a day over two years while population falls 1.0 %. | Q89 (a) | diagnosis §9 Q89 | open: demography (to verify against the famine model) |
 
@@ -2977,3 +2979,36 @@ bound); (b) F7e next whatever E21 shows. **Recommended: (a).**
 
 **Progress (2026-11-20, for the next session):** Q89 (a) done; Q94 and Q95 wait for the
 designer. Recorded: C11 to C13 (§17).
+
+---
+
+## 25. Q95: the remaining layers, in order (2026-11-20, no code committed)
+
+E21 is in diagnosis §9 ("Q94"). Without strikes output at day 730 rises from 23.9 to 37.8 % of
+nameplate, but unemployment moves by under half a point on both seeds, sales by 9 % and 27 %,
+and 85 % of the population still has its subsistence tier unmet. **Production is not what limits
+incomes; the extra output waits in stock.** The same holds for the inputs not in the market
+(C1 to C3): with more output, the inputs' supply withholds more (33.9 points), but the output
+it would allow would not be sold either.
+
+What limits incomes is the brief's H1 and H2, which F4 and F6 are for: saving with no way back
+into spending (private investment, F4, Q13) and a lost wage with nothing to replace it (work on
+the block's land and town casual services, and a relief law, F6, Q12). F7e (the price bound,
+Q69) and Q37 (the full-cost instrument, Q70) are the approved steps before them.
+
+### 25.1 Questions
+
+**Q96. The order of what remains.** (a) **The approved order: F7e, then Q37's instrument, then
+F4 (investment), then F6 (informal work, relief); the input chains (C1 to C3) after F6, measured
+again then**; (b) F6 next, then F7e, Q37 and F4: hunger drives the strikes and the crisis, and F6
+is the rule that answers it directly; (c) the input chains (C1 to C3) next. **Recommended: (a).**
+E21 says incomes are the binding layer, which F4 and F6 address; F7e is small, already designed
+and approved, and moves the prices F6's informal work will sell at. (b) is defensible if the
+designer wants the hunger answered first; the evidence does not decide between (a) and (b).
+
+**Q97. The strike rule.** (a) **No change in S1**: record C11 as a symptom, and look at it again
+in the ten-year run after F6; a change to D-076 would be the politics stage's; (b) an instrument
+of the rule's parameters now. **Recommended: (a).**
+
+**Progress (2026-11-20, for the next session):** Q94 (a) done (E21); Q96 and Q97 wait for the
+designer.

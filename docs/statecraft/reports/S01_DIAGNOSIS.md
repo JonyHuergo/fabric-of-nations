@@ -230,6 +230,8 @@ All at 24 months (1 January 1901 and 1902). Cash at the close of month 24, bn RU
 | E20, seed 2 | E20 with seed 20261024 (§9 Q88) | 7.6 % / 8.4 % | 77.0 % / 82.1 % | 5,076,317 / 2,249,174 | 322 / 176 | 44.0 / 23.9 / 35.2 / 6.5 / 1.0 / 0.0 | 1,567.6 |
 | **F7f** | **fix: the staffing ceiling (F7c + the ceiling follows the profitability rule alone, F2's cap c × ū removed; simulation 0.34.0, data v18; §9)** | 6.4 % / 7.5 % | 74.9 % / 81.8 % | 5,003,323 / 1,738,014 | 321 / 170 | 49.2 / 21.7 / 33.7 / 4.9 / 1.0 / 0.0 | 1,568.7 |
 | F7f, seed 2 | F7f with seed 20261024 (§9 F7f) | 6.6 % / 6.8 % | 74.3 % / 80.4 % | 5,254,443 / 1,886,359 | 332 / 189 | 48.9 / 26.3 / 28.5 / 5.7 / 1.1 / 0.0 | 1,570.7 |
+| E21 | F7f with the strike factor held at 1 (plan Q94; §9) | 6.2 % / 7.1 % | 73.6 % / 81.3 % | 5,196,626 / 2,075,877 | 331 / 216 | 47.5 / 22.9 / 32.8 / 6.3 / 1.0 / 0.0 | 1,571.9 |
+| E21, seed 2 | E21 with seed 20261024 (§9 Q94) | 6.5 % / 6.7 % | 74.0 % / 80.3 % | 5,385,252 / 3,105,570 | 337 / 255 | 45.1 / 22.7 / 34.6 / 7.1 / 1.1 / 0.0 | 1,581.2 |
 
 "Below subsistence" in this table is the P7 measure (its 1900 value is the artefact of §2.1; the
 12- and 24-month values are correct). Textile output in year 1 is the mean of 1900, in year 2 of
@@ -1375,3 +1377,34 @@ probe's "other factors" (18.8 points at day 730) is this net loss measured after
   bureaucrats 4.5 M, clerks 4.2 M, academics, capitalists, teachers): middle and upper strata
   whose market cannot supply the basket on the first day. And food intake falls to 1,512 kcal a
   head a day while population falls 1.0 % in two years.
+
+### Q94 — E21, the strikes held at 1 (2026-11-20)
+
+Plan §24 (Q94 (a)) and §25. A scratch worktree at `da1629c` (F7f, simulation 0.34.0, data v18),
+one line added at the top of `productionStrikeFactor` (`politics.ts`): `return 1`, not
+committed. The crisis stages, unrest and revolutions run as in F7f. Runs: `longRun.js --years 2
+--funds` (seed 20261023 also `--checkpoints`), 730 days each, no failure; final hashes
+`b06ae6b916381dff` and, seed 20261024, `f8af58cdac56bf0f`. The production, subsistence and crisis
+probes ran on E21's day-730 world inside its worktree (`out/e21-production.txt`,
+`out/e21-unmet.txt`, `out/e21-crisis.txt`).
+
+| | F7f | E21 |
+|---|---|---|
+| Unemployment at 12 / 24 months, seed 20261023 | 6.4 % / 7.5 % | 6.2 % / 7.1 % |
+| Unemployment at 12 / 24 months, seed 20261024 | 6.6 % / 6.8 % | 6.5 % / 6.7 % |
+| Product per head, year 2, seeds 1 / 2 | 170 / 189 | 216 / 255 |
+| Output, % of nameplate, day 730, seed 1 | 23.9 | **37.8** |
+| Withheld by the stock cover / by the inputs' supply, day 730, seed 1 | 12.3 / 23.2 | 19.5 / 33.9 |
+| Buildings' sales, month 24, bn a month, seeds 1 / 2 | 6.36 / 7.83 | 6.95 / 9.96 |
+| Wages paid, month 24, bn a month, seeds 1 / 2 | 4.18 / 4.59 | 3.85 / 5.24 |
+| Revenue, month 24, bn a year, seeds 1 / 2 | 2.52 / 3.81 | 2.31 / 4.76 |
+| Subsistence not fully met, day 730, seed 1 | 99.1 % | 85.4 % |
+| kcal a head a day, day 730, seed 1 | 1,512 | 1,615 |
+| Countries at the strike stage or later, day 730, seed 1 | 57 | 52 |
+
+- **Strikes take output, not jobs.** Without them output at day 730 is 58 % higher, but the
+  extra output is not sold: the stock cover withholds 7.2 points more and the inputs' supply 10.7
+  more; sales rise 9 % (seed 1) and 27 % (seed 2), wages fall 8 % and rise 14 %, and unemployment
+  moves by under half a point on either seed.
+- **The crisis runs on without them.** Hunger, militancy (0.764 against 0.763) and the crisis
+  stages are as in F7f: the strikes are a symptom of the fall in incomes, not its cause.
