@@ -224,6 +224,7 @@ All at 24 months (1 January 1901 and 1902). Cash at the close of month 24, bn RU
 | F7c, seed 2 | F7c with seed 20261024 (§9 F7c) | 8.7 % / 12.5 % | 76.4 % / 91.6 % | 5,210,649 / 932,118 | 321 / 122 | 45.6 / 27.4 / 30.6 / 5.8 / 1.0 / 0.0 | 1,560.3 |
 | E17 | F7c with the middle and upper strata's propensity to consume at the lower's 0.94 (plan Q85; §9) | 9.0 % / 12.4 % | 77.0 % / 88.9 % | 5,201,579 / 1,039,030 | 312 / 124 | 50.1 / 23.9 / 29.9 / 5.7 / 1.0 / 0.0 | 1,559.2 |
 | E18 | E17 + wealth consumption 0.25 a year instead of 0.04 (plan Q85; §9) | 8.4 % / 13.3 % | 75.1 % / 92.2 % | 5,246,027 / 1,034,629 | 312 / 120 | 52.7 / 27.7 / 23.1 / 6.0 / 1.0 / 0.0 | 1,559.6 |
+| E19 | F7c without the staffing ceiling's utilisation cap c × ū (plan Q87; §9) | 6.4 % / 7.5 % | 74.9 % / 81.8 % | 5,003,323 / 1,738,014 | 321 / 170 | 49.2 / 21.7 / 33.7 / 4.9 / 1.0 / 0.0 | 1,568.7 |
 
 "Below subsistence" in this table is the P7 measure (its 1900 value is the artefact of §2.1; the
 12- and 24-month values are correct). Textile output in year 1 is the mean of 1900, in year 2 of
@@ -1205,3 +1206,41 @@ smoothed prices ÷ wage bill).
   23.7, services −4.4 → 19.6): one of productivity, hours or training falls, unmeasured. The
   count of "buildings staffed below their ceiling" in `probe-production2.txt` is doubled (counted
   once for the sector table and once for the country table); the shares are not affected.
+
+### Q87 — E19, the staffing ceiling without its utilisation cap (2026-11-19)
+
+Plan §21 (Q87 (a)) and §22. F7c (`f5122a3`, data v18) with one comparison changed in a scratch
+worktree, not committed: in `updateStaffingCeilings` (`labourMarket.ts`) the ceiling is the
+profitability rule alone, `min(1, max(0, c + 0.5 × (R − 1)))`, without F2's cap c × ū (Q38).
+Run: `node --max-old-space-size=4096 dist/longRun.js --years 2 --out out/e19 --funds
+--checkpoints`, seed 20261023, 730 days, no failure, 956 s, final hash `a4739ed8be5bddd2`.
+The probes of §9 Q86 ran on its checkpoints inside the same worktree (`out/e19-production.txt`,
+`out/e19-ceilings.txt`); the money comparison is `out/e19-compare.txt`.
+
+| | F7c | E19 |
+|---|---:|---:|
+| Unemployment, 12 / 24 months | 8.7 % / 13.0 % | **6.4 % / 7.5 %** |
+| Laborers unemployed, 12 / 24 months | 17.7 % / 27.3 % | 10.9 % / 13.4 % |
+| Below subsistence, 12 / 24 months | 76.8 % / 92.4 % | 74.9 % / 81.8 % |
+| Product per head, year 1 / 2 | 310 / 125 | 321 / 170 |
+| Population, 1902 (M) | 1,558.3 | 1,568.7 |
+| Wages paid, month 24, bn a month | 2.75 | 4.18 |
+| Revenue, month 24, bn a year | 1.84 | 2.52 |
+| Bureaucrat / teacher posts, month 24, M | 0.71 / 0.71 | 1.39 / 1.14 |
+| Output, % of nameplate, day 365 / 730 | 28.9 / 20.0 | 34.8 / 23.9 |
+| Pairs at a price bound, month 24, lower / upper | 1,666 / 787 | 1,774 / 636 |
+
+- **The layers at day 730** (% of nameplate; F7c in brackets): staffing ceiling 17.5 (39.0),
+  workers short 2.3 (0.4), other capacity factors 18.8 (14.6), utilisation by margin 1.3 (0.0)
+  and by stock cover 12.3 (2.5), inputs short of cash 0.7 (0.2), inputs not in the market 23.2
+  (23.2). Agriculture: ceiling 4.4 (42.2), cover 29.8 (5.1), output 55.6 (48.8).
+- **The ceilings that remain** (day 730, 18.9 points withheld): R < 1 12.3, 1 ≤ R < 2 4.9,
+  R ≥ 2 1.5. Without the cap, what the ceilings hold back is almost all in buildings that cannot
+  pay their wages from their value added (textiles 43 of its 49, mining 24 of its 29).
+- **Reading.** The cap's monthly ratchet was most of the year-2 unemployment (C5): without it
+  the profitable farms keep their workers, and their output is held by the day's utilisation
+  instead (stock cover, 30 points in agriculture). Output rises less than employment (day 730:
+  +3.9 points of nameplate), so the workers kept are partly idle at the day's utilisation. More
+  wages paid lift consumption, sales, wages paid and revenue by 20 to 50 % at month 24. Real output still
+  falls, to 24 % of nameplate: inputs not in the market (23 points), unidentified capacity
+  factors (19) and unsold stock (12) remain. One seed only.

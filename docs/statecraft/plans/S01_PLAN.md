@@ -104,6 +104,7 @@ recommended:
 | Q84 (F7d) | (b): F7d is held; F3's rule already sizes the state to its means, and the opening deficit costs the posts of month 1 only (C10); reconsidered after Q85 |
 | Q85 (F7d) | (a): a diagnosis step before F7e, no code committed: E17 and E18 on F7c, 24 months, seed 20261023, then a plan note with the options |
 | Q86 (F7d) | (a): a production probe before F7e, no code committed: one F7c run with checkpoints, a scratch script on the worlds of days 31, 365 and 730, then a plan note |
+| Q87 (F7d) | (a): E19, F7c without the ceiling's utilisation cap c × ū, 24 months, seed 20261023, in a scratch worktree, no code committed; the probe on its days 365 and 730; then a plan note |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -313,6 +314,10 @@ recommended:
   held by F2's utilisation cap c × ū), inputs not in the market 23, unidentified capacity
   factors 15; workers, cash and margins under 3. §21 and diagnosis §9 Q86; question Q87.
   Waiting for the answer.
+- 2026-11-19, Q87 (a): E19 (F7c without the ceiling's cap c × ū) in a scratch worktree, no code
+  committed, 730 days, seed 20261023: unemployment 6.4 % / 7.5 % at 12 / 24 months (F7c 8.7 % /
+  13.0 %), product per head 321 / 170 (310 / 125); output at day 730 23.9 % of nameplate (20.0 %).
+  §22 and diagnosis §3 and §9 Q87; questions Q88 and Q89. Waiting for the answers.
 
 ---
 
@@ -2485,7 +2490,7 @@ fix would live; none is scheduled yet.
 | C2 | **Trade ships only a maker's own surplus after clearing.** Imports stop after day 0: rubber, tin and silk are 78 to 98 % short from day 1; on day 1 the wool of 26 of the 62 markets with mills is short (the United States 66 %, Britain 93 %). | F7b (Q80 (a)) | diagnosis §9 F7b; `out/f7b-wool1.mjs` | simulation: `trade.ts` |
 | C3 | **The simulation's demand for upkeep goods and fertiliser is larger than the generator's.** The import stock, sized on the generator's demand, covers part: on day 0 machinery is 27 % short, fertiliser 42 % (the farms buy fertiliser where the generator does not count it, C-9; F1's upkeep is not in the generator's balance). | F7b | diagnosis §9 F7b | generator: count the simulation's demand |
 | C4 | **Dwellings' opening supply exceeds demand.** Opening stock plus output is about 4.6 times funded demand; the stock grows from 174.4 to 268.3 M RUSD over days 0 to 2 (funded 53.7). | F7b | diagnosis §9 F7b (departures) | data or prices (F7e) |
-| C5 | **Unemployment rises in year 2.** At 24 months, seed 20261023: F5 11.3 %, F7a 15.5 %, F7b 15.9 %; seed 20261024: F5 12.1 %, F7a 14.0 %, F7b 12.3 %, F7c 12.5 %; seed 20261023 F7c 13.0 %. F7b moved it within the seeds' spread; F7c lowered it on seed 1 only. E17 and E18 (households spend more) leave it unchanged; real output falls from about 310 to 120 RUSD a head in year 2 (plan §20). | F7a | diagnosis §3, §9 F7a and F7b | open: diagnose after F7e |
+| C5 | **Unemployment rises in year 2.** At 24 months, seed 20261023: F5 11.3 %, F7a 15.5 %, F7b 15.9 %; seed 20261024: F5 12.1 %, F7a 14.0 %, F7b 12.3 %, F7c 12.5 %; seed 20261023 F7c 13.0 %. F7b moved it within the seeds' spread; F7c lowered it on seed 1 only. E17 and E18 (households spend more) leave it unchanged; real output falls from about 310 to 120 RUSD a head in year 2 (plan §20). E19 (no utilisation cap on the staffing ceilings) brings it to 7.5 % (plan §22). | F7a | diagnosis §3, §9 F7a and F7b | open: diagnose after F7e |
 | C6 | **The 1900-world tests run near their heap.** `world-1900.test.ts` (38 tests) runs in 900 MB and ran out once in the full suite when a test kept a world alive; a new test that builds a world must keep only what it asserts. | F7b | diagnosis §9 F7b, full suite | tests |
 | C7 | **The Q6 hash pins** (`perf-hash-equality`, `naming-audits`, `replay`, `tick-validation`, `economy-roundtrip`, the population `calibration` WPP test) fail until one re-recording commit at the close. | S1 (Q6) | full-suite runs of F7a and F7b | close |
 | C8 | **Most territories have no laborers for the family farms to hire.** S12's limit leaves room in nine territories; the Netherlands, Canada, the Ottoman Empire, Brazil and most of Australia keep floors above the laborers' wage (after F7c, 126 provinces above the wage, 16 above twice). | F7c (Q82 (a)) | plan §18.2 and §18.3; diagnosis §9 F7c | generator: the farms' output (Q67 (b)) or the territories' labour |
@@ -2793,3 +2798,41 @@ C3): a plan note on Pass A's order, trade of own surplus only, and the upkeep de
 as planned. **Recommended: (a).** The ceilings are the largest layer, the cap is one comparison
 in `updateStaffingCeilings`, E4 already pointed at the ceilings, and the instrument is one run;
 (b) follows with its result.
+
+---
+
+## 22. Q87: E19, the ceiling without its cap (2026-11-19, no code committed)
+
+The run and its tables are in diagnosis §9 ("Q87"). Without F2's cap c × ū, unemployment at
+12 / 24 months is 6.4 % / 7.5 % (F7c 8.7 % / 13.0 %), laborers' 10.9 % / 13.4 % (17.7 % /
+27.3 %), below subsistence 74.9 % / 81.8 % (76.8 % / 92.4 %), product per head 321 / 170
+(310 / 125), and wages paid and revenue at month 24 are 50 % and 37 % higher. Output at day
+730 rises only from 20.0 to 23.9 % of nameplate: the farms keep their workers, and their output
+is limited by the day's utilisation (unsold stock) instead of by their ceilings.
+
+What the cap does and why removing it is not yet a fix: Q38 added it so that a building held
+below capacity does not keep paying workers it does not use (plan §11.4). It does that by
+multiplying the ceiling by the month's utilisation every month, and nothing but the
+profitability rule raises the ceiling again; the rule measures R per throughput unit at full
+capacity, so it never sees the utilisation. The two together ratchet down. Without the cap, a
+building at utilisation 0.3 with R ≥ 2 keeps all its staff.
+
+### 22.1 Questions
+
+**Q88. The ceiling rule.** This is a simulation change to F2's rule, outside F7d and F7e, so it
+needs its own sub-stage. (a) **A sub-stage F7f, the staffing ceiling, before F7e**, preceded by
+one more instrument, E20: the cap removed and the profitability rule measured at the month's
+utilisation, R × ū (value added at the output actually made ÷ the wage bill of the staff kept),
+so the ceiling falls with sustained idleness and rises again when utilisation recovers; E19 and
+E20 both on seed 20261024 too; then the F7f plan note choosing between them, with tests
+(handbook §5). (b) F7f with E19's rule (the cap removed), plan note next. (c) Record E19 and go
+on to F7e; the ceiling with the input chains later.
+**Recommended: (a).** E19 shows the size of the effect; E20 keeps Q38's purpose without the
+ratchet. Two runs per instrument fit in one sitting (at most two in parallel).
+
+**Q89. What remains after the ceiling.** The inputs not in the market (23 points, C1 to C3)
+and the unidentified capacity factors (19 points in E19: productivity, hours or training) are
+the next layers. (a) **After F7f, one probe of the capacity factors** (each building's
+productivity, qualification and hours factors on days 365 and 730, scratch script only), then
+a plan note on them and the input chains; (b) leave them to the program's later stages.
+**Recommended: (a).**
