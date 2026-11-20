@@ -2521,7 +2521,7 @@ fix would live; none is scheduled yet.
 | C12 | **Britain's middle and upper strata start below a quarter of their subsistence basket.** On day 0, 55.9 M people spend under ¼ of the basket's cost, nearly all in Britain's territories (shopkeepers 14.0 M, bureaucrats 4.5 M, clerks 4.2 M). To verify: which market and which goods. | Q89 (a) | diagnosis §9 Q89 | open: verify |
 | C13 | **Hunger barely moves mortality.** Food intake falls from 2,533 to 1,512 kcal a head a day over two years while population falls 1.0 %. | Q89 (a) | diagnosis §9 Q89 | open: demography (to verify against the famine model) |
 | C14 | **Prices sit at the bound for the whole run.** F7f: 1,774 market-good pairs at the lower bound and 636 at the upper at month 24; the longest run at a bound 730 days (acceptance: under a year). E16 (a bound relative to the opening price) doubled unemployment; prices reach any floor because demand falls. | F7e (Q101 (a)) | plan §26, §27; diagnosis §9 F7e | open: measure again after F4 and F6 |
-| C15 | **A mint can overdraw its reserve by one ulp.** E22 seed 20261024 failed on day 80: the monetary phase's batch would leave Mexico's silver reserve (account 450352) at 189,103.23372242055 − 189,103.23372242058. Reading of `mint.ts` (to reproduce): the purchase loop's running cash and the ledger's sum of postings round differently. | Q37 (E22) | plan §28; diagnosis §9 Q37 | open: Q103 |
+| C15 | **A mint can overdraw its reserve by one ulp.** E22 seed 20261024 failed on day 80: the monetary phase's batch would leave Mexico's silver reserve (account 450352) at 189,103.23372242055 − 189,103.23372242058. Reading of `mint.ts` (to reproduce): the purchase loop's running cash and the ledger's sum of postings round differently. | Q37 (E22) | plan §28; diagnosis §9 Q37 | closed: F7g (`b80cfc0`), reproduced by its regression test |
 
 ---
 
@@ -3232,3 +3232,18 @@ minus one ulp, which changes the accounting rule for every account. **Recommende
 
 **Progress (2026-11-20, for the next session):** F7g's plan note written; Q104 waits for the
 designer. No code changed.
+
+### 29.5 Result (2026-11-20)
+
+F7g is done: commits `b80cfc0` and `0c2def2`, simulation 0.34.0, no data, schema or protocol
+change. The regression test reproduces C15 on the old code and passes with the guard; F7f's two
+runs are byte-identical; E22 seed 20261024 now runs 730 days. The full suite: 1,647 of 1,653 tests pass in 6,614 s; the six failures are the Q6 hash pins that fail in F7f's full run (C7). **Departures from §29.2:** the guard
+keeps the old running remainder and only steps an amount down where the batch's sum would exceed
+the opening cash (rather than computing the last purchase as `B − spent`), so that no other
+amount changes; and it also covers demonetisation's sale to the dealer (`currencyActions.ts`),
+which computes the dealer's cash the same way. The sale-side test cannot make the old code fail
+in the 1900 world (no dealer serves two currencies) and is kept as a guard. Figures in diagnosis
+§9 ("F7g").
+
+**Progress (2026-11-20, for the next session):** F7g is closed. Next, with the designer's
+go-ahead: F4, private investment (Q13, Q96 (a)), its step 1 (design and questions) first.

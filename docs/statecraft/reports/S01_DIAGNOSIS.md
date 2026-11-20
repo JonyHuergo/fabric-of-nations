@@ -236,6 +236,7 @@ All at 24 months (1 January 1901 and 1902). Cash at the close of month 24, bn RU
 | E16, seed 2 | E16 with seed 20261024 (§9 F7e) | 14.7 % / 14.7 % | 79.8 % / 86.2 % | 2,495,751 / 12,279 | 222 / 87 | 71.7 / 26.4 / 8.7 / 2.7 / 1.0 / 0.0 | 1,566.0 |
 | E22 | F7f with short time and a full-cost daily rule, Q37 (A) (plan Q70; §9 Q37) | 6.9 % / 8.4 % | 78.9 % / 88.1 % | 3,446,286 / 265,100 | 236 / 77 | 58.1 / 20.3 / 22.5 / 8.6 / 1.0 / 0.0 | 1,552.1 |
 | E22, seed 2 | E22 with seed 20261024: **failed on day 80** (monetary phase, one ulp; C15) | – | – | – | – | – | – |
+| E22, seed 2, after F7g | E22 with seed 20261024 on F7g's code (§9 F7g) | 6.9 % / 7.4 % | 78.3 % / 88.8 % | 3,848,844 / 280,694 | 251 / 90 | – | 1,553.8 |
 
 "Below subsistence" in this table is the P7 measure (its 1900 value is the artefact of §2.1; the
 12- and 24-month values are correct). Textile output in year 1 is the mean of 1900, in year 2 of
@@ -1484,3 +1485,26 @@ last unit and the batch exceeds the balance by one ulp (item C15).
   foresaw (food processing and most mills have R below 1 at full cost at opening prices); sales
   and consumption fall with them, and the buildings keep the difference as cash.
 - **Every outcome is worse than F7f's**, on the one seed that ran.
+
+### F7g — the mint's last purchase (2026-11-20)
+
+Plan §29 (Q104 (a)). Commits `b80cfc0` (the guard, the tests) and `0c2def2` (the worker bundle).
+`amountWithinCash` (`mint.ts`) keeps each of the day's postings on an account within its opening
+cash as the monetary phase's batch sums them, from zero in posting order; it is applied to the
+mint's purchases from the reserve, its sale to the bullion dealer and demonetisation's sale
+(`currencyActions.ts`). An amount changes only where the old code would overdraw.
+
+- **The regression test reproduces C15 on the old code.** `metal-standard.test.ts`, "a reserve
+  spent over two sellers' lots": on the code before `b80cfc0` it fails with `insufficient funds;
+  posting would make asset account 450352 negative: 189103.27154306727 + -189103.2715430673 < 0`,
+  E22's error; with the guard it passes. The sale test ("a sale limited by the dealer's cash")
+  passes on both: in the 1900 world no market is the home of two metal authorities, so a dealer
+  never serves two currencies in one day and the sale side cannot overdraw today; the guard is
+  kept for when one does (a currency adopted or established, D-150).
+- **F7f's runs are unchanged.** Both 24-month runs at `0c2def2` are byte-identical to F7f's
+  (`funds.jsonl`, `cmp`), with the same final hashes (`a61743e3484e7bc1`, `404d9c55ba4395d3`).
+- **E22 seed 20261024 now runs.** The E22 patch applied to `0c2def2` in a scratch worktree runs
+  730 days (final hash `7e462da1b9331d9f`): unemployment at 12 / 24 months 6.9 % / 7.4 % (F7f
+  6.6 % / 6.8 %), below subsistence 78.3 % / 88.8 % (74.3 % / 80.4 %), product per head 251 / 90
+  (332 / 189), textiles 280,694 kg a day at 24 months (1,886,359): worse than F7f, as on the
+  first seed (Q102 (a)).
