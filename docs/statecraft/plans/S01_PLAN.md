@@ -2918,3 +2918,17 @@ no rule reads is the smaller change now.
 **Q93. The simulation version.** F7f changes simulation code, as F7e will. (a) **0.34.0 at
 F7f, and F7e lands in 0.34.0 too** (as Q71 did for the data); (b) 0.34.0 at F7f and 0.35.0 at
 F7e. **Recommended: (a).**
+
+### 23.6 Result (2026-11-20)
+
+F7f is done: commits `9be439f` and `11d9f1a`, simulation 0.34.0, data v18. The two 24-month
+runs are byte-identical to E19's on both seeds (unemployment at 24 months 7.5 % and 6.8 %, F7c
+13.0 % and 12.5 %), with no failed day; timing is within the spread between runs. Figures in
+diagnosis §3 and §9 ("F7f"). The touched suites: 426 of 427 tests pass, the one failure the
+1900 world-hash pin, which moves with the simulation version (Q6). The utilisation record keeps
+a reader, F5's land-income floor (§23.1, corrected), so Q92's removal item is withdrawn.
+
+**Progress (2026-11-20, for the next session):** F7f is closed. Next, with the designer's
+go-ahead: Q89 (a), the capacity-factor probe (each building's productivity, qualification and
+hours factors on days 365 and 730 of F7f's checkpoints, scratch only), then a plan note on the
+capacity factors and the input chains; F7e after that, in simulation 0.34.0 (Q93).

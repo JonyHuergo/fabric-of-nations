@@ -228,6 +228,8 @@ All at 24 months (1 January 1901 and 1902). Cash at the close of month 24, bn RU
 | E19, seed 2 | E19 with seed 20261024 (§9 Q88) | 6.6 % / 6.8 % | 74.3 % / 80.4 % | 5,254,443 / 1,886,359 | 332 / 189 | 48.9 / 26.3 / 28.5 / 5.7 / 1.1 / 0.0 | 1,570.7 |
 | E20 | F7c without the cap; the profitability rule at the month's utilisation, R × ū (plan Q88; §9) | 8.6 % / 11.5 % | 77.4 % / 86.5 % | 4,849,625 / 544,972 | 298 / 106 | 59.7 / 22.3 / 24.4 / 3.1 / 1.0 / 0.0 | 1,559.1 |
 | E20, seed 2 | E20 with seed 20261024 (§9 Q88) | 7.6 % / 8.4 % | 77.0 % / 82.1 % | 5,076,317 / 2,249,174 | 322 / 176 | 44.0 / 23.9 / 35.2 / 6.5 / 1.0 / 0.0 | 1,567.6 |
+| **F7f** | **fix: the staffing ceiling (F7c + the ceiling follows the profitability rule alone, F2's cap c × ū removed; simulation 0.34.0, data v18; §9)** | 6.4 % / 7.5 % | 74.9 % / 81.8 % | 5,003,323 / 1,738,014 | 321 / 170 | 49.2 / 21.7 / 33.7 / 4.9 / 1.0 / 0.0 | 1,568.7 |
+| F7f, seed 2 | F7f with seed 20261024 (§9 F7f) | 6.6 % / 6.8 % | 74.3 % / 80.4 % | 5,254,443 / 1,886,359 | 332 / 189 | 48.9 / 26.3 / 28.5 / 5.7 / 1.1 / 0.0 | 1,570.7 |
 
 "Below subsistence" in this table is the P7 measure (its 1900 value is the artefact of §2.1; the
 12- and 24-month values are correct). Textile output in year 1 is the mean of 1900, in year 2 of
@@ -1278,3 +1280,44 @@ the ceiling probe's bands read R at full capacity, not E20's R × ū).
 - **Idle staff.** Without the cap a building below capacity keeps paying its staff. E19's
   buildings hold 4.9 and 5.7 bn at month 24 (F7c 5.7 and 5.8) and no day failed; the cost of
   idle staff is visible in the cash, not in failures.
+
+### F7f — the staffing ceiling (2026-11-20)
+
+Plan §23 (Q90 to Q93, all (a)). Commits `9be439f` (the rule, the tests, simulation 0.34.0) and
+`11d9f1a` (the worker bundle). `updateStaffingCeilings` (`labourMarket.ts`) sets each hiring
+building's ceiling by the profitability rule alone, c' = clamp(c + 0.5 × (R − 1), 0, 1); F2's
+cap c × ū (Q38) is gone. The utilisation record is still taken and reset each labour month: F5's
+land-income floor reads it (`peekMonthUtilisation`), which plan §23.1 first missed (corrected
+there). The two tests that asserted the cap are replaced (Q91); data v18 unchanged.
+
+Runs from a scratch worktree at `11d9f1a`: `longRun.js --years 2 --funds` (seed 20261023 also
+`--checkpoints`), 730 days each, no failure; final hashes `a61743e3484e7bc1` and, seed 20261024,
+`404d9c55ba4395d3`. **Both runs are byte-identical to E19's (`funds.jsonl`, `cmp`), as are the
+production and ceiling probes on days 365 and 730**; only the hashes differ, which encode the
+simulation version. The tables of "Q87" and "Q88" (E19) are therefore F7f's:
+
+| At 12 / 24 months | F7c | F7f |
+|---|---|---|
+| Unemployment, seed 20261023 | 8.7 % / 13.0 % | **6.4 % / 7.5 %** |
+| Unemployment, seed 20261024 | 8.7 % / 12.5 % | **6.6 % / 6.8 %** |
+| Laborers unemployed, 24 months, seeds 1 / 2 | 27.3 % / 26.1 % | 13.4 % / 11.9 % |
+| Below subsistence, 24 months, seeds 1 / 2 | 92.4 % / 91.6 % | 81.8 % / 80.4 % |
+| Product per head, year 2, seeds 1 / 2 | 125 / 122 | 170 / 189 |
+| Revenue, month 24, bn a year, seed 1 | 1.84 | 2.52 |
+| Wages paid, month 24, bn a month, seed 1 | 2.75 | 4.18 |
+| Output, % of nameplate, day 730, seed 1 | 20.0 | 23.9 |
+
+What is still open (plan §17, C5 and C10; Q89): revenue still falls fivefold over two years
+(13.1 to 2.5 bn a year); at day 730 the ceilings still withhold 17.5 points of nameplate, the
+inputs not in the market 23.2, the stock cover 12.3 and the unidentified capacity factors 18.8.
+
+Timing (`perfPhases.js`, three runs each, alternated with the parent `b27e0fa`; Windows 11 Pro,
+Ryzen 5 2600, 8 GB, Node 24.22.1; the means of the runs' mean days):
+
+| Days | `b27e0fa` | F7f |
+|---|---:|---:|
+| 2 to 11 (`2 12`) | 1,166.7 / 1,116.5 / 1,211.3 ms (mean 1,164.8) | 1,098.6 / 1,138.4 / 1,095.1 ms (mean 1,110.7) |
+| 0 to 31 (`0 32`) | 1,265.2 / 1,242.2 / 1,285.0 ms (mean 1,264.1) | 1,246.7 / 1,332.9 / 1,256.3 ms (mean 1,278.6) |
+
+The difference is within the spread between runs: the rule does one comparison less per building
+a labour month.
