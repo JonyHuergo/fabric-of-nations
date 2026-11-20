@@ -103,6 +103,7 @@ recommended:
 | Q83 (F7c) | (a): the floor stays F5's measure and settles near twice the wage where the rule applies; carried as C9 |
 | Q84 (F7d) | (b): F7d is held; F3's rule already sizes the state to its means, and the opening deficit costs the posts of month 1 only (C10); reconsidered after Q85 |
 | Q85 (F7d) | (a): a diagnosis step before F7e, no code committed: E17 and E18 on F7c, 24 months, seed 20261023, then a plan note with the options |
+| Q86 (F7d) | (a): a production probe before F7e, no code committed: one F7c run with checkpoints, a scratch script on the worlds of days 31, 365 and 730, then a plan note |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -306,6 +307,12 @@ recommended:
   households' cash falls (34.3 → 29.9 / 23.1 bn) and the lower's rises, with unemployment,
   revenue and sales unchanged within the seeds' spread; real output falls from about 310 to 120
   RUSD a head in every run. §20 and diagnosis §9 Q85; question Q86. Waiting for the answer.
+- 2026-11-19, Q86 (a): one F7c run with checkpoints (the F7c hash, so the F7c run) and two
+  scratch probes, no code committed. Output falls from 104 % of nameplate on day 0 to 20 % at
+  day 730; the staffing ceilings withhold 39 points (22 of their 42 in profitable buildings,
+  held by F2's utilisation cap c × ū), inputs not in the market 23, unidentified capacity
+  factors 15; workers, cash and margins under 3. §21 and diagnosis §9 Q86; question Q87.
+  Waiting for the answer.
 
 ---
 
@@ -2749,3 +2756,40 @@ utilisation (margin or stock cover), inputs, cash, or staff; then a plan note wi
 (b) Go to F7e (E16, the bound relative to each market's opening price) as planned, and read the
 probe's questions from its run. **Recommended: (a).** E16 tests one of the candidate causes;
 the probe says which of them binds, in about one run's time, before any change.
+
+---
+
+## 21. Q86: what limits production (2026-11-19, no code committed)
+
+The probe, its scripts and its tables are in diagnosis §9 ("Q86"). Output falls from 104 % of
+nameplate on day 0 to 75 % at day 31, 29 % at day 365 and 20 % at day 730. At day 730 the
+loss is:
+
+- **The staffing ceilings, 39 points.** Of the 41.6 points they withhold, 19.2 are in buildings
+  that cannot pay their wages from their value added (R < 1; textiles, energy, mining), where
+  the ceiling falls as intended. 22.1 are in profitable buildings (R ≥ 1), and 11.9 of those
+  have R ≥ 2, where the profitability rule would raise the ceiling by at least half a ceiling a
+  month. What holds them is F2's utilisation cap, min(the rule, c × ū) (Q38): each month below
+  full utilisation multiplies the ceiling by ū, and only the profitability rule raises it again.
+  Agriculture is most of it (34 of its 43 points at R ≥ 2).
+- **Inputs not in the market, 23 points** (food processing 49 %, services 42 %, energy 35 %,
+  manufacturing 31 %): C1 to C3, which F7b found.
+- **Other capacity factors, 15 points**, from −13 on day 0: productivity, hours or training,
+  not yet identified.
+- **Utilisation, workers and cash: under 3 points together.**
+
+So the fall is mostly two mechanisms: ceilings that ratchet down and do not come back, and
+input chains that empty. The money results of §19 and §20 follow from them. F7e's price bound
+binds no layer directly at day 730 (the margin rule withholds nothing).
+
+### 21.1 Questions
+
+**Q87. The next step.** (a) **An instrument on the ceiling's cap**: E19, F7c without the cap
+c × ū (the ceilings follow the profitability rule only, as before Q38), 24 months, seed
+20261023, in a scratch worktree, no code committed; the probe run again on its days 365 and
+730; then a plan note with the result and, if it helps, the options for the cap (for instance a
+cap that recovers, or one read from the stock cover only). (b) The input chains first (C1 to
+C3): a plan note on Pass A's order, trade of own surplus only, and the upkeep demand. (c) F7e
+as planned. **Recommended: (a).** The ceilings are the largest layer, the cap is one comparison
+in `updateStaffingCeilings`, E4 already pointed at the ceilings, and the instrument is one run;
+(b) follows with its result.

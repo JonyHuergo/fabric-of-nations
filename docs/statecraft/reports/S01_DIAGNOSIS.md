@@ -1148,3 +1148,60 @@ seed 20261023, in parallel, 730 days each, no failure, 1,083 s and 1,072 s; fina
 - **What the instruments do not show:** why output falls. The buildings' cash falls from 31.5
   to 5.7 bn in every run, and settlement pays wages and inputs from it; whether producers are
   limited by inputs, cash, workers or demand is not in the runs' records (plan §20, Q86).
+
+### Q86 — what limits production (2026-11-19)
+
+Plan §20 (Q86 (a)) and §21. One F7c run with checkpoints, `node --max-old-space-size=4096
+dist/longRun.js --years 2 --out out/probe --funds --checkpoints` (seed 20261023, 730 days, no
+failure, final hash `21e8677d84bf67a7`, the F7c run's), then two scratch scripts, no code
+committed. `out/probe-production.mjs` (→ `out/probe-production2.txt`) ticks one day with full
+detail from the worlds of days 0, 31, 365 and 730 and splits each production building's lost
+output, valued at 1900 base prices, into layers. `out/probe-ceilings.mjs` (→
+`out/probe-ceilings.txt`) reads each building's staffing ceiling c and its profitability R
+(`buildingProfitability`, the ceiling rule's own measure: value added per throughput unit at
+smoothed prices ÷ wage bill).
+
+- **The layers** (% of nameplate output, N = reference throughput × level × technique, 3,070 M
+  RUSD a day at 1900 base prices; 19,339 producing buildings):
+
+  | Day | Output | Staffing ceiling | Workers short below it | Other capacity factors | Utilisation (margin / cover) | Inputs: cash | Inputs: not in the market |
+  |---:|---:|---:|---:|---:|---:|---:|---:|
+  | 0 | 104.1 | 0.0 | 6.5 | −12.9 | 0.1 / 0.0 | 0.0 | 2.2 |
+  | 31 | 74.7 | 5.9 | 5.9 | −13.0 | 4.7 / 1.9 | 0.1 | 19.9 |
+  | 365 | 28.9 | 31.7 | 1.2 | 11.2 | 0.6 / 3.7 | 0.3 | 22.4 |
+  | 730 | 20.0 | 39.0 | 0.4 | 14.6 | 0.0 / 2.5 | 0.2 | 23.2 |
+
+  "Other capacity factors" is N × condition − capacity − the staffing loss: farm land and
+  weather, the professions' productivity, hours and training (negative where they exceed 1, as
+  on the farms on day 0); condition stays 1 throughout. At day 730 by sector, the ceiling
+  withholds textiles 81 %, mining 85 %, energy 55 %, agriculture 42 %, manufacturing 36 %, food
+  processing 31 % and services 12 %; inputs not in the market withhold food processing 49 %,
+  services 42 %, energy 35 %, manufacturing 31 % and textiles 7 %.
+- **Workers, cash and margins do not bind.** Buildings staffed below their ceilings lose at most
+  1.2 % after month 1; inputs short of cash 0.3 %; F2's margin rule 0.6 % at day 365 and none at
+  day 730.
+- **The ceilings** (day 730, % of nameplate withheld, by the building's R):
+
+  | Sector | Withheld | R < 0.5 | 0.5 to 1 | 1 to 2 | R ≥ 2 |
+  |---|---:|---:|---:|---:|---:|
+  | agriculture | 42.7 | 0.0 | 3.4 | 5.3 | 34.0 |
+  | energy | 52.1 | 0.3 | 34.7 | 0.6 | 16.6 |
+  | food processing | 44.2 | 15.3 | 9.1 | 5.4 | 14.4 |
+  | manufacturing | 40.9 | 7.8 | 12.0 | 17.1 | 3.9 |
+  | mining | 86.8 | 0.8 | 45.9 | 31.0 | 9.1 |
+  | services | 10.8 | 2.2 | 7.8 | 0.7 | 0.0 |
+  | textiles | 80.8 | 51.8 | 15.0 | 10.8 | 0.9 |
+  | all | 41.6 | 7.5 | 11.7 | 10.2 | 11.9 |
+
+  Below R = 1 the ceiling falls as the rule intends: the building cannot pay its wages from its
+  value added (19.2 points; textiles 67 of its 81). At R ≥ 1 the profitability rule raises the
+  ceiling by 0.5 × (R − 1) a month, so a ceiling still low at R ≥ 2 (11.9 points; agriculture
+  34.0) is held by F2's utilisation cap, min(the rule, c × ū) (Q38). Every month in which the
+  building's utilisation ū was below 1, for its margin or its market's unsold stock, multiplies c
+  by ū, and c then rises only by the profitability rule. Between R = 1 and 2 (10.2 points) the
+  cap and the slow rise cannot be told apart from one world. E4 (ceilings frozen after month 1,
+  before F1) is the best row of §3 (unemployment 6.0 % / 8.6 %, product per head 329 / 193).
+- **Not identified.** "Other capacity factors" rise from −13 to +15 points (manufacturing −1.5 →
+  23.7, services −4.4 → 19.6): one of productivity, hours or training falls, unmeasured. The
+  count of "buildings staffed below their ceiling" in `probe-production2.txt` is doubled (counted
+  once for the sector table and once for the country table); the shares are not affected.
