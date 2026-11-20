@@ -292,6 +292,12 @@ recommended:
   no room) and C9 (the floor near twice the wage) added to §17. Diagnosis §3 rows and §9 F7c.
   Full `pnpm test` (107 min): 1,651 tests, 1,645 pass, the 6 failures the allowed Q6 pins;
   `world-1900.test.ts` (41 tests) ran inside it. Scratch worktrees removed.
+- 2026-11-19, F7d step 1 (no code): the F7d plan note is §19, measured at `823d650` and on the
+  F7c runs. F3's means rule already funds s × A = R + D − X wherever s < 1 (all 67 countries
+  from month 3), so Q68 (a) would change only month 1, cutting 4.8 M posts on day 0. Revenue
+  falls sevenfold in 24 months (13.1 → 1.8 bn a year) with the wages actually paid, while the
+  upper households' cash rises from 1.5 to 34.3 bn. Questions Q84 and Q85. Waiting for the
+  answers.
 
 ---
 
@@ -2600,3 +2606,100 @@ and the floor stays F5's measure (the average product on the land, the owner's r
 Q45 and Q57 (b)); (b) also change the floor, a simulation change outside F7c.
 **Recommended: (a)**, with the result reported; whether the floor should sit nearer the wage is
 a question for F5's rule, carried as an item.
+
+---
+
+## 19. F7d plan note: the opening budgets (2026-11-19, before any change)
+
+The task is Q68 (a): size each country's appropriations to the revenue its 1900 world raises on
+the opening rules, keeping the institutions' shares. Every figure is from the 1900 world at
+`823d650` (F7c, data v18) or the two F7c 24-month runs (diagnosis §9 F7c), from scratch files
+in `packages/bench/out/` (git-ignored): `f7-fiscal.mjs` → `f7d-fiscal0.txt` (January), and the
+runs' `funds.jsonl` and `years.json`. Three findings change the premise of §14.3; the questions
+of §19.4 ask how to proceed. No code is changed.
+
+### 19.1 What the code does today
+
+- **Appropriations** (`institutionFundingRUSDPerYear`; P2b, P5b and P7 generators). Each country
+  appropriates 4.42 % of its covered value added: education 1.04 % (US school revenue ÷ US GDP,
+  1900) and administration 3.38 % ((7.8 % general-government revenue share, US 1902, − the
+  education share) × 0.5). P7 splits them over administration, health, education, research and
+  training (R9). January total: 22.22 bn RUSD a year.
+- **Revenue** (`fiscal.ts`, `businessTax.ts`, customs). The income tax is 7.8 % (the same US
+  1902 share) of each block's wages above the allowance, × the country's collection efficiency;
+  then business tax and customs. January, annualised: 13.12 bn (1.69 times short; 65 of 67
+  countries appropriate more than they raise, median 3.31 times; Britain 1.06, Australia 0.69).
+  The gap is built in: the rate is a share of GNP applied to wages only, and collected below 1.
+- **F3's means rule** (`institutionMeansShare`, plan §12.3). At every employment refresh a
+  country funds s × A, with s = clamp((R + max(0, C − Z) ÷ H − X) ÷ A, 0, 1): R the last
+  month's revenue a year, C − Z the treasury's cash above its reserve, H = 2 years, X welfare
+  and interest. Before the first month closes s = 1.
+
+### 19.2 Three findings
+
+- **Wherever s < 1, the appropriations drop out.** Then s × A = R + D − X: a country funds
+  exactly its revenue plus its drawdown, whatever A is. In the F7c run s is below 1 in 55 of 67
+  countries at month 1, 66 at month 2 and all 67 from month 3. So F3 already sizes the posts to
+  the means; Q68 (a) would change only day 0 to the end of month 1, and the path of the
+  treasuries' cash.
+- **What (a) would do on day 0.** A falls from 22.22 to about 13.1 bn, so about 41 % of the
+  11.7 M institution posts (4.8 M) go on day 0 instead of over months 1 to 3. P7 sized the
+  bureaucrats and teachers from the census, so they would open unemployed, as §14.3 expected.
+  The treasuries would keep about 8 bn of cash longer, which they then draw down over the same
+  two years.
+- **Revenue falls sevenfold in 24 months, and that is what empties the posts** (seed 20261023;
+  seed 2 the same within a few points).
+
+  | Month | 1 | 3 | 6 | 12 | 24 |
+  |---|---:|---:|---:|---:|---:|
+  | Revenue, bn RUSD a year | 13.12 | 8.89 | 5.23 | 2.80 | 1.84 |
+  | Means share s (appropriation-weighted) | 0.89 | 0.62 | 0.37 | 0.21 | 0.09 |
+  | Bureaucrat / teacher posts, M | 5.91 / 4.97 | 3.86 / 3.45 | 2.29 / 2.16 | 1.60 / 1.48 | 0.71 / 0.71 |
+  | Wages paid to households, bn a month | 19.2 | 11.4 | 7.6 | 4.3 | 2.8 |
+  | Buildings' sales, bn a month | 28.4 | 24.1 | 12.8 | 10.1 | 4.9 |
+  | Upper households' cash, bn | 3.1 | 9.1 | 13.8 | 23.9 | 34.3 |
+
+  The treasury takes a steady 5.2 to 6.6 % of wages paid, and the AI raises the mean tax rate
+  from 7.8 % to 10.8 %, so revenue follows the wages actually paid. Those fall sevenfold while
+  wage *rates* barely move (laborers 1,504 → 1,334 RUSD a year) and laborer employment falls
+  from 124 M to 97 M: settlement pays min(the employer's cash, the wages owed)
+  (`settlement.ts`), and the buildings' cash falls with their sales.
+- **Where the money goes.** The world's 111.58 bn is conserved. Over 24 months the buildings'
+  cash falls 31.5 → 5.7 bn, the treasuries' 8.7 → 1.0, the middle households' 32.3 → 23.8;
+  the upper households' rises 1.5 → 34.3, the lower's 36.4 → 45.8 (seed 2: upper 1.5 → 30.6).
+  The upper households receive the owners' payouts and spend, beyond their committed cost, 60 %
+  of their income (`MARGINAL_PROPENSITY_TO_CONSUME.upper`, provisional, no source) plus 4 % a
+  year of their cash (`WEALTH_CONSUMPTION_RATE_PER_YEAR`, provisional). Nothing else returns
+  their saving to spending, so their cash levels off only near ten years of their saving. At
+  month 24 they spend 0.6 bn a month on 34 bn. This is a measurement, not yet a tested cause:
+  E1 (propensity to consume 1) changed little, but it ran before F1 closed the money sink.
+
+### 19.3 What this means for F7d
+
+The opening deficit is real (§14.1), but it costs the posts of one month: F3's rule already
+sizes the state to its means. What empties the posts, and very likely a large part of C5 (the
+year-2 unemployment), is the fall in the money that circulates, as the owners' payouts collect
+in the upper households' cash. Q68 (a) cannot change that, and it would open 4.8 M census
+bureaucrats and teachers without posts on day 0.
+
+### 19.4 Questions
+
+**Q84. F7d.** (a) Do Q68 (a) as approved: the generator sizes each country's appropriations to
+its opening revenue (income tax on the generator's day-1 wages at the opening rates and
+collection efficiency, plus business tax and customs), keeping the institutions' shares; the
+posts fall about 41 % on day 0, and little changes after month 2. (b) **Hold F7d**: record that
+F3's rule already sizes the state to its means and that the opening deficit costs the posts of
+month 1 only; carry it as an item, and reconsider it after Q85.
+**Recommended: (b).** The change would move the posts' loss from month 1 to day 0 and leave the
+cause of the loss untouched.
+
+**Q85. The money that collects in the upper households.** (a) **A diagnosis step before F7e**,
+no code committed: two instrument runs on F7c in a scratch worktree, 24 months, seed 20261023 —
+E17, the upper and middle strata's propensity to consume set to the lower stratum's 0.94; E18,
+E17 plus a wealth consumption rate of 0.25 a year instead of 0.04 — measuring wages paid,
+revenue, posts, unemployment and the cash by class, against F7c; then a plan note with what
+they show and the options, sourced where a source exists (for instance, saving lent back to
+producers or spent on construction); (b) go on to F7e as planned and carry this as an item.
+**Recommended: (a).** It is the largest flow the runs show, it is measured in two days of runs,
+and F7e's instrument (E16, the price bound) is hard to read while the money stock that sets
+prices is shrinking in circulation.
