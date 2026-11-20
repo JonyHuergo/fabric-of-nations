@@ -2522,6 +2522,7 @@ fix would live; none is scheduled yet.
 | C13 | **Hunger barely moves mortality.** Food intake falls from 2,533 to 1,512 kcal a head a day over two years while population falls 1.0 %. | Q89 (a) | diagnosis §9 Q89 | open: demography (to verify against the famine model) |
 | C14 | **Prices sit at the bound for the whole run.** F7f: 1,774 market-good pairs at the lower bound and 636 at the upper at month 24; the longest run at a bound 730 days (acceptance: under a year). E16 (a bound relative to the opening price) doubled unemployment; prices reach any floor because demand falls. | F7e (Q101 (a)) | plan §26, §27; diagnosis §9 F7e | open: measure again after F4 and F6 |
 | C15 | **A mint can overdraw its reserve by one ulp.** E22 seed 20261024 failed on day 80: the monetary phase's batch would leave Mexico's silver reserve (account 450352) at 189,103.23372242055 − 189,103.23372242058. Reading of `mint.ts` (to reproduce): the purchase loop's running cash and the ledger's sum of postings round differently. | Q37 (E22) | plan §28; diagnosis §9 Q37 | closed: F7g (`b80cfc0`), reproduced by its regression test |
+| C16 | **Public construction cannot finish a level within the game.** The crew cap `constructionWorkers` is 4 for 68 of the 78 buildable definitions (3 to 40 for the rest); a level costs 3.4 to 14.3 M RUSD of labour, so a crew of four at the laborers' reference wage needs 45,625 to 164,024 days (sector medians), 125 to 450 years. Nobody has met it because nobody builds (the AI cannot; the player has not). | F4 step 1 | plan §30.2 | simulation and data: S9 (Q106) |
 
 ---
 
@@ -3247,3 +3248,322 @@ in the 1900 world (no dealer serves two currencies) and is kept as a guard. Figu
 
 **Progress (2026-11-20, for the next session):** F7g is closed. Next, with the designer's
 go-ahead: F4, private investment (Q13, Q96 (a)), its step 1 (design and questions) first.
+
+---
+
+## 30. F4 plan note: private investment (2026-11-20, before any change)
+
+The task is Q96 (a) and Q13: the brief's H1 design intent, "an owner whose building has been
+profitable for a year and is staffed to its ceiling orders an expansion through the existing
+construction system, paid from the owner's cash above the reserve", written as the first slice
+of S10. Every measurement is on F7f's run, seed 20261023 (`out/f7f`, the same worlds as F7g's
+run): the fresh world (day 0) and the checkpoints of days 365 and 730, read by two scratch scripts
+in the git-ignored `packages/bench/out/`, `f4-owners.mjs` (→ `f4-owners.txt`) and `f4-streak.mjs`
+(→ `f4-streak.txt`, a fresh 24-month run that keeps each building's run of profitable months).
+No code has changed.
+
+### 30.1 What the code does today
+
+- **Construction is public only** (E3, D-074; `construction.ts`, `constructionModel.ts`). A
+  `ConstructionProject` holds a country, a province, a definition, the labour cost
+  (`totalCostRUSD`, the definition's `constructionCostRUSD`), the materials and a working-capital
+  target; it has no owner and no payer. Each day, for each live project in id order, the phase
+  buys the materials in the province's market from the sellers' lots, then hires idle eligible
+  workers (not assigned to a building or institution) of the whole country, any profession, in
+  block-id order, at each worker's paid wage, up to a crew cap of `constructionWorkers ×
+  constructionProgressFactor` (the institutions' quality and overload); it withholds income tax.
+  Everything is paid from the treasury (the D-165 batch guard) into the country's
+  `construction-in-progress`, a country-only account subtype. On completion it creates a **new**
+  state-owned building at level 1 (`createCompletedBuilding`), capitalises the work into
+  `public-capital` and endows 30 days of upkeep as working capital. Nothing raises an existing
+  building's level.
+- **Nobody builds in the runs.** The country AI rejects construction actions ("AI public
+  construction is not implemented", `ai.ts`); only the player can start a project. F7f's worlds
+  hold no project. At most 32 projects may be live in the whole world
+  (`MAX_ACTIVE_CONSTRUCTION_PROJECTS`), 32 terminated ones are kept, 256 history aggregates.
+- **The owners are households.** All 19,612 buildings of the 1900 world are private (none is
+  state-owned). A building's `ownerAccountId` is its owner block's household cash; 5,857 blocks
+  own them. When a block retires, `reclassify.ts` moves its buildings to the recipient block.
+- **Profit.** At each month-end, `runProfitDistributionPhase` (`profit.ts`, M5a) books each
+  building's period net (sales less inputs, wages, upkeep and business tax) into retained profit
+  and pays the owner 50 % of positive retained profit (`DEFAULT_PRIVATE_PAYOUT_RATE`), capped by
+  the building's operating cash. Only the latest closed period keeps its account totals
+  (`MAX_DETAILED_PERIOD_SUMMARIES` = 1): **nothing records whether a building was profitable for a
+  year**, so the rule needs new saved state.
+- **"Staffed to its ceiling" and the market.** The staffing ceiling (F7f: the profitability rule
+  alone) is saved per building below 1; the assigned workers come from the employment list; the
+  month's mean utilisation ū (`peekMonthUtilisation`, F2's record, reset on day 1 of each month)
+  says whether the building made what it could (the margin and stock-cover rule).
+- **The reserve.** A household's reserve is `CASH_RESERVE_DAYS` (30) × its committed cost a day
+  (`demandSystem.ts`), computed in the day's demand plan and not stored.
+
+### 30.2 What the measurements show
+
+**Where the owners' money is** (bn RUSD; the cash above each block's 30-day reserve in brackets):
+
+| Owner blocks' profession | Blocks | Buildings | Persons, day 0 (M) | Day 0 | Day 365 | Day 730 |
+|---|---:|---:|---:|---:|---:|---:|
+| capitalists (upper) | 1,484 | 11,193 | 11.6 | 1.36 (1.26) | 24.37 (24.07) | 33.51 (33.24) |
+| shopkeepers (middle) | 1,158 | 1,974 | 84.2 | 14.18 (13.41) | 14.41 (12.90) | 9.79 (8.10) |
+| farmers | 1,066 | 3,235 | 160.5 | 7.17 (6.22) | 0.57 (0.34) | 0.26 (0.11) |
+| peasants | 1,193 | 2,163 | 563.5 | 5.49 (3.16) | 0.59 (0.45) | 0.34 (0.26) |
+| academics, medics, aristocrats, laborers | 956 | 1,047 | 22.9 | 1.41 (1.22) | 0.94 (0.78) | 0.57 (0.48) |
+| **Buildings' operating cash** | | 19,612 | | 31.54 | 8.10 | 4.94 |
+| Buildings' retained profit, sum | | | | 0.00 | −23.30 | −26.34 |
+
+- **H1 holds where the brief put it.** The upper stratum's cash rises from 1.52 to 33.69 bn in two
+  years, and 33.65 bn of it is the capitalists' who own 57 % of the buildings; almost all of it
+  is above their reserve. The buildings themselves run their cash down (31.5 → 4.9 bn) and carry
+  losses in aggregate: the profitable ones pay half their profit out every month, the others
+  lose. **The money to invest is the owners', not the buildings'.** This differs from program
+  §5.1's wording for H1 ("owners reinvest retained profit"), and agrees with the brief ("paid from
+  the owner's cash above the reserve"); §30.4 follows the brief (Q107).
+
+**Who would qualify** (private buildings with hired jobs, by `f4-owners.mjs`; the one-month
+filters only, since one world has one month of profit):
+
+| Filter, applied in turn | Day 0 | Day 365 | Day 730 |
+|---|---:|---:|---:|
+| Hired jobs (R defined) | 18,821 | 18,821 | 18,821 |
+| Ceiling 1 | 18,821 | 14,729 | 14,354 |
+| Staffed ≥ 98 % of its jobs | 10,137 | 9,292 | 9,871 |
+| The month's ū ≥ 0.95 | – | 7,116 | 6,828 |
+| The last month's net > 0 | – | 2,465 | 1,528 |
+| R ≥ 1 | 9,007 | 2,465 | 1,527 |
+| Owner's cash above the reserve pays one level (in id order) | 1,036 | 686 | 437 |
+
+**With the year of profit** (`f4-streak.mjs`: the same 24 months replayed, each building's run of
+consecutive profitable months kept from the month-end allocations; the filters in the order of
+§30.4):
+
+| On the first day of | 1901 | 1902 |
+|---|---:|---:|
+| Buildings with a run of at least 1 / 6 / 12 months | 5,689 / 3,267 / 2,261 | 3,068 / 2,178 / 1,774 |
+| + ceiling 1 | 2,255 | 1,737 |
+| + staffed ≥ 98 % | 1,484 | 1,336 |
+| + the month's ū ≥ 0.95 | 1,162 | 1,008 |
+| Expected return a year on a level (run's mean net × 12 ÷ level ÷ cost), p10 / median / p90 | 6.3 % / 21.5 % / 63.5 % | 9.0 % / 22.8 % / 173 % |
+| … of which at least 5 % a year | 1,105 | 968 |
+| + the owner's cash above the reserve pays one level (owners in turn, id order) | **365** | **320** |
+| Those levels' cost (of which labour), bn RUSD | 4.80 (3.60) | 3.20 (2.91) |
+| By sector, passing ū / payable | services 633 / 257, agriculture 447 / 58, manufacturing 49 / 27, energy 16 / 16, textiles 7 / 7 | services 608 / 239, agriculture 291 / 15, manufacturing 81 / 55, textiles 23 / 10 |
+
+- **The rule would fire, at a size that matters and is not absurd.** About 300 to 370 levels on
+  the first eligible day, 3 to 5 bn RUSD, most of it wages to idle workers: against the upper
+  stratum's saving of about 16 bn a year and the households' consumption of about 77 bn a year
+  at month 24. Later months order fewer (a building orders at most one level a year, §30.4).
+- **The returns are high, so the 5 % test (Q105) removes few** (57 of 1,162 and 40 of 1,008);
+  it stops the buildings that earn little, not the bulk.
+- **Who expands is services and farms, the sectors whose output still sells**; textiles, mining
+  and food processing barely appear, because their margins or their stock cover hold them below
+  full output (diagnosis §9 Q86, Q87).
+- **The owners' cash limits it**: about two-thirds of the qualifying buildings cannot be paid for
+  from their owners' cash above the reserve, most of all the farms (58 of 447 payable in 1901),
+  whose owners are farmers and peasants (their cash falls from 12.7 to 0.6 bn in two years).
+- One seed, measured on F7f with no expansion happening; with F4 the profits, cash and markets
+  move, so the long runs decide.
+
+**The construction system cannot build a level within the game.** The crew cap
+`constructionWorkers` is 4 for 68 of the 78 buildable definitions and 3 to 40 for the others (the
+P5b generator writes 4, `build-goods-1900.mjs`; P2b scaled the older ones,
+`build-money-calibration.mjs`). A level costs 3.4 to 14.3 M RUSD of labour (sector medians 3.4 M in agriculture
+to 12.3 M in services: a level's yearly reference wage bill, 1,000 jobs, × P2b's capital per job
+in years) plus 20 % in materials. At the laborers' reference wage (6,860 RUSD a year) a crew of
+four needs **45,625 to 164,024 days (the sector medians), 125 to 450 years**, for one level. The
+player's public construction has the same fault today; nobody has met it because nobody builds.
+The mean level's labour is about 1,170 worker-years at the laborers' wage: built in a year, it
+employs about as many people as the level will.
+
+**The construction phase does not scale to hundreds of projects.** Measured on the day-730 world
+(20,751 blocks, 36,715 employment rows): `constructionIdleWorkersByBlock` takes 185 ms per call
+(one per country with a live project; it recounts each block's eligible workers without the
+day's block totals), and each project copies, filters and sorts every block (0.9 ms) and scans
+the buildings in validation. With a few public projects that is nothing; with the hundreds of
+live expansions the table above implies (a level takes about a year, §30.4), it would cost
+seconds a day.
+
+### 30.3 What differs from the brief
+
+1. **"The existing construction system" needs three changes to carry the rule**: a private
+   payer, a project that raises an existing building's level, and a pace that finishes a level in
+   a stated time (the crew cap above). The first two are the brief's; the third is a defect in
+   the existing system (Q106).
+2. **Program §5.1 and the brief name different payers** (retained profit against the owner's
+   cash); the measurements favour the brief's (Q107).
+3. **S10's brief says S10 deletes the S1 closure** ("This replaces the investment closure of S1;
+   delete that code"), while the S1 brief says "write it so S10 extends it". The two agree if the
+   decision rule is the part S10 replaces (its firms compare a return with a cost of funds) and
+   the construction mechanics (an expansion project, a private payer, the pace) are the part it
+   keeps. §30.4 is written that way: the rule in its own module, the mechanics in the
+   construction system.
+
+### 30.4 The rule proposed
+
+1. **The profit record** (new saved state, `economy/investment.ts`). At each month-end, after the
+   profit allocation, each private building's run is updated from that allocation's period net
+   (after tax): a month with net > 0 adds one month and its net; a month with net ≤ 0 ends the
+   run; a completed expansion ends it too, so a building orders at most one level a year. Saved as
+   a list ascending by building id, `{ buildingId, months, netSumRUSD }`, only for runs of at least
+   one month (the pattern of the staffing ceilings).
+2. **The order** (month-end, after the record). A private, operational building is a candidate
+   when all hold:
+   - its run is at least 12 months (`EXPANSION_PROFITABLE_MONTHS`, the brief's year);
+   - its staffing ceiling is 1 and its assigned workers fill at least 98 % of its jobs
+     (`EXPANSION_STAFFED_SHARE`, PROVISIONAL: the employment refresh rounds to whole workers);
+   - the month's ū ≥ 0.95 (`EXPANSION_MIN_UTILISATION`, PROVISIONAL): it sold what it could make,
+     so neither its margin nor its market's unsold stock held it back (Q105);
+   - the expected return of one more level is at least the required return (Q105): the run's mean
+     monthly net × 12 ÷ the building's level, ÷ the cost of one level (labour cost + materials at
+     today's market prices) ≥ `EXPANSION_REQUIRED_RETURN_PER_YEAR`, PROVISIONAL, 0.05 (S10 replaces
+     it with its cost of funds);
+   - nothing physical forbids it: no live expansion of the building; a farm's province still has
+     land of its use (the land factor's diminishing returns then lower R by themselves); an
+     extraction building's deposit is not exhausted; a hydro station's province has room
+     (`hydroRoomPerDay`).
+
+   Each owner block's candidates are taken in order of expected return (highest first, ties by
+   lowest building id), and a level is ordered while the owner's household cash, less its reserve
+   (`CASH_RESERVE_DAYS` × the block's committed cost a day, computed for the candidates' owners at
+   the month-end's smoothed prices) and less the cost still unpaid on its live expansions, covers
+   the level's cost. Owners are processed in block-id order; one owner's orders do not depend on
+   another's.
+3. **The project.** `ConstructionProject` gains `kind: "public" | "expansion"`. An expansion names
+   its building from the start (`buildingId`), and its payer is that building's owner at each
+   payment (so it follows `reclassify.ts` when the owner block retires; no payer is stored). Each
+   day the project buys its materials, then pays its wages, from the owner's household cash, with
+   the same batch guard as the treasury (D-165, generalised to the payer's account). Income tax on
+   the wages as today. On completion the building's level rises by one, the employment is marked
+   for refresh (the new jobs are vacancies at ceiling 1), the run ends; no new building, no
+   working capital (the owner's building has its own cash). The player's cancel and pause actions
+   reject an expansion (it is not the state's). A project that cannot pay waits (Q110).
+4. **The pace** (Q106). An expansion's labour spend a day is at most its labour cost ÷
+   `EXPANSION_BUILD_DAYS`, PROVISIONAL, 365 days: it hires idle eligible workers of its province
+   first, then of the rest of the country (Q109), in block-id order, until the day's spend is
+   reached. So a level takes a year when the labour is there and longer when it is not; the crew
+   follows the wages paid instead of a fixed count. Public projects keep the crew cap: changing
+   it changes the Construction screen, which shows the crew (`constructionWorkers` in the
+   snapshot's project types and in `constructionPreview.ts`), and the protocol. Their pace is
+   recorded as item C16 (§17) for S9, whose roads, railways and ports are construction projects.
+5. **Accounting** (Q108). Two transaction kinds with their structure checks:
+   `expansion-wage` (owner household cash credit, owner household `owner-equity` debit; workers'
+   cash debit, `wage-income` credit) and `expansion-material-purchase` (owner cash credit and
+   equity debit; seller's operating cash debit and `sales-revenue` credit). The capital is not
+   booked as an asset, as no private building's capital is today; the owner's booked equity falls
+   by what it pays and the building's level carries the value. Designated cash is unchanged by
+   every posting.
+6. **Cost** (§30.6). The construction phase computes the idle workers once a day for every
+   country with a live project, from the day's block totals, and keeps the projects, blocks and
+   buildings in maps by id (validation too). The world cap becomes one live expansion per
+   building, with the public cap of 32 unchanged.
+7. **Player-facing and AI.** No lever in F4: the rule is the same for every country's owners and
+   the player has none the AI lacks (business tax, which the AI sets, already moves the period net).
+   The snapshot's `constructionProjects` leaves expansions out, so the Construction screen and the
+   protocol are unchanged (Q111); the worker bundle is rebuilt. Left for S5 and S6 (handbook §8,
+   S1 leaves figures, indicators and events): an indicator `country.private-investment` (RUSD a
+   year, flow, explained by sector and province) and an event type for a completed expansion,
+   both recorded in this plan, neither built. The bench's flow of funds adds investment spending
+   by holder class and the number of live, waiting and completed expansions.
+8. **Versions** (Q112). Schema 37 → 38 (the profit record and the project's new fields; F4-build
+   saves are rejected, not migrated), simulation 0.35.0, data v18 unchanged (the constants are in
+   the simulation), protocol 26 unchanged.
+
+### 30.5 Tests first (`packages/tests/src/economy/investment.test.ts`, new; and `construction.test.ts`)
+
+1. **The record.** A building with net > 0 for 12 closed months has a run of 12 with the sum of
+   its nets; one month at a loss ends it; a completed expansion ends it.
+2. **Cause isolation, the order.** On a small fixture: a building profitable for 12 months,
+   staffed, at ū = 1, whose owner holds cash above the reserve, orders one level; the same
+   building with 11 months, with ū = 0.9 (stock cover), with a ceiling below 1, with an expected
+   return below the required one, or with an owner whose cash above the reserve is below the cost
+   (including the unpaid cost of a live expansion) orders nothing. Two candidates of one owner
+   are ordered by return.
+3. **Cause isolation, the money.** Over the project's days the owner's cash falls by exactly the
+   wages and materials paid; the workers' cash rises by the wages less income tax, the treasury by
+   the tax, the sellers' cash by the materials; designated cash is unchanged every day; the
+   materials leave the market's lots; on completion the level is one higher and its new jobs are
+   vacancies.
+4. **The pace.** With enough idle workers a level completes in 365 days (± one day of rounding);
+   with a tenth of the labour it is about ten times slower; the workers of the project's province
+   are hired before those of the rest of the country (Q109); a public project is unchanged
+   (Q106).
+5. **The payer follows the owner.** The owner block retires during a project: the recipient block
+   pays from then on.
+6. **Rejected actions.** The player's cancel and pause of an expansion are rejected; the snapshot
+   lists no expansion.
+7. **Determinism and save.** Two runs, equal hash; a save with a live expansion and a profit
+   record round-trips to an equal hash; a save with an invalid record (unknown building, months
+   below 1, non-finite sum) is rejected.
+8. **Older tests.** `construction.test.ts` (15 tests) covers the public phase, which keeps its
+   behaviour; it must pass unchanged. Any older test that fails because of F4 is reported before
+   it is touched (the standing rule).
+
+Then the touched suites, the two 24-month runs (seeds 20261023 and 20261024) against F7f, the
+probes on days 365 and 730, the timing (§30.6), the records and the full suite.
+
+### 30.6 Cost
+
+- **Month-end:** one pass over the buildings (19,612) for the record and the candidates, and one
+  demand-plan call per candidate's owner (at most 5,857) for the reserve: a few ms, measured.
+- **Daily:** the construction phase with N live expansions. `perfPhases 2 12` and `0 32` start
+  from day 0, when no building has a 12-month run, so they cannot see it; they are run as usual
+  (alternated with the parent, expected unchanged), and the phase is timed on the F4 run's
+  day-730 checkpoint, which holds the live expansions, three runs, reported with N. The target is
+  that the phase stays a small part of the day (a few ms per hundred projects), within the
+  ordinary-day ceiling of 1,042.6 ms that S1 must keep.
+
+### 30.7 Questions
+
+**Q105. The trigger.** (a) **The brief's year of profit and full staff, plus ū ≥ 0.95 and an
+expected return of at least 5 % a year on the cost of a level**; (b) the brief's rule and ū only;
+(c) the brief's rule only. **Recommended: (a).** Without ū a building whose output already sits
+unsold expands into a glut; without a return test a building that earned one RUSD a month for a
+year would spend ten million. The return test is the seed of S10's "return against the cost of
+funds". Measured (§30.2), it removes 57 of 1,162 qualifying buildings on 1 January 1901 and 40 of
+1,008 a year later; ū removes 322 and 328.
+
+**Q106. The pace of construction.** (a) **A spend-rate rule for expansions: the labour cost ÷ 365
+days at most a day, the crew following the wages; public projects keep the crew cap, and their
+pace (125 to 450 years a level) is recorded as item C16 for S9**; (b) the same rule for every
+project, public ones keeping their institutions factor: one rule for one system, but the field
+`constructionWorkers` then has no reader and goes from the definitions, the two generators, the
+snapshot's project types, the preview and the Construction screen (data v19, protocol 27, app
+work, and the two tests that assert it, `construction.test.ts:181` and `:634`); (c) regenerate
+`constructionWorkers` in the data from the cost and a build time (data v19), for both. **Recommended:
+(a).** It is what F4 needs, inside S1's scope (no screen); (b) is right for the game but is a change
+to the player's construction, which S9 rebuilds; (c) still ties the pace to a count of workers
+whatever their wage.
+
+**Q107. Who pays.** (a) **The owner's household cash above its reserve (the brief), tested at the
+order against the whole cost and the unpaid cost of its live expansions, then paid day by day**;
+(b) the building's own cash first, then the owner's (program §5.1's "retained profit"); (c) the
+owner moves the whole cost to the building at the order. **Recommended: (a).** The money is the
+owners' (33.5 of 33.7 bn of the upper stratum at month 24), the buildings hold little and need it
+as working capital, and (c) leaves money idle in a building that could spend it on inputs.
+
+**Q108. The accounting.** (a) **No capital asset: the owner's booked equity falls by what it pays,
+as for every private building today**; (b) a building-owned work-in-progress and a new
+fixed-capital asset, capitalised at completion. **Recommended: (a).** (b) is S10's balance sheet
+(firms with assets and debt); in S1 it would be the only private capital on the books.
+
+**Q109. Whom a project hires.** (a) **Idle eligible workers of its province first, then of the
+rest of the country, in block-id order, any profession, at their paid wage**; (b) as today, the
+whole country in block-id order. **Recommended: (a).** Today the first provinces by id get every
+job; with (a) the wages go where the building is.
+
+**Q110. A project that cannot pay.** (a) **It waits; after 365 days with no progress it is
+abandoned and what was spent stays spent** (the owner's equity has already fallen; nothing is
+written off); (b) it waits for ever. **Recommended: (a)**, so that no project holds a building's
+one expansion slot for ever.
+
+**Q111. What the player sees in F4.** (a) **Nothing new: the snapshot leaves expansions out, the
+indicator and the event are recorded for S5 and S6, the bench reports them**; (b) list them in the
+Construction screen (protocol 27, app work, strings). **Recommended: (a).** S1 adds no screen
+(brief, "Out of scope"); a feature the player cannot act on belongs to S5's legibility.
+
+**Q112. Versions.** (a) **Schema 37 → 38 (a second schema bump in S1), simulation 0.35.0, data v18
+and protocol 26 unchanged**; (b) the same with simulation 0.34.0 kept, as Q93 did for F7e.
+**Recommended: (a)**: F4 changes the save and the results; the hash pins move once at the close
+either way (Q6).
+
+**Progress (2026-11-20, for the next session):** F4's plan note written; Q105 to Q112 wait for
+the designer. No code changed.
