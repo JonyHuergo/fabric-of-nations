@@ -121,6 +121,7 @@ recommended:
 | Q101 (F7e) | (a): the relative bound is not adopted; F7e closes with no simulation or data change; the bound stays [0.25, 4] × base, the eight markets stay at 0.25, Q99's schema bump is not used; C14 carries the price-bound band to after F4 and F6; then Q37's instrument |
 | Q102 (Q37) | (a): keep (B); the daily rule counts inputs only, wages stay a monthly decision through the staffing ceiling; Q37 closed |
 | Q103 (C15) | (a): a sub-stage F7g before F4: plan note, a regression test reproducing the overshoot on a fixture, the fix in `mint.ts`, simulation 0.34.0, the touched suites and both seeds |
+| Q104 (F7g) | (a): the ledger-consistent remainder with an ulp step-down guard, for the mint's purchases and its sales to the dealer |
 
 **How F1 was built** (differences from §10, for the report):
 

@@ -33,6 +33,9 @@ import {
   listAccounts,
   lotRecords,
   lotListFromLots,
+  findAccountById,
+  findAccountByOwner,
+  runMonetaryPhase,
 } from "@century/sim";
 
 const SEED = 20_261_023;
@@ -266,5 +269,76 @@ describe("D-140 currency actions (D-150)", () => {
     expect(world.currencies.find((currency) => currency.id === adopter.id)?.name).toBe("Australian pound");
     const restored = deserializeWorld(serializeWorld(world));
     expect(hashWorld(restored)).toBe(hashWorld(world));
+  }, 300_000);
+});
+
+describe("S1 F7g: the mint's last purchase and sale stay within the cash (plan §29, Q104)", () => {
+  test("a reserve spent over two sellers' lots is never overdrawn by rounding", () => {
+    const world = fresh();
+    const mex = authority(world, "MEX");
+    const silverId = scenario.definitions.goods.find((good) => good.key === "silver")!.id;
+    const marketId = issuerHomeMarketId(world, mex.issuerCountryId!)!;
+    const market = world.markets.find((entry) => entry.id === marketId)!;
+    const buyPrice = mintPriceRUSDPerKg(mex) * (1 - MINT_CHARGE);
+    market.priceRUSD[silverId] = buyPrice * (1 - 1e-6);
+    const sellers = world.buildings
+      .filter((building) => building.operational && world.provinceEconomies.find((province) => province.id === building.provinceId)?.marketId === marketId)
+      .map((building) => building.id)
+      .sort((left, right) => left - right)
+      .slice(0, 2);
+    // The cases where the purchase loop of plan §29.1 overdraws: the first lot is bought whole
+    // (a1), the second spends the cash left (B − a1), and the batch sums a1 + (B − a1) > B.
+    const cases: { reserve: number; firstKg: number }[] = [];
+    for (let step = 1; step <= 400 && cases.length < 3; step += 1) {
+      const reserve = 189_103.23372242055 * (1 + step * 1e-7);
+      for (let share = 1; share <= 20 && cases.length < 3; share += 1) {
+        const firstKg = (reserve * share) / 21.3 / buyPrice;
+        const first = Math.min(firstKg * buyPrice, reserve);
+        const last = reserve - first;
+        if (reserve + (0 - first - last) < 0) cases.push({ reserve, firstKg });
+      }
+    }
+    expect(cases.length).toBe(3);
+    const reserveAccount = findAccountById(world.finance.accounts, mex.reserveAccountId!)!;
+    const equityAccount = findAccountById(world.finance.accounts, mex.equityAccountId!)!;
+    for (const { reserve, firstKg } of cases) {
+      equityAccount.balanceRUSD += reserve - reserveAccount.balanceRUSD;
+      reserveAccount.balanceRUSD = reserve;
+      market.stockLots = lotListFromLots([
+        ...lotRecords(market.stockLots).filter((lot) => lot.goodId !== silverId),
+        { goodId: silverId, ownerBuildingId: sellers[0]!, quantity: firstKg },
+        { goodId: silverId, ownerBuildingId: sellers[1]!, quantity: (10 * reserve) / buyPrice },
+      ]);
+      const cashBefore = designatedCashTotal(world.finance);
+      const kgBefore = authority(world, "MEX").metalReserveKg;
+      // The phase runs once a day; each case is one more run of the same day.
+      world.monetary.lastUpdateDay = null;
+      const result = runMonetaryPhase(world, scenario.definitions, world.dayIndex, { validateWorld: false });
+      const flow = result.mintFlows.find((entry) => entry.currencyId === mex.currencyId)!;
+      expect(flow.boughtRUSD).toBeCloseTo(reserve, 6);
+      expect(authority(world, "MEX").metalReserveKg - kgBefore).toBeCloseTo(reserve / buyPrice, 6);
+      expect(reserveAccount.balanceRUSD).toBeGreaterThanOrEqual(0);
+      expect(reserveAccount.balanceRUSD).toBeLessThan(1e-6);
+      expect(designatedCashTotal(world.finance)).toBeCloseTo(cashBefore, 3);
+    }
+  }, 300_000);
+
+  test("a sale limited by the dealer's cash spends at most that cash", () => {
+    const world = fresh();
+    const usa = authority(world, "USA");
+    const marketId = issuerHomeMarketId(world, usa.issuerCountryId!)!;
+    const market = world.markets.find((entry) => entry.id === marketId)!;
+    market.priceRUSD[goldId] = mintPriceRUSDPerKg(usa) * (1 + MINT_EXPORT_POINT) * 1.2;
+    const first = runMonetaryPhase(world, scenario.definitions, world.dayIndex, { validateWorld: false });
+    const dealer = first.mintFlows.find((entry) => entry.currencyId === usa.currencyId)!.dealerBuildingId!;
+    const cash = findAccountByOwner(world.finance.accounts, "building", dealer, "operating-cash")!;
+    // A cash-limited sale: the dealer holds less than one day's offer.
+    cash.balanceRUSD = 123_456.789_012_345;
+    world.monetary.lastUpdateDay = null;
+    const second = runMonetaryPhase(world, scenario.definitions, world.dayIndex, { validateWorld: false });
+    const flow = second.mintFlows.find((entry) => entry.currencyId === usa.currencyId)!;
+    expect(flow.soldRUSD).toBeGreaterThan(0);
+    expect(flow.soldRUSD).toBeLessThanOrEqual(123_456.789_012_345);
+    expect(cash.balanceRUSD).toBeGreaterThanOrEqual(0);
   }, 300_000);
 });

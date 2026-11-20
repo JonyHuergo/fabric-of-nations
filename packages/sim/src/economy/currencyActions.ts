@@ -31,7 +31,7 @@ import { postJournalBatch, type JournalEntryInput } from "./accounting.js";
 import { MINT_MAX_DAILY_SALE_SHARE } from "./constants.js";
 import { asRusdPerCurrencyUnit } from "./currency.js";
 import { lotTableFromLots, lotTableToLots } from "./inventory.js";
-import { issuerHomeMarketId } from "./mint.js";
+import { amountWithinCash, issuerHomeMarketId } from "./mint.js";
 import { accountBalanceRUSD, currencyValuationOf } from "./monetaryState.js";
 import type {
   AccountSubtype,
@@ -339,7 +339,9 @@ export function runDemonetisation(world: World, definitions: EconomyDefinitions,
   const byCash = available / price;
   const quantity = Math.min(record.metalReserveKg * MINT_MAX_DAILY_SALE_SHARE, record.metalReserveKg < 1e-3 ? record.metalReserveKg : Number.POSITIVE_INFINITY, byCash);
   if (!(quantity > QUANTITY_TOLERANCE)) return 0;
-  const amount = quantity === byCash ? available : Math.min(quantity * price, available);
+  // S1 F7g (plan §29): the dealer's cash summed as the batch sums it (`amountWithinCash`).
+  const amount = amountWithinCash(cash.balanceRUSD, spentByBuilding.get(dealer.id) ?? 0, quantity === byCash ? available : Math.min(quantity * price, available));
+  if (!(amount > 0)) return 0;
   entries.push({
     transactionKind: "mint-sale",
     lines: [

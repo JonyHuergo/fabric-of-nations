@@ -164,6 +164,24 @@ function dealerFor(world: World, definitions: EconomyDefinitions, marketId: Id, 
 }
 
 /**
+ * S1 F7g (plan §29, Q104): the largest amount, at most `amount`, that keeps `spent + amount`
+ * within `cash`, RUSD. The day's postings are summed in one batch (`postJournalBatch`), from
+ * zero in posting order, and checked against the account's opening balance; a running
+ * remainder (`cash − a₁ − …`) can round the other way and overdraw by one ulp (C15). `spent` is
+ * the sum of the account's earlier postings of the batch, accumulated in the same order. The
+ * amount is unchanged unless that sum would exceed `cash`; otherwise it steps down by at least
+ * one representable ulp (at most 32 steps; settlement's wage guard is the same rule). Returns 0
+ * when nothing fits.
+ */
+export function amountWithinCash(cash: number, spent: number, amount: number): number {
+  let result = amount;
+  for (let step = 0; step < 32 && result > 0 && spent + result > cash; step += 1) {
+    result -= Math.max(spent + result - cash, Math.abs(result) * Number.EPSILON);
+  }
+  return result > 0 && spent + result <= cash ? result : 0;
+}
+
+/**
  * Run one authority's mint window for the day (after settlement and trade dispatch, on
  * the closing lots), appending its postings to `entries`. Mutates the market's lots and
  * the authority's metal and convertibility; the caller posts the entries in one batch.
@@ -189,6 +207,9 @@ export function runMintWindow(
   const buyPrice = mint * (1 - MINT_CHARGE);
   const sellPrice = mint * (1 + MINT_EXPORT_POINT);
   let reserveCash = accountBalanceRUSD(world, record.reserveAccountId);
+  // S1 F7g: the reserve's opening balance and the purchases summed as the batch sums them.
+  const reserveOpening = reserveCash;
+  let reserveSpent = 0;
   let boughtKg = 0;
   let boughtRUSD = 0;
   let soldKg = 0;
@@ -209,7 +230,8 @@ export function runMintWindow(
       const take = Math.min(available, affordable);
       if (!(take > QUANTITY_TOLERANCE)) continue;
       // The last purchase spends exactly the cash left (no rounding past zero).
-      const amount = take === affordable ? reserveCash : Math.min(take * buyPrice, reserveCash);
+      const amount = amountWithinCash(reserveOpening, reserveSpent, take === affordable ? reserveCash : Math.min(take * buyPrice, reserveCash));
+      if (!(amount > 0)) break;
       const sellerId = table.owners[slot] ?? 0;
       entries.push({
         transactionKind: "mint-purchase",
@@ -230,6 +252,7 @@ export function runMintWindow(
         table.quantity[cell] = 0;
       }
       reserveCash -= amount;
+      reserveSpent += amount;
       boughtKg += take;
       boughtRUSD += amount;
     }
@@ -248,8 +271,12 @@ export function runMintWindow(
         const available = Math.max(0, cash.balanceRUSD - (spentByBuilding.get(dealer) ?? 0));
         const byCash = available / price;
         const quantity = Math.min(record.metalReserveKg * MINT_MAX_DAILY_SALE_SHARE, byCash);
-        if (quantity > QUANTITY_TOLERANCE) {
-          const amount = quantity === byCash ? available : Math.min(quantity * price, available);
+        // S1 F7g (plan §29): the dealer's cash summed as the batch sums it.
+        const amount =
+          quantity > QUANTITY_TOLERANCE
+            ? amountWithinCash(cash.balanceRUSD, spentByBuilding.get(dealer) ?? 0, quantity === byCash ? available : Math.min(quantity * price, available))
+            : 0;
+        if (amount > 0) {
           entries.push({
             transactionKind: "mint-sale",
             lines: [
