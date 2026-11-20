@@ -119,6 +119,8 @@ recommended:
 | Q99 (F7e) | (a), if E16 is adopted: a saved scalar per market, `openingPriceLevel`, schema 37 → 38, old saves rejected (a second schema bump in S1, granted) |
 | Q100 (F7e) | (a): the validator's range for the opening level is 0.2 to 4 |
 | Q101 (F7e) | (a): the relative bound is not adopted; F7e closes with no simulation or data change; the bound stays [0.25, 4] × base, the eight markets stay at 0.25, Q99's schema bump is not used; C14 carries the price-bound band to after F4 and F6; then Q37's instrument |
+| Q102 (Q37) | (a): keep (B); the daily rule counts inputs only, wages stay a monthly decision through the staffing ceiling; Q37 closed |
+| Q103 (C15) | (a): a sub-stage F7g before F4: plan note, a regression test reproducing the overshoot on a fixture, the fix in `mint.ts`, simulation 0.34.0, the touched suites and both seeds |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -3163,3 +3165,69 @@ and both seeds; (b) record C15 and fix it at the close of S1; (c) leave it to th
 F4 and F6 will move money through more paths.
 
 **Progress (2026-11-20, for the next session):** E22 done; Q102 and Q103 wait for the designer.
+
+---
+
+## 29. F7g plan note: the mint's last purchase (2026-11-20, before any change)
+
+The task is Q103 (a): C15, the failed day of E22 seed 20261024 (day 80, Mexico's silver reserve
+one ulp below zero).
+
+### 29.1 What the code does today
+
+`runMintWindow` (`mint.ts`, D-140, D-149) appends the day's mint postings to the monetary phase's
+entries; `runMonetaryPhase` (`monetary.ts`) posts them in one batch, and `assertBatchAffordable`
+(`accounting.ts`) rejects the batch if any asset account's balance plus the batch's summed delta
+is below zero.
+
+- **Buy.** The loop keeps the reserve's cash in a local `reserveCash`, starting at the account's
+  balance B, and subtracts each purchase (`reserveCash -= amount`). When a lot is limited by the
+  cash, the purchase spends "exactly the cash left": `amount = reserveCash`. The batch then sums
+  the purchases a₁ + a₂ + … from zero. The two sums round differently: with two purchases,
+  fl(a₁ + fl(B − a₁)) can be B plus one ulp. A scratch sweep (no code) over 400,000 two-purchase
+  cases near E22's balance found 5,348 that overdraw (for example B = 189,103.27154306727, a₁ =
+  26,634.263597615107: a₁ + (B − a₁) = 189,103.2715430673).
+- **Sell.** The dealer's cash is computed the same way, `available = balance − spentByBuilding`,
+  and a sale limited by it spends `available`: the same rounding can overdraw the dealer's
+  operating cash when a dealer serves two currencies in one day.
+
+Any world in which a mint spends its whole reserve in one day over two or more sellers' lots can
+fail; F7f's runs have not reached that state, E22 seed 20261024 did.
+
+### 29.2 The change proposed (`packages/sim/src/economy/mint.ts`)
+
+1. **Buy.** Keep `spent`, the sum of the day's purchases accumulated in posting order as the
+   batch will sum them; a purchase limited by the cash spends `B − spent`, and if `spent + amount`
+   still exceeds B, the amount steps down by one representable ulp until it does not (at most a
+   few steps; the same guard as settlement's wage rounding, `settlement.ts`). Nothing else
+   changes: a purchase that does not reach the last of the cash is computed as today.
+2. **Sell.** The same guard on the dealer's cash: the sale's amount is at most what keeps the
+   dealer's committed total within its balance, in the order the batch sums it.
+3. **Versions.** Simulation 0.34.0 (Q93); no data, schema or protocol change. The guard changes a
+   result only where today's code would fail, so F7f's runs should be byte-identical (verified).
+
+### 29.3 Tests first (`packages/tests/src/money/metal-standard.test.ts`)
+
+1. **Buy, regression.** A fixture with one silver authority whose reserve B is spent over two
+   sellers' lots, over a fixed list of balances that includes overdrawing cases from the sweep:
+   the day posts, the reserve ends at zero or above, and goods and money are conserved. Fails on
+   today's code (`insufficient funds`).
+2. **Sell, regression.** One dealer serving two currencies in one day, its cash just enough for
+   both sales: the dealer's cash ends at zero or above. Written first; if the fixture cannot make
+   today's code fail, it is kept as a guard and reported.
+3. **No change elsewhere.** The existing metal-standard tests pass unchanged.
+
+Then the touched suites, F7f's two 24-month runs again (expected byte-identical; any difference is
+reported), E22 seed 20261024 again in a scratch worktree with the fix, to show day 80 passes, the
+records and the full suite. No timing run: the guard runs only for a mint's last purchase of the
+day.
+
+### 29.4 Questions
+
+**Q104. The fix.** (a) **The ledger-consistent remainder with an ulp step-down guard, for buying
+and selling (§29.2)**; (b) stop buying when the cash left is below a tolerance, which does not
+remove the overdraft (the sum still rounds up); (c) let `assertBatchAffordable` accept a balance of
+minus one ulp, which changes the accounting rule for every account. **Recommended: (a).**
+
+**Progress (2026-11-20, for the next session):** F7g's plan note written; Q104 waits for the
+designer. No code changed.
