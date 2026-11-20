@@ -76,6 +76,11 @@ describe("S1 flow of funds", () => {
     const people = world.popBlocks.reduce((total, block) => total + populationTotal(block), 0);
     expect(month.labour.reduce((total, row) => total + row.persons, 0)).toBe(people);
     expect(Object.keys(cover)).toHaveLength(defs.goods.length);
+
+    // S1 F4: no building has a year of profit yet, so nothing is being expanded; the levels are
+    // the world's.
+    expect(month.investment).toMatchObject({ live: 0, completed: 0, abandoned: 0, spentRUSD: 0, runsOfAYear: 0 });
+    expect(month.investment.buildingLevels).toBe(world.buildings.reduce((total, building) => total + building.level, 0));
   });
 
   test("the cash each phase moved adds up to each class's change over the month", () => {

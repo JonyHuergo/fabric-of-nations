@@ -287,6 +287,11 @@ function main(): void {
       const spending = Object.values(c.spendingRUSD).reduce((x, y) => x + y, 0);
       lines.push(`| ${key} | ${b(c.openingCashRUSD)} | ${b(income)} | ${b(spending)} | ${b(c.otherRUSD)} | ${b(c.closingCashRUSD)} |`);
     }
+    const inv = month.investment;
+    lines.push(
+      "",
+      `Expansions (S1 F4): live ${String(inv.live)} (waiting ${JSON.stringify(inv.waitingByReason)}), completed ${String(inv.completed)}, abandoned ${String(inv.abandoned)}, spent ${b(inv.spentRUSD)} bn RUSD to date; building levels ${String(inv.buildingLevels)}; runs of a year ${String(inv.runsOfAYear)}`,
+    );
     appendFileSync(join(options.outDir, "funds.md"), `${lines.join("\n")}\n\n`);
   };
 

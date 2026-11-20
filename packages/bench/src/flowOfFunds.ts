@@ -88,6 +88,19 @@ export interface FlowOfFundsMonth {
   readonly staffingCeilingsBySector: Record<string, { readonly buildings: number; readonly meanCeiling: number }>;
   readonly stockCoverDays: Record<string, number | null>;
   readonly pairsAtPriceBound: { readonly lower: number; readonly upper: number; readonly goods: Record<string, number> };
+  /**
+   * S1 F4: the owners' expansions at the month's end. Cumulative counts and spending (RUSD)
+   * include the compacted history; a month's spending is the difference of two months.
+   */
+  readonly investment: {
+    readonly live: number;
+    readonly waitingByReason: Record<string, number>;
+    readonly completed: number;
+    readonly abandoned: number;
+    readonly spentRUSD: number;
+    readonly buildingLevels: number;
+    readonly runsOfAYear: number;
+  };
 }
 
 /** The class of an account, or null for an account that holds no designated cash and no flow. */
@@ -309,7 +322,39 @@ export function flowOfFundsMonth(
     staffingCeilingsBySector,
     stockCoverDays: {},
     pairsAtPriceBound: pairsAtBound(world, defs),
+    investment: investmentOf(world),
   };
+}
+
+/** S1 F4: the expansions' state (bench only). */
+function investmentOf(world: World): FlowOfFundsMonth["investment"] {
+  let live = 0;
+  let completed = 0;
+  let abandoned = 0;
+  let spent = 0;
+  const waitingByReason: Record<string, number> = {};
+  for (const aggregate of world.construction.history) {
+    completed += aggregate.expansionsCompleted;
+    abandoned += aggregate.expansionsAbandoned;
+    spent += aggregate.expansionSpentRUSD;
+  }
+  for (const project of world.construction.projects) {
+    if (project.kind !== "expansion") continue;
+    spent += project.spentRUSD + project.materialsSpentRUSD;
+    if (project.status === "completed") completed += 1;
+    else if (project.status === "cancelled") abandoned += 1;
+    else {
+      live += 1;
+      if (project.status === "waiting") {
+        const reason = project.blockedReason ?? "none";
+        waitingByReason[reason] = (waitingByReason[reason] ?? 0) + 1;
+      }
+    }
+  }
+  let levels = 0;
+  for (const building of world.buildings) levels += building.level;
+  const runsOfAYear = world.construction.profitRuns.filter((run) => run.months >= 12).length;
+  return { live, waitingByReason, completed, abandoned, spentRUSD: spent, buildingLevels: levels, runsOfAYear };
 }
 
 function pairsAtBound(world: World, defs: EconomyDefinitions): FlowOfFundsMonth["pairsAtPriceBound"] {

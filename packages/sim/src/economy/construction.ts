@@ -799,6 +799,41 @@ export function runConstructionPhase(
           const totalIdle = idle.get(block.id) ?? 0;
           const alreadyClaimed = claimed.get(block.id) ?? 0;
           const available = Math.max(0, totalIdle - alreadyClaimed);
+          if (expansion) {
+            // S1 F4: an expansion hires a block's workers at once (hundreds a day each, so the
+            // per-worker loop below would cost more than the rest of the phase): the whole
+            // wages the batch can still pay, then at most one worker for the part of a day's
+            // wage that is left of the target.
+            if (!(available > 0)) continue;
+            let full = Math.min(available, Math.floor((target - gross) / wage));
+            if (full > 0 && !canDebit(payer.batch, gross + full * wage)) {
+              full = Math.max(0, Math.min(full, Math.floor((cashLeft(payer.batch) - gross) / wage)));
+              while (full > 0 && !canDebit(payer.batch, gross + full * wage)) full -= 1;
+              blocked = "funds";
+            }
+            if (full > 0) {
+              const pay = full * wage;
+              gross += pay;
+              hired += full;
+              claimed.set(block.id, alreadyClaimed + full);
+              groupGross.set(block.id, (groupGross.get(block.id) ?? 0) + pay);
+            }
+            if (blocked !== null) break scan;
+            const left = target - gross;
+            if (full < available && left > toleranceMoney(left, target)) {
+              const pay = Math.min(wage, left);
+              if (!canDebit(payer.batch, gross + pay)) {
+                blocked = "funds";
+                break scan;
+              }
+              gross += pay;
+              hired += 1;
+              claimed.set(block.id, alreadyClaimed + full + 1);
+              groupGross.set(block.id, (groupGross.get(block.id) ?? 0) + pay);
+            }
+            if (gross >= target - toleranceMoney(gross, target)) break scan;
+            continue;
+          }
           const blockHired = Math.min(
             available,
             crewCap - hired,
@@ -1054,8 +1089,12 @@ export function runConstructionPhase(
   const completionPostings = postJournalBatch(stagedFinance, dayIndex, completionEntries);
 
   compactConstructionProjects(stagedConstruction);
-  assertValidFinanceState(stagedFinance);
-  assertAccountingIdentity(stagedFinance);
+  // D-137 (as the business-tax phase): inside the integrated day the whole-finance checks are
+  // the day's own validation; direct callers keep them. The batch validated every posting.
+  if (options.validateWorld !== false) {
+    assertValidFinanceState(stagedFinance);
+    assertAccountingIdentity(stagedFinance);
+  }
   const closingCash = designatedCashTotal(stagedFinance);
   if (Math.abs(openingCash - closingCash) > toleranceMoney(openingCash, closingCash)) {
     throw new RangeError("construction phase did not conserve aggregate designated cash");
