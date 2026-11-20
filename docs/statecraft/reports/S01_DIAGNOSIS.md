@@ -1321,3 +1321,57 @@ Ryzen 5 2600, 8 GB, Node 24.22.1; the means of the runs' mean days):
 
 The difference is within the spread between runs: the rule does one comparison less per building
 a labour month.
+
+### Q89 — the capacity factors (2026-11-20)
+
+Plan §24 (Q89 (a)). Scratch scripts only, on F7f's run (seed 20261023): the fresh world (day 0)
+and the checkpoints of days 365 and 730. `out/probe-capacity.mjs` recomputes each production
+building's capacity (`computeBuildingCapacity`) and splits the production probe's "other
+factors" layer, N × condition × s − capacity, into its multipliers, each building's loss
+attributed by ln f; the product of the identified factors reproduces every building's capacity to
+6.7e-16 in ln, so the hours factor is 1 everywhere and nothing is left unidentified.
+`out/probe-crisis.mjs` reads the crisis stages and `crisisPressure` (D-076); `out/probe-unmet.mjs`
+ticks each world one day and bands the population by the subsistence tier's spent ÷ desired cost.
+Outputs `out/f7f-capacity.txt`, `out/f7f-crisis.txt`, `out/f7f-unmet.txt`.
+
+**The "other factors" layer, % of nameplate at 1900 base prices (positive a gain, negative a loss):**
+
+| Day | Net | Strikes | Land | Deposit quality | Profession | Farm labour | Weather | Qualification, training |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | +13.0 | 0.0 | +11.9 | −1.4 | +1.6 | +0.9 | 0.0 | 0.0 |
+| 365 | −10.2 | −19.9 | +8.8 | −1.1 | +1.1 | +1.0 | −0.2 | 0.0 |
+| 730 | −17.6 | −27.0 | +8.7 | −1.0 | +1.1 | +0.6 | −0.1 | 0.0 |
+
+The production
+probe's "other factors" (18.8 points at day 730) is this net loss measured after the day's tick.
+
+- **Strikes are the factor.** `productionStrikeFactor` (`politics.ts`) halves the output of every
+  province with unrest ≥ 0.6 in a country at the strike, crisis or revolution stage
+  (`STRIKE_OUTPUT_FACTOR` 0.5, `STRIKE_UNREST_THRESHOLD` 0.6). On day 0 no province is struck; on
+  day 365, 53.0 % of world nameplate is; on day 730, 68.3 % (the United States, France, Russia,
+  China, Italy and Austria 100 %, Britain 26 %). At day 730, 19 countries are at the strike stage
+  and 38 at the crisis stage; six reached revolution in the last 90 days (Belgium, Serbia, Cuba,
+  Afghanistan, Liechtenstein, Japan).
+- **What drives them is hunger.** Crisis pressure is 0.35 militancy + 0.25 unrest + 0.2 unmet +
+  0.15 exclusion + 0.05 overload; militancy moves toward 0.02 + 0.8 × min(1, unmet subsistence
+  days ÷ 90). The shortfall is real, not the all-or-nothing counter:
+
+  | Day | Subsistence not fully met | Spending under ¼ of the basket | ¼ to 0.9 | 0.9 to 1 | kcal a head a day | Mean militancy |
+  |---|---:|---:|---:|---:|---:|---:|
+  | 0 | 7.6 % | 3.5 % | 0.1 % | 4.0 % | 2,533 | 0.082 |
+  | 365 | 65.8 % | 43.6 % | 17.6 % | 4.6 % | 1,782 | 0.465 |
+  | 730 | 99.1 % | 55.9 % | 37.0 % | 6.1 % | 1,512 | 0.763 |
+
+  Strikes are therefore a consequence of the fall in incomes and a feedback on it: they halve the
+  output, and so the wages and sales, of the provinces where hunger is worst.
+- **The land factor is a gain.** Farms' land factor averages 1.49 in agriculture (day 0 1.51):
+  the farms produce about half as much again as their nameplate, so the probes' "share of
+  nameplate" understates agriculture's output and its headroom.
+- **Minor:** deposit quality (mines 0.76 to 0.79), the professions' productivity modifiers (1.1 to
+  1.15 for clerks, shopkeepers, engineers), farm labour's diminishing returns; qualification and
+  training are 1.000 to three decimals.
+- **Seen in passing (to verify).** On day 0, 55.9 M people spend under a quarter of their
+  subsistence basket's cost, nearly all of them in Britain's territories (shopkeepers 14.0 M,
+  bureaucrats 4.5 M, clerks 4.2 M, academics, capitalists, teachers): middle and upper strata
+  whose market cannot supply the basket on the first day. And food intake falls to 1,512 kcal a
+  head a day while population falls 1.0 % in two years.

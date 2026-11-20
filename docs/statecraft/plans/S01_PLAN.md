@@ -2506,6 +2506,9 @@ fix would live; none is scheduled yet.
 | C8 | **Most territories have no laborers for the family farms to hire.** S12's limit leaves room in nine territories; the Netherlands, Canada, the Ottoman Empire, Brazil and most of Australia keep floors above the laborers' wage (after F7c, 126 provinces above the wage, 16 above twice). | F7c (Q82 (a)) | plan §18.2 and §18.3; diagnosis §9 F7c | generator: the farms' output (Q67 (b)) or the territories' labour |
 | C9 | **Where F7c applies the floor settles near twice the wage.** The farm pays the labour share in wages and the floor divides all its value added by its workers, so floor ≈ wage ÷ labour share. | F7c (Q83 (a)) | plan §18.3; diagnosis §9 F7c | simulation: F5's floor rule |
 | C10 | **The opening appropriations exceed revenue (F7d held).** January revenue 13.1 bn RUSD a year against 22.2 bn appropriated (65 of 67 countries); F3's rule funds revenue plus drawdown wherever the means share is below one, so the gap costs the posts of month 1 only. | F7d (Q84 (b)) | plan §19 | generator: Q68 (a), after Q85 |
+| C11 | **Strikes halve the output of the hungriest provinces.** `productionStrikeFactor` (D-076) sets output to 0.5 in provinces with unrest ≥ 0.6 in countries at the strike stage or later: 53.0 % of world nameplate struck on day 365, 68.3 % on day 730 (F7f, seed 20261023); six revolutions in the last 90 days. Driven by unmet subsistence through militancy. | Q89 (a) | plan §24; diagnosis §9 Q89 | open: Q94 |
+| C12 | **Britain's middle and upper strata start below a quarter of their subsistence basket.** On day 0, 55.9 M people spend under ¼ of the basket's cost, nearly all in Britain's territories (shopkeepers 14.0 M, bureaucrats 4.5 M, clerks 4.2 M). To verify: which market and which goods. | Q89 (a) | diagnosis §9 Q89 | open: verify |
+| C13 | **Hunger barely moves mortality.** Food intake falls from 2,533 to 1,512 kcal a head a day over two years while population falls 1.0 %. | Q89 (a) | diagnosis §9 Q89 | open: demography (to verify against the famine model) |
 
 ---
 
@@ -2932,3 +2935,45 @@ a reader, F5's land-income floor (§23.1, corrected), so Q92's removal item is w
 go-ahead: Q89 (a), the capacity-factor probe (each building's productivity, qualification and
 hours factors on days 365 and 730 of F7f's checkpoints, scratch only), then a plan note on the
 capacity factors and the input chains; F7e after that, in simulation 0.34.0 (Q93).
+
+---
+
+## 24. Q89: the capacity factors (2026-11-20, no code committed)
+
+The probes and their tables are in diagnosis §9 ("Q89"). The "other factors" layer is fully
+identified (the factors' product reproduces every building's capacity). At day 730 it is a net
+loss of 17.6 points of nameplate: **strikes −27.0**, offset by the farms' land factor +8.7
+(farms produce about 1.5 times their nameplate), the professions' modifiers +1.1 and farm
+labour's returns +0.6; deposit quality −1.0. Qualification, training and hours are 1.
+
+**Strikes.** `productionStrikeFactor` (`politics.ts`, D-076) halves the output of each province
+with unrest ≥ 0.6 in a country at the strike stage or later. Struck nameplate: 0 % on day 0,
+53.0 % on day 365, 68.3 % on day 730; six countries reached revolution in the last 90 days of the
+run. The cause is hunger: the population whose subsistence tier is not fully met rises from 7.6 %
+to 65.8 % and 99.1 %, more than half of it spending under a quarter of the basket, and militancy
+follows (0.08, 0.47, 0.76). Strikes are a consequence of the fall in incomes and a feedback on
+it; they were the unidentified 15 to 19 points of §21 and §22.
+
+This changes the reading of §21: after the staffing ceiling (F7f), the largest layer at day 730
+is the inputs not in the market (23.2 points), then strikes (27.0 within "other factors"), the
+ceilings (17.5) and the stock cover (12.3). The strike rule belongs to politics (D-076), not to
+S1's economy; S1's acceptance asks for a world without famine-level hunger, in which the rule
+would not fire.
+
+### 24.1 Questions
+
+**Q94. The strikes.** (a) **An instrument, E21: F7f with the strike factor held at 1** (a scratch
+worktree; `productionStrikeFactor` returns 1; the crisis stages, unrest and revolutions run as
+today), 24 months on both seeds, with the production probe on day 730; it measures how much of
+year 2's fall is the strikes' feedback; then a plan note. (b) E21 and also E22, the crisis stages
+frozen (no strikes and no revolutions), to separate the strikes from the regime changes. (c) No
+instrument; treat the strikes as a consequence and go on to the input chains and F7e.
+**Recommended: (a).** It measures the feedback for one more pair of runs; any change to the
+strike rule itself is politics and would be the designer's call (handbook: another stage).
+
+**Q95. What follows.** (a) **After E21, one plan note ordering the remaining layers**: the
+inputs not in the market (C1 to C3), the strikes (if E21 shows them large), and F7e (the price
+bound); (b) F7e next whatever E21 shows. **Recommended: (a).**
+
+**Progress (2026-11-20, for the next session):** Q89 (a) done; Q94 and Q95 wait for the
+designer. Recorded: C11 to C13 (§17).
