@@ -1,6 +1,8 @@
 /**
  * S1 F2 (Statecraft S1 plan §11.4; designer's answer Q38): the labour month's record of how
- * far each building ran below its capacity under the daily supply rule (`supplyResponse.ts`).
+ * far each building ran below its capacity under the daily supply rule (`supplyResponse.ts`),
+ * read by the land-income floor (S1 F5); the staffing ceiling's cap that also read it was
+ * removed by S1 F7f (Q90 (a)).
  * Kept apart from the rule so the labour month can read it without importing the rule's
  * dependencies (technology, politics), which import the labour market.
  */
@@ -13,7 +15,7 @@ import type { UtilisationShortfall } from "./types.js";
 /**
  * After the market phase: one more day in the labour month's utilisation, and each building
  * held below capacity adds 1 − u to its shortfall (days). Kept only while the labour market
- * runs (the ceiling that reads it is the labour month's).
+ * runs (the labour month's floor reads it).
  */
 export function recordUtilisation(world: World, supply: SupplyResponse): void {
   const state = world.labourMarket;
@@ -55,7 +57,8 @@ export function peekMonthUtilisation(world: World): ReadonlyMap<Id, number> {
 
 /**
  * The month's mean utilisation of each building (`peekMonthUtilisation`), and the reset for
- * the next month. Read by the labour month's ceilings.
+ * the next month. The labour month takes it after the floor has read it (S1 F7f: the ceilings
+ * no longer read it, Q90 (a), Q92 (a)).
  */
 export function takeMonthUtilisation(world: World): ReadonlyMap<Id, number> {
   const result = peekMonthUtilisation(world);

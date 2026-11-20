@@ -17,8 +17,8 @@
  * market day begins, ŝ `Market.offtakeSmoothed`), T_o the good's `stockCoverTargetDays` and
  * k the kept share of the own-consumption plan (Q42). An output without a cover target, or a
  * market without an offtake history yet, contributes 1. Wages are not counted (Q37 B): the
- * assigned workers are paid whatever is produced, and the monthly staffing ceiling, which
- * sees the month's mean utilisation (Q38), keeps or releases them.
+ * assigned workers are paid whatever is produced, and the monthly staffing ceiling keeps or
+ * releases them by the profitability rule (S1 F7f, Q90 (a); F2's utilisation cap, Q38, removed).
  *
  * Effect: recipe and optional inputs are asked for at a × K × u and production runs at most
  * K × u. Maintenance (owed per level) and freight owed are not variable costs and stay.

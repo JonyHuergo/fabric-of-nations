@@ -107,6 +107,10 @@ recommended:
 | Q87 (F7d) | (a): E19, F7c without the ceiling's utilisation cap c × ū, 24 months, seed 20261023, in a scratch worktree, no code committed; the probe on its days 365 and 730; then a plan note |
 | Q88 (F7d) | (a): a sub-stage F7f, the staffing ceiling, before F7e; first E20 (no cap, the profitability rule at the month's utilisation, R × ū), with E19 and E20 on both seeds, then the F7f plan note |
 | Q89 (F7d) | (a): after F7f, a scratch probe of the capacity factors (productivity, qualification, hours), then a plan note on them and the input chains |
+| Q90 (F7f) | (a): the staffing ceiling is the profitability rule alone (E19); F2's cap c × ū is removed |
+| Q91 (F7f) | (a): the two tests that assert the cap are replaced by two that assert the new rule |
+| Q92 (F7f) | (a): the utilisation record is kept, recorded and reset as today, with no schema change. Correction to §23.1: F5's land-income floor still reads it (`peekMonthUtilisation`), so it is not without a reader and is not to be removed |
+| Q93 (F7f) | (a): simulation 0.34.0 at F7f; F7e lands in 0.34.0 too |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -2858,8 +2862,9 @@ hired jobs: fromProfit = clamp(c + 0.5 × (R − 1), 0, 1), with R the value add
 unit at smoothed prices ÷ the wage bill (`buildingProfitability`, plan §4.3); then the cap
 (Q38, plan §11.4): the ceiling is min(fromProfit, c × ū), ū the month's mean utilisation from
 the record `utilisationDays` / `utilisationShortfall` (`utilisationRecord.ts`, saved state,
-schema 37), which the market phase adds to each day and the labour month resets. Nothing else
-reads the record.
+schema 37), which the market phase adds to each day and the labour month resets. *Corrected
+during F7f:* F5's land-income floor also reads the record (`peekMonthUtilisation`, the farms'
+realised throughput), so it keeps a reader after the cap is gone (Q92).
 
 ### 23.2 What the instruments show
 

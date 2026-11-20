@@ -10,7 +10,8 @@
  * - Exemption (Q42): an own-consumption farm always grows what its household keeps.
  * - Spoilage (Q41): perishable lots decay by their daily rate in the market and in transit;
  *   the loss is recorded exactly, never clamped.
- * - Ceiling (Q38): the labour month keeps at most the share of the ceiling a building used.
+ * - Ceiling (Q38, replaced by S1 F7f, Q90 (a)): the labour month's ceiling follows the
+ *   profitability rule alone; the month's utilisation no longer caps it (the record stays, Q92).
  * - Two cadences (§11.5), conservation, determinism, save round trip, data validation.
  */
 
@@ -274,14 +275,14 @@ describe("F2 spoilage: perishable stock decays and the loss is recorded (Q41)", 
   });
 });
 
-describe("F2 ceiling: the labour month keeps at most the share of capacity used (Q38)", () => {
+describe("F7f ceiling: the labour month's ceiling follows the profitability rule alone (Q90 a)", () => {
   function firstOfNextMonth(world: World): number {
     let day = world.dayIndex + 1;
     while (dayIndexToCivilDate(day).day !== 1) day += 1;
     return day;
   }
 
-  test("ū = 0.4 caps the ceiling at 0.4 of its previous value; ū = 1 leaves the rule alone", () => {
+  test("ū = 0.4 leaves the ceiling at the rule's value; the record still restarts each month (Q90 a, Q92 a)", () => {
     const scenario = productionScenario();
     const run = (shortfall: number | null): { ceiling: number; world: World } => {
       const world = createEconomyWorld(scenario, { seed: SEED });
@@ -296,14 +297,14 @@ describe("F2 ceiling: the labour month keeps at most the share of capacity used 
     };
     const ruleOnly = run(null);
     const used = run(18); // 1 − 18/30 = 0.4
-    expect(used.ceiling).toBeCloseTo(Math.min(ruleOnly.ceiling, 0.4), 12);
-    expect(used.ceiling).toBeLessThanOrEqual(0.4 + 1e-12);
-    // The record restarts for the next month.
+    expect(used.ceiling).toBe(ruleOnly.ceiling);
+    // The ceiling is the rule's even where the old cap c × ū = 0.4 would have been lower.
+    expect(ruleOnly.ceiling).toBeGreaterThan(0.4);
     expect(used.world.labourMarket.utilisationDays).toBe(0);
     expect(used.world.labourMarket.utilisationShortfall).toEqual([]);
   });
 
-  test("regression: at ū = 1 a ceiling below 1 rises with the rule (the cap binds only when ū < 1)", () => {
+  test("regression (S1 Q86, Q87): a ceiling below 1 with R ≫ 1 rises with the rule at ū = 0.5 as at ū = 1", () => {
     const scenario = productionScenario();
     const run = (shortfall: number | null): number => {
       const world = createEconomyWorld(scenario, { seed: SEED });
@@ -320,8 +321,9 @@ describe("F2 ceiling: the labour month keeps at most the share of capacity used 
       return world.labourMarket.staffingCeilings.find((candidate) => candidate.buildingId === FOOD_WORKS)?.ceiling ?? 1;
     };
     const full = run(null);
-    expect(full).toBeGreaterThan(0.5); // the rule raises it (before the fix it stayed at 0.5)
-    expect(run(15)).toBeCloseTo(Math.min(full, 0.5 * 0.5), 12); // ū = 0.5 caps it at 0.25
+    expect(full).toBeGreaterThan(0.5);
+    // Before F7f the cap held it at 0.5 × 0.5 = 0.25: the ratchet of plan §21.
+    expect(run(15)).toBe(full);
   });
 
   test("each market day adds 1 − u to the shortfall of a building held below capacity", () => {

@@ -38,9 +38,11 @@
  * paid from the cash held before today's wages exactly, and an exact income-tax check;
  * later steps of that stage (the fibre good, data v16) keep this version.
  * Statecraft S1 (0.33.0): the money sink is closed (F1): upkeep, freight and military
- * procurement are purchases from producers; later S1 fixes keep this version.
+ * procurement are purchases from producers; F2 to F7c keep this version.
+ * Statecraft S1 F7f (0.34.0, plan §23, Q90 and Q93): the staffing ceiling follows the
+ * profitability rule alone (F2's utilisation cap removed); F7e lands in this version too.
  */
-export const SIM_VERSION = "0.33.0";
+export const SIM_VERSION = "0.34.0";
 
 /**
  * Version of the serialized world schema. M5 added `Country.immigrationOpen`;
