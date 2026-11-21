@@ -288,6 +288,14 @@ function projectMarket(lookups: ConstructionDayLookups, project: ConstructionPro
  * Market lots are consumed in canonical (goodId, sellerBuildingId) order. The
  * delivered counters cap every purchase, so retrying a day or replaying the phase
  * cannot duplicate a delivery or consumption.
+ *
+ * S1 F4 (Q114, E23): a public project buys all its missing materials at once (E4's order:
+ * materials first, then wages). An owner's expansion buys at most each material's required
+ * quantity ÷ `EXPANSION_BUILD_DAYS` a day (the pace of its wages), so a level's demand for
+ * construction materials and machinery is spread over its build year instead of taking
+ * every lot left after the day's market, which starved the residential builders of their
+ * input (diagnosis §9 F4). Input: the material's required and delivered quantities (units
+ * of the good). Bound: the day's share, and never more than what remains.
  */
 function procureProjectMaterials(
   lookups: ConstructionDayLookups,
@@ -307,8 +315,12 @@ function procureProjectMaterials(
   const batch = payer.batch;
   // D-159: lots used up here, removed from the list at the end (indices stay valid until then).
   const removedLots = new Set<number>();
+  const expansion = payer.kind === "expansion";
   for (const material of materials) {
-    let remaining = constructionMaterialRemaining(material);
+    // S1 F4 (Q114, E23): an expansion's purchase today is at most the day's share.
+    let remaining = expansion
+      ? Math.min(constructionMaterialRemaining(material), material.requiredQuantity / EXPANSION_BUILD_DAYS)
+      : constructionMaterialRemaining(material);
     if (!(remaining > toleranceMoney(remaining))) continue;
     const price = market.priceRUSD[material.goodId];
     if (price === undefined || !Number.isFinite(price) || !(price > 0)) {
@@ -370,7 +382,9 @@ function procureProjectMaterials(
           material.deliveredQuantity + quantity,
         );
         taken.push({ marketId: market.id, goodId: material.goodId, quantity });
-        remaining = constructionMaterialRemaining(material);
+        // S1 F4 (Q114, E23): what is left of an expansion's day's share; a public project's
+        // whole remaining requirement.
+        remaining = expansion ? Math.max(0, remaining - quantity) : constructionMaterialRemaining(material);
         batch.delta -= cost;
         spentRUSD += cost;
         entries.push({
@@ -555,8 +569,10 @@ function compactConstructionProjects(state: ConstructionState): void {
  * project. It buys its materials and pays its wages from its building's owner's household
  * cash; it spends at most its labour cost ÷ `EXPANSION_BUILD_DAYS` on wages a day, with no
  * crew cap, hiring idle eligible workers of its province first and then of the rest of its
- * country (Q106, Q109); on completion its building's level rises by one. An expansion with no
- * progress for `EXPANSION_ABANDON_DAYS` is abandoned (Q110).
+ * country (Q106, Q109); it buys at most each material's quantity ÷ `EXPANSION_BUILD_DAYS` a
+ * day and pays its wages whether or not its materials are complete (Q114, E23); on completion
+ * its building's level rises by one. An expansion with no progress for `EXPANSION_ABANDON_DAYS`
+ * is abandoned (Q110).
  */
 export function runConstructionPhase(
   world: World,
@@ -759,7 +775,11 @@ export function runConstructionPhase(
           });
         }
       }
-      if (!constructionMaterialsReady(project)) blockedToday = procurement.blockedReason ?? "materials";
+      // S1 F4 (Q114, E23): missing materials hold back a public project's wages (materials
+      // first); an expansion pays its wages from its first day while its materials arrive.
+      if (!expansion && !constructionMaterialsReady(project)) {
+        blockedToday = procurement.blockedReason ?? "materials";
+      }
     }
     let hired = 0;
     let gross = 0;

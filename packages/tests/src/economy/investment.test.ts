@@ -17,6 +17,7 @@ import {
   asRusdPerCurrencyUnit,
   buildProvinceOwnerMap,
   constructionIdleWorkersAll,
+  constructionMaterialsReady,
   createEconomyWorld,
   createReserveMeasure,
   designatedCashTotal,
@@ -297,7 +298,7 @@ describe("S1 F4: the expansion's money and its completion", () => {
     }
     const project = f.world.construction.projects.find((entry) => entry.id === projectId)!;
     expect(project.status).toBe("completed");
-    // About a year: the materials first (one day or more), then 365 days of wages.
+    // About a year: 365 days of wages from the first project day, the materials arriving with them (Q114).
     expect(completedOn).toBeGreaterThanOrEqual(EXPANSION_BUILD_DAYS);
     expect(completedOn).toBeLessThanOrEqual(EXPANSION_BUILD_DAYS + 5);
     expect(f.world.buildings.find((building) => building.id === WORKSHOP)!.level).toBe(levelBefore + 1);
@@ -354,6 +355,99 @@ describe("S1 F4: the expansion's money and its completion", () => {
     expect(phase(authorized + EXPANSION_ABANDON_DAYS - 1).projects.find((entry) => entry.projectId === projectId)?.status).toBe("waiting");
     expect(phase(authorized + EXPANSION_ABANDON_DAYS).projects.find((entry) => entry.projectId === projectId)?.status).toBe("cancelled");
     expect(writtenOff()).toBe(equityBefore);
+  });
+});
+
+describe("S1 F4 (Q114, E23): an expansion buys its materials at the pace of its wages", () => {
+  /** One ordered expansion of the workshop, and a reader of its live record. */
+  function ordered(f: Fixture) {
+    giveRuns(f.world, [[WORKSHOP, 12, 100]]);
+    order(f);
+    const projectId = expansions(f.world)[0]!.id;
+    return () => f.world.construction.projects.find((entry) => entry.id === projectId)!;
+  }
+
+  test("a day's purchase of each material is at most its quantity ÷ the build days", () => {
+    const f = fixture();
+    const project = ordered(f);
+    for (let day = 0; day < 20; day += 1) {
+      const before = new Map(project().materials.map((material) => [material.goodId, material.deliveredQuantity]));
+      tick(f.world, f.context);
+      for (const material of project().materials) {
+        const bought = material.deliveredQuantity - before.get(material.goodId)!;
+        expect(bought).toBeLessThanOrEqual((material.requiredQuantity / EXPANSION_BUILD_DAYS) * (1 + 1e-12));
+      }
+    }
+    // Twenty days in, each material is part-delivered: it was bought, and not all at once.
+    for (const material of project().materials) {
+      expect(material.deliveredQuantity).toBeGreaterThan(0);
+      expect(material.deliveredQuantity).toBeLessThan(material.requiredQuantity * (21 / EXPANSION_BUILD_DAYS));
+    }
+  });
+
+  test("it pays wages on a day when its materials are not yet complete", () => {
+    const f = fixture();
+    const project = ordered(f);
+    // The order day runs no project; the next day is its first.
+    for (let day = 0; day < 3 && project().startedDay === null; day += 1) tick(f.world, f.context);
+    const first = project();
+    expect(first.startedDay).not.toBeNull();
+    expect(constructionMaterialsReady(first)).toBe(false);
+    expect(first.status).toBe("active");
+    expect(first.blockedReason).toBeNull();
+    expect(first.lastWorkers).toBeGreaterThan(0);
+    expect(first.spentRUSD).toBeCloseTo(first.totalCostRUSD / EXPANSION_BUILD_DAYS, 9);
+    for (const material of first.materials) {
+      expect(material.deliveredQuantity).toBeCloseTo(material.requiredQuantity / EXPANSION_BUILD_DAYS, 12);
+    }
+  });
+
+  test("over the build year its materials complete and it finishes in about the build days", () => {
+    const f = fixture();
+    const project = ordered(f);
+    let completedOn: number | null = null;
+    let lastIncompleteDay: number | null = null;
+    for (let day = 0; day < EXPANSION_BUILD_DAYS + 40 && completedOn === null; day += 1) {
+      tick(f.world, f.context);
+      if (!constructionMaterialsReady(project())) lastIncompleteDay = f.world.dayIndex;
+      if (project().status === "completed") completedOn = f.world.dayIndex;
+    }
+    const done = project();
+    expect(done.status).toBe("completed");
+    expect(constructionMaterialsReady(done)).toBe(true);
+    expect(done.spentRUSD).toBe(done.totalCostRUSD);
+    // The materials were still arriving in the build year's last weeks, not bought at the start.
+    expect(lastIncompleteDay).toBeGreaterThanOrEqual(EXPANSION_BUILD_DAYS - 2);
+    expect(completedOn).toBeGreaterThanOrEqual(EXPANSION_BUILD_DAYS);
+    expect(completedOn).toBeLessThanOrEqual(EXPANSION_BUILD_DAYS + 3);
+  });
+
+  test("a public project in the same phase still buys all its materials first", () => {
+    const f = fixture();
+    const expansion = ordered(f);
+    const action = {
+      kind: "start-construction",
+      countryId: COUNTRY,
+      dayIndex: f.world.dayIndex,
+      source: "player",
+      provinceId: 0,
+      definitionId: 0,
+    } as const;
+    const validation = validateCountryAction(f.world, action, f.scenario.definitions);
+    if (!validation.valid) throw new Error(validation.errors.join("; "));
+    const publicId = applyCountryAction(f.world, action, f.scenario.definitions).constructionProject!.id;
+    const publicProject = () => f.world.construction.projects.find((entry) => entry.id === publicId)!;
+    expect(publicProject().kind).toBe("public");
+    expect(publicProject().materials.length).toBeGreaterThan(0);
+    for (let day = 0; day < 3 && publicProject().startedDay === null; day += 1) tick(f.world, f.context);
+    // The public project's first day bought every material before it paid a wage.
+    expect(constructionMaterialsReady(publicProject())).toBe(true);
+    expect(publicProject().spentRUSD).toBeGreaterThan(0);
+    // The expansion processed before it (lower id) bought only its day's share.
+    expect(expansion().id).toBeLessThan(publicId);
+    for (const material of expansion().materials) {
+      expect(material.deliveredQuantity).toBeLessThanOrEqual((material.requiredQuantity / EXPANSION_BUILD_DAYS) * (1 + 1e-12));
+    }
   });
 });
 

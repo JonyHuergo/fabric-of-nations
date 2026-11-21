@@ -825,8 +825,11 @@ export const EXPANSION_REQUIRED_RETURN_PER_YEAR = 0.05;
 /**
  * S1 F4 (Q106): an expansion spends at most its labour cost ÷ this many days on wages a day,
  * so a level is built in about a year when idle labour is there, and the crew follows the
- * wages paid (a level's labour is about the yearly wage bill of its jobs). Days; PROVISIONAL
- * (a factory extension of 1900 took months to two years).
+ * wages paid (a level's labour is about the yearly wage bill of its jobs). Q114 (E23): it also
+ * buys at most each material's required quantity ÷ this many days a day, and pays its wages
+ * while its materials arrive, so its demand for materials is spread over the same year (a
+ * purchase of all of them at once crowded the residential builders out of their input).
+ * Days; PROVISIONAL (a factory extension of 1900 took months to two years).
  */
 export const EXPANSION_BUILD_DAYS = 365;
 
