@@ -3651,3 +3651,75 @@ ten-year run shows the materials still rationing the builders.
 
 **Progress (2026-11-21, for the next session):** E23 done on both seeds; Q114 waits for the
 designer. Outputs: `packages/bench/out/e23`, `e23-s2`.
+
+### 30.10 Result: E23 adopted (2026-11-21)
+
+Q114 (a) is done. Commits `19abea4` (the rule and its tests) and `fd0c1d3` (the worker bundle);
+simulation 0.35.0, schema 38, data v18 and protocol 26 unchanged. Diagnosis §9 ("F4", "F4
+final") has the figures.
+
+- **The rule** (`construction.ts`, documented there and at `EXPANSION_BUILD_DAYS`): an expansion
+  buys at most each material's required quantity ÷ `EXPANSION_BUILD_DAYS` a day, and missing
+  materials no longer hold back its wages; a public project buys all its materials first, as
+  before.
+- **Tests first** (`investment.test.ts`, four new, all failing before the change): the day's
+  purchase is at most the quantity ÷ 365; wages are paid on a day when the materials are not
+  complete; over the build year the materials complete (still arriving in its last days) and
+  the level is finished within the test's bound of 365 to 368 days; a public project in the same phase still buys every
+  material on its first day while the expansion processed before it buys one day's share. The
+  older completion-time test passes unchanged; only its comment ("the materials first") was
+  corrected. `construction.test.ts` passes unchanged. The touched suites: 150 of 151 pass; the
+  one failure is the `economy-roundtrip` M3a digest, a Q6 pin (C7).
+- **Both seeds are byte-identical to E23** (`funds.jsonl`, `funds.md`, `years.md`, both
+  checkpoints by `cmp`; final hashes `ca23c842d829fbec` and `9f50ea64f0f907ba`), with no failed
+  day. Against F7f at 24 months: unemployment 7.6 % and 7.0 % (7.5 % and 6.8 %); on seed 1 sales
+  and consumption still lower, on seed 2 higher (diagnosis §9).
+- **Cost.** The ordinary day and the month are unchanged within the spread (`2 12`: median
+  1,103.7 against 1,093.7 ms at `697d741`; `0 32`: median 1,196.8 against 1,204.5 ms), both still
+  above the 1,042.6 ms ceiling as F7f was. The construction phase with 702 live expansions takes
+  about 47 ms a day on the day-730 checkpoint (6.7 ms per hundred).
+- **Found: the materials lag the wages.** At day 730, 226 of the 702 live expansions (the first
+  wave, ordered on 31 December 1900) have paid all their wages without having all their
+  materials, all short of construction materials and machinery (135 above 90 %, 1 with none). A
+  day without a lot is never made up. In that state the phase leaves the project "active" with
+  the workers of its last wage day (the bench reports no expansion waiting for materials) and
+  skips the abandonment check, so one whose market never has the goods would hold its
+  building's expansion slot for ever. The state began on day 730, so the 24-month figures do
+  not yet show its effects; the ten-year run would. E23's record that no expansion waits for
+  materials is corrected in diagnosis §9.
+- C16 (the public projects' pace) stays open for S9.
+
+#### 30.10.1 Question
+
+**Q115. The materials that lag.** (a) **The work keeps step with its materials**: an
+expansion's wages on a day are at most what brings its labour's progress to its materials'
+progress plus one day's share, so a day without materials slows the building instead of
+leaving the wages done and the materials owed; and an expansion that cannot progress for want
+of materials is reported as waiting for them, with no workers, and the abandonment rule applies
+to it. (b) Catch-up: an expansion may buy up to what is due by its day (required × days since
+it started ÷ 365, less what it has), so missed days are made up when lots return, plus the same
+reporting and abandonment fix. (c) Only the reporting and abandonment fix. (d) Nothing now:
+measure it in the ten-year run after F6. **Recommended: (a).** A crew cannot build with bricks
+and machines it does not have, so the materials are what limits the work; (a) keeps the wages
+and the purchases at the same pace with no bulk purchase, while (b) brings back buying many
+days' materials at once when a market's lots return, the crowding that E23 removed. (a), (b) and
+(c) change results (new runs of both seeds, the worker bundle; no schema change, the fields
+exist); (d) leaves a hole in which a project can hold its slot without end.
+
+**Full `pnpm test`** at `fd0c1d3`: 1,662 of 1,671 tests pass in 6,352 s. Six of the nine
+failures are the Q6 hash pins (C7). The other three are schema-version assertions that still
+expect 37 and get 38: `naming-audits.test.ts:217`, `local-currency-display.test.ts:576` and
+`money-calibration.test.ts:369`. They broke with F4's schema bump (`6b45c2e`), and this is the
+first full run since F7f; E23 does not touch them. They are left unchanged (Q116).
+
+**Q116. The schema assertions F4 broke.** (a) Raise the three to 38, with a comment line
+"Statecraft S1 (F4) 38: the private expansions and the buildings' runs of profit", in a separate
+test commit. (b) Leave them for the close with the Q6 pins. **Recommended: (a)**: the bump is
+deliberate and recorded, and a schema assertion left failing hides the next one.
+
+**Progress (2026-11-21, for the next session):** Q114 (a) done and recorded; full suite run;
+Q115 and Q116 wait for the designer. The next sub-stage after it is
+F6 (informal work and a relief law, Q12), which starts with its own step 1 plan note. Scratch
+outputs: `packages/bench/out/f4e`, `f4e-s2`, `f4e-compare*.txt`, `f4e-months.txt`,
+`f4e-production.txt`, `f4e-timing/`, `f4e-cphase.txt`, `f4-cphase.mjs`, `f4e-lag.mjs`,
+`f4e-lag2.mjs`.

@@ -241,6 +241,8 @@ All at 24 months (1 January 1901 and 1902). Cash at the close of month 24, bn RU
 | F4, seed 2 | F4 with seed 20261024 (§9 F4) | 6.6 % / 7.2 % | 74.3 % / 83.8 % | 5,254,443 / 1,781,220 | 332 / 178 | 50.7 / 27.9 / 26.9 / 4.0 / 1.1 / 0.0 | 1,571.0 |
 | E23 | F4 with each expansion buying its materials at the pace of its wages (at most the quantity ÷ 365 a day; plan Q113; §9 F4) | 6.4 % / 7.6 % | 74.9 % / 83.6 % | 5,003,323 / 1,528,660 | 321 / 158 | 53.4 / 21.9 / 30.4 / – / – / 0.0 | 1,569.6 |
 | E23, seed 2 | E23 with seed 20261024 (§9 F4) | 6.6 % / 7.0 % | 74.3 % / 82.0 % | 5,254,443 / 1,875,345 | 332 / 186 | – | 1,571.8 |
+| **F4 final** | **fix: private investment with E23 adopted (Q114 (a): an expansion buys at most each material's quantity ÷ 365 a day and pays its wages while its materials arrive; commits `19abea4`, `fd0c1d3`; schema 38, simulation 0.35.0; byte-identical to E23; §9 F4)** | 6.4 % / 7.6 % | 74.9 % / 83.6 % | 5,003,323 / 1,528,660 | 321 / 158 | 53.4 / 21.9 / 30.4 / 3.8 / 1.0 / 0.0 | 1,569.6 |
+| F4 final, seed 2 | F4 final with seed 20261024 (§9 F4) | 6.6 % / 7.0 % | 74.3 % / 82.0 % | 5,254,443 / 1,875,345 | 332 / 186 | 49.1 / 27.9 / 26.7 / 5.8 / 1.1 / 0.0 | 1,571.8 |
 
 "Below subsistence" in this table is the P7 measure (its 1900 value is the artefact of §2.1; the
 12- and 24-month values are correct). Textile output in year 1 is the mean of 1900, in year 2 of
@@ -1593,3 +1595,54 @@ runs was cut by a shutdown of the machine in year 2 and run again from day 0.)
   unemployment 0.1 points higher. Year 2 holds the first year of investment only: 1 and 3 levels
   completed, so no new capacity has come yet; what year 2 measures is the spending, and the
   materials still compete with the builders and the maintenance of every building.
+
+**F4 final (Q114 (a), 2026-11-21): E23 adopted.** Commits `19abea4` (the rule in
+`procureProjectMaterials` and `runConstructionPhase`, four tests first in `investment.test.ts`)
+and `fd0c1d3` (the worker bundle); no version bump (simulation 0.35.0, schema 38 cover F4). An
+expansion buys at most each material's required quantity ÷ `EXPANSION_BUILD_DAYS` a day and pays
+its wages whether or not its materials are complete; a public project keeps E4's order. Runs from
+a scratch worktree at `fd0c1d3`, `longRun.js --years 2 --funds` (seed 20261023 also
+`--checkpoints`): 730 days each, no failed day, final hashes `ca23c842d829fbec` and, seed
+20261024, `9f50ea64f0f907ba`. **Byte-identical to E23**: `funds.jsonl`, `funds.md`, `years.md`
+and both checkpoints equal by `cmp` (`years.json` differs only in its output folder and wall
+seconds). The table of E23 above is F4's final result; the production probe on day 730
+(`out/f4e-production.txt`) puts output at 19.1 % of nameplate (F4 14.3 %, F7f 23.9 %), with
+"other factors" 21.2 points (F4 29.7, F7f 18.8).
+
+- **The materials lag the wages, and the run's figures hide it** (`out/f4e-lag.mjs`,
+  `out/f4e-lag2.mjs`, the day-730 checkpoint). Of the 702 live expansions, **226 have paid all
+  their wages and still lack materials**: the first wave, ordered on 31 December 1900, whose 365
+  days of wages ended on day 729. Every one is short of both construction materials and
+  machinery; 135 have more than 90 % of their materials, 70 between 50 and 90 %, 20 below 50 %,
+  1 none. Across all live expansions the materials' progress less the labour's is −8 points at
+  the median and −46 at p10. The cause is the rule: a day on which the market has no lot is
+  never made up, since each day buys at most that day's share. Three consequences follow from
+  the code (none of them has happened yet within 24 months, since the state began on day 730):
+  (1) such a project finishes only when its missing share has been bought at 1/365 a day after
+  its wages end (a project at 60 % needs about 146 more days); (2) in that state the phase
+  `continue`s before the status update, so the project stays "active" and keeps reporting the
+  workers of its last wage day (from day 730, 158,449 of the 486,198 workers the live expansions
+  report), and the bench's "waiting for materials" reads 0; (3) the same branch skips the
+  abandonment check, so a project whose market never has the goods keeps its building's one
+  expansion slot for ever. E23's record above ("no expansion waits for materials any more") is
+  therefore wrong as a statement about the materials: they wait without being reported. Plan
+  §30.10, Q115.
+- **Cost.** `perfPhases.js`, three runs each, alternated in one sitting with `697d741` (F7g,
+  before F4); Windows 11 Pro, Ryzen 5 2600, 8 GB, Node 24.22.1, 4,096 MB heap; each run's mean
+  day:
+
+  | Days | `697d741` | `fd0c1d3` |
+  |---|---:|---:|
+  | 2 to 11 (`2 12`) | 1,093.7 / 1,076.6 / 1,101.8 ms (median 1,093.7, mean 1,090.7) | 1,103.7 / 1,118.4 / 1,083.9 ms (median 1,103.7, mean 1,102.0) |
+  | 0 to 31 (`0 32`) | 1,234.1 / 1,196.6 / 1,204.5 ms (median 1,204.5, mean 1,211.7) | 1,196.8 / 1,213.4 / 1,175.2 ms (median 1,196.8, mean 1,195.1) |
+
+  The differences are within the spread between runs, as expected: no building has a year of
+  profit before 31 December 1900, so these windows run no expansion. Both are above the
+  ordinary-day ceiling of 1,042.6 ms, as F7f was (1,110.7 ms); F4 does not move it.
+  **The construction phase with live expansions** (`out/f4-cphase.mjs` on the day-730
+  checkpoint, 5 days, three runs, 702 live expansions, 677 to 685 active): run means 49.3 / 45.8
+  / 47.3 ms a day (median 47.3 ms, about 6.7 ms per hundred live expansions); the first day of
+  each run is 62.7 to 63.7 ms (a cold start), the other days 33.2 to 53.5 ms. This is about 4 %
+  of the ordinary day measured on those days (1,150 to 1,439 ms), and more per project than the
+  smoke test of plan §30.8 (about 3 ms per hundred, with every material in stock on its first
+  day): each expansion now buys materials every day.
