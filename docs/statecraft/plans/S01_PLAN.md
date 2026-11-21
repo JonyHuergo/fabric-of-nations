@@ -3720,7 +3720,47 @@ test commit. (b) Leave them for the close with the Q6 pins. **Recommended: (a)**
 deliberate and recorded, and a schema assertion left failing hides the next one.
 
 **Progress (2026-11-21, for the next session):** Q114 (a) done and recorded; full suite run;
-Q115 and Q116 wait for the designer. The next sub-stage after it is
+Q115 and Q116 wait for the designer.
+
+### 30.11 Result: Q115 (a) and Q116 (a) (2026-11-21)
+
+Both done. Commits `a75e6b0` (Q116: the three schema-version assertions at 38), `c49504e` (Q115:
+the rule and its tests) and `87757c9` (the worker bundle); simulation 0.35.0, schema 38, data v18
+and protocol 26 unchanged. Diagnosis §9 ("F4 final with Q115 (a)") has the figures.
+
+- **The rule** (`runConstructionPhase`, documented there, at `constructionScarcestMaterialShare`
+  and at `EXPANSION_BUILD_DAYS`): an expansion's wages on a day are at most what brings its
+  labour's progress to its scarcest material's delivered share plus one day's share; one that
+  can pay no wage for want of materials, its labour done or at that bound, is reported waiting
+  for materials with no workers, the abandonment rule applies to it, and it completes on the day
+  its last material is in. The scarcest material, not the materials' total, bounds the work: a
+  crew short of machines cannot build with bricks alone. Missed purchases are not made up.
+- **Tests first** (`investment.test.ts`, five new, all failing before the change): a day without a
+  material stops the wages one day's share past it; the work resumes at its pace when the
+  material returns; an expansion with no materials to buy waits after its first day and is
+  abandoned after the abandonment period; one whose wages are paid with two days' materials owed
+  waits for them and completes the day they are in; in that state with nothing to buy it is
+  abandoned. Every older test passes unchanged; the economy and serialization suites: 369 of 370
+  pass, the one failure the `economy-roundtrip` M3a digest (Q6 pin, C7).
+- **Both seeds** run 730 days with no failed day (hashes `f2a613f5e0ef2397`, `8aca96b7a1a1e449`),
+  equal to E23 through month 12. At day 730 (seed 1) no expansion has paid its wages with a
+  material owed (E23: 226) and 433 of 635 wait for materials, reported as such; the expansions
+  build at about a third of the planned pace, held back by machinery (574 of them). Unemployment
+  at 24 months 7.7 % and 7.0 %. Seed 1's sales and consumption at month 24 rise towards F7f's;
+  seed 2's fall to about half of E23's, from month 17 (not probed: no checkpoint).
+- **Cost.** The construction phase with 635 live expansions: median 42.9 ms a day on the day-730
+  checkpoint (6.8 ms per hundred, as E23). The ordinary-day windows run no expansion and were not
+  timed again.
+- **Observation for the ten-year run (no question now):** with the materials setting the pace,
+  the 1900 world's machinery output decides how fast owners can expand; manufacturing ran at
+  3.1 % of nameplate on day 730, most of it lost to its own inputs' supply. F6 does not touch
+  this; the ten-year run after F6 shows whether expansions complete or are abandoned.
+
+**Progress (2026-11-21, for the next session):** Q115 (a) and Q116 (a) done and recorded; the
+full suite at `87757c9`: 1,670 of 1,676 tests pass in 6,730 s, the six failures the Q6 hash pins (C7). The next sub-stage is F6 (informal work and a relief law, Q12), which
+starts with its own step 1 plan note. Scratch outputs: `packages/bench/out/q115`, `q115-s2`,
+`q115-compare*.txt`, `q115-months.txt`, `q115-lag*.txt`, `q115-goods.txt`, `q115-production.txt`,
+`q115-cphase.txt`, `q115-lag.mjs`, `q115-goods.mjs`. The next sub-stage after it is
 F6 (informal work and a relief law, Q12), which starts with its own step 1 plan note. Scratch
 outputs: `packages/bench/out/f4e`, `f4e-s2`, `f4e-compare*.txt`, `f4e-months.txt`,
 `f4e-production.txt`, `f4e-timing/`, `f4e-cphase.txt`, `f4-cphase.mjs`, `f4e-lag.mjs`,

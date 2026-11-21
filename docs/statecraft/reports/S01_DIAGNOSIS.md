@@ -243,6 +243,8 @@ All at 24 months (1 January 1901 and 1902). Cash at the close of month 24, bn RU
 | E23, seed 2 | E23 with seed 20261024 (§9 F4) | 6.6 % / 7.0 % | 74.3 % / 82.0 % | 5,254,443 / 1,875,345 | 332 / 186 | – | 1,571.8 |
 | **F4 final** | **fix: private investment with E23 adopted (Q114 (a): an expansion buys at most each material's quantity ÷ 365 a day and pays its wages while its materials arrive; commits `19abea4`, `fd0c1d3`; schema 38, simulation 0.35.0; byte-identical to E23; §9 F4)** | 6.4 % / 7.6 % | 74.9 % / 83.6 % | 5,003,323 / 1,528,660 | 321 / 158 | 53.4 / 21.9 / 30.4 / 3.8 / 1.0 / 0.0 | 1,569.6 |
 | F4 final, seed 2 | F4 final with seed 20261024 (§9 F4) | 6.6 % / 7.0 % | 74.3 % / 82.0 % | 5,254,443 / 1,875,345 | 332 / 186 | 49.1 / 27.9 / 26.7 / 5.8 / 1.1 / 0.0 | 1,571.8 |
+| **F4 final, Q115** | **fix: F4 final with Q115 (a): an expansion's labour runs at most one day's share ahead of its scarcest material; one that can pay no wage for want of materials waits for them, with no workers, and may be abandoned; commits `c49504e`, `87757c9`; schema 38, simulation 0.35.0; §9 F4)** | 6.4 % / 7.7 % | 74.9 % / 82.0 % | 5,003,323 / 1,587,238 | 321 / 162 | 51.0 / 21.7 / 32.8 / 4.0 / 1.0 / 0.0 | 1,569.5 |
+| F4 final, Q115, seed 2 | F4 final, Q115 with seed 20261024 (§9 F4) | 6.6 % / 7.0 % | 74.3 % / 81.8 % | 5,254,443 / 1,732,282 | 332 / 170 | 52.4 / 27.1 / 26.0 / 4.1 / 1.0 / 0.0 | 1,565.8 |
 
 "Below subsistence" in this table is the P7 measure (its 1900 value is the artefact of §2.1; the
 12- and 24-month values are correct). Textile output in year 1 is the mean of 1900, in year 2 of
@@ -1646,3 +1648,47 @@ seconds). The table of E23 above is F4's final result; the production probe on d
   of the ordinary day measured on those days (1,150 to 1,439 ms), and more per project than the
   smoke test of plan §30.8 (about 3 ms per hundred, with every material in stock on its first
   day): each expansion now buys materials every day.
+
+**F4 final with Q115 (a) (2026-11-21): the work keeps step with its materials.** Commits
+`c49504e` (the rule in `runConstructionPhase` and `constructionScarcestMaterialShare`, five tests
+first in `investment.test.ts`) and `87757c9` (the worker bundle); no version bump. An
+expansion's wages on a day are at most what brings its labour's progress to its scarcest
+material's delivered share plus one day's share (1/365); one that can pay no wage for want of
+materials, its labour done or at that bound, is "waiting" for "materials" with no workers, the
+abandonment rule applies to it, and it completes on the day its last material is in. Public
+projects are unchanged. Runs from a scratch worktree at `87757c9`, as for F4 final: 730 days each,
+no failed day, final hashes `f2a613f5e0ef2397` and, seed 20261024, `8aca96b7a1a1e449`. Both seeds
+equal E23 through month 12 (`funds.jsonl` rows 1 to 12, the 1901 checkpoint by `cmp`) and differ
+from month 13, the first with expansions.
+
+- **The rule holds, and the materials now set the pace** (`out/q115-lag.txt`, `out/q115-goods.txt`,
+  the day-730 checkpoint). Of 635 live expansions (E23: 702), 433 wait for materials, 194 are
+  active, 6 wait for funds and 2 are authorized; none has paid all its wages while a material
+  is owed (E23: 226), and none of those waiting reports workers. Labour never runs more than one
+  day's share (0.0027) ahead of the scarcest material (p10 to p100 all 0.0027). The median labour
+  progress is 0.33 at a median age of 366 days (E23: 0.75): the expansions build at about a third
+  of the planned pace. **Machinery** is the scarcest material of 574 of them (median delivered
+  share 0.32; the world's stock on day 730 is 7,042 units, against 1.05 M of construction
+  materials); textiles of 16, construction materials of 18, and 27 have all their materials. No
+  expansion was abandoned within 24 months, and one completed (as in E23). Expansion spending
+  falls to 0.17 to 0.33 bn a month from month 13 on seed 1 (E23 0.35 to 0.56), 0.14 to 0.31 on
+  seed 2 (E23 0.41 to 0.86).
+- **The 24-month figures** (`out/q115-compare.txt`, `out/q115-compare-s2.txt`,
+  `out/q115-months.txt`). Unemployment at 24 months: 7.7 % and 7.0 % (E23 7.6 % and 7.0 %, F7f
+  7.5 % and 6.8 %). Seed 1: buildings' sales 5.67 bn a month and household consumption 6.21 at
+  month 24 (E23 4.41 and 4.88, F7f 6.36 and 6.39), wages paid 3.86 (E23 4.40). Seed 2: sales 4.67
+  and consumption 4.82 (E23 9.51 and 8.76, F7f 7.83 and 7.30), wages 3.66 (E23 5.54); the fall
+  comes in month 17, when sales drop from 10.86 to 6.62 bn and every stratum's consumption with
+  them. Every run of F4 has such a fall in year 2 (E23 in month 21 on both seeds, this run's
+  seed 1 in month 22); here seed 2's comes four months earlier. Seed 2 kept no checkpoint, so
+  its cause is not probed: what differs is that its expansions spend about a third of E23's.
+  The production probe on day 730 (`out/q115-production.txt`, seed 1) puts output at 22.0 % of
+  nameplate (E23 19.1 %, F7f 23.9 %), "other factors" 20.8 points (E23 21.2); manufacturing,
+  which makes the machinery, runs at 3.1 % of its nameplate, 36.8 points of it lost to inputs'
+  supply.
+- **Cost.** The windows of `perfPhases` (days 0 to 31) run no expansion and are byte-identical
+  to E23's, so they were not timed again. The construction phase on the day-730 checkpoint
+  (`out/f4-cphase.mjs`, 5 days, three runs, 635 live expansions, 202 to 224 active): run means
+  43.4 / 42.9 / 42.7 ms a day (median 42.9 ms, 6.8 ms per hundred live expansions; E23 47.3 ms
+  and 6.7 with 702); first day 51.8 to 60.4 ms, the others 32.9 to 46.7 ms. Windows 11 Pro,
+  Ryzen 5 2600, 8 GB, Node 24.22.1, 4,096 MB heap.
