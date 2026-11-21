@@ -3624,3 +3624,29 @@ note.
 **Progress (2026-11-20, for the next session):** F4 built and run; Q113 waits for the designer.
 Scratch outputs: `packages/bench/out/f4`, `f4-s2`, `f4-isolate.mjs` and its `f4-iso-*.txt`,
 `f4-smoke.mjs`, `f4-production.txt`, `f4-months.mjs`.
+
+### 30.9 E23: the materials at the pace of the wages (2026-11-21, no code committed)
+
+E23 is in diagnosis §9 ("F4", E23). Buying the materials over the year, with the wages paid from
+the first day, removes most of F4's year-2 loss on both seeds (24-month unemployment 7.6 % and
+7.0 %, F4 7.9 % and 7.2 %, F7f 7.5 % and 6.8 %; household consumption at month 24 4.88 and 8.76 bn
+a month, F4 3.61 and 5.21, F7f 6.39 and 7.30). Against F7f it is mixed: seed 2 is better on sales,
+consumption and textiles, seed 1 worse; unemployment is within 0.2 points on both. Only 1 and 3
+expansions have completed by month 24, so the runs measure the spending of investment, not yet
+its capacity.
+
+#### 30.9.1 Questions
+
+**Q114. F4's materials.** (a) **Adopt E23 into F4**: tests first (an expansion buys at most each
+material ÷ 365 a day; it pays wages before its materials are complete; a public project
+unchanged), the change, the worker bundle, both seeds again (expected byte-identical to E23),
+then the timing alternated with the parent and the full suite, the records; then F6. (b) E24
+first: the materials bought through the day's market clearing, so price rations them (its own
+plan note; the market phase). (c) Revert F4. **Recommended: (a).** It is the approved spend-rate
+rule applied to materials as to wages, it removes the crowding out that the isolation found, and
+the remaining difference from F7f is within the seeds' spread; the investment's capacity arrives
+from year 3, which the ten-year run after F6 measures. (b) remains the structural answer if the
+ten-year run shows the materials still rationing the builders.
+
+**Progress (2026-11-21, for the next session):** E23 done on both seeds; Q114 waits for the
+designer. Outputs: `packages/bench/out/e23`, `e23-s2`.

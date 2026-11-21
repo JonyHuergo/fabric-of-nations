@@ -239,6 +239,8 @@ All at 24 months (1 January 1901 and 1902). Cash at the close of month 24, bn RU
 | E22, seed 2, after F7g | E22 with seed 20261024 on F7g's code (§9 F7g) | 6.9 % / 7.4 % | 78.3 % / 88.8 % | 3,848,844 / 280,694 | 251 / 90 | – | 1,553.8 |
 | **F4** | **fix: private investment (F7g + owners expand buildings profitable for a year, staffed, at full output, with a return of 5 % a year; schema 38, simulation 0.35.0; §9 F4)** | 6.4 % / 7.9 % | 74.9 % / 86.6 % | 5,003,323 / 1,032,798 | 321 / 132 | 54.2 / 23.4 / 29.0 / 2.9 / 1.0 / 0.0 | 1,561.2 |
 | F4, seed 2 | F4 with seed 20261024 (§9 F4) | 6.6 % / 7.2 % | 74.3 % / 83.8 % | 5,254,443 / 1,781,220 | 332 / 178 | 50.7 / 27.9 / 26.9 / 4.0 / 1.1 / 0.0 | 1,571.0 |
+| E23 | F4 with each expansion buying its materials at the pace of its wages (at most the quantity ÷ 365 a day; plan Q113; §9 F4) | 6.4 % / 7.6 % | 74.9 % / 83.6 % | 5,003,323 / 1,528,660 | 321 / 158 | 53.4 / 21.9 / 30.4 / – / – / 0.0 | 1,569.6 |
+| E23, seed 2 | E23 with seed 20261024 (§9 F4) | 6.6 % / 7.0 % | 74.3 % / 82.0 % | 5,254,443 / 1,875,345 | 332 / 186 | – | 1,571.8 |
 
 "Below subsistence" in this table is the P7 measure (its 1900 value is the artefact of §2.1; the
 12- and 24-month values are correct). Textile output in year 1 is the mean of 1900, in year 2 of
@@ -1562,3 +1564,32 @@ seeds.**
   parent, the full suite. The touched suites pass (construction, investment, industrial policy,
   profit distribution, accounts, period close, history compaction, the save envelopes, province
   world, player country, the flow of funds: 160 tests).
+
+**E23 (Q113 (a), 2026-11-21): the materials bought at the pace of the wages.** A scratch worktree
+at `86047e0`, not committed: in `procureProjectMaterials` an expansion buys at most each
+material's required quantity ÷ `EXPANSION_BUILD_DAYS` a day, and it pays its wages on the same
+day whether or not its materials are complete (a public project unchanged). Runs:
+`longRun.js --years 2 --funds` (seed 20261023 also `--checkpoints`), 730 days each, no failed
+day; final hashes `ca23c842d829fbec` and, seed 20261024, `9f50ea64f0f907ba`. (A first pair of
+runs was cut by a shutdown of the machine in year 2 and run again from day 0.)
+
+| At 24 months, seeds 1 / 2 | F7f | F4 | E23 |
+|---|---|---|---|
+| Unemployment | 7.5 % / 6.8 % | 7.9 % / 7.2 % | 7.6 % / 7.0 % |
+| Below subsistence | 81.8 % / 80.4 % | 86.6 % / 83.8 % | 83.6 % / 82.0 % |
+| Product per head, year 2 | 170 / 189 | 132 / 178 | 158 / 186 |
+| Textiles, kg a day, 1 January 1902 | 1,738,014 / 1,886,359 | 1,032,798 / 1,781,220 | 1,528,660 / 1,875,345 |
+| Buildings' sales, bn a month | 6.36 / 7.83 | 2.99 / 5.23 | 4.41 / **9.51** |
+| Household consumption, bn a month | 6.39 / 7.30 | 3.61 / 5.21 | 4.88 / **8.76** |
+| Wages paid (incl. construction), bn a month, seed 1 | 4.18 | 3.06 | 4.40 |
+| Revenue, bn a year, seed 1 | 2.52 | 2.17 | 2.83 |
+| Expansions live / waiting for materials / completed; spent in year 2, bn | – | 597 / 137 / 7; 4.01 (seed 2: 982 / 204 / 6; 7.33) | 702 / 0 / 1; 5.77 (seed 2: 975 / 0 / 3; 8.19) |
+
+- **E23 removes most of F4's loss on both seeds**, and no expansion waits for materials any
+  more (32 and 98 wait for funds). Wages paid and revenue are above F7f's on seed 1.
+- **Against F7f the outcome depends on the seed.** Seed 2 sells and consumes more than F7f in
+  year 2 (9.51 against 7.83, 8.76 against 7.30 bn a month), with unemployment 0.2 points higher;
+  seed 1 still sells and consumes less (4.41 against 6.36, 4.88 against 6.39 bn a month), with
+  unemployment 0.1 points higher. Year 2 holds the first year of investment only: 1 and 3 levels
+  completed, so no new capacity has come yet; what year 2 measures is the spending, and the
+  materials still compete with the builders and the maintenance of every building.
