@@ -214,7 +214,8 @@ describe("M14 monetary equivalence and determinism", () => {
     // P5b (D-146): schema 33 adds the deposit link, province latitude and three sectors.
     // P6 (D-153) 34, P7 (D-154) 35; the P7 close (D-169) 36: the monthly labour report by country.
     // Statecraft S1 (F1) 37: freight owed and the armaments good id; no system reserve.
-    expect(envelope.schemaVersion).toBe(37);
+    // Statecraft S1 (F4) 38: the private expansions and the buildings' runs of profit.
+    expect(envelope.schemaVersion).toBe(38);
     expect(hasLegacyMonetaryKey(envelope.payload)).toBe(false);
     expect(save).toContain("balanceRUSD");
     expect(save).not.toMatch(/SUSD|Susd|susd/);
