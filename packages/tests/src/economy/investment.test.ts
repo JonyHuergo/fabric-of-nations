@@ -451,6 +451,146 @@ describe("S1 F4 (Q114, E23): an expansion buys its materials at the pace of its 
   });
 });
 
+describe("S1 F4 (Q115): an expansion's work keeps step with its materials", () => {
+  /** One ordered expansion of the workshop, and a reader of its live record. */
+  function ordered(f: Fixture) {
+    giveRuns(f.world, [[WORKSHOP, 12, 100]]);
+    order(f);
+    const projectId = expansions(f.world)[0]!.id;
+    return () => f.world.construction.projects.find((entry) => entry.id === projectId)!;
+  }
+
+  /** The construction phase alone on `day` (no production refills the markets). */
+  function phase(f: Fixture, day: number) {
+    f.world.dayIndex = day;
+    return runConstructionPhase(f.world, f.scenario.definitions, day, undefined, { validateWorld: false });
+  }
+
+  /** The delivered share of the project's scarcest material (1 with none). */
+  function materialsShare(project: ConstructionProject): number {
+    let share = 1;
+    for (const material of project.materials) {
+      share = Math.min(share, Math.min(1, material.deliveredQuantity / material.requiredQuantity));
+    }
+    return share;
+  }
+
+  /** Empties every market's lots of the goods given; returns what restores the markets' lots. */
+  function starve(world: World, goodIds: readonly number[]): () => void {
+    const saved = world.markets.map((market) => ({
+      id: market.id,
+      lots: {
+        count: market.stockLots.count,
+        good: market.stockLots.good.slice(),
+        owner: market.stockLots.owner.slice(),
+        quantity: market.stockLots.quantity.slice(),
+      },
+    }));
+    for (const market of world.markets) {
+      const lots = market.stockLots;
+      for (let lot = 0; lot < lots.count; lot += 1) {
+        if (goodIds.includes(lots.good[lot]!)) lots.quantity[lot] = 0;
+      }
+    }
+    return () => {
+      for (const entry of saved) world.markets.find((market) => market.id === entry.id)!.stockLots = entry.lots;
+    };
+  }
+
+  test("a day without a material slows the work: the wages run at most one day's share ahead", () => {
+    const f = fixture();
+    const project = ordered(f);
+    const authorized = project().authorizedDay;
+    for (let day = 1; day <= 10; day += 1) phase(f, authorized + day);
+    expect(project().status).toBe("active");
+    starve(f.world, [project().materials[0]!.goodId]);
+    for (let day = 11; day <= 20; day += 1) {
+      phase(f, authorized + day);
+      const current = project();
+      expect(current.spentRUSD / current.totalCostRUSD).toBeLessThanOrEqual(
+        materialsShare(current) + 1 / EXPANSION_BUILD_DAYS + 1e-12,
+      );
+    }
+    const stalled = project();
+    expect(stalled).toMatchObject({ status: "waiting", blockedReason: "materials", lastWorkers: 0 });
+    // The wages stopped one day's share past the missing material's ten days.
+    expect(Math.abs(stalled.spentRUSD - stalled.totalCostRUSD * (11 / EXPANSION_BUILD_DAYS))).toBeLessThanOrEqual(
+      1e-9 * stalled.totalCostRUSD,
+    );
+  });
+
+  test("when the material returns, the work resumes at its pace", () => {
+    const f = fixture();
+    const project = ordered(f);
+    const authorized = project().authorizedDay;
+    for (let day = 1; day <= 10; day += 1) phase(f, authorized + day);
+    const restore = starve(f.world, [project().materials[0]!.goodId]);
+    for (let day = 11; day <= 15; day += 1) phase(f, authorized + day);
+    expect(project().status).toBe("waiting");
+    const spentStalled = project().spentRUSD;
+    restore();
+    phase(f, authorized + 16);
+    const resumed = project();
+    expect(resumed).toMatchObject({ status: "active", blockedReason: null });
+    expect(resumed.lastWorkers).toBeGreaterThan(0);
+    expect(resumed.spentRUSD - spentStalled).toBeCloseTo(resumed.totalCostRUSD / EXPANSION_BUILD_DAYS, 9);
+  });
+
+  test("an expansion that cannot progress for want of materials is abandoned after the abandonment period", () => {
+    const f = fixture();
+    const project = ordered(f);
+    const authorized = project().authorizedDay;
+    starve(f.world, project().materials.map((material) => material.goodId));
+    // The first day's wages are the one day's share the work may run ahead; then it waits.
+    phase(f, authorized + 1);
+    expect(project().status).toBe("active");
+    phase(f, authorized + 2);
+    expect(project()).toMatchObject({ status: "waiting", blockedReason: "materials", lastWorkers: 0 });
+    expect(project().lastProgressDay).toBe(authorized + 1);
+    phase(f, authorized + 1 + EXPANSION_ABANDON_DAYS - 1);
+    expect(project().status).toBe("waiting");
+    phase(f, authorized + 1 + EXPANSION_ABANDON_DAYS);
+    expect(project().status).toBe("cancelled");
+  });
+
+  test("one whose wages are paid and materials are not waits for them, and completes the day they are in", () => {
+    const f = fixture();
+    const project = ordered(f);
+    const authorized = project().authorizedDay;
+    const levelBefore = f.world.buildings.find((building) => building.id === WORKSHOP)!.level;
+    // The state the old rule left 226 expansions in (plan §30.10): every wage paid, two days'
+    // share of each material still owed.
+    const live = project();
+    live.spentRUSD = live.totalCostRUSD;
+    for (const material of live.materials) {
+      material.deliveredQuantity = material.requiredQuantity * (1 - 2 / EXPANSION_BUILD_DAYS);
+    }
+    phase(f, authorized + 1);
+    expect(project()).toMatchObject({ status: "waiting", blockedReason: "materials", lastWorkers: 0 });
+    expect(project().lastProgressDay).toBe(authorized + 1);
+    phase(f, authorized + 2);
+    expect(project().status).toBe("completed");
+    expect(constructionMaterialsReady(project())).toBe(true);
+    expect(f.world.buildings.find((building) => building.id === WORKSHOP)!.level).toBe(levelBefore + 1);
+  });
+
+  test("in that state with no materials to buy, it is abandoned after the abandonment period", () => {
+    const f = fixture();
+    const project = ordered(f);
+    const authorized = project().authorizedDay;
+    const live = project();
+    live.spentRUSD = live.totalCostRUSD;
+    for (const material of live.materials) material.deliveredQuantity = material.requiredQuantity * 0.6;
+    starve(f.world, live.materials.map((material) => material.goodId));
+    phase(f, authorized + 1);
+    expect(project()).toMatchObject({ status: "waiting", blockedReason: "materials", lastWorkers: 0 });
+    phase(f, authorized + EXPANSION_ABANDON_DAYS - 1);
+    expect(project().status).toBe("waiting");
+    phase(f, authorized + EXPANSION_ABANDON_DAYS);
+    expect(project().status).toBe("cancelled");
+  });
+});
+
 describe("S1 F4: who pays and whom the project hires", () => {
   test("the payer is the building's owner at each payment: a new owner block pays from then on", () => {
     const f = fixture();

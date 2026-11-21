@@ -63,6 +63,7 @@ import {
   constructionMaterialRemaining,
   constructionMaterialsProgress,
   constructionMaterialsReady,
+  constructionScarcestMaterialShare,
   constructionProjectIsTerminal,
   constructionProjectRemaining,
   constructionWorkingCapital,
@@ -570,9 +571,10 @@ function compactConstructionProjects(state: ConstructionState): void {
  * cash; it spends at most its labour cost ÷ `EXPANSION_BUILD_DAYS` on wages a day, with no
  * crew cap, hiring idle eligible workers of its province first and then of the rest of its
  * country (Q106, Q109); it buys at most each material's quantity ÷ `EXPANSION_BUILD_DAYS` a
- * day and pays its wages whether or not its materials are complete (Q114, E23); on completion
- * its building's level rises by one. An expansion with no progress for `EXPANSION_ABANDON_DAYS`
- * is abandoned (Q110).
+ * day and pays its wages whether or not its materials are complete (Q114, E23), but its labour
+ * runs at most one day's share ahead of its scarcest material; one that can pay no wage for
+ * want of materials waits for them with no workers (Q115). On completion its building's level
+ * rises by one. An expansion with no progress for `EXPANSION_ABANDON_DAYS` is abandoned (Q110).
  */
 export function runConstructionPhase(
   world: World,
@@ -783,13 +785,28 @@ export function runConstructionPhase(
     }
     let hired = 0;
     let gross = 0;
+    const remaining = constructionProjectRemaining(project);
+    // S1 F4 (Q115): an expansion's labour may run at most one day's share ahead of its scarcest
+    // material, so a day without a material slows the building instead of leaving its wages
+    // done and its materials owed. A public project buys every material first (`blockedToday`).
+    const allowance = expansion
+      ? project.totalCostRUSD * Math.min(1, constructionScarcestMaterialShare(project) + 1 / EXPANSION_BUILD_DAYS) -
+        project.spentRUSD
+      : remaining;
     if (blockedToday === null) {
-      const remaining = constructionProjectRemaining(project);
-      if (!(remaining > toleranceMoney(remaining, project.totalCostRUSD))) {
+      const labourDone = !(remaining > toleranceMoney(remaining, project.totalCostRUSD));
+      if (labourDone && constructionMaterialsReady(project)) {
         completions.push(project);
         results.set(project.id, projectResult(project, 0));
         continue;
       }
+      // Q115: an expansion that can pay no wage for want of materials waits for them, with no
+      // workers, and the abandonment rule below applies to it.
+      if (labourDone || !(allowance > toleranceMoney(allowance, project.totalCostRUSD))) {
+        blockedToday = "materials";
+      }
+    }
+    if (blockedToday === null) {
       if (idle === null) idle = constructionIdleWorkersAll(staged, definitions, options.blockTotals);
       const countryBlocks = lookups.blocksByCountry.get(country.id) ?? [];
       // S1 F4 (Q109): an expansion hires in its own province first, then in the rest of the
@@ -798,8 +815,11 @@ export function runConstructionPhase(
         ? [lookups.blocksByProvince.get(project.provinceId) ?? [], countryBlocks]
         : [countryBlocks];
       // S1 F4 (Q106): an expansion's wages a day are at most its labour cost ÷ the build days,
-      // with no crew cap; a public project keeps the crew cap and pays up to what remains.
-      const target = expansion ? Math.min(remaining, project.totalCostRUSD / EXPANSION_BUILD_DAYS) : remaining;
+      // with no crew cap, and (Q115) at most what brings its labour to its scarcest material's
+      // share plus one day's; a public project keeps the crew cap and pays up to what remains.
+      const target = expansion
+        ? Math.min(remaining, project.totalCostRUSD / EXPANSION_BUILD_DAYS, allowance)
+        : remaining;
       const crewCap = expansion
         ? Number.MAX_SAFE_INTEGER
         : Math.max(1, Math.floor(definition.constructionWorkers * constructionProgressFactor(country)));

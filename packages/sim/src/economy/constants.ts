@@ -829,6 +829,8 @@ export const EXPANSION_REQUIRED_RETURN_PER_YEAR = 0.05;
  * buys at most each material's required quantity ÷ this many days a day, and pays its wages
  * while its materials arrive, so its demand for materials is spread over the same year (a
  * purchase of all of them at once crowded the residential builders out of their input).
+ * Q115: its labour runs at most one day's share (1 ÷ this) ahead of its scarcest material, so a
+ * day without a material slows the building by a day; missed purchases are not made up.
  * Days; PROVISIONAL (a factory extension of 1900 took months to two years).
  */
 export const EXPANSION_BUILD_DAYS = 365;

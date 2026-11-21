@@ -61,6 +61,20 @@ export function constructionMaterialsProgress(project: ConstructionProject): num
   return Math.min(1, Math.max(0, delivered / required));
 }
 
+/**
+ * S1 F4 (Q115): the delivered share of the project's scarcest material in 0..1 (1 with no
+ * materials). A crew cannot build past the material it has least of, so this bounds an
+ * expansion's labour progress (see `runConstructionPhase`).
+ */
+export function constructionScarcestMaterialShare(project: ConstructionProject): number {
+  let share = 1;
+  for (const material of project.materials) {
+    if (!(material.requiredQuantity > 0)) continue;
+    share = Math.min(share, material.deliveredQuantity / material.requiredQuantity);
+  }
+  return Math.min(1, Math.max(0, share));
+}
+
 /** True when every authored material requirement has been delivered. */
 export function constructionMaterialsReady(project: ConstructionProject): boolean {
   return project.materials.every(
