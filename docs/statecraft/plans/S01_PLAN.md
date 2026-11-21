@@ -130,6 +130,7 @@ recommended:
 | Q110 (F4) | (a): a project that cannot pay waits; after 365 days with no progress it is abandoned, what was spent stays spent |
 | Q111 (F4) | (a): nothing new for the player; the snapshot leaves expansions out; the indicator and the event recorded for S5 and S6 |
 | Q112 (F4) | (a): schema 37 → 38 (a second schema bump in S1, granted), simulation 0.35.0, data v18 and protocol 26 unchanged |
+| Q113 (F4) | (a) (2026-11-21, "I approve your recommendation"): an instrument, E23, before any change: an expansion buys its materials at the pace of its wages (at most each material's quantity ÷ 365 a day); both seeds, 24 months, scratch worktrees, no code committed; then the decision |
 
 **How F1 was built** (differences from §10, for the report):
 
