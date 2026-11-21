@@ -237,6 +237,8 @@ All at 24 months (1 January 1901 and 1902). Cash at the close of month 24, bn RU
 | E22 | F7f with short time and a full-cost daily rule, Q37 (A) (plan Q70; §9 Q37) | 6.9 % / 8.4 % | 78.9 % / 88.1 % | 3,446,286 / 265,100 | 236 / 77 | 58.1 / 20.3 / 22.5 / 8.6 / 1.0 / 0.0 | 1,552.1 |
 | E22, seed 2 | E22 with seed 20261024: **failed on day 80** (monetary phase, one ulp; C15) | – | – | – | – | – | – |
 | E22, seed 2, after F7g | E22 with seed 20261024 on F7g's code (§9 F7g) | 6.9 % / 7.4 % | 78.3 % / 88.8 % | 3,848,844 / 280,694 | 251 / 90 | – | 1,553.8 |
+| **F4** | **fix: private investment (F7g + owners expand buildings profitable for a year, staffed, at full output, with a return of 5 % a year; schema 38, simulation 0.35.0; §9 F4)** | 6.4 % / 7.9 % | 74.9 % / 86.6 % | 5,003,323 / 1,032,798 | 321 / 132 | 54.2 / 23.4 / 29.0 / 2.9 / 1.0 / 0.0 | 1,561.2 |
+| F4, seed 2 | F4 with seed 20261024 (§9 F4) | 6.6 % / 7.2 % | 74.3 % / 83.8 % | 5,254,443 / 1,781,220 | 332 / 178 | 50.7 / 27.9 / 26.9 / 4.0 / 1.1 / 0.0 | 1,571.0 |
 
 "Below subsistence" in this table is the P7 measure (its 1900 value is the artefact of §2.1; the
 12- and 24-month values are correct). Textile output in year 1 is the mean of 1900, in year 2 of
@@ -1508,3 +1510,55 @@ mint's purchases from the reserve, its sale to the bullion dealer and demonetisa
   6.6 % / 6.8 %), below subsistence 78.3 % / 88.8 % (74.3 % / 80.4 %), product per head 251 / 90
   (332 / 189), textiles 280,694 kg a day at 24 months (1,886,359): worse than F7f, as on the
   first seed (Q102 (a)).
+
+### F4 — private investment (2026-11-20)
+
+Plan §30 (Q105 to Q112, all (a)). Commits `6b45c2e` (the rule, the expansion project, the save, the
+tests), `f45a529` (hiring a block's workers at once; the bench's expansion figures) and `199d6ec`
+(the worker bundle). Runs from a scratch worktree at `199d6ec`: `longRun.js --years 2 --funds`
+(seed 20261023 also `--checkpoints`), 730 days each, **no failed day**; final hashes
+`f44340022975039c` and, seed 20261024, `5b73007ba6238c8d`. Year 1 is F7f's to the digit (no
+building has a year of profit before 31 December 1900). **Year 2 is worse than F7f on both
+seeds.**
+
+| At 12 / 24 months | F7f | F4 |
+|---|---|---|
+| Unemployment, seed 20261023 | 6.4 % / 7.5 % | 6.4 % / **7.9 %** |
+| Unemployment, seed 20261024 | 6.6 % / 6.8 % | 6.6 % / **7.2 %** |
+| Below subsistence, 24 months, seeds 1 / 2 | 81.8 % / 80.4 % | 86.6 % / 83.8 % |
+| Product per head, year 2, seeds 1 / 2 | 170 / 189 | 132 / 178 |
+| Textiles, kg a day, 1 January 1902, seeds 1 / 2 | 1,738,014 / 1,886,359 | 1,032,798 / 1,781,220 |
+| Buildings' sales, month 24, bn a month, seeds 1 / 2 | 6.36 / 7.83 | 2.99 / 5.23 |
+| Household consumption, month 24, bn a month, seeds 1 / 2 | 6.39 / 7.30 | 3.61 / 5.21 |
+| Wages paid (incl. construction), month 24, bn a month, seed 1 | 4.18 | 3.06 |
+| Revenue, month 24, bn a year, seeds 1 / 2 | 2.52 / 3.81 | 2.17 / 4.23 |
+| Cash lower / upper, month 24, bn, seed 1 | 49.2 / 33.7 | 54.2 / 29.0 |
+| Output, % of nameplate, day 730, seed 1 | 23.9 | 14.3 |
+
+- **The rule fires as measured in plan §30.2.** Orders on 31 December 1900: 358 (seed 1). At
+  month 24: 597 live expansions (seed 2: 982), 137 waiting for materials and 10 for funds; 7
+  completed (6), 0 abandoned (11); 4.01 bn RUSD spent in the year (7.33). Money moves from the
+  owners to the workers (upper cash 29.0 against 33.7 bn, lower 54.2 against 49.2).
+- **The cause of the fall is the materials, not the wages** (`out/f4-isolate.mjs`, from F4's
+  day-365 world, 20 days, no code committed): consumption 6.78 bn with the expansions (A), 7.39
+  bn without them (B), 7.37 bn with their materials delivered beforehand (C: the wages paid,
+  nothing bought), 6.79 bn with their wages removed (D: the materials bought). Smoothed incomes
+  are equal in A and B to the second decimal: households plan the same purchases, and fewer are
+  filled. Over 10 days the gap is dwellings (0.147 against 0.256 bn) and commerce (0.940 against
+  1.029 bn).
+- **The mechanism.** An expansion buys all its materials before it pays a wage (E4's order),
+  in the construction phase, from the lots left after the day's market. Construction materials
+  (60 % of the materials, `CONSTRUCTION_MATERIAL_MIX`) are the residential builders' input and
+  every building's maintenance; hundreds of expansions take every lot they find each day (137 to
+  267 of them wait for materials at a time), the builders cannot make dwellings, households keep
+  the money (the lower stratum's cash rises), and the builders' sales and wages fall. Machinery
+  (the other 40 %) is at the upper bound in 51 markets at day 730 against 25 in F7f. The price
+  barely moves (construction materials 1.86 against 1.77 × base after 20 days): the purchase is
+  outside the clearing, so it rations the next day's buyers without raising the price the
+  cement and brick works see.
+- **The rest follows**: lower sales and wages, more hunger, more strikes (the production probe's
+  "other factors" 29.7 against 18.8 points at day 730, `out/f4-production.txt`), lower output.
+- **Not yet done** (the run went wrong, so the work stopped to ask): the timing alternated with the
+  parent, the full suite. The touched suites pass (construction, investment, industrial policy,
+  profit distribution, accounts, period close, history compaction, the save envelopes, province
+  world, player country, the flow of funds: 160 tests).

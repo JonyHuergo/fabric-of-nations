@@ -3575,3 +3575,51 @@ either way (Q6).
 
 **Progress (2026-11-20, for the next session):** F4's plan note written; Q105 to Q112 wait for
 the designer. No code changed.
+
+### 30.8 Result: the materials crowd out house building (2026-11-20)
+
+F4 is built as approved (commits `6b45c2e`, `f45a529`, `199d6ec`; schema 38, simulation 0.35.0).
+Its two 24-month runs have no failed day and are **worse than F7f in year 2 on both seeds**
+(unemployment at 24 months 7.9 % and 7.2 % against 7.5 % and 6.8 %; household consumption at
+month 24 3.61 and 5.21 against 6.39 and 7.30 bn a month). Diagnosis §9 ("F4") isolates the cause
+with four 20-day variants from F4's day-365 world: **the expansions' material purchases**, not
+their wages. An expansion buys all its materials first, after the day's market, from the lots
+left; construction materials are the residential builders' input, so the builders cannot make
+dwellings and households cannot buy them. The purchase rations the next day's buyers without
+reaching the price. So I stop here (standing rule).
+
+**Departures from §30.4** (found while building): (1) a household's day's income is measured
+as its change in cash, so an owner's payments would have read as a fall in its income and cut
+its consumption; the day's payments by each owner block are added back
+(`updateHouseholdIncomeAndHousing`, a regression test shows the difference); (2) an expansion
+hires a block's workers in one step (the same wages; the per-worker loop of public projects cost
+more than the rest of the phase with hundreds of projects); (3) inside the integrated day the
+phase leaves the whole-finance checks to the day's invariants, as the business-tax phase does;
+(4) `construction.test.ts`'s compaction fixture needed the two new fields on its project literal
+(`kind`, `lastProgressDay`), with no assertion changed; (5) the "a tenth of the labour" pace
+test of §30.5 is replaced by "with idle labour to spare a day's wages are the labour cost ÷ 365"
+(the small fixture cannot ration its idle labour); the province-first test uses the M5 sample.
+
+**Cost** (smoke test on the 1900 world, `out/f4-smoke.mjs`, 1,288 expansions injected): the
+construction phase takes 40 to 47 ms a day after the bulk hiring (113 to 195 ms before), about
+3 ms per hundred live expansions; the month-end order 124 ms with 19,612 runs. The timing
+alternated with the parent and the full suite are not yet run.
+
+#### 30.8.1 Questions
+
+**Q113. The materials.** (a) **An instrument, E23, before any change: an expansion buys its
+materials at the pace of its wages** (at most the materials' quantity ÷ 365 a day, in the same
+phase), so a level's demand for construction materials and machinery is spread over its year and
+the residential builders compete with it day by day; both seeds, 24 months, scratch worktrees, no
+code committed; then the decision. (b) E23 and E24: E24 buys the materials through the day's
+market clearing (as producers' input demand), so price rations them; a larger change (the market
+phase, item C1's area). (c) Keep F4 as built and go on to F6. (d) Revert F4.
+**Recommended: (a).** It is the smallest change that keeps the approved design (the spend-rate
+rule of Q106 applied to materials as to wages), and it tests the mechanism the isolation found.
+(b) is the structural answer if (a) is not enough, since a purchase outside the clearing can
+never draw supply by its price; it touches the market phase, so I would bring it as its own plan
+note.
+
+**Progress (2026-11-20, for the next session):** F4 built and run; Q113 waits for the designer.
+Scratch outputs: `packages/bench/out/f4`, `f4-s2`, `f4-isolate.mjs` and its `f4-iso-*.txt`,
+`f4-smoke.mjs`, `f4-production.txt`, `f4-months.mjs`.
