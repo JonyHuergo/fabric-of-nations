@@ -132,6 +132,8 @@ recommended:
 | Q112 (F4) | (a): schema 37 → 38 (a second schema bump in S1, granted), simulation 0.35.0, data v18 and protocol 26 unchanged |
 | Q113 (F4) | (a) (2026-11-21, "I approve your recommendation"): an instrument, E23, before any change: an expansion buys its materials at the pace of its wages (at most each material's quantity ÷ 365 a day); both seeds, 24 months, scratch worktrees, no code committed; then the decision |
 | Q114 (F4) | (a) (2026-11-21, "Ok"): adopt E23 into F4 (an expansion buys at most each material's quantity ÷ 365 a day and pays wages before its materials are complete; public projects unchanged), tests first, both seeds again, timing, full suite, records; then F6. To be done in a new session |
+| Q115 (F4) | (a) (2026-11-21, "I approve your recommendations, go on"): an expansion's labour runs at most one day's share ahead of its scarcest material; one that can pay no wage for want of materials is reported waiting for them, with no workers, and the abandonment rule applies; tests first, both seeds again, records, full suite; then F6 |
+| Q116 (F4) | (a) (2026-11-21, same answer): the three schema-version assertions F4's bump broke are raised to 38, in a separate test commit |
 
 **How F1 was built** (differences from §10, for the report):
 
