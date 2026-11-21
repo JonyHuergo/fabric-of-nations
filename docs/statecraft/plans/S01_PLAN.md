@@ -131,6 +131,7 @@ recommended:
 | Q111 (F4) | (a): nothing new for the player; the snapshot leaves expansions out; the indicator and the event recorded for S5 and S6 |
 | Q112 (F4) | (a): schema 37 → 38 (a second schema bump in S1, granted), simulation 0.35.0, data v18 and protocol 26 unchanged |
 | Q113 (F4) | (a) (2026-11-21, "I approve your recommendation"): an instrument, E23, before any change: an expansion buys its materials at the pace of its wages (at most each material's quantity ÷ 365 a day); both seeds, 24 months, scratch worktrees, no code committed; then the decision |
+| Q114 (F4) | (a) (2026-11-21, "Ok"): adopt E23 into F4 (an expansion buys at most each material's quantity ÷ 365 a day and pays wages before its materials are complete; public projects unchanged), tests first, both seeds again, timing, full suite, records; then F6. To be done in a new session |
 
 **How F1 was built** (differences from §10, for the report):
 
