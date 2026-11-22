@@ -134,6 +134,15 @@ recommended:
 | Q114 (F4) | (a) (2026-11-21, "Ok"): adopt E23 into F4 (an expansion buys at most each material's quantity ÷ 365 a day and pays wages before its materials are complete; public projects unchanged), tests first, both seeds again, timing, full suite, records; then F6. To be done in a new session |
 | Q115 (F4) | (a) (2026-11-21, "I approve your recommendations, go on"): an expansion's labour runs at most one day's share ahead of its scarcest material; one that can pay no wage for want of materials is reported waiting for them, with no workers, and the abandonment rule applies; tests first, both seeds again, records, full suite; then F6 |
 | Q116 (F4) | (a) (2026-11-21, same answer): the three schema-version assertions F4's bump broke are raised to 38, in a separate test commit |
+| Q117 (F6) | (a) (2026-11-21, "Approve as recommended"): three sub-stages, each its own task: F6a (the family works its own land), then F6b (casual trade and carrying in towns, its own plan note), then F6c (poor relief) |
+| Q118 (F6) | (a): the owner block's work-sharers count as labour on its farms with the P5 elasticity, `(s + σ)^α`, day 0 normalised |
+| Q119 (F6) | (a): F6b sells commerce and transport services, the retail-margin services |
+| Q120 (F6) | (a): poor relief means-tests the existing welfare budget |
+| Q121 (F6) | (a): 1900 poor relief where a national or general poor law was in force, from sourced statutes; none elsewhere, marked provisional; the source table before the data change |
+| Q122 (F6) | (a): the rejection of AI law proposals is lifted for the welfare slot only; one rule in relieve-hardship |
+| Q123 (F6) | (a): no buffer-stock rule; Q60 closed |
+| Q124 (F6) | (a): no version bump in F6 (schema 38, simulation 0.35.0, data v18, protocol 26); F4-build saves rejected by validation |
+| Q125 (F6) | (a): `land-resources.test.ts:207` extended to technique × land factor × family-labour factor = the scenario technique, same tolerance, in a separate test commit |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -4155,7 +4164,7 @@ either way (Q6).
 **Recommended: (a).** It is the same day-0 guarantee with the new factor, as Q76 did for
 `world-1900.test.ts`, and it needs no new state.
 
-**Progress (2026-11-21, for the next session):** F6's plan note is written; Q117 to Q125 wait for
-the designer. No code has changed. Scratch outputs: `packages/bench/out/f6-measure.mjs` and
+**Progress (2026-11-21, for the next session):** F6's plan note is written; Q117 to Q125 were
+answered as recommended the same day (§0). Next: F6a. No code has changed. Scratch outputs: `packages/bench/out/f6-measure.mjs` and
 `f6-measure.txt`, `f6-commerce.mjs` and `f6-commerce.txt`, `f6-farms.mjs` and `f6-farms.txt`,
 `f6-defs.mjs`.
