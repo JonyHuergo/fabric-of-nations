@@ -2535,6 +2535,8 @@ fix would live; none is scheduled yet.
 | C14 | **Prices sit at the bound for the whole run.** F7f: 1,774 market-good pairs at the lower bound and 636 at the upper at month 24; the longest run at a bound 730 days (acceptance: under a year). E16 (a bound relative to the opening price) doubled unemployment; prices reach any floor because demand falls. | F7e (Q101 (a)) | plan §26, §27; diagnosis §9 F7e | open: measure again after F4 and F6 |
 | C15 | **A mint can overdraw its reserve by one ulp.** E22 seed 20261024 failed on day 80: the monetary phase's batch would leave Mexico's silver reserve (account 450352) at 189,103.23372242055 − 189,103.23372242058. Reading of `mint.ts` (to reproduce): the purchase loop's running cash and the ledger's sum of postings round differently. | Q37 (E22) | plan §28; diagnosis §9 Q37 | closed: F7g (`b80cfc0`), reproduced by its regression test |
 | C16 | **Public construction cannot finish a level within the game.** The crew cap `constructionWorkers` is 4 for 68 of the 78 buildable definitions (3 to 40 for the rest); a level costs 3.4 to 14.3 M RUSD of labour, so a crew of four at the laborers' reference wage needs 45,625 to 164,024 days (sector medians), 125 to 450 years. Nobody has met it because nobody builds (the AI cannot; the player has not). | F4 step 1 | plan §30.2 | simulation and data: S9 (Q106) |
+| C17 | **The middle stratum is hungrier than the lower.** Day 730 of F4 final with Q115 (seed 20261023): 63.7 % of the middle stratum below a food sufficiency of 0.9 against 32.8 % of the lower; farmers 77.9 % at a mean of 0.29 with 122 RUSD a head; 30 % of the middle stratum's hungry have an income that buys their committed basket. A question of supply or of the demand plan, not of income; related to C12. | F6 step 1 | plan §31.2 | open: verify |
+| C18 | **The AI's hardship test fires almost everywhere.** It counts a block whose subsistence need has gone unmet 7 days or more for any item, so on day 730 it holds for 95 % of all persons (capitalists 89 %), and relieve-hardship is the goal of every solvent country. | F6 step 1 | plan §31.2 | AI: S8 replaces the planner |
 
 ---
 
@@ -3720,7 +3722,11 @@ test commit. (b) Leave them for the close with the Q6 pins. **Recommended: (a)**
 deliberate and recorded, and a schema assertion left failing hides the next one.
 
 **Progress (2026-11-21, for the next session):** Q114 (a) done and recorded; full suite run;
-Q115 and Q116 wait for the designer.
+Q115 and Q116 wait for the designer. The next sub-stage after it is
+F6 (informal work and a relief law, Q12), which starts with its own step 1 plan note. Scratch
+outputs: `packages/bench/out/f4e`, `f4e-s2`, `f4e-compare*.txt`, `f4e-months.txt`,
+`f4e-production.txt`, `f4e-timing/`, `f4e-cphase.txt`, `f4-cphase.mjs`, `f4e-lag.mjs`,
+`f4e-lag2.mjs`.
 
 ### 30.11 Result: Q115 (a) and Q116 (a) (2026-11-21)
 
@@ -3757,11 +3763,399 @@ and protocol 26 unchanged. Diagnosis §9 ("F4 final with Q115 (a)") has the figu
   this; the ten-year run after F6 shows whether expansions complete or are abandoned.
 
 **Progress (2026-11-21, for the next session):** Q115 (a) and Q116 (a) done and recorded; the
-full suite at `87757c9`: 1,670 of 1,676 tests pass in 6,730 s, the six failures the Q6 hash pins (C7). The next sub-stage is F6 (informal work and a relief law, Q12), which
-starts with its own step 1 plan note. Scratch outputs: `packages/bench/out/q115`, `q115-s2`,
-`q115-compare*.txt`, `q115-months.txt`, `q115-lag*.txt`, `q115-goods.txt`, `q115-production.txt`,
-`q115-cphase.txt`, `q115-lag.mjs`, `q115-goods.mjs`. The next sub-stage after it is
-F6 (informal work and a relief law, Q12), which starts with its own step 1 plan note. Scratch
-outputs: `packages/bench/out/f4e`, `f4e-s2`, `f4e-compare*.txt`, `f4e-months.txt`,
-`f4e-production.txt`, `f4e-timing/`, `f4e-cphase.txt`, `f4-cphase.mjs`, `f4e-lag.mjs`,
-`f4e-lag2.mjs`.
+full suite at `87757c9`: 1,670 of 1,676 tests pass in 6,730 s, the six failures the Q6 hash pins
+(C7). The next sub-stage is F6 (informal work and a relief law, Q12), which starts with its own
+step 1 plan note. Scratch outputs: `packages/bench/out/q115`, `q115-s2`, `q115-compare*.txt`,
+`q115-months.txt`, `q115-lag*.txt`, `q115-goods.txt`, `q115-production.txt`, `q115-cphase.txt`,
+`q115-lag.mjs`, `q115-goods.mjs`.
+
+---
+
+## 31. F6 plan note: informal work and relief (2026-11-21, before any change)
+
+The task is diagnosis F6 (H2; plan Q12, Q26, Q58, Q60). The brief's design intent: a person
+without a wage job does low-productivity work that produces something real, on the block's land
+in the countryside and as casual services sold in the local market in towns; relief is a law,
+paid from the treasury through the existing welfare path and tested against the committed
+basket. Q26 asked that relief be added only if the evidence still asks for it after F1 to F5, and
+Q60 that the buffer-stock question be decided with F6.
+
+Every measurement is on the run of F4 final with Q115 (`out/q115`, seed 20261023): the
+checkpoints of days 365 and 730, and the fresh world for day 0. Three scratch scripts in the
+git-ignored `packages/bench/out/` read them: `f6-measure.mjs` (→ `f6-measure.txt`),
+`f6-commerce.mjs` (→ `f6-commerce.txt`) and `f6-farms.mjs` (→ `f6-farms.txt`). "Hungry" means a
+food sufficiency below 0.9 (diagnosis Q22 (c), still open); "below the basket" is the P7 measure.
+No code has changed.
+
+### 31.1 What the code does today
+
+- **Welfare** (`fiscal.ts`, its second pass). Each day the country pays its welfare budget ÷ the
+  days of the year, from the treasury's cash above its reserve target, to every block at or below
+  the wealth ceiling, in proportion to persons. The ceiling is 99 in all 67 countries, so this is a
+  payment per head to everyone; nothing tests need. Since F3 the welfare budget is met before the
+  institutions' posts (Q48). Every country opened with a budget of 0; the AI sets it.
+- **Laws** (`politics.ts`, `politicsActions.ts`). `LAW_SLOTS` holds nine slots, seven of them
+  implemented, with twenty laws. A regime template names a default law per slot (0 is none). The
+  1900 world reads `historical/p7/politics_1900.json`, and each country's 1900 laws are in
+  `historical/p5b/countries_1900.json`, each written by its generator. A law carries typed fields
+  for its slot (tax bounds, suffrage, minimum wage, working week, schooling floor, health staff,
+  currency regime), an administrative load and authored stances of the seven interest groups. No
+  slot or law concerns welfare. The data validator and the save decoder require every slot in each
+  regime's defaults and in each country's laws.
+- **The AI** (`planCountryActions`, `ai.ts`) sets income tax and the welfare budget, nothing else.
+  Its relieve-hardship goal fires when at least 5 % of its persons have gone 7 days or more with
+  an unmet subsistence need, or mean militancy is at least 0.15. The goal raises the welfare
+  budget to at least a quarter of the tax revenue, annualised from the last month. Restoring
+  solvency comes first. `validateCountryAction` rejects every law proposal from the AI ("AI law
+  proposals are not implemented in M8"), and `politics.test.ts` asserts that rejection.
+- **The interface.** The snapshot lists every slot of `LAW_SLOTS` with its options. `slot` is a
+  string, so a new slot changes no type. The Politics screen shows each slot under a label from
+  its own table (`SLOT_LABELS`) and proposes through the same validator.
+- **Informal work: none.**
+  - Peasants and farmers are self-employed (`isSelfEmployedProfession`). Wherever their province
+    has a farm their block owns, all their eligible workers count as employed and share its
+    residual (work-sharing, `measureLabourMarket` R2).
+  - A farm's labour term is `staffing^0.6`, with staffing capped at 1 (`production.ts:559`), so
+    the sharers beyond its jobs add nothing to output.
+- **The land** (P5, `land.ts`). A farm's output ∝ staffing^0.6 × (hectares per level)^0.4 ×
+  weather × technology. World creation divides each farm's technique by its 1900 land factor, so
+  day 0 keeps the calibrated output (`normaliseFarmTechniques`).
+- **Town services and the retail margin.**
+  - Personal services (made by the personal-services and medical-practice buildings) and commerce
+    (trading houses and shops, which use paper) are non-storable and non-tradeable.
+  - Households want them as goods only in the comfort and luxury tiers (wealth level 25 and up).
+  - But every purchase by a town household also buys `urban share × margin` units of commerce and
+    of transport services in the same tier (`householdDemand.ts`; `retailPrice` in
+    `demandSystem.ts`). The retail margin is a real purchase; for food it is part of the
+    subsistence tier.
+- **The market** sells each lot its pro-rata share of what clears (D-133). Only buildings own lots
+  (`StockLot.ownerBuildingId`), so nothing else can sell.
+
+### 31.2 What the measurements show
+
+**Hunger rises by 73 % in year 2, and it follows the lower stratum's income** (lower stratum):
+
+| | Day 365 | Day 730 |
+|---|---:|---:|
+| Hungry (food sufficiency < 0.9) | 235.1 M (19.0 %) | 407.0 M (32.8 %) |
+| … laborers / attendants / peasants | 9.1 % / 77.7 % / 15.4 % | 41.8 % / 76.9 % / 13.1 % |
+| Below the basket (P7) | 74.9 % | 82.0 % |
+| Income, bn RUSD a year | 137.5 | 89.9 |
+| Gap: committed basket at smoothed prices − smoothed income, bn RUSD a year | 44.3 | 74.4 |
+| Cash, bn RUSD; of which held by the hungry | 45.3; 0.11 | 51.0; 0.06 |
+
+1. **The hungry cannot buy the basket, and most of them have jobs.**
+   - On day 730 almost none of the hungry lower stratum has an income that covers its committed
+     basket at local prices. Median income ÷ the basket's cost: laborers 0.52, attendants 0.06,
+     peasants 0.57.
+   - Hungry laborers live in blocks with jobs. In blocks with at most 10 % of their eligible
+     workers unassigned, 59.4 % of 376.3 M persons are hungry, at 33 RUSD a head a year. In blocks
+     with more idle workers, 9.2 % of 202.5 M are, at 235 RUSD: the high-wage provinces, where the
+     employed carry the idle. Attendants: 95.2 % of 62.5 M against 57.9 % of 60.1 M.
+   - **H2's premise, a lost wage with nothing to replace it, is not where the hunger is. The
+     working poor are.** Unemployment is 7.7 % (35.6 M), inside the band.
+2. **In towns the basket is mostly retail margin.**
+   - The margins' share of the committed basket's cost on day 730: attendants (urban share 0.74)
+     90.0 % (commerce 47.3 %, transport services 42.7 %); laborers (0.12) 56.5 % (26.3 %, 30.2 %);
+     peasants 0.1 %.
+   - Food sits at the lower price bound (grain in 49 of 63 markets, produce 61, livestock 55,
+     clothing 60), while commerce sits at the upper bound in 32 markets and transport services in
+     53. A town household pays several times the food's price to have it sold and carried.
+   - In those markets the desired quantity (before funding) exceeds the makers' capacity by 11.6 M
+     units of commerce a day and 11.4 M of transport services. The idle lower-stratum town workers
+     there (1.6 M and 5.4 M) would close the gaps at 7.1 and 2.1 units a worker a day; the formal
+     makers make 59.4 and 45.0.
+   - **Personal services are the opposite case**: at the lower bound in 53 of 63 markets, wanted
+     only by the 101.9 M persons at wealth level 25 or more, their makers at a mean ceiling of
+     0.62. Casual personal services would only take sales from them.
+3. **The treasuries cannot relieve the gap.**
+   - The lower stratum's gap is 74.4 bn RUSD a year on day 730, against all 67 treasuries' tax
+     revenue of 2.53 bn a year (29 times; 13.6 times on day 365) and their cash of 0.99 bn.
+   - China's gap is 115 times its revenue, Russia's 192, Britain's 9.7, Germany's 5.1. The
+     institutions are funded at 12 % of their appropriations (the means share).
+   - Welfare paid is 0.80 bn a year, per head to everyone. Relief from the treasury can redirect
+     that money, but not close the gap: income tax on wages is the only revenue (diagnosis §2.5,
+     C10).
+4. **The family farms' idle hands.**
+   - On day 730 the peasant blocks that own farms have 82.0 M work-sharers beyond 123.3 M jobs
+     (0.75 per job at the median); the farmers have 31.6 M beyond 28.4 M. Today they add nothing.
+   - Counted as labour with the P5 elasticity, they would raise those farms' output by 36 % and
+     54 % if day 0 were not normalised.
+   - With day 0 kept at its calibrated output, as the land factor is, the rule's output on day 730
+     would be 3.4 % below today's on peasant farms and 0.5 % below on farmers'. Peasants have left
+     the land: 93.8 M sharers on day 0, 82.0 M on day 730.
+   - So the rule acts at the margin: leaving the land costs output and coming back adds it, each
+     with diminishing returns.
+5. **The cash is not with the poor (Q60).**
+   - The top 5 % of lower-stratum persons hold 52.7 % of its 51.0 bn, and the top 25 % hold 99.7 %.
+     The hungry hold 0.2 RUSD a head, the others 61.1. Upper-stratum cash is 32.8 bn, middle 21.7.
+   - E17 and E18 made households spend more: the middle and upper strata's propensity at 0.94,
+     then also wealth drawn down at 25 % a year. They left unemployment at 24 months unchanged
+     (12.4 % and 13.3 % against F7c's 13.0 %; diagnosis §9 Q85).
+   - A buffer-stock rule would spend the fed blocks' cash on their own consumption. It would not
+     reach the hungry.
+6. **Found, not F6's** (items C17 and C18, §17):
+   - The middle stratum is hungrier than the lower (63.7 % on day 730), and 30 % of its hungry
+     could buy the basket: a question of supply or of the demand plan, related to C12.
+   - The AI's hardship test counts any unmet subsistence item, so it fires for 95 % of persons on
+     day 730, capitalists included.
+
+### 31.3 What differs from the brief
+
+1. **H2's premise is not where the hunger is** (§31.2, 1). The hungry are mostly employed at wages
+   below the basket. Informal work and relief still apply, but through lost wages they reach few
+   of the hungry.
+2. **Relief cannot be funded at the scale of the gap** (§31.2, 3). A relief law can decide who
+   receives the welfare budget a treasury can pay, but not raise that budget.
+3. **Town casual work should sell commerce and transport services, not personal services**
+   (§31.2, 2). Plan §2 F7 named personal services and commerce as candidates; the measurements
+   choose the two retail-margin services.
+4. **"The block's land."** A block holds no land: a province's land is shared among its farm
+   buildings (P5). The block's land is therefore the land of the farms the block owns. A laborer
+   block owns none; its way to the land is the existing household move into the peasants'
+   profession (F5 rule 2), which the rural rule makes pay.
+5. **Only buildings can sell in a market.** Town casual work needs a seller the market does not
+   have.
+6. **A relief law needs a tenth law slot.** `LAW_SLOTS` holds the nine slots of the archived
+   GDD's politics rules (v2.19 §9.2). Program §7.10 lists "welfare and relief" among the law areas
+   S14 builds on. The tenth slot is recorded at the close with its decision entry, and GDD C5 is
+   corrected then (Q16).
+
+### 31.4 The rules proposed
+
+Three sub-stages, each its own task (tests first, the change, both seeds, the records, stop), as
+F7's were (Q63).
+
+**F6a. The family works its own land** (rural; the farm factor in `production.ts`, `land.ts`).
+
+1. A land-using farm owned by a block of a self-employed profession (peasants, farmers) counts
+   the owner block's work-sharers as labour. Its labour term becomes `(s + σ)^α` instead of `s^α`:
+   - `s` is today's staffing (at most 1);
+   - `σ` is the owner block's work-sharers (eligible workers − workers assigned anywhere) ÷ the
+     jobs of all its farms;
+   - α is `FARM_LABOUR_ELASTICITY` (0.6).
+   The land is unchanged, so each added hand adds less (diminishing returns).
+2. Day 0 keeps the calibrated 1900 output. World creation also divides each such farm's
+   technique by `((s₀ + σ₀) ÷ s₀)^α`, as it already does for the land factor (D-143 §1).
+3. The residual goes to the owner block as today. F5's floor (value added on the land ÷ the
+   workers on it) reads the larger or smaller output by itself.
+4. Intended effect: a family that loses members to the towns loses output, and one that takes
+   them back gains it, each by the marginal product. A laborer household weighs that income when
+   it moves (F5 rule 2). This is F5's rule 4, left to F6.
+5. No new state. `σ` is derived each day from the block totals and the employment list, cached
+   with the capacities; the techniques are set at world creation, as today.
+
+**F6b. Casual trade and carrying in towns** (with its own plan note before code).
+
+1. A lower-stratum town worker without a job sells commerce or transport services in the block's
+   market. The worker is a wage profession's eligible worker not assigned, × the block's urban
+   share. There is no input and no capital, and productivity is low: PROVISIONAL, with a source
+   to search (informal against formal productivity; town surveys near 1900).
+2. The sales are pro rata with the formal makers' lots at the market price (D-133), and unsold
+   services are lost. The revenue is the block's income, not a wage (no income tax). Income per
+   casual worker therefore falls as more crowd in, or as the price falls from the bound.
+3. A casual worker counts as employed (self-employed, as for work-sharing).
+4. The seller, two candidates:
+   - one building per town block of a lower-stratum wage profession (3,016 blocks in 1,595
+     provinces on day 730), sized each day by the block's idle town workers, owned by the block
+     and paid its residual, like a family farm;
+   - or a household seller in the market (`StockLot` and settlement).
+   F6b's note chooses between them with the code read and a prototype measured, and says how the
+   casual workers divide between the two services.
+
+**F6c. A poor-relief law** (the shape approved in Q12).
+
+1. A tenth law slot, `welfare` ("Welfare and relief"), with one law, **poor relief**: relief of
+   households whose income does not buy the subsistence basket, means-tested by local officers.
+   0 is no law.
+2. With poor relief in force, the fiscal phase pays the day's welfare budget to the blocks whose
+   smoothed income is below their committed basket. Each block receives in proportion to its gap,
+   and at most its gap; what the gaps do not use stays in the treasury.
+   - The committed cost is the one the day's demand plan already computes for every block, at
+     smoothed prices.
+   - The budget is still the fiscal policy's (the player's or the AI's); the law decides who
+     receives it.
+   - Without the law, today's rule applies. The reserve floor and the order before the posts
+     (Q48) are unchanged.
+3. The law's administrative load and the interest groups' stances are authored, PROVISIONAL, like
+   every M8 law's (S14 derives stances).
+4. 1900 defaults. A country has poor relief on 1 January 1900 where a national or general poor
+   law was in force, from the statutes, with sources. Candidates to verify: England and Wales
+   1834, Scotland 1845, Ireland 1838; the German Empire's settlement law of 1870; Denmark 1891;
+   Sweden 1871. Lindert (1994, 2004) gives what relief cost. Where none is found there is no law,
+   marked provisional. The source table goes into the generators.
+5. The AI: one rule in `planCountryActions`. In its relieve-hardship goal, a country with no
+   relief law and none in transition proposes poor relief through the same validator, with the
+   reason in its summary. The validator's rejection of AI law proposals is lifted for the welfare
+   slot only, so `politics.test.ts` keeps its assertion for every other law.
+6. The phone: the slot's label in the Politics screen's table; the law listed and proposed
+   through the existing interface; `pnpm app:export` for web, iOS and Android; a playtest script
+   at 844 × 390 that proposes it (pattern `scripts/p7/playtest-labour.mjs`); and a list of what
+   to test on a device.
+7. Left for S5 and S6 (handbook §8), recorded here and not built: an indicator
+   `country.poor-relief` (RUSD a year, a flow, explained by province and profession, with the
+   persons relieved), and the existing law-enacted event.
+
+### 31.5 Tests first
+
+**F6a** (`packages/tests/src/economy/informal-work.test.ts`, new):
+
+1. Cause isolation: on a fixture farm owned by a peasant block, adding eligible workers to the
+   block raises the farm's output, and the second addition adds less than the first. The land and
+   the hired workers are unchanged.
+2. Day 0: a farm with work-sharers on day 0 produces exactly its calibrated output. The 1900
+   world's day-0 farm output equals the calibration (`land-resources.test.ts:207`, extended as
+   Q125 asks).
+3. Exempt: a farm owned by a capitalist block changes nothing, nor do the sharers of a block that
+   owns no farm.
+4. F5's floor in the fixture province rises with the output and falls per worker as sharers join.
+5. People, goods and money are conserved over a month. Determinism: two runs give equal hashes.
+   No new state, so the existing save round trip covers it.
+
+**F6c** (`packages/tests/src/government/poor-relief.test.ts`, new):
+
+1. With poor relief in force, a block below its basket receives its share of the budget by its
+   gap, at most its gap, and a block above it receives nothing. The treasury's cash falls by
+   exactly what the blocks receive; what the gaps leave stays in it.
+2. Without the law the payment per head is unchanged (`fiscal.test.ts` passes unchanged).
+3. The player and the AI propose the law through the same validator. The AI proposes it in
+   relieve-hardship, not while restoring solvency; an AI proposal of any other law is still
+   rejected.
+4. The 1900 defaults load and validate. A save round trip with the new slot; a save without it is
+   rejected.
+5. The playtest at 844 × 390.
+
+F6b's tests are in its own note.
+
+**Older tests.**
+
+- `land-resources.test.ts:207` ("world creation keeps the calibrated 1900 output") asserts
+  technique × land factor = the scenario technique for every farm. F6a's day-0 normalisation adds
+  the family-labour factor on family farms with sharers on day 0, so it would fail. Q125 asks
+  whether to extend its identity.
+- Every fixture that defines a regime's default laws or a country's laws needs the new slot's key
+  (0), with no assertion changed (as F4's fixture, §30.8).
+- Any other older test that fails because a rule rightly changes what it relied on is reported
+  before it is touched.
+
+**After each sub-stage:**
+
+- the touched suites and typecheck;
+- both seeds for 24 months, in a scratch worktree, against F4 final with Q115: hunger by
+  profession, below the basket, unemployment, income by source, the floor, peasants' labour force,
+  food prices, and for F6c relief paid and persons relieved;
+- the worker bundle and the records.
+
+The full suite runs once, after F6c.
+
+### 31.6 Cost
+
+- **F6a:** the sharers of the owner blocks of about 3,600 family farms, once a day, from the day's
+  block totals and the employment index: a few ms. Measured with `perfPhases 2 12` and `0 32`,
+  alternated with the parent.
+- **F6c:** one pass over a country's blocks in the fiscal phase while the law is in force,
+  reading the committed cost the demand plan already computed: a few ms, measured the same way.
+- **F6b:** measured in its note, with a prototype. Its 3,016 more buildings would add about 15 %
+  to the buildings the production phase visits.
+
+### 31.7 State, save, data and protocol
+
+- **F6a:** no new state and no data change.
+- **F6c:**
+  - `LAW_SLOTS` gains `welfare`, and the law definition gains one field (the means test).
+  - `politics.json`, `historical/p7/politics_1900.json` and the 1900 country laws gain the slot
+    and the law.
+  - The save changes, because each country's laws hold the slot. The snapshot's shape does not.
+- **Versions** (Q124). Either keep schema 38, simulation 0.35.0, data v18 and protocol 26, as F2,
+  F3 and F5 did inside a stage's bump, with F4-build saves rejected by validation (the missing
+  slot), not migrated; or bump each once more.
+- Every hash pin changes (Q6).
+
+### 31.8 Questions
+
+**Q117. Scope and order.**
+
+- (a) **F6a (the family works its own land), then F6b (casual trade and carrying, with its own
+  plan note), then F6c (poor relief), each its own task.**
+- (b) F6b first, since the margins are the largest measured cause of town hunger.
+- (c) F6a and F6c only, leaving out the town rule.
+
+**Recommended: (a).** F6a is small and ready. F6b needs a seller the market does not have and
+the most design. F6c comes last, as Q26 asked, once F6a and F6b are measured. (b) is right if
+town hunger should be answered first.
+
+**Q118. F6a's rule.**
+
+- (a) **The sharers count with the P5 elasticity, day 0 normalised** (§31.4 F6a).
+- (b) The same with a lower elasticity for labour beyond the jobs: a surplus with a smaller
+  marginal product, PROVISIONAL, with a source to search.
+- (c) No normalisation: 1900 output on peasant farms would rise 36 % on day 0.
+
+**Recommended: (a).** It is the P5 land model the brief names, and it keeps the sourced 1900
+output; (c) would break the calibration.
+
+**Q119. F6b's goods.**
+
+- (a) **Commerce and transport services**, the retail-margin services short in 32 and 53 markets.
+- (b) Personal services (plan §2 F7), at the lower bound in 53 markets.
+- (c) All three.
+
+**Recommended: (a).**
+
+**Q120. F6c's rule.**
+
+- (a) **The law means-tests the existing welfare budget** (§31.4 F6c).
+- (b) An entitlement to the gap, or to a stated share of it, paid before the posts whatever the
+  budget.
+
+**Recommended: (a).** The gap is 29 times all revenue. (b) would take every treasury's revenue
+and cut the posts first, and with them the administration that collects the tax.
+
+**Q121. The 1900 defaults.**
+
+- (a) **Poor relief where a national or general poor law was in force on 1 January 1900, from the
+  statutes with sources; none elsewhere, marked provisional.**
+- (b) No country has the law in 1900.
+
+**Recommended: (a)**, the brief's "sourced where a source exists". I would bring you the source
+table before the data change.
+
+**Q122. The AI.**
+
+- (a) **Lift the rejection of AI law proposals for the welfare slot only, with one rule in the
+  relieve-hardship goal.**
+- (b) Lift it for every law (`politics.test.ts` would change).
+
+**Recommended: (a).** The planner proposes no other law, and S8 and S14 replace it.
+
+**Q123. The buffer-stock question (Q60).**
+
+- (a) **No rule in F6, and Q60 closed.** The cash is not the hungry's, and E17 and E18 showed
+  that spending more of it does not lower unemployment.
+- (b) An instrument of a buffer-stock rule.
+
+**Recommended: (a).**
+
+**Q124. Versions.**
+
+- (a) **No bump in F6**: schema 38, simulation 0.35.0, data v18 and protocol 26, with F4-build
+  saves rejected by validation (as Q43 did for F2).
+- (b) Schema 39, simulation 0.36.0 and data v19 at F6c.
+
+**Recommended: (a).** Nothing has been released since F4, and the pins move once at the close
+either way (Q6).
+
+**Q125. The calibration test F6a would break** (`land-resources.test.ts:207`).
+
+- (a) **Extend its identity to technique × land factor × family-labour factor = the scenario
+  technique**, with the same tolerance (1e-12), in a separate test commit before F6a's change.
+- (b) Keep the test as it is, and store each family farm's day-0 hands as new saved state
+  instead of folding them into the technique (a schema change).
+
+**Recommended: (a).** It is the same day-0 guarantee with the new factor, as Q76 did for
+`world-1900.test.ts`, and it needs no new state.
+
+**Progress (2026-11-21, for the next session):** F6's plan note is written; Q117 to Q125 wait for
+the designer. No code has changed. Scratch outputs: `packages/bench/out/f6-measure.mjs` and
+`f6-measure.txt`, `f6-commerce.mjs` and `f6-commerce.txt`, `f6-farms.mjs` and `f6-farms.txt`,
+`f6-defs.mjs`.
