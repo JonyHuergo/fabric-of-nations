@@ -19,6 +19,9 @@ import { loadM3SmallEconomy, loadM5Sample } from "../fixtures/smallWorlds.js";
 import {
   applyOverflowToTable,
   assertValidWorld,
+  buildBuildingCapacityIndex,
+  familyLabourFactor,
+  familyLabourShares,
   civilDateToDayIndex,
   computeBuildingCapacity,
   shipmentFunding,
@@ -204,11 +207,15 @@ describe("P5 land: diminishing returns in labour per hectare (D-143 §1)", () =>
     expect(landPerLevelByProvince(world, definitionById).get(landKey(0, "cropland"))).toBeCloseTo(250_000, 6);
   });
 
-  test("world creation keeps the calibrated 1900 output: technique x land factor = the scenario technique", () => {
+  // Statecraft S1 F6a (plan §31.4, Q125): a family farm's technique also absorbs its day-0
+  // family-labour factor ((s₀ + σ₀) ÷ s₀)^α, so the identity carries that factor; same tolerance.
+  test("world creation keeps the calibrated 1900 output: technique x land factor x family-labour factor = the scenario technique", () => {
     const scenario = loadM11World();
     const world = createEconomyWorld(scenario, { seed: 20_261_023 });
     const definitionById = new Map(scenario.definitions.buildings.map((definition) => [definition.id, definition]));
     const perLevel = landPerLevelByProvince(world, definitionById);
+    const family = familyLabourShares(world, definitionById, new Map(scenario.definitions.professions.map((p) => [p.id, p])));
+    const capacityIndex = buildBuildingCapacityIndex(world, scenario.definitions);
     const authored = new Map(scenario.buildingInstances.map((instance) => [instance.id, instance.technique ?? 1]));
     let farms = 0;
     for (const building of world.buildings) {
@@ -220,7 +227,9 @@ describe("P5 land: diminishing returns in labour per hectare (D-143 §1)", () =>
       }
       farms += 1;
       const land = farmLandFactor(perLevel.get(landKey(building.provinceId, use))!);
-      expect(Math.abs(building.technique * land - original) / original).toBeLessThan(1e-12);
+      const staffing = computeBuildingCapacity(world, scenario.definitions, building.id, capacityIndex).staffingRatio;
+      const familyFactor = familyLabourFactor(staffing, family.get(building.id) ?? 0, FARM_LABOUR_ELASTICITY);
+      expect(Math.abs(building.technique * land * familyFactor - original) / original).toBeLessThan(1e-12);
     }
     expect(farms).toBeGreaterThan(1_500);
   });
