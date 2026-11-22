@@ -38,6 +38,7 @@ import {
   landPerLevelByProvince,
 } from "./agriculture.js";
 import { FARM_LABOUR_ELASTICITY } from "./constants.js";
+import { familyLabourShares } from "./familyLabour.js";
 import { depositRemaining } from "./resourceState.js";
 import { findDeposit, hydroCapacityPerDay } from "./resources.js";
 import type {
@@ -394,6 +395,11 @@ export interface BuildingCapacityIndex {
   readonly harvestYear: number;
   /** P5: harvest weather by province, filled on first use (a pure derived cache). */
   readonly weatherByProvince: Map<number, number>;
+  /**
+   * S1 F6a (plan §31.4, Q118): σ of each family farm, the owner block's work-sharers per job
+   * of its farms (`familyLabourShares`); farms without sharers are absent.
+   */
+  readonly familyLabour: ReadonlyMap<number, number>;
 }
 
 /** Build the capacity lookup tables for the current world state. */
@@ -422,10 +428,11 @@ export function buildBuildingCapacityIndex(
     if (country !== undefined) ownerByProvince.set(provinceId, country);
   }
   const definitionsById = definitionById(definitions);
+  const professionsById = profileById(definitions);
   return {
     buildingById,
     definitionById: definitionsById,
-    professionById: profileById(definitions),
+    professionById: professionsById,
     assignmentsByBuilding,
     blockById,
     ownerByProvince,
@@ -433,13 +440,16 @@ export function buildBuildingCapacityIndex(
     seed: world.seed,
     harvestYear: harvestYearOf(world.dayIndex),
     weatherByProvince: new Map(),
+    familyLabour: familyLabourShares(world, definitionsById, professionsById),
   };
 }
 
 /**
  * P5 (D-143 §1): the land, labour and weather terms of a land-using building, or 1
  * for every other building. Returns the multiplier that replaces the linear staffing
- * ratio: staffing^labourElasticity × land factor × harvest weather.
+ * ratio: (staffing + σ)^labourElasticity × land factor × harvest weather, where σ is the
+ * owner block's work-sharers per job on a family farm (S1 F6a, `familyLabour.ts`) and 0
+ * on every other farm.
  */
 function farmFactor(
   index: BuildingCapacityIndex,
@@ -447,7 +457,8 @@ function farmFactor(
   use: LandUse,
   staffingRatio: number,
 ): number {
-  if (!(staffingRatio > 0)) return 0;
+  const labour = staffingRatio + (index.familyLabour.get(building.id) ?? 0);
+  if (!(labour > 0)) return 0;
   const land = farmLandFactor(index.landPerLevel.get(landKey(building.provinceId, use)) ?? 0);
   if (!(land > 0)) return 0;
   let weather = index.weatherByProvince.get(building.provinceId);
@@ -455,7 +466,7 @@ function farmFactor(
     weather = harvestWeatherFactor(index.seed, building.provinceId, index.harvestYear);
     index.weatherByProvince.set(building.provinceId, weather);
   }
-  return staffingRatio ** FARM_LABOUR_ELASTICITY * land * weather;
+  return labour ** FARM_LABOUR_ELASTICITY * land * weather;
 }
 
 const NO_ASSIGNMENTS: readonly EmploymentAssignment[] = [];

@@ -683,9 +683,11 @@ export const MONEY_COEFFICIENT_KEYS = [
  * (P15 calibrates); units and sources are stated with each.
  *
  * Farm output per building and day (cadence: daily, in the production capacity):
- *   P2b output × staffing^FARM_LABOUR_ELASTICITY
+ *   P2b output × (staffing + σ)^FARM_LABOUR_ELASTICITY
  *            × (hectares per level / FARM_REFERENCE_HECTARES_PER_LEVEL)^FARM_LAND_ELASTICITY
  *            × harvest weather × technology,
+ * σ being the owner block's work-sharers per job on a family farm and 0 elsewhere (S1 F6a,
+ * `familyLabour.ts`),
  * where a province's land of the building's kind is shared among its operational
  * buildings of that kind in proportion to their levels. Constant returns to scale
  * (the two elasticities sum to 1), so the marginal product of labour falls as labour
