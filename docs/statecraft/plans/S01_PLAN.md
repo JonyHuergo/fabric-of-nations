@@ -5225,3 +5225,72 @@ designated cash was 0.0005 RUSD.
     about 5 ms a day on average. Most of it is probably the profitability and capacity of
     every private building, and the demand plan of each candidate's owner. This was not
     profiled. It is a month-wheel job for S2a (CONTRACTS §1.7).
+
+### 35.13 Q136 (a): the instrument (A′) on the F8 build (2026-11-23, no code committed)
+
+The patch is `out/f8ap.diff`, applied in a scratch worktree at `2616cef` (removed), with seed
+20261023, 24 months and checkpoints (`out/f8ap`). It is (A) of §35.2, with two changes.
+
+- **The oscillation removed (Q136).** A building bounded for unpaid wages may not raise its
+  ceiling again until it pays a month in full.
+- **(B)'s refinancing respected (my reading).** A building whose cash on the labour day covers
+  `WORKING_CAPITAL_DAYS` of its wage bill is not bounded, and that also clears its mark. The
+  labour day comes right after the month-end, so without this every building that had just been
+  refinanced would lose its staff the next day.
+
+**(A′) shows mass unemployment, the stop condition: 21.3 % at 24 months, laborers 51.6 %, and
+population 34.9 M below F8's.** It ran 730 days with no failed day (final hash
+`5dddbc7875fff262`).
+
+| Seed 1, at 12 / 24 months | F4 final | F8 | (A′) on F8 |
+|---|---|---|---|
+| Unemployment | 6.4 % / 7.7 % | 6.5 % / 6.4 % | **13.4 % / 21.3 %** |
+| Laborers unemployed | 10.9 % / 13.8 % | 12.0 % / 11.3 % | 28.5 % / 51.6 % |
+| Employed, M | 434 / 429 | 434 / 435 | 402 / 366 |
+| Wages paid to households, bn a month | 5.43 / 3.86 | 8.19 / 6.41 | 7.20 / 5.36 |
+| … a year per employed person, RUSD | 150 / 108 | 226 / 177 | 215 / 176 |
+| Buildings' sales, bn a month | 11.36 / 5.67 | 15.50 / 11.48 | 14.94 / 11.94 |
+| Household consumption, bn a month | 10.30 / 6.21 | 12.79 / 10.04 | 12.18 / 10.43 |
+| Lower stratum below subsistence | 74.9 % / 82.0 % | 60.6 % / 71.2 % | 60.0 % / 74.1 % |
+| Lower stratum below a food sufficiency of 0.9, day 365 / 730 | 19.0 % / 32.8 % | 14.6 % / 30.0 % | 20.5 % / **61.1 %** |
+| Population, M | 1,584.1 / 1,569.5 | 1,583.7 / 1,570.2 | 1,579.5 / **1,535.3** |
+| Workers paid nothing on day 730, M | 94.7 | 55.7 | **2.5** |
+| Producers' unpaid wages on day 730, M RUSD of the obligation | 278.0 of 362.2 | 127.9 of 319.2 | 3.2 of 143.6 |
+
+- **It does what it was meant to do.** On day 730 almost every worker still employed is paid
+  (2.5 M paid nothing), and the buildings that fund nothing cost 0.3 points of nameplate
+  (F8 10.8).
+  - From month 3 the bound fires on 1,500 to 3,600 buildings a month.
+  - By month 24, 5,947 buildings are held from raising their ceiling, and 8,682 are marked.
+- **It costs the jobs, not the output.** Sales and consumption are F8's within 5 %, so the
+  released workers were making little. Wage income per employed person is F8's (176 against
+  177 RUSD a year). The difference is 69 M fewer employed at month 24, and wages paid 1.05 bn a
+  month lower, because the bound also releases workers who were partly paid. In F8 on day 730,
+  38.0 M workers are paid 1 to 50 % of their wage and 46.5 M 50 to 99 %.
+- **The released workers have nowhere to go.** There is no informal work (F6 was reverted), no
+  relief (Q133), and nothing that hires them. Their blocks lose the part wages they had. In the
+  lower stratum, the share below 0.9 doubles (30.0 % → 61.1 %), and population falls 34.9 M
+  more than F8's in year 2.
+- **What it says about the band.** On this seed, about a fifth of the labour force (21 %) has no
+  paid work once unpaid jobs are released. F8's 6.4 % counts the unpaid as employed, and so did
+  F4 final's 7.7 %.
+
+**Q140. What F8 closes with.**
+
+- (a) **Close F8 with (B) alone.** C20 is carried to S10's contraction ("sustained losses →
+  lower staffing → mothballing → closure") with this measurement. The ten-year run reports,
+  beside unemployment, the workers paid nothing and the wage share unpaid, so the
+  acceptance's band can be read. F8's close follows: the full suite, the records, then the
+  ten-year run (the brief's step 6).
+- (b) **Build (A′) as well.** The labour market becomes truthful, and the stage stops for the
+  mass unemployment it reveals. The next work would then be what employs or relieves the
+  released workers, which F6 did not solve.
+- (c) Neither now: one more instrument, (A′) with a slower release (for example a third of the
+  unpaid share a month), to see whether the economy absorbs the workers when they are released
+  gradually.
+
+**Recommended: (a).** (A′) reveals the gap without closing it: no S1 mechanism yet employs the
+released workers, and releasing them doubles the hunger. (B) is the part that works, on both
+seeds. The honest figure is recorded and reported in the ten-year run instead of being built in.
+(b) would make the 25-year acceptance unreachable until a later stage gives those workers work.
+(c) is cheap (one run), but nothing suggests a slower release finds them jobs that do not exist.

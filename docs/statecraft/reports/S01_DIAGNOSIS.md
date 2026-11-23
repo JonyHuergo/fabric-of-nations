@@ -1748,3 +1748,10 @@ which also applies to F4's orders).
 No failed day; money conserved. The upper stratum is hungrier than in F4 final (60.3 % below a
 food sufficiency of 0.9 against 36.8 %, C21), and 55.7 M workers are still paid nothing (C20).
 The month-end step costs about 150 ms once a month on the day-730 world (plan §35.12).
+
+**(A′) on the F8 build (Q136 (a), no code committed).** (A) with the oscillation removed, on seed
+20261023, against F8. It releases the staff no owner funds: on day 730, 2.5 M workers are paid
+nothing (F8 55.7 M). But unemployment is 21.3 % at 24 months (laborers 51.6 %), 69 M fewer are
+employed, the lower stratum below a food sufficiency of 0.9 doubles (30.0 % → 61.1 %), and
+population is 34.9 M below F8's. Sales and consumption equal F8's: the released workers made
+little, and nothing in S1 employs them once released (plan §35.13, Q140).
