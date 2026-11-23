@@ -4305,6 +4305,199 @@ outputs: `packages/bench/out/e25` (with checkpoints), `e25.log`, `e25-compare.tx
 **F6a reverted (Q127 (a), 2026-11-22).** One revert commit undoes `710c57b`, `e155d05`,
 `4936774` and `c84b486`. The simulation, the tests and the worker bundle are then identical to
 `87757c9` (F4 final with Q115), whose full suite is recorded in §30.11. Typecheck, lint,
-`pnpm check:worker` and `land-resources.test.ts` (19 of 19) pass. Next: F6b's plan note. No code has changed. Scratch outputs: `packages/bench/out/f6-measure.mjs` and
+`pnpm check:worker` and `land-resources.test.ts` (19 of 19) pass. Next: F6b's plan note.
+
+---
+
+## 32. F6b plan note: casual trade and carrying in towns (2026-11-22, before any change)
+
+The task is Q117 (a) and Q119 (a): a lower-stratum town worker without a job sells commerce or
+transport services, the two services that make up a town household's retail margin (plan §31.2,
+item 2). This note settles what §31.4 left to it: the seller, the productivity, how the casual
+workers divide between the two services, and what the labour figures count.
+
+The measurements are on the day-730 world of F4 final with Q115 (`out/q115`, seed 20261023), the
+code on the branch again since the F6a revert. A scratch script in the git-ignored
+`packages/bench/out/`, `f6b-unmet.mjs` (→ `f6b-unmet.txt`), runs one full-detail day from that
+checkpoint. No code has changed.
+
+### 32.1 What the code does today
+
+- **The market** (`market.ts`, `runMarketDay`) clears in passes:
+  - Pass A, the opening stock, to households and then to producers;
+  - Pass A2, the day's non-storable output, to producers;
+  - Pass B, the day's output, to households, tier by tier.
+
+  Within a pass each lot sells its pro-rata share (D-133). The lots are keyed by owner building
+  (`LotTable.owners`), and settlement pays each seller building's operating cash.
+- **Commerce and transport services are non-storable**: what is not sold on the day it is made is
+  lost.
+- **The margin is a separate demand.** A town household's margin is its own demand for each of
+  the two goods, in the same tier as the goods it carries. When the margin goes unmet, the food
+  is still bought, and the money for the margin stays in the household's cash; the next day's
+  plan offers it again.
+- **A block's own building pays it no wage.** A block that works in a building it owns is paid
+  no wage there (settlement, R2). The building's profit reaches the block at the month's end:
+  half of positive retained profit (`profit.ts`), capped by the building's cash.
+- **Employment.** A worker counts as employed when assigned (the employment lists), or when
+  self-employed in a province where the block owns a building (R2). Unemployment sets mobility's
+  room and the expected income of a move.
+- **Cost.** The phases that grow with buildings and lots took, in F4's month window: market
+  clearing 301 ms, settlement 133, supply response 34, production demand 25. The ordinary day is
+  1,103.7 ms (F4, `2 12`), above S1's ceiling of 1,042.6 ms.
+
+### 32.2 What the measurements show
+
+One full-detail day from the day-730 world (`f6b-unmet.txt`):
+
+| Service | Households' funded demand, units a day | Unmet | Unmet, RUSD a day | Markets with unmet demand | Idle lower-stratum town workers there | If they sold it all: income per worker, RUSD a year, p25 / p50 / p75 | … units a worker a day, p25 / p50 / p75 |
+|---|---:|---:|---:|---:|---:|---|---|
+| Commerce | 86.8 M | 39.2 M (45.1 %) | 73.5 M | 62 | 6.2 M | 618 / 678 / 5,431 | 6.8 / 4.4 / 15.4 |
+| Transport services | 61.2 M | 38.7 M (63.2 %) | 133.8 M | 63 | 7.6 M | 882 / 6,339 / 6,981 | 3.6 / 4.3 / 4.8 |
+| Personal services | 60.2 M | 35.9 M (59.7 %) | 9.0 M | 54 | 6.2 M | 97 / 529 / 630 | 1.0 / 5.8 / 6.9 |
+
+- **Each day households offer 207 M RUSD for selling and carrying that nobody supplies.** The
+  money stays in their cash. Household consumption at month 24 is 6.21 bn RUSD a month, about
+  204 M a day.
+- **Casual work selling only into that demand would pay well, for little output.** A few units a
+  worker a day would earn several times a poor laborer's pay; lower-stratum wages at month 24 are
+  41.7 bn a year over 143.6 M employed, about 290 RUSD a worker. The formal makers produce 59.4
+  (commerce) and 45.0 (transport) units a worker a day.
+- **Personal services are unmet too, but cheaply**, at the price floor: 9.0 M RUSD a day. Q119
+  left them out.
+
+### 32.3 The seller: three candidates
+
+| | (A) One casual building per market and service, selling in a third pass | (B) One building per town block, pro rata with the formal makers | (C) Households as sellers in the market |
+|---|---|---|---|
+| Entities | 126 buildings (63 markets × 2) | 3,016 buildings | none; a new lot owner kind |
+| Takes sales from formal makers | no: it sells only what Passes A and B left unmet | yes, pro rata, also where the market is in glut | yes, pro rata |
+| Pay reaches the household | the same day, in full | half the profit, a month late (`profit.ts`) unless changed | the same day |
+| Code touched | `market.ts` (one pass), settlement (the day's receipts to the workers' blocks), data | data, world creation, the payout rule | `inventory.ts` lots, `market.ts`, settlement, flows, validation, the save |
+| Day cost | a pass over the two goods' unmet household demand: a few ms | about 15 % more lots in the building-scaled phases: tens of ms on a day already above S1's ceiling | the market core for every good |
+
+### 32.4 The rule proposed (candidate A)
+
+1. **Who.** A block of a lower-stratum wage profession (laborers, attendants) supplies its idle
+   town workers: `(eligible workers − workers assigned anywhere) × urban share`. They are
+   measured each day from the employment lists and the day's block totals, and nothing is stored.
+2. **Each market has two casual buildings**, casual trade (commerce) and casual carrying
+   (transport services), created at world creation from two data definitions:
+   - services sector; no input, upkeep, land or jobs;
+   - never expanded or built by the player or the AI;
+   - left out of the snapshot (as expansions are, Q111).
+3. **Output.** Each building's output is `q` units per casual worker supplying it.
+   - `q` = a tenth of the formal makers' output per worker: 5.9 units of commerce and 4.5 of
+     transport services a day, PROVISIONAL.
+   - That is close to the 4.4 and 4.3 units a worker a day that would meet the median market's
+     unmet demand.
+   - A source is to be searched before the change: informal against formal labour productivity,
+     and town evidence near 1900 on street sellers' and carriers' earnings.
+4. **The split.** A market's casual workers divide between the two services in proportion to what
+   a day's work sells for, `p_g × q_g`, at the day's opening prices. No state is needed.
+5. **Clearing: Pass C**, after Pass B.
+   - Households' funded demand for the two services left unmet by Passes A and B is filled from
+     the casual output, tier by tier (1, 3, 6), pro rata among the demands (D-133), at the
+     market price.
+   - The casual output never sells in Passes A and B, and what Pass C leaves is lost.
+   - The price update counts the casual output in the sellable supply, so the shortage's price
+     falls as the casual supply meets it.
+6. **Pay.** Each casual building's receipts for the day go, the same day, to its workers' blocks
+   in proportion to the casual workers each supplied, with the exact remainder to the last (as
+   the welfare allocation does).
+   - They are paid into the household's cash as casual income (a household income account,
+     `casual-income`), not as a wage, so no income tax is due.
+   - The building's operating cash closes each day at zero.
+   - Smoothed income, and with it the means tests and moves, sees the casual income.
+7. **Diminishing returns** come from Pass C: once the casual supply exceeds the unmet demand,
+   income per casual worker falls as more crowd in.
+8. **The labour figures.** Casual workers are still counted as unemployed: they look for wage
+   work, and mobility's room and expected incomes are unchanged. They are reported as "in casual
+   work" in the labour figures and the flow of funds.
+
+### 32.5 State, save, data and protocol
+
+- **Data:** two building definitions, with their provisional `q`, in the 1900 building
+  definitions and their generator.
+- **State:** 126 more buildings, created at world creation, and one account subtype
+  (`casual-income`) with an account per eligible block. A save without them is rejected by
+  validation.
+- **Versions** (Q124 (a)): schema 38, simulation 0.35.0, data v18 and protocol 26 are kept.
+- **The snapshot leaves out the casual buildings**, so the protocol is unchanged. For S5:
+  - an indicator `country.casual-work`: persons in casual work and their income, RUSD a year,
+    explained by profession and market;
+  - no Gazette event.
+
+### 32.6 Tests first (`packages/tests/src/economy/casual-work.test.ts`, new)
+
+1. Cause isolation, on a fixture market with idle town workers:
+   - with formal supply short of the households' funded commerce, the casual output sells
+     exactly the unmet part;
+   - with formal supply covering it, the casual output sells nothing;
+   - the formal makers' sales are the same with and without casual work.
+2. Pay: the day's receipts reach the contributing blocks in full, in proportion to their casual
+   workers, with no income tax. Designated cash is unchanged, and the casual buildings close the
+   day at zero.
+3. Diminishing returns: past the unmet demand, doubling the casual workers halves the income per
+   worker.
+4. The split follows `p × q`; a block with no town share supplies nothing.
+5. Casual workers are still counted as unemployed, and are reported as in casual work.
+6. People, goods and money are conserved over a month. Determinism: two runs, equal hash. A save
+   round trip; a save without the casual buildings is rejected.
+
+**Older tests.** World creation adds 126 buildings, so a test that counts the 1900 world's
+buildings changes; I would report each before touching it, under the standing rule.
+
+**After the change:** the touched suites, the worker bundle, seed 1 for 24 months and then seed 2,
+one at a time, against F4 final with Q115. Reported: the unmet margins, the prices of commerce
+and transport services, the town hunger, casual work and its income, unemployment, the formal
+makers' sales. Then the timing (`perfPhases 2 12` and `0 32`, three runs each, alone) and the
+records.
+
+### 32.7 Questions
+
+**Q128. The seller.**
+
+- (a) **One casual building per market and service, selling only into the demand left unmet, in
+  a third pass** (candidate A).
+- (b) One building per town block, pro rata with the formal makers (B).
+- (c) Households as sellers in the market (C).
+
+**Recommended: (a).** It puts the casual income where the shortage is, takes nothing from the
+formal makers, pays the household the same day, and costs a few ms. (b) would crowd out formal
+traders where the market is in glut, pay half the profit a month late, and add tens of ms to a
+day already above the ceiling. (c) rewrites the market core for two goods.
+
+**Q129. Productivity.**
+
+- (a) **A tenth of the formal makers' output per worker (5.9 and 4.5 units a day), PROVISIONAL**,
+  with a source searched before the change and brought to you if it differs.
+- (b) Another value you name.
+
+**Recommended: (a).** It is about what would meet the median market's unmet demand. A higher `q`
+only leaves more casual output unsold.
+
+**Q130. The labour figures.**
+
+- (a) **Casual workers stay unemployed for the labour market, reported as in casual work.**
+- (b) They count as employed, which shrinks mobility's room and raises the expected income of
+  moving to a town.
+
+**Recommended: (a).** A casual worker still queues for a wage job (Harris–Todaro). Under (b) the
+casual work itself would draw more people into towns.
+
+**Q131. Who.**
+
+- (a) **The lower stratum's wage professions (laborers, attendants).**
+- (b) Also the idle middle stratum: clerks, teachers and bureaucrats, 15 M on day 730, most of
+  them unpaid posts (F3).
+
+**Recommended: (a)**, the brief's "a person without a wage job does low-productivity work". (b)
+would let the institutions' idle staff sell commerce, which is a choice about the posts, not
+about casual work.
+
+**Progress (2026-11-22, for the next session):** F6b's plan note is written; Q128 to Q131 wait
+for the designer. No code has changed. Scratch outputs: `packages/bench/out/f6b-unmet.mjs`,
+`f6b-unmet.txt`. No code has changed. Scratch outputs: `packages/bench/out/f6-measure.mjs` and
 `f6-measure.txt`, `f6-commerce.mjs` and `f6-commerce.txt`, `f6-farms.mjs` and `f6-farms.txt`,
 `f6-defs.mjs`.
