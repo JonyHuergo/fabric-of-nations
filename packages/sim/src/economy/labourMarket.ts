@@ -22,6 +22,7 @@
 import { assertValidJobMix, buildingJobs } from "./buildingJobs.js";
 import { dayIndexToCivilDate, daysInYear } from "../calendar.js";
 import { populationTotal, } from "../population/state.js";
+import { WORKING_AGE_END, WORKING_AGE_START } from "../population/constants.js";
 import { drawUint32 } from "../rng.js";
 import type { DayIndex, Id } from "../types.js";
 import { takeMonthUtilisation } from "./utilisationRecord.js";
@@ -57,29 +58,16 @@ import {
   type InstitutionAssignment,
   type InstitutionKind,
   type ProfessionDef,
+  type ProfessionRole,
 } from "./types.js";
 
 import { accountPosition, ownerKindCode, subtypeCode, NO_ACCOUNT_OWNER } from "./accountTable.js";
 import { countryPeriodMeansTotals } from "./countryPeriodMeans.js";
-import type { BlockTotals } from "../population/blockTotals.js";
+import { workingAgeOfBlock, type BlockTotals } from "../population/blockTotals.js";
 /** Relative tolerance of the differentials' weighted mean of 1 (validation). */
 export const DIFFERENTIAL_MEAN_TOLERANCE = 1e-6;
 
 export { emptyLabourMarketState } from "./labourState.js";
-// S1 F6a: the roles, gates and eligibility live in a leaf module production can import.
-export {
-  isSelfEmployedProfession,
-  labourEligibleWorkforce,
-  literateWorkingAge,
-  professionHasGate,
-  professionHasRole,
-} from "./labourEligibility.js";
-import {
-  isSelfEmployedProfession,
-  labourEligibleWorkforce,
-  professionHasGate,
-  professionHasRole,
-} from "./labourEligibility.js";
 
 /** True when the world runs the P7 labour market. */
 export function labourMarketEnabled(world: World): boolean {
@@ -90,6 +78,19 @@ export function labourMarketEnabled(world: World): boolean {
 // Roles and gates (plan §3.1: behaviour from roles, never from keys)
 // ---------------------------------------------------------------------------
 
+export function professionHasRole(profession: ProfessionDef, role: ProfessionRole): boolean {
+  return profession.roles?.includes(role) === true;
+}
+
+/**
+ * Self-employed professions (plan §4.5 item 3): peasants on work-sharing farms and
+ * owner-operators. Their jobs are never floored, never covered by a minimum wage and
+ * have no staffing ceiling; their income is the residual of their own business.
+ */
+export function isSelfEmployedProfession(profession: ProfessionDef): boolean {
+  return professionHasRole(profession, "subsistence") || professionHasRole(profession, "owner-operator");
+}
+
 /** Professions whose effective wage is floored by the peasant alternative income (plan §4.2). */
 export function earnsAlternativeFloor(profession: ProfessionDef): boolean {
   return (
@@ -97,6 +98,10 @@ export function earnsAlternativeFloor(profession: ProfessionDef): boolean {
     !professionHasRole(profession, "owns-capital") &&
     !professionHasRole(profession, "owns-land")
   );
+}
+
+export function professionHasGate(profession: ProfessionDef, gate: "literacy" | "training" | "capital" | "law"): boolean {
+  return profession.gates?.includes(gate) === true;
 }
 
 /** The profession that staffs an institution: the lowest id holding the role, or undefined. */
@@ -115,6 +120,33 @@ export function institutionProfession(
 // ---------------------------------------------------------------------------
 // Eligibility (plan §5.3: selective literacy replaces the block threshold)
 // ---------------------------------------------------------------------------
+
+/** Literate working-age persons of a block (real; Σ cells × age literacy). */
+export function literateWorkingAge(block: World["popBlocks"][number]): number {
+  let total = 0;
+  for (let age = WORKING_AGE_START; age <= WORKING_AGE_END; age += 1) {
+    const persons = (block.maleByAge[age] ?? 0) + (block.femaleByAge[age] ?? 0);
+    total += persons * (block.literacyByAge[age] ?? 0);
+  }
+  return total;
+}
+
+/**
+ * Eligible labour force of a block in a labour-market world: floor(working-age persons ×
+ * participation), counting only literate working-age persons for professions with the
+ * literacy gate. Integer workers.
+ */
+export function labourEligibleWorkforce(
+  block: World["popBlocks"][number],
+  profession: ProfessionDef,
+  /** D-158: the day's measured block totals (working-age persons; cells summed when absent). */
+  totals?: BlockTotals,
+): number {
+  if (block.professionId !== profession.id) return 0;
+  const base = professionHasGate(profession, "literacy") ? literateWorkingAge(block) : workingAgeOfBlock(totals, block);
+  const eligible = Math.floor(base * profession.participationRate + 1e-9);
+  return eligible > 0 ? eligible : 0;
+}
 
 // ---------------------------------------------------------------------------
 // Buildings: settlement, coverage and offered slots

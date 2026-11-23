@@ -144,6 +144,7 @@ recommended:
 | Q124 (F6) | (a): no version bump in F6 (schema 38, simulation 0.35.0, data v18, protocol 26); F4-build saves rejected by validation |
 | Q125 (F6) | (a): `land-resources.test.ts:207` extended to technique × land factor × family-labour factor = the scenario technique, same tolerance, in a separate test commit |
 | Q126 (F6a) | (a) (2026-11-22, "Run instrument E25"): an instrument, E25, on seed 1 alone, no code committed: a family farm's labour is all its workers plus its sharers ÷ its jobs, and the ceiling's profitability rule reads the same function |
+| Q127 (F6a) | (a) (2026-11-22, "Revert F6a"): F6a's four code commits are reverted, the records kept; the return to the land stays as F5 left it; then F6b's plan note |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -4299,6 +4300,11 @@ about 40 minutes, run alone.
 
 **Progress (2026-11-22, for the next session):** E25 done; Q127 waits for the designer. Scratch
 outputs: `packages/bench/out/e25` (with checkpoints), `e25.log`, `e25-compare.txt`,
-`e25-measure.txt`. No code has changed. Scratch outputs: `packages/bench/out/f6-measure.mjs` and
+`e25-measure.txt`.
+
+**F6a reverted (Q127 (a), 2026-11-22).** One revert commit undoes `710c57b`, `e155d05`,
+`4936774` and `c84b486`. The simulation, the tests and the worker bundle are then identical to
+`87757c9` (F4 final with Q115), whose full suite is recorded in §30.11. Typecheck, lint,
+`pnpm check:worker` and `land-resources.test.ts` (19 of 19) pass. Next: F6b's plan note. No code has changed. Scratch outputs: `packages/bench/out/f6-measure.mjs` and
 `f6-measure.txt`, `f6-commerce.mjs` and `f6-commerce.txt`, `f6-farms.mjs` and `f6-farms.txt`,
 `f6-defs.mjs`.

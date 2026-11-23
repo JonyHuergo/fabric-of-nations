@@ -5,8 +5,7 @@
  * are shared among its operational buildings that farm that kind of land
  * (`BuildingDef.landUse`), in proportion to their levels. A building's land factor is
  * `(hectares per level / FARM_REFERENCE_HECTARES_PER_LEVEL)^FARM_LAND_ELASTICITY`, and
- * its staffing enters as `(staffing + σ)^FARM_LABOUR_ELASTICITY` (production.ts; σ, the owner
- * block's work-sharers per job on a family farm, S1 F6a, `familyLabour.ts`). Because
+ * its staffing enters as `staffing^FARM_LABOUR_ELASTICITY` (production.ts). Because
  * the elasticities sum to 1 the function has constant returns, and the marginal
  * product of labour falls as labour per hectare rises. A building with no land of its
  * kind produces nothing; world creation and construction reject such placements.
@@ -37,14 +36,12 @@ import type { Id, Seed } from "../types.js";
 import type { World } from "../world.js";
 import type { FinanceIndex } from "./accounts.js";
 import {
-  FARM_LABOUR_ELASTICITY,
   HARVEST_WEATHER_PURPOSE,
   HARVEST_WEATHER_SIGMA,
 } from "./constants.js";
 import type { BuildingCapacityResult, ProductionLookups } from "./production.js";
 import { technologyProductivityFactor } from "./technology.js";
 import { farmLandFactor, landKey, landPerLevelByProvince } from "./land.js";
-import { buildingStaffing, familyLabourFactor, familyLabourShares } from "./familyLabour.js";
 export { farmLandFactor, landKey, landPerLevelByProvince, provinceLandHa } from "./land.js";
 import type { BuildingDef, EconomyDefinitions } from "./types.js";
 
@@ -79,15 +76,6 @@ export function harvestWeatherFactor(seed: Seed, provinceId: Id, year: number): 
 export function normaliseFarmTechniques(world: World, definitions: EconomyDefinitions): void {
   const definitionById = new Map(definitions.buildings.map((definition) => [definition.id, definition]));
   const perLevel = landPerLevelByProvince(world, definitionById);
-  // S1 F6a (plan §31.4, Q118): a family farm's work-sharers are labour; its technique also
-  // absorbs their day-0 factor ((s₀ + σ₀) ÷ s₀)^α, so day 0 keeps the calibrated output.
-  const family = familyLabourShares(world, definitionById, new Map(definitions.professions.map((p) => [p.id, p])));
-  const assignmentsOf = new Map<Id, World["employment"]>();
-  for (const assignment of world.employment) {
-    const list = assignmentsOf.get(assignment.buildingInstanceId);
-    if (list === undefined) assignmentsOf.set(assignment.buildingInstanceId, [assignment]);
-    else list.push(assignment);
-  }
   for (const building of world.buildings) {
     const use = definitionById.get(building.definitionId)?.landUse;
     if (use === undefined) continue;
@@ -102,11 +90,7 @@ export function normaliseFarmTechniques(world: World, definitions: EconomyDefini
         `building ${String(building.id)} farms ${use} in province ${String(building.provinceId)}, which has none`,
       );
     }
-    const sigma = family.get(building.id) ?? 0;
-    const definition = definitionById.get(building.definitionId) as BuildingDef;
-    building.technique /=
-      factor *
-      familyLabourFactor(buildingStaffing(definition, building, assignmentsOf.get(building.id) ?? []), sigma, FARM_LABOUR_ELASTICITY);
+    building.technique /= factor;
     if (!Number.isFinite(building.technique) || !(building.technique > 0)) {
       throw new RangeError(`building ${String(building.id)} has an invalid land-normalised technique`);
     }
