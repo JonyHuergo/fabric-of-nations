@@ -145,6 +145,10 @@ recommended:
 | Q125 (F6) | (a): `land-resources.test.ts:207` extended to technique × land factor × family-labour factor = the scenario technique, same tolerance, in a separate test commit |
 | Q126 (F6a) | (a) (2026-11-22, "Run instrument E25"): an instrument, E25, on seed 1 alone, no code committed: a family farm's labour is all its workers plus its sharers ÷ its jobs, and the ceiling's profitability rule reads the same function |
 | Q127 (F6a) | (a) (2026-11-22, "Revert F6a"): F6a's four code commits are reverted, the records kept; the return to the land stays as F5 left it; then F6b's plan note |
+| Q128 (F6b) | (a) (2026-11-22, "Approve as recommended"): one casual building per market and service, selling only into the households' demand left unmet, in a third market pass |
+| Q129 (F6b) | (a): `q` = a tenth of the formal makers' output per worker (5.9 commerce, 4.5 transport services a day), PROVISIONAL; a source searched before the change and brought to the designer if it differs |
+| Q130 (F6b) | (a): casual workers stay unemployed for the labour market, reported as in casual work |
+| Q131 (F6b) | (a): the lower stratum's wage professions (laborers, attendants) only |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -4496,8 +4500,8 @@ casual work itself would draw more people into towns.
 would let the institutions' idle staff sell commerce, which is a choice about the posts, not
 about casual work.
 
-**Progress (2026-11-22, for the next session):** F6b's plan note is written; Q128 to Q131 wait
-for the designer. No code has changed. Scratch outputs: `packages/bench/out/f6b-unmet.mjs`,
+**Progress (2026-11-22, for the next session):** F6b's plan note is written; Q128 to Q131 were
+answered as recommended the same day (§0). Next: the source for `q`, then the tests and the change. No code has changed. Scratch outputs: `packages/bench/out/f6b-unmet.mjs`,
 `f6b-unmet.txt`. No code has changed. Scratch outputs: `packages/bench/out/f6-measure.mjs` and
 `f6-measure.txt`, `f6-commerce.mjs` and `f6-commerce.txt`, `f6-farms.mjs` and `f6-farms.txt`,
 `f6-defs.mjs`.
