@@ -4165,6 +4165,75 @@ either way (Q6).
 `world-1900.test.ts`, and it needs no new state.
 
 **Progress (2026-11-21, for the next session):** F6's plan note is written; Q117 to Q125 were
-answered as recommended the same day (§0). Next: F6a. No code has changed. Scratch outputs: `packages/bench/out/f6-measure.mjs` and
+answered as recommended the same day (§0). Next: F6a.
+
+### 31.9 Result: F6a built, and the family farms stop hiring (2026-11-22)
+
+F6a is built as approved. The commits:
+
+- `c84b486`: the helpers, `labourEligibility.ts` and `familyLabour.ts`, with no change to results.
+- `4936774`: the Q125 test commit. It fails alone and passes with the next commit.
+- `e155d05`: the rule, with its tests in `informal-work.test.ts`; three new tests, two of them
+  failing without the rule.
+- `710c57b`: the worker bundle.
+
+Typecheck, lint and `land-resources` with `informal-work` pass (22 of 22). Day 0 keeps the
+calibrated output: the family farms make 1,155.8 M kg of grain a day on days 0 to 3
+(`out/f6a-day0.mjs`).
+
+Both seeds ran 730 days with no failed day (hashes `226e292e7935a260`, `1ae69d3a5c161088`; the two
+runs in parallel overloaded the machine, so long runs now run one at a time). **The world is worse
+on seed 1, so I stop here** (standing rule):
+
+| | Q115 seed 1 | F6a seed 1 | Q115 seed 2 | F6a seed 2 |
+|---|---:|---:|---:|---:|
+| Unemployment, 12 / 24 months | 6.4 % / 7.7 % | 7.2 % / 7.4 % | 6.6 % / 7.0 % | 7.0 % / 8.1 % |
+| Lower stratum hungry, day 365 / 730 | 19.0 % / 32.8 % | 38.3 % / 38.7 % | – | – |
+| Population on 1 January 1902 (M) | 1,569.5 | 1,557.6 | 1,565.8 | 1,565.6 |
+| Sales, month 3 / 24 (bn a month) | 28.38 / 5.67 | 22.50 / 5.64 | 28.34 / 4.67 | 26.50 / 5.18 |
+
+**The cause is the staffing ceiling, not the family's hands** (`out/f6a-farms365.mjs`,
+`out/f6a-ceil.mjs`, day 365, seed 1):
+
+- The family farms' sharers are about the same in both runs (σ 0.73 against 0.76).
+- Their staffing falls to 0.756 against 0.871, and their grain output to 715 against 821 M kg a
+  day (−13 %). The hungry's markets hold no grain (median 0.0 days of the ration, against 4.9).
+- 1,632 family farms have a staffing ceiling below 1 (Q115: 264), and their hired workers fall
+  from 31.4 M to 28.9 M.
+
+The day-0 normalisation divides each family farm's technique by its family factor, about 1.4.
+The ceiling's profitability rule (`buildingProfitability`) reads that lower technique with the
+marginal product of `c^(α−1)` and no family labour. So the farms look about 30 % less profitable
+and shed hired laborers. Staffing is the lowest ratio over a farm's professions, so every hired
+laborer lost cuts the whole farm's output, family included.
+
+What a consistent rule implies is itself a design choice. With family labour, a hired laborer's
+marginal product really is lower, α (c + σ)^(α−1), so a family farm with idle hands should hire
+fewer laborers. But it should then lose only their marginal product, not a share of the family's
+own output. Seed 2's year-2 fall is softer than Q115's (sales at month 18 9.41 against 5.74 bn a
+month), though its unemployment at 24 months is higher.
+
+#### 31.9.1 Question
+
+**Q126. F6a's hiring.**
+
+- (a) **One rule for the family farm, as an instrument, E25, on seed 1 alone, no code committed.**
+  - The farm's labour is the sum of its workers of every profession and its sharers, ÷ its jobs,
+    instead of the lowest ratio over professions.
+  - The profitability rule reads the same function: a hired worker's marginal product is
+    α (c + σ)^(α−1) × technique × land.
+  - Then the decision, and seed 2 after it.
+- (b) Keep hiring as before F6a: the profitability rule values a family farm's hired labour
+  without the family factor, so hiring is unchanged on day 0; the minimum over professions stays.
+- (c) Revert F6a and go on to F6b.
+
+**Recommended: (a).** It is the P5 function applied once, everywhere: family hands and hired
+hands are substitutes on the same land. (b) is smaller, but keeps two production functions for
+one farm. (c) gives up the return to the land that F5 left to F6. Each needs about 40 minutes a
+run, one at a time.
+
+**Progress (2026-11-22, for the next session):** F6a built and run; Q126 waits for the designer.
+Scratch outputs: `packages/bench/out/f6a`, `f6a-s2` (with checkpoints), `f6a-compare*.txt`,
+`f6a-measure.txt`, `f6a-grain.mjs`, `f6a-day0.mjs`, `f6a-farms365.mjs`, `f6a-ceil.mjs`. No code has changed. Scratch outputs: `packages/bench/out/f6-measure.mjs` and
 `f6-measure.txt`, `f6-commerce.mjs` and `f6-commerce.txt`, `f6-farms.mjs` and `f6-farms.txt`,
 `f6-defs.mjs`.

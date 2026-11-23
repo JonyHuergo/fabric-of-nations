@@ -245,6 +245,8 @@ All at 24 months (1 January 1901 and 1902). Cash at the close of month 24, bn RU
 | F4 final, seed 2 | F4 final with seed 20261024 (§9 F4) | 6.6 % / 7.0 % | 74.3 % / 82.0 % | 5,254,443 / 1,875,345 | 332 / 186 | 49.1 / 27.9 / 26.7 / 5.8 / 1.1 / 0.0 | 1,571.8 |
 | **F4 final, Q115** | **fix: F4 final with Q115 (a): an expansion's labour runs at most one day's share ahead of its scarcest material; one that can pay no wage for want of materials waits for them, with no workers, and may be abandoned; commits `c49504e`, `87757c9`; schema 38, simulation 0.35.0; §9 F4)** | 6.4 % / 7.7 % | 74.9 % / 82.0 % | 5,003,323 / 1,587,238 | 321 / 162 | 51.0 / 21.7 / 32.8 / 4.0 / 1.0 / 0.0 | 1,569.5 |
 | F4 final, Q115, seed 2 | F4 final, Q115 with seed 20261024 (§9 F4) | 6.6 % / 7.0 % | 74.3 % / 81.8 % | 5,254,443 / 1,732,282 | 332 / 170 | 52.4 / 27.1 / 26.0 / 4.1 / 1.0 / 0.0 | 1,565.8 |
+| **F6a** | **fix: the family works its own land (F4 final with Q115 + a family farm counts its owner block's work-sharers as labour, (s + σ)^α, day 0 normalised; commits `c84b486` to `710c57b`; plan §31.9: the family farms stop hiring)** | 7.2 % / 7.4 % | 77.2 % / 81.0 % | 5,031,225 / 1,643,267 | 307 / 154 | 51.4 / 21.6 / 31.3 / 5.3 / 1.0 / 0.0 | 1,557.6 |
+| F6a, seed 2 | F6a with seed 20261024 (plan §31.9) | 7.0 % / 8.1 % | 76.2 % / 83.9 % | 5,161,640 / 1,684,909 | 324 / 152 | 52.3 / 26.8 / 25.7 / 4.6 / 1.0 / 0.0 | 1,565.6 |
 
 "Below subsistence" in this table is the P7 measure (its 1900 value is the artefact of §2.1; the
 12- and 24-month values are correct). Textile output in year 1 is the mean of 1900, in year 2 of
