@@ -143,6 +143,7 @@ recommended:
 | Q123 (F6) | (a): no buffer-stock rule; Q60 closed |
 | Q124 (F6) | (a): no version bump in F6 (schema 38, simulation 0.35.0, data v18, protocol 26); F4-build saves rejected by validation |
 | Q125 (F6) | (a): `land-resources.test.ts:207` extended to technique × land factor × family-labour factor = the scenario technique, same tolerance, in a separate test commit |
+| Q126 (F6a) | (a) (2026-11-22, "Run instrument E25"): an instrument, E25, on seed 1 alone, no code committed: a family farm's labour is all its workers plus its sharers ÷ its jobs, and the ceiling's profitability rule reads the same function |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -4234,6 +4235,70 @@ run, one at a time.
 
 **Progress (2026-11-22, for the next session):** F6a built and run; Q126 waits for the designer.
 Scratch outputs: `packages/bench/out/f6a`, `f6a-s2` (with checkpoints), `f6a-compare*.txt`,
-`f6a-measure.txt`, `f6a-grain.mjs`, `f6a-day0.mjs`, `f6a-farms365.mjs`, `f6a-ceil.mjs`. No code has changed. Scratch outputs: `packages/bench/out/f6-measure.mjs` and
+`f6a-measure.txt`, `f6a-grain.mjs`, `f6a-day0.mjs`, `f6a-farms365.mjs`, `f6a-ceil.mjs`.
+
+### 31.10 E25: one rule for the family farm (2026-11-22, no code committed)
+
+Q126 (a), "Run instrument E25". E25 ran from a scratch worktree at `a698610`, on seed 1 alone,
+with a patch that was never committed:
+
+- `production.ts`: a family farm's labour is all its workers ÷ its jobs, plus its sharers;
+- `agriculture.ts`: day 0 is normalised by `((s_sum + σ₀) ÷ s_min)^α`, which keeps the family
+  farms' grain at the calibrated 1,155.8 M kg a day on days 0 to 3;
+- `labourMarket.ts`: the ceiling's profitability rule values a hired worker at
+  α (c + σ)^(α−1) × technique × land.
+
+The run went 730 days with no failed day (hash `883680a67a4aa6c8`). **It is worse than F6a**:
+
+| Seed 1 | Q115 | F6a | E25 |
+|---|---:|---:|---:|
+| Unemployment, 12 / 24 months | 6.4 % / 7.7 % | 7.2 % / 7.4 % | 7.9 % / 10.0 % |
+| Laborers unemployed, 24 months | 13.8 % | 13.4 % | 20.2 % |
+| Lower stratum hungry, day 365 / 730 | 19.0 % / 32.8 % | 38.3 % / 38.7 % | 39.7 % / 47.2 % |
+| Below the basket, 24 months | 82.0 % | 81.0 % | 86.7 % |
+| Textile output, year 2 (kg a day) | 1,587,238 | 1,643,267 | 1,090,314 |
+| Product per head, year 2 | 162 | 154 | 119 |
+| Population on 1 January 1902 (M) | 1,569.5 | 1,557.6 | 1,556.2 |
+
+With the family's hands valued at their marginal product, a family farm needs fewer hired
+laborers:
+
+- On day 365, 2,219 family farms have a ceiling below 1 and a job-weighted ceiling of 0.78
+  (F6a 0.93, Q115 0.99). Their hired workers fall to 23.7 M, then 19.4 M on day 730 (Q115: 31.4 M
+  on day 365).
+- The farms' grain holds up better than under F6a (753 M kg a day on day 365, against 715).
+- But the laborers they dismiss have nowhere to go: laborers' unemployment reaches 20.2 %, and
+  wages paid fall to 2.70 bn a month (Q115 3.86).
+
+**Reading.** In this model the P5 function gives a family's sharers a marginal product of 0.6 of
+the average, far from Lewis's near-zero surplus. Counting them either:
+
+- contradicts the hiring rule, so family farms shed hired labour through a lowered technique
+  (F6a); or
+- displaces hired labour through the true marginal product (E25).
+
+Both make the lower stratum hungrier within two years. The family already shares the farm's
+income without producing more (work-sharing). Counting its production adds nothing that F6 needs
+in 24 months, and plan §31.2 had measured the direct effect as −3.4 % on day 730.
+
+#### 31.10.1 Question
+
+**Q127. F6a.**
+
+- (a) **Revert F6a**, its four code commits (`c84b486`, `4936774`, `e155d05`, `710c57b`), keeping
+  these records; the return to the land stays as F5 left it; then F6b's plan note.
+- (b) Q126 (b) as an instrument first: F6a with hiring valued as before it (the ceiling reads
+  the technique with the day-0 family factor, so day 0 hires as before).
+- (c) Q118 (b) as an instrument: a lower elasticity for the sharers' labour beyond the jobs.
+
+**Recommended: (a).** Both runs say that in 24 months the farm's output from the family's hands
+costs more hired jobs than it adds, and the hunger plan §31.2 measured is among the working poor
+and in town retail margins, which F6b addresses. (b) can at best reproduce Q115 with 3 % less
+peasant output. (c) needs a sourced elasticity that the brief does not give. Each instrument is
+about 40 minutes, run alone.
+
+**Progress (2026-11-22, for the next session):** E25 done; Q127 waits for the designer. Scratch
+outputs: `packages/bench/out/e25` (with checkpoints), `e25.log`, `e25-compare.txt`,
+`e25-measure.txt`. No code has changed. Scratch outputs: `packages/bench/out/f6-measure.mjs` and
 `f6-measure.txt`, `f6-commerce.mjs` and `f6-commerce.txt`, `f6-farms.mjs` and `f6-farms.txt`,
 `f6-defs.mjs`.

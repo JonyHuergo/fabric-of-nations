@@ -247,6 +247,7 @@ All at 24 months (1 January 1901 and 1902). Cash at the close of month 24, bn RU
 | F4 final, Q115, seed 2 | F4 final, Q115 with seed 20261024 (§9 F4) | 6.6 % / 7.0 % | 74.3 % / 81.8 % | 5,254,443 / 1,732,282 | 332 / 170 | 52.4 / 27.1 / 26.0 / 4.1 / 1.0 / 0.0 | 1,565.8 |
 | **F6a** | **fix: the family works its own land (F4 final with Q115 + a family farm counts its owner block's work-sharers as labour, (s + σ)^α, day 0 normalised; commits `c84b486` to `710c57b`; plan §31.9: the family farms stop hiring)** | 7.2 % / 7.4 % | 77.2 % / 81.0 % | 5,031,225 / 1,643,267 | 307 / 154 | 51.4 / 21.6 / 31.3 / 5.3 / 1.0 / 0.0 | 1,557.6 |
 | F6a, seed 2 | F6a with seed 20261024 (plan §31.9) | 7.0 % / 8.1 % | 76.2 % / 83.9 % | 5,161,640 / 1,684,909 | 324 / 152 | 52.3 / 26.8 / 25.7 / 4.6 / 1.0 / 0.0 | 1,565.6 |
+| E25 | F6a with one rule for the family farm: all its workers plus its sharers ÷ its jobs, and the ceiling values hired labour at α (c + σ)^(α−1) (plan Q126 (a), §31.10) | 7.9 % / 10.0 % | 76.2 % / 86.7 % | 4,884,115 / 1,090,314 | 302 / 119 | 47.8 / 21.8 / 34.9 / 5.0 / 1.0 / 0.0 | 1,556.2 |
 
 "Below subsistence" in this table is the P7 measure (its 1900 value is the artefact of §2.1; the
 12- and 24-month values are correct). Textile output in year 1 is the mean of 1900, in year 2 of
