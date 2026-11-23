@@ -4580,7 +4580,76 @@ designer. Scratch outputs: `packages/bench/out/f6b` (with checkpoints), `f6b.log
 
 **F6b reverted (Q132 (a), 2026-11-23).** One revert commit undoes `db9a3a0` and `3892349`. The
 simulation, the tests, the bench and the worker bundle are then identical to `87757c9` (F4 final
-with Q115). Typecheck, lint and `pnpm check:worker` pass. No code has changed. Scratch outputs: `packages/bench/out/f6b-unmet.mjs`,
+with Q115). Typecheck, lint and `pnpm check:worker` pass.
+
+---
+
+## 33. F6c note: relief, and what F6 leaves (2026-11-23, no code changed)
+
+F6a and F6b are reverted. Both instruments of the brief's Lewis fallback made the world worse on
+seed 1 within two years. Both failed for the same reason: in this economy, income added where
+there are idle hands reaches the wrong households.
+
+- **F6a and E25.** Family farms either shed hired laborers through a lowered technique (F6a), or
+  replaced them with family labour at its true marginal product (E25). The laborers lost their
+  jobs, and hunger and population got worse (§31.9, §31.10).
+- **F6b.** The idle town workers are mostly in the high-wage provinces. Their casual takings,
+  paid by every town household at prices near the ceiling, were saved. The buyers' spending fell,
+  and so did the formal makers' sales and wages (§32.8).
+
+The hunger plan §31.2 measured is still where it was: among the working poor of the low-wage
+provinces, who cannot buy the basket and hold no cash, and in towns, where the retail margin is
+most of the basket's cost.
+
+### 33.1 What F6c would do
+
+Relief as approved (Q120 (a)) means-tests the existing welfare budget: the budget goes to the
+blocks below their basket, in proportion to their gap. Unlike F6a and F6b, this money reaches
+the hungry, and they spend it, since they hold 0.2 RUSD a head. But the amount is small:
+
+- welfare paid on day 730 is 0.80 bn RUSD a year;
+- the gap is 74.4 bn a year;
+- all tax revenue is 2.53 bn a year.
+
+The AI's welfare target is a quarter of revenue, so means-tested relief would cover about 1 % of
+the gap. The binding constraint is revenue: income tax on wages is the treasuries' only income
+(C10, Q50).
+
+Building F6c means a tenth law slot and its data in the 1900 files, a sourced table of the poor
+laws in force on 1 January 1900 (Q121), lifting the AI's law rejection for the slot (Q122), the
+Politics screen's label, an export for the three platforms, and a playtest. S14 replaces
+`politics.ts` and `politics.json`, and the law catalogue with them; "welfare and relief" is one
+of its areas (program §7.10).
+
+### 33.2 What F6 leaves for the ten-year run
+
+These are recorded, not answered:
+
+- the working poor's wages in the low-wage provinces;
+- the retail margins at the price ceiling (C14);
+- the middle stratum's hunger (C17);
+- the AI's hardship test (C18);
+- the treasuries' tax base (C10).
+
+The brief's method has the ten-year and 25-year runs next (step 6). They would measure all of
+this on the F4-final code, with the input chains (C1 to C3) after F6, as Q96 ordered.
+
+### 33.3 Question
+
+**Q133. F6c.**
+
+- (a) **Close F6 without the law and go on.** Record H2's finding, defer the relief law to S14's
+  law catalogue, and move to the input chains (C1 to C3, Q96) and then the ten-year run.
+- (b) Build F6c as approved: the source table of 1900 poor laws first (Q121), then the law, the AI
+  rule and the phone.
+
+**Recommended: (a).** Relief can redirect only about 1 % of the gap with today's revenue. The law
+would live in the M8 politics code that S14 deletes. And the acceptance needs it only "if added".
+(b) gives the player and the AI a real choice now. Its cost is the data research and the phone
+work, and its effect on the 24-month figures would be small.
+
+**Progress (2026-11-23, for the next session):** F6a and F6b reverted; the code is F4 final with
+Q115 (`87757c9`). Q133 waits for the designer. No code has changed. Scratch outputs: `packages/bench/out/f6b-unmet.mjs`,
 `f6b-unmet.txt`. No code has changed. Scratch outputs: `packages/bench/out/f6-measure.mjs` and
 `f6-measure.txt`, `f6-commerce.mjs` and `f6-commerce.txt`, `f6-farms.mjs` and `f6-farms.txt`,
 `f6-defs.mjs`.
