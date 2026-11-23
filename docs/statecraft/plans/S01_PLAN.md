@@ -2556,6 +2556,8 @@ fix would live; none is scheduled yet.
 | C17 | **The middle stratum is hungrier than the lower.** Day 730 of F4 final with Q115 (seed 20261023): 63.7 % of the middle stratum below a food sufficiency of 0.9 against 32.8 % of the lower; farmers 77.9 % at a mean of 0.29 with 122 RUSD a head; 30 % of the middle stratum's hungry have an income that buys their committed basket. A question of supply or of the demand plan, not of income; related to C12. | F6 step 1 | plan §31.2 | open: verify |
 | C18 | **The AI's hardship test fires almost everywhere.** It counts a block whose subsistence need has gone unmet 7 days or more for any item, so on day 730 it holds for 95 % of all persons (capitalists 89 %), and relieve-hardship is the goal of every solvent country. | F6 step 1 | plan §31.2 | AI: S8 replaces the planner |
 | C19 | **Buildings with no cash keep their staff and pay them nothing.** On day 730 of F4 final with Q115 (seed 20261023), 6,269 of 19,339 producing buildings start the day with no operating cash, so they buy no inputs and produce nothing. They keep 69.6 M workers, because the staffing ceiling reads prices, not cash. Producers leave 278.0 M of the day's 362.2 M RUSD of wages unpaid (77 %); 94.7 M workers are paid nothing and are counted as employed. Nothing pays a building's loss back. | input chains (Q133) | plan §34; diagnosis §9 Q96 | open: Q134 |
+| C20 | **Under F8's rule (B), workers paid nothing remain.** On day 730 of instrument (B) (seed 20261023), 49.3 M workers in producing buildings are paid nothing on the day (F4 final 94.7 M), in buildings with R < 1 or whose owners are at their reserve (8,717 candidates, 1,794 refinanced at month 24). They count as employed. | F8 (B) | plan §35.3, §35.4 | open: Q136 |
+| C21 | **Under F8's rule (B), the owners eat less.** Day 730: 73.4 % of the upper stratum (16 M) below a food sufficiency of 0.9, against 36.8 % in F4 final; the owners refinance down to their reserve. Not yet explained. | F8 (B) | plan §35.4 | open: Q138 |
 
 ---
 
@@ -4801,3 +4803,274 @@ change three mechanisms for a small effect. (c) would run ten years on a known d
 **Progress (2026-11-23, for the next session):** Q133 (a) recorded; the input chains measured
 again, and C19 found. Q134 (a): F8 next, in a new session. No code has changed. Scratch outputs:
 `packages/bench/out/c-inputs.mjs`, `c-inputs-0.txt`, `c-inputs-365.txt`, `c-inputs-730.txt`.
+
+---
+
+## 35. F8 plan note: the buildings with no cash (2026-11-23, before any change)
+
+Q134 (a): three candidate rules measured as scratch instruments before a rule is proposed. Each
+was a patch in its own scratch worktree at `1f3c3cb` (the code of F4 final with Q115, `87757c9`),
+never committed; the worktrees are removed and the patches kept in the git-ignored
+`packages/bench/out/` (`f8a.diff`, `f8b.diff`, `f8c.diff`). Each ran
+`longRun.js --years 2 --checkpoints --funds`, seed 20261023, one run at a time, against `out/q115`.
+The probes on the day-365 and day-730 checkpoints are `out/c-inputs.mjs` (§34) and two scratch
+scripts, `out/f8-cash.mjs` (operating cash before the day) and `out/f8-hunger.mjs` (food
+sufficiency by stratum); the monthly table is `out/f8-compare.mjs` (→ `out/f8-compare.txt`).
+
+**(A) shows mass unemployment: 17.6 % at 24 months, laborers 37.6 %, and population 23.6 M below
+F4 final.** That is the standing stop condition, so this note proposes and stops. (B) improves
+every column; (C) changes almost nothing.
+
+### 35.1 What the code does today
+
+- **The staffing ceiling** (`updateStaffingCeilings`, labour month, day 1 of each month):
+  `c' = clamp(c + 0.5 (R − 1), 0, 1)`, where R is value added at smoothed prices ÷ the wage bill
+  at the wages paid. It never reads the building's cash.
+- **Purchases** (`buildProductionDemands`, D-125): each row is scaled by
+  min(1, opening operating cash ÷ the day's desired input cost). A building with no cash buys
+  nothing and so makes nothing that needs an input.
+- **Wages** (`settleMarketDays`): a building pays min(cash after sales, obligation), pro rata to
+  its workers. The rest is not owed later: there is no liability. The workers stay assigned and
+  count as employed, for the labour market, mobility and the figures.
+- **The payout** (`profit.ts`, M5a): at each month-end, 50 % of *positive retained profit*,
+  capped by operating cash. A building's cash is its opening capital plus its retained profit
+  (less freight, which is small), so **a payout never takes the opening capital.** It takes
+  profit that a later loss could have used. A building with negative retained profit pays
+  nothing out.
+- **Owner money into a building:** only trade freight (D-079, `owner-capital-injection`, the
+  four-line equity form with its structure check).
+
+### 35.2 The three instruments
+
+| | Rule (scratch) | Where |
+|---|---|---|
+| (A) | At the labour month, a building that left wages unpaid in the month just ended (paid < obligation, summed from the daily settlement) has its ceiling bounded by min(c, staffing ratio) × paid ÷ obligation. Workers above the bound are released by the employment refresh of the same phase. The month's record is not saved (instrument only). A reloaded world, which has no record, keeps its ceilings on the probe's day. | `labourMarket.ts`, `settlement.ts` |
+| (B) | At each month-end, after the profit allocation and before the investment orders: a private building with R ≥ 1 (the ceiling's own test) whose cash is below 30 days of its cost at today's staffing receives from its owner min(the gap, the owner's household cash − its reserve − the unpaid cost of its live expansions), F4's test (Q107). The owner's candidates are taken by R, highest first. The payment is an `owner-capital-injection` in the equity form. It is added back to the owner's measured income, as F4's expansion payments are. | new `refinance.ts`, `day.ts` |
+| (C) | The payout is min(50 % of positive retained profit, cash − 30 days of the closed month's input, wage and upkeep expense a day). | `profit.ts` |
+
+The 30 days of (B) and (C) are `CASH_RESERVE_DAYS`, the households' reserve, used as a provisional
+working-capital target.
+
+### 35.3 Results
+
+No run failed a day, and every month of every run conserves money (largest monthly change of the
+total 0.0006 RUSD in 111.58 bn). The yearly figures are `years.json`; the monthly ones are the flow
+of funds.
+
+| At 12 / 24 months | F4 final (`q115`) | (A) `f8a` | (B) `f8b` | (C) `f8c` |
+|---|---|---|---|---|
+| Unemployment | 6.4 % / 7.7 % | **14.3 % / 17.6 %** | 6.3 % / **5.2 %** | 6.5 % / 7.5 % |
+| Laborers unemployed | 10.9 % / 13.8 % | 29.9 % / 37.6 % | 11.7 % / 7.5 % | 10.9 % / 13.2 % |
+| Wages paid to households, bn a month | 5.43 / 3.86 | 4.78 / 3.51 | 8.28 / 6.72 | 5.35 / 3.63 |
+| Buildings' sales, bn a month | 11.36 / 5.67 | 11.43 / 6.50 | 13.95 / 11.31 | 12.23 / 5.54 |
+| Household consumption, bn a month | 10.30 / 6.21 | 10.45 / 6.36 | 11.07 / 9.26 | 11.00 / 5.30 |
+| Cash, households lower / middle / upper, bn (24 months) | 51.0 / 21.7 / 32.8 | 51.8 / 26.5 / 26.2 | 56.2 / 26.5 / **3.4** | 49.1 / 23.0 / 32.3 |
+| Private buildings' operating cash, bn | 8.10 / 3.95 | 6.74 / 5.03 | 24.70 / 23.26 | 8.44 / 5.18 |
+| Revenue, bn a year | 3.25 / 2.53 | 2.89 / 2.63 | 5.08 / 5.07 | 3.18 / 2.32 |
+| Lower stratum below subsistence | 74.9 % / 82.0 % | 76.0 % / 83.3 % | 59.6 % / 67.5 % | 75.9 % / 81.3 % |
+| Population, M | 1,584.1 / 1,569.5 | 1,580.9 / **1,545.9** | 1,583.7 / 1,569.5 | 1,583.6 / 1,560.5 |
+| Product per head, 1900 RUSD a year | 321 / 162 | 291 / 132 | 374 / 281 | 316 / 166 |
+| Textiles, kg a day | 5.00 M / 1.59 M | 4.96 M / 1.55 M | 6.02 M / 3.73 M | 5.23 M / 1.98 M |
+
+**On the checkpoints** (one full-detail day each, `c-inputs.mjs`; day 365 / day 730):
+
+| | F4 final | (A) | (B) | (C) |
+|---|---|---|---|---|
+| Producers' unpaid wages, M RUSD of the day's obligation | 231.9 of 383.1 / 278.0 of 362.2 | 104.5 of 221.6 / 91.5 of 170.6 | 74.7 of 334.5 / 139.8 of 348.1 | 246.3 of 381.6 / 267.8 of 348.1 |
+| Workers paid nothing on the day (under 1 %), M | 65.7 / 94.7 | 46.6 / 51.1 | **10.9 / 49.3** | 85.5 / 91.2 |
+| … of the lower stratum, M | 56.7 / 79.2 | 41.2 / 44.6 | 8.6 / 44.0 | 76.3 / 77.5 |
+| Workers paid in full, M | 115.7 / 44.8 | 106.3 / 70.2 | 191.7 / 113.5 | 77.3 / 51.8 |
+| Buildings that funded nothing (zero cash); their workers, M | 5,903; 53.9 / 6,269; 69.6 | 3,255; 38.8 / 3,745; 44.6 | 2,486; 13.5 / 3,122; 30.9 | 5,412; 55.3 / 6,092; 66.3 |
+| … output lost, points of nameplate | 21.4 / 21.4 | 11.5 / 13.1 | 7.6 / 15.1 | 20.3 / 19.0 |
+| Private producing buildings at zero cash before the day (`f8-cash.mjs`) | 10,990 / 14,595 | 10,414 / 12,408 | 5,221 / 6,694 | 10,165 / 13,326 |
+
+The last row counts every private producing building at zero, including family farms whose
+staff are self-employed and are not paid a wage, so it is larger than the row above it.
+
+**Hunger** (`f8-hunger.mjs`: persons whose block's food sufficiency is below 0.9, by stratum;
+day 365 / day 730):
+
+| | F4 final | (A) | (B) | (C) |
+|---|---|---|---|---|
+| Lower (about 1,240 M) | 19.0 % / 32.8 % | 23.8 % / **55.9 %** | 14.0 % / 30.5 % | 27.6 % / 33.7 % |
+| Middle (about 320 M) | 62.7 % / 63.7 % | 65.1 % / 64.7 % | 58.2 % / 63.7 % | 65.3 % / 64.5 % |
+| Upper (16 M) | 39.7 % / 36.8 % | 31.3 % / 40.6 % | 60.8 % / **73.4 %** | 41.3 % / 39.9 % |
+
+### 35.4 What each instrument shows
+
+- **(A) makes the hidden unemployment visible and the world worse.**
+  - The bound fires on 194 buildings at the first labour month and on 5,000 to 7,800 a month
+    from month 7, releasing up to 47 M jobs a month.
+  - It also oscillates. A building whose staff were released owes nothing the next month, so the
+    bound does not apply. The profitability rule then raises its ceiling again; the building
+    rehires, cannot pay, and is bounded again. The released jobs alternate between about 45 and
+    23 M a month, and unemployment between 14 and 22 %. That is why 51.1 M workers are still paid
+    nothing on day 730.
+  - The released workers find no other wage. Sales and consumption are no higher than F4
+    final's. Hunger in the lower stratum rises from 32.8 % to 55.9 %, and population falls 23.6 M
+    more.
+  - (A) alone answers "who is really unemployed" (about 18 % on this seed), not "how do these
+    buildings work again".
+- **(B) puts the owners' savings back into wages.**
+  - Owners pay 46.8 bn RUSD into their buildings in 24 months (34.5 bn in year 1, 12.3 bn in
+    year 2; 5.6 bn at the first month-end).
+  - The upper stratum's cash stays near its reserve: 3.4 bn at 24 months against F4 final's
+    32.8 bn. Private buildings keep 23.3 bn against 3.95 bn.
+  - The money reaches households as wages: 6.72 against 3.86 bn a month at 24 months. Sales
+    double, and consumption is 49 % higher.
+  - Workers paid nothing on day 730: 49.3 M against 94.7 M. On day 365: 10.9 M against 65.7 M.
+  - It lowers both unemployment at 24 months (5.2 % against 7.7 %) and the lower stratum
+    below subsistence (67.5 % against 82.0 %).
+  - **What it does not reach.** At month 24 it has 8,717 candidates and refinances 1,794,
+    because the owners have reached their reserve. Buildings with R < 1 are never refinanced;
+    they lose staff through the ceiling as before. The 49.3 M workers still paid nothing on
+    day 730 are in these buildings.
+  - **One finding to verify.** The upper stratum's food sufficiency falls: 73.4 % of its 16 M
+    persons are below 0.9 on day 730, against 36.8 %. The owners pay down to the reserve that
+    F4's test leaves them. Why their food falls with cash at that reserve is not yet explained:
+    the reserve may be too small for the basket at the owners' own prices, or it may be the
+    timing of the month-end against the daily demand plan.
+- **(C) does almost nothing,** as the code predicts (§35.1).
+  - It withheld 5.05 bn of 138.1 bn of payouts in 24 months (0.1 to 0.4 bn a month, from 580 to
+    1,650 buildings).
+  - The buildings that run out of cash are loss-makers, which pay nothing out, so keeping
+    working capital in the profitable ones does not reach them.
+  - The figures are within the seed's spread of F4 final, except population (1,560.5 against
+    1,569.5 M), which this single run cannot attribute.
+
+### 35.5 The rule proposed: B, the owner refinances (subject to Q135)
+
+1. **When.** At each month-end, after the profit allocation and before the investment orders
+   (`runInvestmentMonth`). An owner keeps its running buildings before it builds new levels.
+2. **Who.** A private, operational building with hired jobs is a candidate when both hold:
+   - R ≥ 1, the staffing ceiling's own test at the month-end's smoothed prices and wages paid. A
+     building keeps its staff exactly when its owner would fund them, so the ceiling and the
+     funding agree.
+   - Its operating cash is below its working-capital target, T = `WORKING_CAPITAL_DAYS` × its
+     cost a day at today's staffing. The cost a day is the wages of its capacity TU at the paid
+     wage, plus the recipe and optional inputs of that capacity and the maintenance of its levels,
+     at posted prices. The constant is 30 days, PROVISIONAL, equal to `CASH_RESERVE_DAYS`.
+3. **How much.** Each owner block, in block-id order, takes its candidates by R (highest first,
+   ties by the lower building id). Each candidate receives min(T − cash, what is left of the
+   owner's household cash − its reserve − the unpaid cost of its live expansions). This is F4's
+   reserve measure (`createReserveMeasure`, Q107). A top-up may be partial. Owners do not depend
+   on one another.
+4. **Accounting.** The existing `owner-capital-injection`, in its four-line equity form (building
+   operating cash debit, building owner equity credit; owner household cash credit, owner equity
+   debit). There is no new transaction kind and no liability. Designated cash is unchanged.
+5. **Income.** The injection is saving spent, not a fall in income. It is added back to the
+   owner's measured income, as an expansion payment is (F4, `investedByBlock`).
+6. **What it is not.** It is not a loan, and it does not save a building with R < 1: that one
+   still loses staff through the ceiling. A building is never refinanced by anyone but its own
+   owner block. S10 replaces the decision with its firms' cash, credit and bankruptcy; the
+   mechanics stay (the injection, the reserve test, the month-end slot). This follows how §30.3
+   split F4 with S10.
+7. **The player and the AI.** No new lever; the rule is the same for every country's owners. For
+   S5 (recorded, not built): an indicator `country.owner-refinancing` (RUSD a month, flow,
+   explained by sector). The bench's flow of funds adds the refinancing by holder class, with the
+   candidates and refinanced counts.
+
+### 35.6 Tests first (`packages/tests/src/economy/refinance.test.ts`, new)
+
+1. **Cause isolation, the candidate.** On a small fixture: a building with R ≥ 1 whose cash is
+   below T, and whose owner holds cash above its reserve, receives exactly T − cash. Each of these
+   receives nothing: R < 1; cash ≥ T; an owner at its reserve; a state building.
+2. **The owner's limit.** An owner whose surplus is below the need pays its surplus (a partial
+   top-up). The unpaid cost of a live expansion is reserved first. Two buildings of one owner are
+   served by R.
+3. **The money.** The owner's cash falls and the building's rises by the same amount. The equity
+   legs match. Designated cash is unchanged. The structure check accepts the posting. The owner's
+   smoothed income is the same as without the injection.
+4. **The effect.** On a fixture where a building has no cash and pays no wages, after the
+   month-end it buys its inputs and pays its workers the next day; the same fixture with an
+   owner at its reserve does not.
+5. **Order.** Refinancing runs before the investment orders: an owner whose surplus covers the
+   refinancing but not also a level orders no level that month.
+6. **Determinism and save.** Two runs, equal hash. A save taken after a refinancing month-end
+   round-trips to an equal hash. No new state is saved.
+7. **Older tests.** `profit-distribution`, `investment`, `construction` and the accounts suites
+   must pass unchanged. Any older test that fails because of F8 is reported before it is touched.
+
+Then the touched suites, both seeds for 24 months against F4 final, the probes on days 365 and
+730, the timing, the records and the full suite (with the Q6 pins expected to fail).
+
+### 35.7 State, save, data and protocol
+
+- **No new saved state.** The rule reads accounts, ceilings, wages, capacity and the
+  expansions. Schema 38 is unchanged.
+- **Versions.** Simulation 0.35.0 stays, since S1 bumps it once (Q112). Data v18 is unchanged
+  (the constant is in `packages/sim/src/economy/constants.ts`). Protocol 26 is unchanged: no
+  snapshot field.
+- **Saves.** Saves of the F4 build still validate and continue under the new rule. That is
+  allowed because the schema has not changed; no migration is involved.
+
+### 35.8 Cost
+
+- **Expected.** Once a month: one pass over the buildings, computing R as the ceiling pass does
+  and the capacity of each candidate, and one reserve measure per candidates' owner (at most about
+  5,900). That should be a few ms to a few tens of ms at the month-end. No daily work.
+- **Not measured.** The long runs' wall seconds (B 1,029 s, F4 final 1,186 s) are not a timing.
+  The build will time `perfPhases 0 32` (it holds the 31 January month-end) alternated with F4
+  final, and the month-end step alone on the day-730 checkpoint.
+
+### 35.9 Items added to §17
+
+- **C20.** Under (B), 49.3 M workers are still paid nothing on day 730. They are in buildings
+  with R < 1, or whose owners are at their reserve. They count as employed.
+- **C21.** Under (B), the upper stratum's food sufficiency falls: 73.4 % below 0.9 on day 730,
+  against 36.8 %.
+
+### 35.10 Questions
+
+**Q135. The scope (S10's financing and dividends).** (B) is an owner financing its firm, and
+(C) is the dividend policy. S10 owns both: its firms finance from retained earnings (and from
+S11's credit), "a firm with no cash and no credit is bankrupt", and dividends are M5a's profit
+distribution.
+
+- (a) **(B) in S1, as the first slice of S10's financing**, written as F4 was: the decision in
+  its own module, which S10 replaces with its firms' cash, credit and bankruptcy; the mechanics
+  (the injection, the reserve test, the month-end slot) kept. (C) is not built: it does not reach
+  the buildings with no cash, and S10 owns the dividend policy.
+- (b) Nothing in S1: C19 is carried to S10 with these measurements, and S1 goes to the ten-year
+  run on F4 final.
+- (c) (B) and (C) in S1.
+
+**Recommended: (a).** (B) lowers both unemployment and hunger at 24 months against F4 final,
+and it is H1's channel, the brief's "saved money becomes someone's spending", working
+through the owners. (b) would run ten years with three-quarters of the wage bill unpaid on day
+730. (C) has no effect worth its scope.
+
+**Q136. The staff a building cannot pay (A).**
+
+- (a) **Build (B) alone now. Then measure (A) again as an instrument on the (B) build**, with
+  the oscillation removed: a building that left wages unpaid may not raise its ceiling until it
+  pays a month in full. Seed 1, 24 months, one run. That decides whether F8 also releases the
+  staff that no owner will fund. C20 is recorded meanwhile.
+- (b) Build (B) and (A), with the oscillation removed, together now.
+- (c) Build (B) alone and carry (A) to S10's contraction ("sustained losses → lower staffing →
+  mothballing → closure").
+
+**Recommended: (a).** Alone, (A) produced mass unemployment, the stop condition. With (B) in
+place, only the buildings that no owner will fund would release staff, so its size is different
+and must be measured before it is built. (b) builds an unmeasured combination. (c) leaves the
+acceptance's unemployment band unreadable (C20).
+
+**Q137. The working-capital target.** (a) **30 days** (`WORKING_CAPITAL_DAYS`, PROVISIONAL, equal
+to the households' `CASH_RESERVE_DAYS`), as measured; (b) another figure, which needs another
+instrument. **Recommended: (a).** It is the only figure measured, and no source fixes a 1900
+working-capital norm for the model's buildings; S10 and S11 replace it with the firms' own cash
+policy.
+
+**Q138. C21, the owners' food.** (a) **Verify it inside F8's build** with the household demand
+plan of the upper blocks on the (B) day-730 world, before the long runs, and report; (b) record
+it and look again in the ten-year run. **Recommended: (a).** A rule that makes the owners hungry
+needs an explanation before it is kept.
+
+**Progress (2026-11-23):** the three instruments were measured and the worktrees removed; no code
+was committed. The outputs are in the git-ignored `packages/bench/out/`:
+- the runs `f8a/`, `f8b/` and `f8c/`, with their logs;
+- the probes `f8{a,b,c}-c-inputs-{365,730}.txt`, `f8{a,b,c}-cash.txt` and `q115-cash.txt`;
+- `f8-hunger.txt` and `f8-compare.txt`;
+- the patches `f8{a,b,c}.diff`.
+
+Waiting for the answers to Q135 to Q138.
