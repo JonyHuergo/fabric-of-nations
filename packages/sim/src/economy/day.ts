@@ -147,7 +147,6 @@ import type {
 } from "./types.js";
 
 import { measureBlockTotals, personsOfBlock, workingAgeOfBlock, type BlockTotals } from "../population/blockTotals.js";
-import { casualSupplyByMarket, type CasualMarketSupply } from "./casualWork.js";
 import { createNeedsColumns, needsReader, NEED_TIER_COUNT } from "../population/needsColumns.js";
 import { populationFields, clonePopulationTable } from "../population/blockTable.js";
 import { cloneLotList } from "./lotList.js";
@@ -1111,12 +1110,6 @@ function runMarketAttempt(
   const fulfilledByRecord = scratchF64(scratch, "attempt.fulfilledByRecord", household.count, Number.NaN);
   // D-149: the mints' standing offers enter their home markets' price formation.
   const mintOffers = mintStandingOffers(world, definitions);
-  // S1 F6b (plan §32.4): the idle town workers' casual trade and carrying, in the worlds whose
-  // blocks hold a casual-income account (the politics worlds, `state.ts`).
-  const casualSupply =
-    index.ownerAccountIds("popBlock", "casual-income").length > 0
-      ? casualSupplyByMarket(world, definitions, [demandSystem.commerceGoodId, demandSystem.transportGoodId], totals)
-      : new Map<Id, CasualMarketSupply>();
   for (const market of [...world.markets].sort((left, right) => left.id - right.id)) {
     const offers = mintOffers.get(market.id);
     const result = runMarketDay(
@@ -1132,7 +1125,6 @@ function runMarketAttempt(
         ),
         householdColumns: householdColumnsOf(market.id),
         ...(offers === undefined ? {} : { mintOffers: offers }),
-        ...(casualSupply.has(market.id) ? { casual: casualSupply.get(market.id) as CasualMarketSupply } : {}),
       },
       { validateWorld: false, lookups, detail, trustedInput: true, ...(scratch === undefined ? {} : { scratch }) },
     );

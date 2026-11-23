@@ -391,13 +391,6 @@ function flowsOfTransactions(prepared: PreparedColumns): MarketFlowColumns {
     inputSeller,
     inputAmount,
     inputGood,
-    // S1 F6b: casual trade is not a transaction; a market day settled from its transaction
-    // objects alone (no columns) had no casual supply (the integrated day keeps its columns).
-    casualSpend: new Float64Array(householdBuyer.length),
-    casualBlockIds: [],
-    casualWorkers: [],
-    casualGoodIds: [],
-    casualSold: [],
   };
 }
 
@@ -1035,7 +1028,6 @@ function marketFlowEntries(
 ): { readonly entries: JournalColumnEntry[]; readonly lines: JournalLineColumns } {
   const householdIds = index.ownerAccountIds("popBlock", "household-cash");
   const consumptionIds = index.ownerAccountIds("popBlock", "consumption-expense");
-  const casualIncomeIds = index.ownerAccountIds("popBlock", "casual-income");
   const operatingIds = index.ownerAccountIds("building", "operating-cash");
   const revenueIds = index.ownerAccountIds("building", "sales-revenue");
   const inputExpenseIds = index.ownerAccountIds("building", "input-expense");
@@ -1059,7 +1051,7 @@ function marketFlowEntries(
   const push = (accountId: number, debit: number, amount: number): void => {
     pushJournalLine(lines, accountId, debit, amount);
   };
-  const close = (kind: "goods-purchase" | "casual-trade" | PurchaseEntryKind, start: number): void => {
+  const close = (kind: "goods-purchase" | PurchaseEntryKind, start: number): void => {
     if (lines.count > start) {
       entries.push({ transactionKind: kind, start, end: lines.count, sourceEntityId: null, targetEntityId: null });
     }
@@ -1115,43 +1107,6 @@ function marketFlowEntries(
     }
     flushSellers();
     close("goods-purchase", start);
-    // S1 F6b (plan §32.4): casual trade and carrying. The buyers pay the casual workers'
-    // households, in proportion to the casual workers each supplied; the block with the
-    // most casual workers takes the exact remainder, so the entry balances to the cent.
-    start = lines.count;
-    let casualTotal = 0;
-    let casualBlock = -1;
-    let casualRun = 0;
-    const flushCasualBuyer = (): void => {
-      if (casualBlock >= 0 && casualRun > 0) {
-        push(accountOf(consumptionIds, casualBlock, "consumption-expense"), 1, casualRun);
-        push(accountOf(householdIds, casualBlock, "household-cash"), 0, casualRun);
-      }
-    };
-    for (let row = 0; row < flow.casualSpend.length; row += 1) {
-      const amount = flow.casualSpend[row] ?? 0;
-      if (!(amount > 0)) continue;
-      const blockId = flow.householdBuyer[row] ?? 0;
-      if (blockId !== casualBlock) {
-        flushCasualBuyer();
-        casualBlock = blockId;
-        casualRun = 0;
-      }
-      casualRun += amount;
-      casualTotal += amount;
-    }
-    flushCasualBuyer();
-    if (casualTotal > 0) {
-      const takings = casualTakings(flow);
-      for (let item = 0; item < takings.amounts.length; item += 1) {
-        const amount = takings.amounts[item] ?? 0;
-        if (!(amount > 0)) continue;
-        const blockId = takings.blockIds[item] ?? 0;
-        push(accountOf(householdIds, blockId, "household-cash"), 1, amount);
-        push(accountOf(casualIncomeIds, blockId, "casual-income"), 0, amount);
-      }
-    }
-    close("casual-trade", start);
     // Producers' purchases (S1 F1): recipe and optional inputs as `input-purchase`;
     // maintenance as `upkeep`; freight services as `trade-freight`. A shipper's merged
     // transport-services row splits by `booking` (its freight share of the row).
@@ -1191,34 +1146,6 @@ function marketFlowEntries(
     }
   }
   return { entries, lines };
-}
-
-/**
- * S1 F6b (plan §32.4): one market's casual takings, the buyers' casual spend shared among the
- * casual workers' blocks in proportion to their casual workers; the block with the most casual
- * workers takes the exact remainder, so the shares sum to the total exactly. Empty with no
- * casual spend.
- */
-export function casualTakings(flow: MarketFlowColumns): { readonly blockIds: readonly number[]; readonly amounts: readonly number[] } {
-  let total = 0;
-  for (let row = 0; row < flow.casualSpend.length; row += 1) {
-    const amount = flow.casualSpend[row] ?? 0;
-    if (amount > 0) total += amount;
-  }
-  if (!(total > 0)) return { blockIds: [], amounts: [] };
-  let workers = 0;
-  let largest = -1;
-  for (let item = 0; item < flow.casualWorkers.length; item += 1) {
-    const share = flow.casualWorkers[item] ?? 0;
-    workers += share;
-    if (largest < 0 || share > (flow.casualWorkers[largest] ?? 0)) largest = item;
-  }
-  if (!(workers > 0) || largest < 0) throw new RangeError("casual takings have no casual workers");
-  const amounts = flow.casualWorkers.map((share) => (total * share) / workers);
-  let others = 0;
-  for (let item = 0; item < amounts.length; item += 1) if (item !== largest) others += amounts[item] ?? 0;
-  amounts[largest] = total - others;
-  return { blockIds: flow.casualBlockIds, amounts };
 }
 
 /** S1 F1: the three journal kinds of producers' market purchases, in posting order. */
@@ -1798,7 +1725,6 @@ function settleMarketDaysInternal(
     const inputCostsByBuilding = new Float64Array(maxBuildingId + 1);
     const upkeepPaidByBuilding = new Float64Array(maxBuildingId + 1);
     const purchasesByBlock = new Float64Array(maxBlockId + 1);
-    const casualReceivedByBlock = new Float64Array(maxBlockId + 1);
     let upkeepPaidTotal = 0;
     let householdPurchasesTotal = 0;
     let inputPurchasesTotal = 0;
@@ -1810,19 +1736,6 @@ function settleMarketDaysInternal(
         const blockId = flow.householdBuyer[row] ?? 0;
         purchasesByBlock[blockId] = (purchasesByBlock[blockId] ?? 0) + amount;
         householdPurchasesTotal += amount;
-      }
-      // S1 F6b: casual trade is household spending outside the goods market (like domestic
-      // service), and its takings are the sellers' income; neither is a market purchase total.
-      for (let row = 0; row < flow.casualSpend.length; row += 1) {
-        const amount = flow.casualSpend[row] ?? 0;
-        if (!(amount > 0)) continue;
-        const blockId = flow.householdBuyer[row] ?? 0;
-        purchasesByBlock[blockId] = (purchasesByBlock[blockId] ?? 0) + amount;
-      }
-      const takings = casualTakings(flow);
-      for (let item = 0; item < takings.amounts.length; item += 1) {
-        const blockId = takings.blockIds[item] ?? 0;
-        casualReceivedByBlock[blockId] = (casualReceivedByBlock[blockId] ?? 0) + (takings.amounts[item] ?? 0);
       }
       for (let item = 0; item < flow.householdSellerId.length; item += 1) {
         const sellerId = flow.householdSellerId[item] ?? 0;
@@ -1907,7 +1820,7 @@ function settleMarketDaysInternal(
       const purchases = purchasesByBlock[block.id] ?? 0;
       // §4.1: a servant's pay is wage income; an employer's is household spending outside the market.
       const wages = (wagePaidByBlock[block.id] ?? 0) + (domesticReceived.get(block.id) ?? 0);
-      const expected = initialCash - purchases - (spent.get(block.id) ?? 0) + wages + (casualReceivedByBlock[block.id] ?? 0);
+      const expected = initialCash - purchases - (spent.get(block.id) ?? 0) + wages;
       if (Math.abs(expected - balance) > toleranceMoney(expected, balance)) {
         throw new RangeError(`household cash does not reconcile for popBlock ${String(block.id)}`);
       }

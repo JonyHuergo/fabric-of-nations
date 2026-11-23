@@ -1424,14 +1424,6 @@ export function createEconomyWorld(
       ...(instance.jobMix === undefined || instance.jobMix === null ? {} : { jobMix: instance.jobMix.map((job) => ({ professionId: job.professionId, workersPerThroughputUnit: job.workersPerThroughputUnit })) }),
     });
   }
-  // S1 F6b (plan §32.4): every block's casual income, in the politics worlds that run the
-  // labour market (as the administration payroll); allocated last, so no earlier id moves.
-  // A block created later copies its source's account set (`reclassify.ts`).
-  if (scenario.definitions.politics !== undefined && world.countries.length > 0) {
-    for (const block of [...world.popBlocks].sort((left, right) => left.id - right.id)) {
-      allocate("popBlock", block.id, "casual-income");
-    }
-  }
   world.finance.nextAccountId = nextAccountId;
   world.buildings.sort((left, right) => left.id - right.id);
   world.finance.accounts = accountTableFromRecords(createdAccounts);

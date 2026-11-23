@@ -520,8 +520,6 @@ export const ACCOUNT_SUBTYPES = [
   // D-140 / D-149: an authority's monetary metal (gold or silver), measured at the
   // metal's market price in the issuer's market; a non-cash asset.
   "monetary-metal-reserve",
-  // S1 F6b (plan §32.4): a household's takings from casual trade and carrying.
-  "casual-income",
 ] as const;
 export type AccountSubtype = (typeof ACCOUNT_SUBTYPES)[number];
 
@@ -607,9 +605,6 @@ export const CASH_NEUTRAL_TRANSACTION_KINDS = [
   // P7 (D-154): a household pays its domestic servants (consumption of the employer,
   // wage income of the servants).
   "domestic-service",
-  // S1 F6b (plan §32.4): households buy casual trade and carrying from the idle town
-  // workers' households (consumption of the buyers, casual income of the sellers).
-  "casual-trade",
 ] as const;
 
 /**

@@ -123,7 +123,6 @@ const SUBTYPE_CATEGORY: Readonly<Record<AccountSubtype, AccountCategory>> = {
   "external-currency-holding": "asset",
   "external-equity": "equity",
   "military-income": "revenue",
-  "casual-income": "revenue",
   "military-expense": "expense",
   "monetary-metal-reserve": "asset",
 };
@@ -174,7 +173,6 @@ const SUBTYPE_OWNER_KINDS: Readonly<
   "external-currency-holding": ["system"],
   "external-equity": ["system"],
   "military-income": ["popBlock"],
-  "casual-income": ["popBlock"],
   "military-expense": ["country"],
   "monetary-metal-reserve": ["country"],
 };
@@ -284,10 +282,6 @@ export const SEMANTIC_LINE_RULES: Readonly<
   "domestic-service": [
     { subtype: "consumption-expense", side: "debit" },
     { subtype: "wage-income", side: "credit" },
-  ],
-  "casual-trade": [
-    { subtype: "consumption-expense", side: "debit" },
-    { subtype: "casual-income", side: "credit" },
   ],
   upkeep: [
     { subtype: "upkeep-expense", side: "debit" },

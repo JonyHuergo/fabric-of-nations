@@ -10,7 +10,6 @@
  */
 
 import type { MintStandingOffer } from "./mint.js";
-import type { CasualMarketSupply } from "./casualWork.js";
 import { freightGoodId } from "./purchaseGoods.js";
 import { assertValidDayIndex, isTerminalDayIndex } from "../calendar.js";
 import { QUANTITY_TOLERANCE } from "../population/constants.js";
@@ -101,12 +100,6 @@ export interface MarketDayInput {
    * price update only; the purchases and sales themselves run in the monetary phase.
    */
   readonly mintOffers?: readonly MintStandingOffer[];
-  /**
-   * S1 F6b (plan §32.4): the market's casual supply of the retail-margin services for the day
-   * (`casualSupplyByMarket`). Sold only into the households' funded demand left unmet by the
-   * opening stock and the day's output (Pass C).
-   */
-  readonly casual?: CasualMarketSupply;
 }
 
 /** Household demand records in columns, row `i` being record `i` (D-139). */
@@ -631,14 +624,6 @@ export interface MarketFlowColumns {
   readonly inputAmount: number[];
   /** S1 F1: the good of each input purchase, so settlement books upkeep and freight. */
   readonly inputGood: number[];
-  /** S1 F6b: what each household demand row paid for casual trade and carrying, RUSD. */
-  readonly casualSpend: Float64Array;
-  /** S1 F6b: the casual workers' blocks (ascending) and their casual workers, who share the takings. */
-  readonly casualBlockIds: readonly number[];
-  readonly casualWorkers: readonly number[];
-  /** S1 F6b: units sold by Pass C, by casual good (`casualGoodIds`). */
-  readonly casualGoodIds: readonly number[];
-  readonly casualSold: readonly number[];
 }
 
 /** Transient columnar companions of a market-day result (D-139). */
@@ -1396,55 +1381,6 @@ export function runMarketDay(
       }
     }
 
-    // S1 F6b (plan §32.4, Q128): Pass C, casual trade and carrying. The casual output of each
-    // retail-margin good fills the households' funded demand still open after Passes A and B,
-    // tier by tier (1, 3, 6), pro rata within a tier, at the opening price; what it cannot sell
-    // is not made. It takes nothing from the formal makers, whose lots sold first.
-    const casualSpend = new Float64Array(householdCount);
-    const casualSold: number[] = [];
-    const casualGoodIds: number[] = [];
-    if (input.casual !== undefined) {
-      for (let item = 0; item < input.casual.goodIds.length; item += 1) {
-        const goodId = input.casual.goodIds[item] ?? 0;
-        let supply = input.casual.quantity[item] ?? 0;
-        if (!(goodId >= 0 && goodId < goodCount) || !Number.isFinite(supply) || supply < 0) {
-          throw new RangeError(`market ${String(market.id)} has an invalid casual supply`);
-        }
-        const unitPrice = openingPrices[goodId] ?? 0;
-        let sold = 0;
-        for (const tier of [1, 3, 6] as const) {
-          if (!(supply > 0) || !(unitPrice > 0)) break;
-          const group = groupOf(tier, goodId);
-          let count = 0;
-          let open = 0;
-          for (let row = groupStart[group] ?? 0; row < (groupStart[group + 1] ?? 0); row += 1) {
-            const index = groupOrder[row] ?? 0;
-            if (kind[index] !== 0 || eligible[index] !== 1) continue;
-            const remaining = (funded[index] ?? 0) - (fulfilled[index] ?? 0);
-            if (!(remaining > tolerance(funded[index] ?? 0, fulfilled[index] ?? 0))) continue;
-            candidates[count] = index;
-            count += 1;
-            open += remaining;
-          }
-          if (count === 0 || !(open > 0)) continue;
-          const take = Math.min(open, supply);
-          const scale = take / open;
-          for (let candidate = 0; candidate < count; candidate += 1) {
-            const index = candidates[candidate] ?? 0;
-            const quantity = ((funded[index] ?? 0) - (fulfilled[index] ?? 0)) * scale;
-            fulfilled[index] = (fulfilled[index] ?? 0) + quantity;
-            passB[index] = (passB[index] ?? 0) + quantity;
-            casualSpend[index] = (casualSpend[index] ?? 0) + quantity * unitPrice;
-          }
-          if (tier === 1 || tier === 3) totalsStale = true;
-          supply -= take;
-          sold += take;
-        }
-        casualGoodIds.push(goodId);
-        casualSold.push(sold);
-      }
-    }
-
     // Final lots: the produced lots less every household reservation (A then B).
     const householdByLot = householdTakenByCell;
     const householdByGood = householdTakenByGood;
@@ -1604,14 +1540,6 @@ export function runMarketDay(
         (intermediate?.openingStock ?? 0) + (intermediate?.production ?? 0) - (inputFundedByGood[good.id] ?? 0),
       );
     });
-    // S1 F6b: the casual output is supply for the price update (the shortage's price falls as
-    // the casual supply meets it).
-    if (input.casual !== undefined) {
-      for (let item = 0; item < input.casual.goodIds.length; item += 1) {
-        const goodId = input.casual.goodIds[item] ?? 0;
-        sellableSupplyByGood[goodId] = (sellableSupplyByGood[goodId] ?? 0) + (input.casual.quantity[item] ?? 0);
-      }
-    }
     for (const offer of input.mintOffers ?? []) {
       if (
         !(offer.goodId >= 0 && offer.goodId < goodCount) ||
@@ -1726,11 +1654,6 @@ export function runMarketDay(
       inputSeller,
       inputAmount,
       inputGood,
-      casualSpend,
-      casualBlockIds: input.casual?.blockIds ?? [],
-      casualWorkers: input.casual?.workers ?? [],
-      casualGoodIds,
-      casualSold,
     };
     Object.defineProperty(result, "columns", {
       value: { transactions, householdFulfilled, flows } satisfies MarketDayColumns,

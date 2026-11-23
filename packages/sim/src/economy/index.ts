@@ -34,7 +34,6 @@ export * from "./labor.js";
 export * from "./localWages.js";
 export * from "./labourMarket.js";
 export * from "./landIncome.js";
-export * from "./casualWork.js";
 export * from "./labourInit.js";
 export { cloneLabourMarketState, assertValidLabourMarketState, encodeLabourMarket, decodeLabourMarket, type SerializedLabourMarket } from "./labourState.js";
 export * from "./reclassify.js";

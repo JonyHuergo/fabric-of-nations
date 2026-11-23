@@ -850,16 +850,6 @@ export const EXPANSION_ABANDON_DAYS = 365;
 export const STAFFING_MARGINAL_FLOOR = 0.05;
 
 /**
- * S1 F6b (plan §32.4, Q129): a casual town worker's output of commerce or transport services
- * per day as a share of the formal makers' output per worker. La Porta and Shleifer (2014,
- * "Informality and development", NBER Working Paper 20205, p. 4): averaged over the World Bank
- * surveys, informal firms add 20 % of the value per employee of formal firms, and the surveys
- * leave out street sellers, "who are also informal but have even lower productivity". Half of
- * that: 0.1. Dimensionless; PROVISIONAL.
- */
-export const CASUAL_PRODUCTIVITY_SHARE = 0.1;
-
-/**
  * γ, exponent of minimum-wage compliance in administration quality (plan §4.5):
  * compliance = quality^γ; the paid wage = market + compliance × max(0, floor − market).
  * Dimensionless. PROVISIONAL.

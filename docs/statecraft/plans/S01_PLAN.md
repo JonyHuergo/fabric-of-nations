@@ -149,6 +149,7 @@ recommended:
 | Q129 (F6b) | (a): `q` = a tenth of the formal makers' output per worker (5.9 commerce, 4.5 transport services a day), PROVISIONAL; a source searched before the change and brought to the designer if it differs |
 | Q130 (F6b) | (a): casual workers stay unemployed for the labour market, reported as in casual work |
 | Q131 (F6b) | (a): the lower stratum's wage professions (laborers, attendants) only |
+| Q132 (F6b) | (a) (2026-11-23, "Revert F6b"): F6b's two code commits are reverted, the records kept; then a short note on F6c and on what F6 leaves for the ten-year run |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -4575,7 +4576,11 @@ the seed, and (c) answers a price-bound fault (C14) with a second price.
 
 **Progress (2026-11-22, for the next session):** F6b built and run on seed 1; Q132 waits for the
 designer. Scratch outputs: `packages/bench/out/f6b` (with checkpoints), `f6b.log`,
-`f6b-compare.txt`, `f6b-measure.txt`, `f6b-suites.log`, `f6b-smoke.mjs`, `f6b-unmet.mjs`. No code has changed. Scratch outputs: `packages/bench/out/f6b-unmet.mjs`,
+`f6b-compare.txt`, `f6b-measure.txt`, `f6b-suites.log`, `f6b-smoke.mjs`, `f6b-unmet.mjs`.
+
+**F6b reverted (Q132 (a), 2026-11-23).** One revert commit undoes `db9a3a0` and `3892349`. The
+simulation, the tests, the bench and the worker bundle are then identical to `87757c9` (F4 final
+with Q115). Typecheck, lint and `pnpm check:worker` pass. No code has changed. Scratch outputs: `packages/bench/out/f6b-unmet.mjs`,
 `f6b-unmet.txt`. No code has changed. Scratch outputs: `packages/bench/out/f6-measure.mjs` and
 `f6-measure.txt`, `f6-commerce.mjs` and `f6-commerce.txt`, `f6-farms.mjs` and `f6-farms.txt`,
 `f6-defs.mjs`.
