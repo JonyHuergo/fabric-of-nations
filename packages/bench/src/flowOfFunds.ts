@@ -29,6 +29,7 @@ import {
   ACCOUNT_OWNER_KINDS,
   ACCOUNT_SUBTYPES,
   buildLabourWageTable,
+  casualSupplyByMarket,
   CASH_SUBTYPES,
   INSTITUTION_KINDS,
   institutionFundingRUSDPerYear,
@@ -101,6 +102,12 @@ export interface FlowOfFundsMonth {
     readonly buildingLevels: number;
     readonly runsOfAYear: number;
   };
+  /**
+   * S1 F6b (plan §32.4, Q130): persons in casual work at the month's end (the idle town workers
+   * of the lower stratum's wage professions, still counted as unemployed) and the markets they
+   * work in. Their takings are the households' `casual-income` in `classes`.
+   */
+  readonly casualWork: { readonly workers: number; readonly markets: number };
 }
 
 /** The class of an account, or null for an account that holds no designated cash and no flow. */
@@ -323,7 +330,17 @@ export function flowOfFundsMonth(
     stockCoverDays: {},
     pairsAtPriceBound: pairsAtBound(world, defs),
     investment: investmentOf(world),
+    casualWork: casualWorkOf(world, defs),
   };
+}
+
+/** S1 F6b: the persons in casual work and their markets (bench only). */
+function casualWorkOf(world: World, defs: EconomyDefinitions): FlowOfFundsMonth["casualWork"] {
+  const goods = ["commerce", "transport-services"].map((key) => defs.goods.find((good) => good.key === key)?.id ?? -1).filter((id) => id >= 0);
+  const supply = casualSupplyByMarket(world, defs, goods);
+  let workers = 0;
+  for (const entry of supply.values()) for (const share of entry.workers) workers += share;
+  return { workers, markets: supply.size };
 }
 
 /** S1 F4: the expansions' state (bench only). */

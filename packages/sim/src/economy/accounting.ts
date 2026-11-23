@@ -716,7 +716,8 @@ function needsLineObjects(kind: TransactionKind): boolean {
     kind === "wages" ||
     kind === "upkeep" ||
     kind === "trade-freight" ||
-    kind === "domestic-service"
+    kind === "domestic-service" ||
+    kind === "casual-trade"
   );
 }
 
