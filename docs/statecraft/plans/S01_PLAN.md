@@ -4501,7 +4501,81 @@ would let the institutions' idle staff sell commerce, which is a choice about th
 about casual work.
 
 **Progress (2026-11-22, for the next session):** F6b's plan note is written; Q128 to Q131 were
-answered as recommended the same day (§0). Next: the source for `q`, then the tests and the change. No code has changed. Scratch outputs: `packages/bench/out/f6b-unmet.mjs`,
+answered as recommended the same day (§0). Next: the source for `q`, then the tests and the change.
+
+### 32.8 Result: F6b built, and the money goes to savers (2026-11-22)
+
+**The source for `q` (Q129).** La Porta and Shleifer (2014, NBER Working Paper 20205, p. 4):
+averaged over the World Bank surveys, informal firms add 20 % of the value per employee of formal
+firms, and the surveys leave out street sellers, whose productivity is lower still. A tenth fits
+it, so `CASUAL_PRODUCTIVITY_SHARE` = 0.1 was kept, with the source in its comment.
+
+**Commits.** `3892349` (the rule, its tests, the bench report) and `db9a3a0` (the worker bundle).
+
+**Departure from §32.4.** There are no casual buildings. Each day the day pipeline computes each
+market's casual supply (`casualWork.ts`), Pass C sells it, and settlement pays the takings from
+the buyers to the casual workers' households (`casual-trade`: the buyers' consumption, the
+sellers' `casual-income`), as households pay domestic servants. The behaviour is §32.4's, with no
+data definitions, buildings, profit, investment or snapshot to exclude. Every block of the
+politics worlds holds a `casual-income` account, allocated last at world creation.
+
+**Tests.** `casual-work.test.ts` has 5 tests. Typecheck and lint pass. Of the touched suites
+(economy, money, serialization, architecture, government, trade, worker), 904 of 907 pass. The
+three failures are the Q6 pins of `naming-audits` (the 1900-world hash) and `economy-roundtrip`
+(the M3a digest), and the bundle drift, which the bundle commit fixes. Days 1 to 3 of the 1900
+world: 3.0 M casual workers in 59 markets earn about 4.5 M RUSD a day.
+
+**Seed 1, 24 months** (scratch worktree at `db9a3a0`, alone; hash `e27c94dbf53f020d`; no failed
+day). **The world is worse, so I stop** (standing rule):
+
+| Seed 1 | Q115 | F6b |
+|---|---:|---:|
+| Unemployment, 12 / 24 months | 6.4 % / 7.7 % | 6.6 % / 8.1 % |
+| Buildings' sales, month 3 / 12 / 24 (bn a month) | 28.38 / 11.36 / 5.67 | 21.19 / 8.05 / 2.20 |
+| Wages paid, month 24 (bn a month) | 3.86 | 2.16 |
+| Casual income, month 24 (bn a month) | – | 3.96 (lower-stratum wages: 2.10) |
+| Cash lower / middle / upper, month 24 (bn) | 51.0 / 21.7 / 32.8 | 74.9 / 13.8 / 18.5 |
+| Textile output, year 2 (kg a day) | 1,587,238 | 851,944 |
+| Hungry, day 730: lower / middle stratum | 32.8 % / 63.7 % | 36.5 % / 74.5 % |
+| … laborers in blocks with at most 10 % idle | 59.4 % (33 RUSD a head) | 88.1 % (26 RUSD a head) |
+| Commerce / transport services at the upper bound, day 730 (markets) | 32 / 53 | 37 / 37 |
+| Population on 1 January 1902 (M) | 1,569.5 | 1,556.4 |
+
+**Reading** (`out/f6b-measure.txt`; `f6-commerce.mjs` on day 730):
+
+- The idle town workers are mostly in the high-wage provinces, where blocks carry their idle
+  members (plan §31.2, item 1). Casual work pays them far more than a wage: 3.96 bn a month for
+  7.9 M casual workers, at prices near the ceiling.
+- Those blocks save it. Lower-stratum cash rises by 24 bn, and the fed hold 95.8 RUSD a head.
+- The buyers are every town household that pays a margin, the poor and the middle stratum
+  included. Their cash falls (middle stratum 21.7 → 13.8 bn), so they fund less of everything
+  else: the formal makers' sales fall by 61 % and their wages with them.
+- The margins do not get cheaper. Commerce sits at the upper bound in more markets than before;
+  transport services in fewer, but the laborers' margins rise to 60.4 % of their basket.
+- Casual work as designed moves spending from those who spend to those who save. It answers
+  where hunger was not (§31.2): the hungry are the working poor of the low-wage provinces, who
+  have no idle members to send out and no cash to pay the margin.
+
+Seed 2 and the timing were not run.
+
+#### 32.8.1 Question
+
+**Q132. F6b.**
+
+- (a) **Revert F6b**, its two commits, keeping these records; then a short note on F6c and on
+  what F6 leaves for the ten-year run.
+- (b) Keep F6b and run seed 2 first, about 40 minutes alone, to see whether the fall is the
+  seed's.
+- (c) An instrument: F6b with the casual takings at the margin's base price instead of the
+  market price. That caps the casual income, but it is a second price for one good.
+
+**Recommended: (a).** Seed 1 is unambiguous on every column but peasants' and attendants'
+hunger. The mechanism, money moved from spenders to savers at ceiling prices, does not depend on
+the seed, and (c) answers a price-bound fault (C14) with a second price.
+
+**Progress (2026-11-22, for the next session):** F6b built and run on seed 1; Q132 waits for the
+designer. Scratch outputs: `packages/bench/out/f6b` (with checkpoints), `f6b.log`,
+`f6b-compare.txt`, `f6b-measure.txt`, `f6b-suites.log`, `f6b-smoke.mjs`, `f6b-unmet.mjs`. No code has changed. Scratch outputs: `packages/bench/out/f6b-unmet.mjs`,
 `f6b-unmet.txt`. No code has changed. Scratch outputs: `packages/bench/out/f6-measure.mjs` and
 `f6-measure.txt`, `f6-commerce.mjs` and `f6-commerce.txt`, `f6-farms.mjs` and `f6-farms.txt`,
 `f6-defs.mjs`.
