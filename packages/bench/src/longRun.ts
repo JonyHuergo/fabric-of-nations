@@ -292,6 +292,11 @@ function main(): void {
       "",
       `Expansions (S1 F4): live ${String(inv.live)} (waiting ${JSON.stringify(inv.waitingByReason)}), completed ${String(inv.completed)}, abandoned ${String(inv.abandoned)}, spent ${b(inv.spentRUSD)} bn RUSD to date; building levels ${String(inv.buildingLevels)}; runs of a year ${String(inv.runsOfAYear)}`,
     );
+    if (month.refinance !== null && month.refinance !== undefined) {
+      lines.push(
+        `Refinancing (S1 F8): candidates ${String(month.refinance.candidates)}, refinanced ${String(month.refinance.refinanced)}, owners paid ${b(month.refinance.paidRUSD)} bn RUSD`,
+      );
+    }
     appendFileSync(join(options.outDir, "funds.md"), `${lines.join("\n")}\n\n`);
   };
 
@@ -418,6 +423,14 @@ function main(): void {
           ...flowOfFundsMonth(world, defs, openingCash),
           stockCoverDays: stockCoverDays(world, defs, monthUse, monthDays),
           cashByPhase: phaseCash?.take() ?? {},
+          refinance:
+            result.economy?.refinance === null || result.economy?.refinance === undefined
+              ? null
+              : {
+                  candidates: result.economy.refinance.candidates,
+                  refinanced: result.economy.refinance.buildings.length,
+                  paidRUSD: result.economy.refinance.paidRUSD,
+                },
         };
         writeFundsMonth(month);
         openingCash = cashByClass(world, defs);

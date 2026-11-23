@@ -101,6 +101,11 @@ export interface FlowOfFundsMonth {
     readonly buildingLevels: number;
     readonly runsOfAYear: number;
   };
+  /**
+   * S1 F8: the month-end's refinancing by owners (null when it did not run): buildings with
+   * R ≥ 1 below their working-capital target, those topped up, and what owners paid (RUSD).
+   */
+  readonly refinance?: { readonly candidates: number; readonly refinanced: number; readonly paidRUSD: number } | null;
 }
 
 /** The class of an account, or null for an account that holds no designated cash and no flow. */

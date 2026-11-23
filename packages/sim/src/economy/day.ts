@@ -90,6 +90,7 @@ import { runDebtPhase, type DebtPhaseResult } from "./debt.js";
 import type { MigrationDayResult } from "./migrationResult.js";
 import { runLabourMonthPhase, type LabourMonthPhaseResult } from "./mobility.js";
 import { runInvestmentMonth, type InvestmentMonthResult } from "./investment.js";
+import { runRefinanceMonth, type RefinanceMonthResult } from "./refinance.js";
 import {
   runTradeArrivals,
   runTradeDispatchPhase,
@@ -226,6 +227,8 @@ export interface EconomyDayResult {
     readonly profitDistribution: ProfitDistributionResult | null;
     /** S1 F4: the month-end investment step (null on other days). */
     readonly investment: InvestmentMonthResult | null;
+    /** S1 F8: the month-end refinancing by owners (null on other days). */
+    readonly refinance: RefinanceMonthResult | null;
     /**
      * P5 (D-143 §2): food kept by owner households from their own farms today, in
      * (block, building, good) order. Production's outputs are the marketed remainder.
@@ -446,6 +449,20 @@ function commitExtraction(world: World, results: readonly MarketDayResult[]): vo
       }
     }
   }
+}
+
+/**
+ * S1 F4 and F8: what each owner block paid today out of its saving (its expansions, and at a
+ * month-end its buildings' working capital), RUSD; added back to the day's measured income.
+ */
+function savingSpentByBlock(
+  invested: ReadonlyMap<Id, number>,
+  refinance: RefinanceMonthResult | null,
+): ReadonlyMap<Id, number> {
+  if (refinance === null || refinance.paidByBlock.size === 0) return invested;
+  const merged = new Map(invested);
+  for (const [blockId, paid] of refinance.paidByBlock) merged.set(blockId, (merged.get(blockId) ?? 0) + paid);
+  return merged;
 }
 
 function buildProductionDemands(
@@ -1539,6 +1556,14 @@ export function runEconomicDay(
     financeClose === null
       ? null
       : runProfitDistributionPhase(world, dayIndex, financeClose, { financeInPlace: true });
+  // S1 F8 (plan §35.5): at the month-end, after the profit allocation and before the
+  // investment orders, owners top up the working capital of their buildings that are
+  // profitable at today's prices (an owner keeps its running buildings before it expands).
+  observe?.("refinance");
+  const refinance =
+    profitDistribution === null || !profitDistribution.applied || !world.labourMarket.enabled
+      ? null
+      : runRefinanceMonth(world, economyDefinitions, populationDefinitions, dayIndex);
   // S1 F4 (plan §30.4): at the month-end, after the profit allocation, the private buildings'
   // runs of profitable months are updated and owners order their expansions.
   observe?.("investment");
@@ -1547,7 +1572,8 @@ export function runEconomicDay(
       ? null
       : runInvestmentMonth(world, economyDefinitions, populationDefinitions, dayIndex, profitDistribution);
   // P6 (D-153): the day's income enters the smoothed income; dwellings depreciate.
-  // S1 F4: an owner's payments for its expansions are saving spent, not a fall in income.
+  // S1 F4: an owner's payments for its expansions are saving spent, not a fall in income;
+  // S1 F8: so are its payments into its buildings' working capital.
   const housing = updateHouseholdIncomeAndHousing(
     world,
     dayIndex,
@@ -1557,7 +1583,7 @@ export function runEconomicDay(
     attempt.markets,
     dwellingsBought,
     blockTotals,
-    construction.investedByBlock,
+    savingSpentByBlock(construction.investedByBlock, refinance),
   );
 
   observe?.("day-result");
@@ -1612,6 +1638,7 @@ export function runEconomicDay(
       financeClose,
       profitDistribution,
       investment,
+      refinance,
       ownConsumption: attempt.ownConsumption.entries,
       supply: attempt.supply,
       spoilage,

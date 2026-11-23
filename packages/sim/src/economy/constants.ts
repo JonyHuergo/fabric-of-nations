@@ -843,6 +843,16 @@ export const EXPANSION_BUILD_DAYS = 365;
 export const EXPANSION_ABANDON_DAYS = 365;
 
 /**
+ * S1 F8 (plan §35.5, Q135 (a), Q137 (a)): a private building's working-capital target, in days
+ * of its cost at today's staffing (the wages of its capacity at the paid wage, its recipe and
+ * optional inputs, and the maintenance of its levels, at posted prices). At each month-end an
+ * owner tops up a building that is profitable at today's prices (R ≥ 1) and holds less than
+ * this, from its household cash above its reserve. Equal to the households' `CASH_RESERVE_DAYS`;
+ * S10 and S11 replace it with the firms' own cash policy. Days; PROVISIONAL.
+ */
+export const WORKING_CAPITAL_DAYS = 30;
+
+/**
  * Lowest staffing used to evaluate a land-using building's marginal product, so the
  * marginal product of the first worker stays finite (FARM_LABOUR_ELASTICITY < 1).
  * Dimensionless; a numerical bound, not a behaviour. PROVISIONAL.

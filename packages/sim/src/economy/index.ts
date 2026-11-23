@@ -244,6 +244,12 @@ export {
   type InvestmentMonthResult,
 } from "./investment.js";
 export {
+  runRefinanceMonth,
+  workingCapitalCostPerDayRUSD,
+  type RefinanceMonthResult,
+  type RefinancedBuilding,
+} from "./refinance.js";
+export {
   accumulateBudgetMemo,
   addBudgetTotals,
   assertValidBudgetTotals,
