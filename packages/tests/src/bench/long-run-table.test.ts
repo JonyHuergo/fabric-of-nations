@@ -11,6 +11,7 @@ import {
   recordBoundDay,
   renderYearTable,
   weightedWorldPrice,
+  wagePaymentDay,
   type YearRow,
 } from "../../../bench/src/longRunTable.js";
 
@@ -98,5 +99,35 @@ describe("S1 long-run table", () => {
     expect(lines[2]).toContain("130.2, 14.5 %");
     expect(lines[2]).toContain("0.66 / 0.64");
     expect(lines[2]).toContain("6.21 / 2.83");
+  });
+  it("counts workers by the share of the day's wage their building paid (S1 F8, Q140 (a))", () => {
+    const producers = [
+      { buildingId: 1, wagesPaidRUSD: 0, wageObligationRUSD: 100, unpaidWagesRUSD: 100 },
+      { buildingId: 2, wagesPaidRUSD: 40, wageObligationRUSD: 100, unpaidWagesRUSD: 60 },
+      { buildingId: 3, wagesPaidRUSD: 100, wageObligationRUSD: 100, unpaidWagesRUSD: 0 },
+      { buildingId: 4, wagesPaidRUSD: 0, wageObligationRUSD: 0, unpaidWagesRUSD: 0 },
+    ];
+    const employment = [
+      { buildingInstanceId: 1, professionId: 10, workers: 7 },
+      { buildingInstanceId: 1, professionId: 20, workers: 3 },
+      { buildingInstanceId: 2, professionId: 10, workers: 5 },
+      { buildingInstanceId: 3, professionId: 10, workers: 11 },
+      { buildingInstanceId: 4, professionId: 10, workers: 13 },
+      { buildingInstanceId: 9, professionId: 10, workers: 17 },
+    ];
+    const stratumOf = new Map([
+      [10, "lower"],
+      [20, "middle"],
+    ]);
+    const day = wagePaymentDay(producers, employment, stratumOf);
+    expect(day.workersInPayingBuildings).toBe(26);
+    expect(day.paidNothing).toBe(10);
+    expect(day.lowerStratumPaidNothing).toBe(7);
+    expect(day.paidInPart).toBe(5);
+    expect(day.paidInFull).toBe(11);
+    expect(day.obligationRUSD).toBe(300);
+    expect(day.unpaidRUSD).toBe(160);
+    expect(day.unpaidShare).toBeCloseTo(160 / 300, 12);
+    expect(wagePaymentDay([], employment, stratumOf).unpaidShare).toBeNull();
   });
 });

@@ -252,3 +252,80 @@ export function renderYearTable(rows: readonly YearRow[]): string {
   }
   return `${lines.join("\n")}\n`;
 }
+
+/** S1 F8 (Q140 (a)): one producer's wage settlement on a day (a subset of `ProducerSettlement`). */
+export interface ProducerWageRow {
+  readonly buildingId: number;
+  readonly wagesPaidRUSD: number;
+  readonly wageObligationRUSD: number;
+  readonly unpaidWagesRUSD: number;
+}
+
+/** One employment row: workers of a profession assigned to a building. */
+export interface EmploymentRow {
+  readonly buildingInstanceId: number;
+  readonly professionId: number;
+  readonly workers: number;
+}
+
+/**
+ * S1 F8 (Q140 (a)): the day's wage payment. Workers are counted in the building that employs
+ * them, by the share of that day's wage obligation the building paid: nothing (< 1 %), in part
+ * (1 to 99 %) or in full (≥ 99 %), the bands of plan §35.12. Workers in buildings with no wage
+ * obligation that day have no row and are not counted. The unpaid share is the producers'
+ * unpaid wages over their obligation. All workers count as employed in the labour figures.
+ */
+export interface WagePaymentDay {
+  readonly workersInPayingBuildings: number;
+  readonly paidNothing: number;
+  readonly paidInPart: number;
+  readonly paidInFull: number;
+  readonly lowerStratumPaidNothing: number;
+  readonly obligationRUSD: number;
+  readonly unpaidRUSD: number;
+  /** Unpaid over obligation; null when no producer owed a wage. */
+  readonly unpaidShare: number | null;
+}
+
+export const PAID_NOTHING_BELOW = 0.01;
+export const PAID_IN_FULL_FROM = 0.99;
+
+export function wagePaymentDay(
+  producers: readonly ProducerWageRow[],
+  employment: readonly EmploymentRow[],
+  stratumOf: ReadonlyMap<number, string>,
+): WagePaymentDay {
+  const paidShare = new Map<number, number>();
+  let obligationRUSD = 0;
+  let unpaidRUSD = 0;
+  for (const p of producers) {
+    obligationRUSD += p.wageObligationRUSD;
+    unpaidRUSD += p.unpaidWagesRUSD;
+    if (p.wageObligationRUSD > 0) paidShare.set(p.buildingId, p.wagesPaidRUSD / p.wageObligationRUSD);
+  }
+  let workersInPayingBuildings = 0;
+  let paidNothing = 0;
+  let paidInPart = 0;
+  let paidInFull = 0;
+  let lowerStratumPaidNothing = 0;
+  for (const row of employment) {
+    const share = paidShare.get(row.buildingInstanceId);
+    if (share === undefined) continue;
+    workersInPayingBuildings += row.workers;
+    if (share < PAID_NOTHING_BELOW) {
+      paidNothing += row.workers;
+      if (stratumOf.get(row.professionId) === "lower") lowerStratumPaidNothing += row.workers;
+    } else if (share < PAID_IN_FULL_FROM) paidInPart += row.workers;
+    else paidInFull += row.workers;
+  }
+  return {
+    workersInPayingBuildings,
+    paidNothing,
+    paidInPart,
+    paidInFull,
+    lowerStratumPaidNothing,
+    obligationRUSD,
+    unpaidRUSD,
+    unpaidShare: obligationRUSD > 0 ? unpaidRUSD / obligationRUSD : null,
+  };
+}

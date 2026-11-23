@@ -15,6 +15,10 @@
  * Outputs in `--out`: `longrun.log`, `years.json` (rows and per-country detail, rewritten
  * every year), `years.md`; with `--checkpoints` a save of the world on each 1 January; with
  * `--funds` the monthly flow of funds (`flowOfFunds.ts`) in `funds.jsonl` and `funds.md`.
+ * Every run also writes `wages.jsonl` (S1 F8, Q140 (a)): on the first day of each month the tick
+ * runs in full detail, and the producers' wage settlement of that day gives the workers paid
+ * nothing, in part and in full, and the wage share unpaid (`wagePaymentDay`). Full detail adds
+ * observation only; it gives the same world as summary detail (`performance-invariants`).
  */
 
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
@@ -48,6 +52,7 @@ import {
   markBoundPairActive,
   recordBoundDay,
   renderYearTable,
+  wagePaymentDay,
   weightedWorldPrice,
   type YearRow,
 } from "./longRunTable.js";
@@ -103,6 +108,10 @@ function main(): void {
     detail: "summary",
     ...(phaseCash === null ? {} : { phaseObserver: phaseCash.observe }),
   };
+  // S1 F8 (Q140 (a)): the first day of each month runs in full detail for the wage rows.
+  const fullContext: TickContext = { ...context, detail: "full" };
+  const wagesFile = join(options.outDir, "wages.jsonl");
+  writeFileSync(wagesFile, "");
   const goodId = (key: string): number => {
     const good = defs.goods.find((g) => g.key === key);
     if (good === undefined) throw new RangeError(`no good ${key}`);
@@ -376,8 +385,9 @@ function main(): void {
   let civilYear = 1900;
   while (civilYear < 1900 + options.years) {
     let result;
+    const firstOfMonth = dayIndexToCivilDate(world.dayIndex).day === 1;
     try {
-      result = tickPhaseMode(world, context);
+      result = tickPhaseMode(world, firstOfMonth ? fullContext : context);
     } catch (error) {
       const stack = error instanceof Error ? String(error.stack) : String(error);
       log(`FAIL at day ${String(world.dayIndex)}: ${stack.split("\n").slice(0, 8).join(" | ")}`);
@@ -386,6 +396,20 @@ function main(): void {
     }
     year.days += 1;
     const dayProcessed = result.dayProcessed ?? world.dayIndex - 1;
+    if (firstOfMonth) {
+      const producers = result.economy?.settlement.producers ?? [];
+      const wages = { dayIndex: dayProcessed, ...wagePaymentDay(producers, world.employment, stratumOf) };
+      appendFileSync(wagesFile, `${JSON.stringify(wages)}
+`);
+      const d = dayIndexToCivilDate(dayProcessed);
+      log(
+        `WAGES ${String(d.year)}-${String(d.month).padStart(2, "0")}-01 workers in paying buildings ` +
+          `${(wages.workersInPayingBuildings / 1e6).toFixed(1)}M: paid nothing ${(wages.paidNothing / 1e6).toFixed(1)}M ` +
+          `(lower stratum ${(wages.lowerStratumPaidNothing / 1e6).toFixed(1)}M), in part ${(wages.paidInPart / 1e6).toFixed(1)}M, ` +
+          `in full ${(wages.paidInFull / 1e6).toFixed(1)}M; unpaid ${(wages.unpaidRUSD / 1e6).toFixed(1)}M of ` +
+          `${(wages.obligationRUSD / 1e6).toFixed(1)}M RUSD (${wages.unpaidShare === null ? "-" : (100 * wages.unpaidShare).toFixed(1)} %)`,
+      );
+    }
     for (const market of result.economy?.markets ?? []) {
       const marketIndex = marketIndexById.get(market.marketId);
       if (marketIndex === undefined) continue;
