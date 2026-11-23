@@ -150,6 +150,7 @@ recommended:
 | Q130 (F6b) | (a): casual workers stay unemployed for the labour market, reported as in casual work |
 | Q131 (F6b) | (a): the lower stratum's wage professions (laborers, attendants) only |
 | Q132 (F6b) | (a) (2026-11-23, "Revert F6b"): F6b's two code commits are reverted, the records kept; then a short note on F6c and on what F6 leaves for the ten-year run |
+| Q133 (F6c) | (a) (2026-11-23, "Close F6, go on"): F6 closes without the relief law; relief is left to S14's law catalogue ("welfare and relief"); the input chains (C1 to C3) next, measured again (Q96) |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -2535,9 +2536,9 @@ fix would live; none is scheduled yet.
 
 | # | Item | Found | Evidence | Kind |
 |---|---|---|---|---|
-| C1 | **Pass A serves households before producers' inputs every day.** Households' subsistence (tier 1) takes the opening grain before food processors and dairy farms (tier 5); with F7b's opening stock grain is short 0 % and 1 % on days 0 and 1, and about 10 % again from day 3. | F7b (Q79 (a)) | diagnosis §9 F7b, opening-week table | simulation: the market's purchase order |
-| C2 | **Trade ships only a maker's own surplus after clearing.** Imports stop after day 0: rubber, tin and silk are 78 to 98 % short from day 1; on day 1 the wool of 26 of the 62 markets with mills is short (the United States 66 %, Britain 93 %). | F7b (Q80 (a)) | diagnosis §9 F7b; `out/f7b-wool1.mjs` | simulation: `trade.ts` |
-| C3 | **The simulation's demand for upkeep goods and fertiliser is larger than the generator's.** The import stock, sized on the generator's demand, covers part: on day 0 machinery is 27 % short, fertiliser 42 % (the farms buy fertiliser where the generator does not count it, C-9; F1's upkeep is not in the generator's balance). | F7b | diagnosis §9 F7b | generator: count the simulation's demand |
+| C1 | **Pass A serves households before producers' inputs every day.** Households' subsistence (tier 1) takes the opening grain before food processors and dairy farms (tier 5); with F7b's opening stock grain is short 0 % and 1 % on days 0 and 1, and about 10 % again from day 3. | F7b (Q79 (a)) | diagnosis §9 F7b, opening-week table; measured again in §34: 0.1 points of nameplate on day 730 | simulation: the market's purchase order |
+| C2 | **Trade ships only a maker's own surplus after clearing.** Imports stop after day 0: rubber, tin and silk are 78 to 98 % short from day 1; on day 1 the wool of 26 of the 62 markets with mills is short (the United States 66 %, Britain 93 %). | F7b (Q80 (a)) | diagnosis §9 F7b; `out/f7b-wool1.mjs`; measured again in §34: on day 0 the largest cause of the inputs short (71 % of the shortfall), on day 730 3 % | simulation: `trade.ts` |
+| C3 | **The simulation's demand for upkeep goods and fertiliser is larger than the generator's.** The import stock, sized on the generator's demand, covers part: on day 0 machinery is 27 % short, fertiliser 42 % (the farms buy fertiliser where the generator does not count it, C-9; F1's upkeep is not in the generator's balance). | F7b | diagnosis §9 F7b; measured again in §34: upkeep acts through condition, and the probe's condition layer is 0.0 points on day 730 | generator: count the simulation's demand |
 | C4 | **Dwellings' opening supply exceeds demand.** Opening stock plus output is about 4.6 times funded demand; the stock grows from 174.4 to 268.3 M RUSD over days 0 to 2 (funded 53.7). | F7b | diagnosis §9 F7b (departures) | data or prices (F7e) |
 | C5 | **Unemployment rises in year 2.** At 24 months, seed 20261023: F5 11.3 %, F7a 15.5 %, F7b 15.9 %; seed 20261024: F5 12.1 %, F7a 14.0 %, F7b 12.3 %, F7c 12.5 %; seed 20261023 F7c 13.0 %. F7b moved it within the seeds' spread; F7c lowered it on seed 1 only. E17 and E18 (households spend more) leave it unchanged; real output falls from about 310 to 120 RUSD a head in year 2 (plan §20). E19 (no utilisation cap on the staffing ceilings) brings it to 7.5 % (plan §22). | F7a | diagnosis §3, §9 F7a and F7b | open: diagnose after F7e |
 | C6 | **The 1900-world tests run near their heap.** `world-1900.test.ts` (38 tests) runs in 900 MB and ran out once in the full suite when a test kept a world alive; a new test that builds a world must keep only what it asserts. | F7b | diagnosis §9 F7b, full suite | tests |
@@ -2553,6 +2554,7 @@ fix would live; none is scheduled yet.
 | C16 | **Public construction cannot finish a level within the game.** The crew cap `constructionWorkers` is 4 for 68 of the 78 buildable definitions (3 to 40 for the rest); a level costs 3.4 to 14.3 M RUSD of labour, so a crew of four at the laborers' reference wage needs 45,625 to 164,024 days (sector medians), 125 to 450 years. Nobody has met it because nobody builds (the AI cannot; the player has not). | F4 step 1 | plan §30.2 | simulation and data: S9 (Q106) |
 | C17 | **The middle stratum is hungrier than the lower.** Day 730 of F4 final with Q115 (seed 20261023): 63.7 % of the middle stratum below a food sufficiency of 0.9 against 32.8 % of the lower; farmers 77.9 % at a mean of 0.29 with 122 RUSD a head; 30 % of the middle stratum's hungry have an income that buys their committed basket. A question of supply or of the demand plan, not of income; related to C12. | F6 step 1 | plan §31.2 | open: verify |
 | C18 | **The AI's hardship test fires almost everywhere.** It counts a block whose subsistence need has gone unmet 7 days or more for any item, so on day 730 it holds for 95 % of all persons (capitalists 89 %), and relieve-hardship is the goal of every solvent country. | F6 step 1 | plan §31.2 | AI: S8 replaces the planner |
+| C19 | **Buildings with no cash keep their staff and pay them nothing.** On day 730 of F4 final with Q115 (seed 20261023), 6,269 of 19,339 producing buildings start the day with no operating cash, so they buy no inputs and produce nothing. They keep 69.6 M workers, because the staffing ceiling reads prices, not cash. Producers leave 278.0 M of the day's 362.2 M RUSD of wages unpaid (77 %); 94.7 M workers are paid nothing and are counted as employed. Nothing pays a building's loss back. | input chains (Q133) | plan §34; diagnosis §9 Q96 | open: Q134 |
 
 ---
 
@@ -4648,8 +4650,153 @@ would live in the M8 politics code that S14 deletes. And the acceptance needs it
 (b) gives the player and the AI a real choice now. Its cost is the data research and the phone
 work, and its effect on the 24-month figures would be small.
 
-**Progress (2026-11-23, for the next session):** F6a and F6b reverted; the code is F4 final with
-Q115 (`87757c9`). Q133 waits for the designer. No code has changed. Scratch outputs: `packages/bench/out/f6b-unmet.mjs`,
-`f6b-unmet.txt`. No code has changed. Scratch outputs: `packages/bench/out/f6-measure.mjs` and
-`f6-measure.txt`, `f6-commerce.mjs` and `f6-commerce.txt`, `f6-farms.mjs` and `f6-farms.txt`,
-`f6-defs.mjs`.
+**Progress (2026-11-23):** F6a and F6b reverted; the code is F4 final with Q115 (`87757c9`).
+Q133 (a): F6 closed without the relief law (§34). Scratch outputs: `packages/bench/out/f6-measure.mjs`
+and `f6-measure.txt`, `f6-commerce.mjs` and `f6-commerce.txt`, `f6-farms.mjs` and `f6-farms.txt`,
+`f6-defs.mjs`, `f6b-unmet.mjs` and `f6b-unmet.txt`.
+
+---
+
+## 34. The input chains, measured again, and the buildings with no cash (2026-11-23, no code changed)
+
+Q133 (a) closes F6 without the relief law, and relief is left to S14's law catalogue. Q96 put the
+input chains (C1 to C3) after F6, "measured again then". This note is that measurement. It finds
+the chains small and something larger behind the probe's figure.
+
+The measurements are on F4 final with Q115 (`out/q115`, seed 20261023): one full-detail day on
+the fresh world (day 0) and on the day-365 and day-730 checkpoints. They use a scratch script in
+the git-ignored `packages/bench/out/`, `c-inputs.mjs` (→ `c-inputs-0.txt`, `c-inputs-365.txt`,
+`c-inputs-730.txt`). No code has changed.
+
+### 34.1 The probe's inputs layer is mostly buildings with no cash
+
+The production probe (§21, Q86) puts output lost to "inputs: supply" at 21.9 points of nameplate
+on day 730 (`out/q115-production.txt`). It names a building's binding input from its demand
+rows, and it counts a missing row as short of supply. But a row is missing when the building
+funded nothing: `buildProductionDemands` scales every row by the building's cash ratio and drops
+rows with nothing funded. Split by what the binding row shows:
+
+| | Day 0 | Day 365 | Day 730 |
+|---|---:|---:|---:|
+| The probe's "inputs: supply", points of nameplate | 2.2 | 24.0 | 21.9 |
+| Buildings that funded nothing (no row) | 0.0 | 21.4 | 21.4 |
+| … buildings | 0 | 5,903 | 6,269 |
+| Rows short of supply: the input chains | 2.2 | 2.6 | 0.5 |
+| … lost output, M RUSD a day at 1900 prices | 67.7 | 79.0 | 16.5 |
+
+Every building that funded nothing started the day with operating cash of exactly 0.00 RUSD
+(p10 to max). §21's 23 points on F7c were measured with the same rule and are probably the same
+thing. They were not measured again: F7c's checkpoints are schema 37, which today's code
+rejects.
+
+### 34.2 The input chains themselves
+
+The supply shortfall of the rows short is split by its first cause, taken in this order:
+
+- C1: households took the opening stock ahead of the producers in Pass A;
+- C2: a neighbour on a route still held domestic stock after the day, and the price covered the
+  landed cost and the 5 % margin;
+- C3: the world's funded demand exceeds its opening stock plus output;
+- other.
+
+| Share of the shortfall | Day 0 | Day 365 | Day 730 |
+|---|---:|---:|---:|
+| C1, households ahead | 0 % | 12.9 % | 31.8 % |
+| C2, a neighbour's stock with a margin | 71.4 % | 40.5 % | 3.0 % |
+| C3, the world short | 15.1 % | 7.5 % | 16.6 % |
+| Other | 13.6 % | 39.1 % | 48.5 % |
+| Shortfall, M RUSD a day at 1900 prices | 29.0 | 28.9 | 11.0 |
+
+- **Day 0.** Construction materials bind 99.6 % of the lost output. C2 is the transit lag: the
+  next day's shipments arrive later.
+- **Day 730.** Grain for food processing is the C1 case F7b found. In Russia's market, the
+  largest case, households take all of the 11.2 M of opening stock ahead of the processors. Food
+  processing's rows short cost 4.1 M RUSD a day of output, 0.1 points. The rest of the 16.5 M is
+  services (10.7) and manufacturing (1.7).
+- **Upkeep (C3).** Machinery and fertiliser are short on day 0 (12.8 and 1.0 M RUSD a day of
+  shortfall), but upkeep binds no output: it acts through condition. The probe's condition layer
+  is 0.0 points on day 730.
+
+Building C1 to C3 would recover at most 0.5 points of nameplate on day 730 and 2.6 on day 365.
+
+### 34.3 The buildings with no cash (C19)
+
+- **Who.** On day 730, 6,269 of the 19,339 producing buildings, all private. Among them are
+  residential builders (1,020), transport companies (953), trading houses (900), cement and
+  brick works (620) and shops (432). 5,065 of them already had no cash on day 365. All buildings
+  with an operating account on day 365: 11,246 of 19,612 at zero.
+- **They keep their staff.** 69.6 M workers on day 730 (53.9 M on day 365). The staffing ceiling
+  (`buildingProfitability`, F7f) values output and inputs at smoothed prices against the wage,
+  and never reads the building's cash.
+- **They pay nothing.**
+  - The day's wage obligation of these buildings is 180.5 M RUSD; they pay 3.4 M.
+  - Their revenue is 3.6 M, from old stock: 689 of them hold 684.0 M at 1900 prices.
+  - All producers together owe 362.2 M and leave 278.0 M unpaid (77 %). On day 365 it is 231.9 of
+    383.1 M (61 %), and on day 0 nothing is unpaid.
+
+  | Workers in producing buildings, by share of the day's wage paid, M | Day 0 | Day 365 | Day 730 |
+  |---|---:|---:|---:|
+  | Under 1 % | 0.0 | 65.7 | 94.7 |
+  | 1 to 50 % | 0.0 | 32.0 | 85.3 |
+  | 50 to 99 % | 0.0 | 38.6 | 28.4 |
+  | In full | 262.1 | 115.7 | 44.8 |
+
+  Lower-stratum workers paid nothing: 79.2 M of 219.7 M on day 730.
+- **They count as employed.** Unemployment at 24 months is 7.7 % (Q115). Mobility and the
+  expected incomes count these workers as employed too.
+- **Hunger.** Persons of the lower stratum's wage professions, on day 730: 531.9 M are in blocks
+  where more than half the building workers were paid nothing, and 50.8 % of them are below a
+  food sufficiency of 0.9. In the blocks with fewer unpaid, the figure is 38.6 % (165.5 M). A
+  block covers a profession in a province, so the split is coarse.
+- **How the cash goes** (the flow of funds, `out/q115/funds.jsonl`):
+  - Private buildings' operating cash falls from 31.5 bn RUSD on day 0 to 24.4 at the end of
+    month 1, 8.1 at day 364 and 3.95 at day 729. Their sales fall from 28.4 to 11.4 and then 5.7
+    bn a month.
+  - In month 1 the month-end transfers out of the buildings take 9.7 bn, the payout of half
+    their positive retained profit (`profit.ts`) and the business tax. The buildings' operating
+    surplus that month is 2.5 bn: profitable buildings pay out while loss-makers run down.
+  - Nothing pays a loss back. The only owner capital injection is the funding of trade freight
+    (D-079).
+  - The cash goes to households. The upper stratum's rises from 1.5 to 32.8 bn and the lower
+    stratum's from 36.4 to 51.0 bn, while the middle's falls from 32.3 to 21.7.
+
+This is the brief's H6 (lower sales lower the staffing ceilings, which lower incomes and sales)
+with a step the ceilings skip: sales fall, and a building's cash goes before its staff does.
+
+### 34.4 What a rule could be (not yet a plan)
+
+Three candidates, each measurable as an instrument before any choice (as E23 was):
+
+- **(A) A building lets go the staff it cannot pay.** The monthly staffing ceiling is also
+  bounded by the wages the building paid in the month. The workers released become unemployed,
+  where mobility sees them. This is S10's "sustained losses → lower staffing (the ceilings
+  exist)", put in S1's ceilings.
+- **(B) The owner refinances.** A building that is profitable at today's prices but has no cash
+  receives an owner capital injection from the owner's household cash above its reserve (F4's
+  test, Q107). This brings the owners' 32.8 bn back into wages: H1's channel.
+- **(C) The payout keeps working capital.** A building pays out only the cash above some days of
+  its costs. This changes M5a's policy (`DEFAULT_PRIVATE_PAYOUT_RATE`).
+
+(A) will raise the measured unemployment, since it shows the 94.7 M workers who are now paid
+nothing. (B) and (C) touch S10's financing and dividends, as F4 touched its investment; that is
+a question of stage scope for the designer.
+
+### 34.5 Question
+
+**Q134. What follows the input chains' measurement.**
+
+- (a) **A sub-stage F8, the buildings with no cash, next:** a plan note that measures (A), (B)
+  and (C) as scratch instruments on seed 1 (24 months, one run at a time) before proposing a
+  rule. C1 to C3 are recorded as measured and small and carried to the ten-year run.
+- (b) The input chains as Q96 ordered (C1's purchase order, C2's trade, C3's generator), with C19
+  carried to S10.
+- (c) Neither now: the ten-year run, with C19 and C1 to C3 recorded.
+
+**Recommended: (a).** The buildings with no cash cost 21.4 points of nameplate and three-quarters
+of the wage bill; the input chains cost at most 0.5 to 2.6 points. And the acceptance's
+unemployment band cannot be read while 94.7 M workers paid nothing count as employed. (b) would
+change three mechanisms for a small effect. (c) would run ten years on a known defect.
+
+**Progress (2026-11-23, for the next session):** Q133 (a) recorded; the input chains measured
+again, and C19 found. Q134 waits for the designer. No code has changed. Scratch outputs:
+`packages/bench/out/c-inputs.mjs`, `c-inputs-0.txt`, `c-inputs-365.txt`, `c-inputs-730.txt`.

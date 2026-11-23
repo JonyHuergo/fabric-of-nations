@@ -1696,3 +1696,31 @@ from month 13, the first with expansions.
   43.4 / 42.9 / 42.7 ms a day (median 42.9 ms, 6.8 ms per hundred live expansions; E23 47.3 ms
   and 6.7 with 702); first day 51.8 to 60.4 ms, the others 32.9 to 46.7 ms. Windows 11 Pro,
   Ryzen 5 2600, 8 GB, Node 24.22.1, 4,096 MB heap.
+
+### Q96 — the input chains measured again, and the buildings with no cash (2026-11-23)
+
+One full-detail day on F4 final with Q115 (`out/q115`, seed 20261023): days 0, 365 and 730
+(`out/c-inputs.mjs`, outputs `out/c-inputs-<day>.txt`; plan §34).
+
+- **Correction to Q86.** The production probe counts a building with no demand row as short of
+  supply. A building with no cash places no row, so the probe's "inputs: supply" layer is mostly
+  buildings that funded nothing:
+  - on day 730, 21.4 of its 21.9 points (6,269 buildings);
+  - on day 365, 21.4 of 24.0 (5,903).
+
+  The input chains themselves (rows short of supply) are 2.2, 2.6 and 0.5 points of nameplate on
+  days 0, 365 and 730. On day 730 the largest single case is C1, grain for Russia's food
+  processors, at 0.1 points. Q86's 23 points on F7c came from the same rule; they were not
+  measured again (schema 37).
+- **The buildings with no cash (C19).** Every building that funded nothing had operating cash of
+  0.00 RUSD. They keep 69.6 M workers on day 730, since the staffing ceiling reads prices, not
+  cash, and pay them 3.4 M of the 180.5 M RUSD they owe for the day.
+  - All producers leave 278.0 M of 362.2 M unpaid (77 %): 231.9 of 383.1 M on day 365, none on
+    day 0.
+  - Workers paid nothing on the day: 94.7 M of 253.1 M in producing buildings (65.7 M on day
+    365); they are counted as employed.
+  - Private buildings' cash falls from 31.5 bn RUSD (day 0) to 3.95 bn (day 729), and their
+    sales from 28.4 to 5.7 bn a month.
+  - In month 1 the month-end transfers out of the buildings take 9.7 bn against an operating
+    surplus of 2.5 bn, and nothing pays a loss back. The upper households' cash rises from 1.5
+    to 32.8 bn.
