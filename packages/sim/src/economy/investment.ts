@@ -21,7 +21,7 @@
  *    forbids it (a farm's land of its use, an extraction building's deposit, a hydro
  *    station's river). Each owner block, in block-id order, orders its candidates by expected
  *    return (highest first, ties by lowest building id) while its household cash, less its
- *    reserve (`CASH_RESERVE_DAYS` × its committed cost a day at smoothed prices) and less the
+ *    reserve (`CASH_RESERVE_DAYS` × its planned spending a day at smoothed prices, Q139) and less the
  *    unpaid cost of its live expansions, covers the level's cost (labour cost plus materials at
  *    the market's posted prices).
  *
@@ -139,10 +139,14 @@ function unpaidRUSD(project: ConstructionProject, market: Market | undefined): n
 }
 
 /**
- * A household block's cash reserve (`demandSystem.ts`): `CASH_RESERVE_DAYS` × its committed
- * cost a day at its market's smoothed prices (posted prices before the first smoothing), RUSD.
- * Null for an unknown block or one without a market; 0 for an empty block. The measure keeps
- * one demand-plan buffer, so one call per owner a month allocates nothing per call.
+ * An owner block's cash reserve for its investment and refinancing, RUSD: `CASH_RESERVE_DAYS` ×
+ * its planned spending a day, the demand plan's consumption (the committed basket plus its
+ * propensity × its smoothed income above the basket, with no drawdown of wealth) at its market's
+ * smoothed prices (posted prices before the first smoothing). S1 F8 (Q139 (a)): a month of what
+ * the owner spends, not of its committed basket only: an owner's income is its monthly payout,
+ * and a month of the basket bought about three days of an owner's plan (plan §35.11). Null for
+ * an unknown block or one without a market; 0 for an empty block. The measure keeps one
+ * demand-plan buffer, so one call per owner a month allocates nothing per call.
  */
 export function createReserveMeasure(
   world: World,
@@ -185,7 +189,9 @@ export function createReserveMeasure(
       },
       plan,
     );
-    return plan.reserve;
+    const reserve = CASH_RESERVE_DAYS * plan.consumption;
+    if (!Number.isFinite(reserve) || reserve < 0) throw new RangeError(`block ${String(blockId)} has an invalid reserve`);
+    return reserve;
   };
 }
 

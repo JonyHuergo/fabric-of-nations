@@ -156,6 +156,7 @@ recommended:
 | Q136 (F8) | (a): (B) is built alone; then (A) is measured again as an instrument on the (B) build, with the oscillation removed (a building that left wages unpaid may not raise its ceiling until it pays a month in full), seed 1, 24 months; C20 recorded meanwhile |
 | Q137 (F8) | (a): `WORKING_CAPITAL_DAYS` 30, PROVISIONAL |
 | Q138 (F8) | (a): C21 (the owners' food under (B)) is verified inside F8's build, with the upper blocks' demand plan on the (B) day-730 world, before the long runs |
+| Q139 (F8) | (a) (2026-11-23, "Yes, (a) both rules"): one owner's reserve for the refinancing and for F4's expansion orders, `CASH_RESERVE_DAYS` × the owner's planned spending a day (its demand plan's consumption at the month-end's smoothed prices), in place of × its committed cost (Q107) |
 
 **How F1 was built** (differences from §10, for the report):
 

@@ -108,7 +108,7 @@ function giveRuns(world: World, entries: readonly (readonly [number, number, num
   };
 }
 
-/** The owner block's reserve on day 0 (savings do not move it: it is 30 days of committed cost). */
+/** The owner block's reserve on day 0 (savings do not move it: it is 30 days of its planned spending, Q139). */
 function reserveOfOwner(f: Fixture): number {
   return createReserveMeasure(f.world, f.scenario.definitions, f.scenario.population.definitions, f.world.dayIndex)(OWNER_BLOCK)!;
 }

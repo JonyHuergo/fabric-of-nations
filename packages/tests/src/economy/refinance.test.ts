@@ -9,6 +9,7 @@
  */
 
 import {
+  CASH_RESERVE_DAYS,
   INCOME_SMOOTHING_DAYS,
   WORKING_CAPITAL_DAYS,
   asRusdPerCurrencyUnit,
@@ -229,6 +230,29 @@ describe("S1 F8: the owner's limit", () => {
     expect(result.buildings[0]!.paidRUSD).toBeCloseTo(need * 0.4, 0);
     expect(cashOf(f.world, FARM)).toBeLessThan(need * 0.41);
     expect(ownerCash(f.world)).toBeCloseTo(reserveOfOwner(f), 0);
+  });
+
+  test("the owner keeps a month of its planned spending, not of its committed basket (Q139)", () => {
+    // Savings well above a month of the owner's planned spending.
+    const f = fixture(1e12);
+    const owner = f.world.popBlocks.find((block) => block.id === OWNER_BLOCK)!;
+    owner.incomeSmoothedRUSDPerCapitaDay = 0;
+    const basketOnly = reserveOfOwner(f);
+    // An owner with an income plans to spend its basket and a share of the income above it.
+    owner.incomeSmoothedRUSDPerCapitaDay = 50;
+    const reserve = reserveOfOwner(f);
+    const persons = populationTotal(owner);
+    expect(basketOnly).toBeGreaterThan(0);
+    expect(reserve).toBeGreaterThan(basketOnly * 2);
+    // 30 days of: basket + the upper propensity (0.60) × (income − basket).
+    const basketPerDay = basketOnly / CASH_RESERVE_DAYS;
+    expect(reserve).toBeCloseTo(CASH_RESERVE_DAYS * (basketPerDay + 0.6 * (50 * persons - basketPerDay)), 3);
+    // Refinancing stops at that reserve.
+    emptyBuilding(f.world, FARM);
+    expect(ownerCash(f.world)).toBeGreaterThan(reserve + 1_000);
+    drainOwner(f.world, reserve + 1_000);
+    expect(refinance(f).paidRUSD).toBeCloseTo(1_000, 3);
+    expect(ownerCash(f.world)).toBeGreaterThanOrEqual(reserve - 1e-3);
   });
 
   test("the unpaid cost of a live expansion is reserved first", () => {
