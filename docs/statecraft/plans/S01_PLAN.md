@@ -151,6 +151,7 @@ recommended:
 | Q131 (F6b) | (a): the lower stratum's wage professions (laborers, attendants) only |
 | Q132 (F6b) | (a) (2026-11-23, "Revert F6b"): F6b's two code commits are reverted, the records kept; then a short note on F6c and on what F6 leaves for the ten-year run |
 | Q133 (F6c) | (a) (2026-11-23, "Close F6, go on"): F6 closes without the relief law; relief is left to S14's law catalogue ("welfare and relief"); the input chains (C1 to C3) next, measured again (Q96) |
+| Q134 (C19) | (a) (2026-11-23, "I approve"): a sub-stage F8, the buildings with no cash, next, in a new session: a plan note that measures (A) a ceiling bounded by the wages paid, (B) owner refinancing and (C) a payout that keeps working capital as scratch instruments on seed 1, 24 months, one run at a time, before proposing a rule; C1 to C3 recorded as measured and small, carried to the ten-year run |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -4798,5 +4799,5 @@ unemployment band cannot be read while 94.7 M workers paid nothing count as empl
 change three mechanisms for a small effect. (c) would run ten years on a known defect.
 
 **Progress (2026-11-23, for the next session):** Q133 (a) recorded; the input chains measured
-again, and C19 found. Q134 waits for the designer. No code has changed. Scratch outputs:
+again, and C19 found. Q134 (a): F8 next, in a new session. No code has changed. Scratch outputs:
 `packages/bench/out/c-inputs.mjs`, `c-inputs-0.txt`, `c-inputs-365.txt`, `c-inputs-730.txt`.
