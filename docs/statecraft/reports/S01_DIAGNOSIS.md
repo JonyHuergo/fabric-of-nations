@@ -1755,3 +1755,6 @@ nothing (F8 55.7 M). But unemployment is 21.3 % at 24 months (laborers 51.6 %), 
 employed, the lower stratum below a food sufficiency of 0.9 doubles (30.0 % → 61.1 %), and
 population is 34.9 M below F8's. Sales and consumption equal F8's: the released workers made
 little, and nothing in S1 employs them once released (plan §35.13, Q140).
+
+**Close (Q140 (a)).** F8 closes with (B) alone; C20 is carried to S10's contraction. The full
+suite at `65a36a0`: 1,681 of 1,687 tests pass, the six failures the Q6 hash pins (plan §35.14).

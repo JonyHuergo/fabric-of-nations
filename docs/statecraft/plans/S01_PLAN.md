@@ -5295,3 +5295,31 @@ released workers, and releasing them doubles the hunger. (B) is the part that wo
 seeds. The honest figure is recorded and reported in the ten-year run instead of being built in.
 (b) would make the 25-year acceptance unreachable until a later stage gives those workers work.
 (c) is cheap (one run), but nothing suggests a slower release finds them jobs that do not exist.
+
+### 35.14 Close (2026-11-23)
+
+Q140 (a): F8 closes with rule (B) and Q139's reserve, and C20 is carried to S10's contraction
+with §35.13's measurement.
+
+**Full `pnpm test`** at `65a36a0`: 1,681 of 1,687 tests pass (118 of 124 suites) in 6,502 s
+(108 min wall). The six failures are the Q6 hash pins (C7), as expected until the close:
+
+- `perf-hash-equality` (the D-165/D-166 1900-world pins after 0 to 60 ticks; the 60 days ran,
+  only the hashes differ);
+- `naming-audits` (the M14 1900 world hash);
+- `replay` (the empty-world century driver digest);
+- `population/calibration` (the WPP 1950 structure digest);
+- `tick-validation` (the D-125/D-126 hash after 22 ticks);
+- `economy-roundtrip` (the M3a structural-world digest).
+
+No other test fails. Typecheck, lint and `check:worker` passed at `17326db` (§35.12); only these
+documents have changed since.
+
+**The next step** is the ten-year run (the brief's step 6). Q140 (a) asks that its report give,
+beside unemployment, the workers paid nothing and the wage share unpaid. `longRun.js` does not
+report either today (§35.12 measured them with `out/f8-cash.mjs` on checkpoints), so the run
+needs a small bench change first, recorded before it starts.
+
+Scratch outputs: `packages/bench/out/f8a`, `f8b`, `f8c`, `f8`, `f8-s2`, `f8ap`, the patches
+`f8a.diff`, `f8b.diff`, `f8c.diff`, `f8ap.diff`, the scripts `f8-compare.mjs`, `f8-cash.mjs`,
+`f8-hunger.mjs`, `f8-owners.mjs`, `f8-time.mjs`, and `f8-full-test.log`.
