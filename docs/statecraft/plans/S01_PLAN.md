@@ -5078,3 +5078,72 @@ was committed. The outputs are in the git-ignored `packages/bench/out/`:
 - the patches `f8{a,b,c}.diff`.
 
 Waiting for the answers to Q135 to Q138.
+
+### 35.11 Build: rule B and its tests; Q138's finding (2026-11-23)
+
+**Built** (commits `d9a34bd`, `d62252d`). The rule is in `economy/refinance.ts`, with
+`WORKING_CAPITAL_DAYS` in `constants.ts`, and runs at the month-end in `day.ts`. The tests are
+`refinance.test.ts` (10). The bench's flow of funds records each month-end's refinancing. The
+worker bundle is rebuilt.
+
+- **Departure from §35.5, item 2.** The cost a day counts the wages of the *assigned* hired
+  workers at the paid wage. The instrument (B) counted the wages of the capacity throughput,
+  and capacity carries technique, productivity, land and weather, which scale what workers make
+  and not what they are paid. The two agree only where those factors are 1. A test isolates it:
+  tripling the technique leaves the target unchanged. So (B)'s figures in §35.3 are an
+  instrument with a different target. The long runs will measure the rule as built.
+- **Departure from §35.6, test 5** (refinancing before the investment orders). It is not
+  written: through a tick the month's own results reset a fixture building's profit run, so the
+  test cannot place both a candidate and an order on one month-end. The order is fixed in
+  `day.ts`, and the determinism test runs through it.
+- **Checks.** Typecheck and lint pass. Fifteen touched suites (228 tests) pass, except the Q6
+  digest pin in `economy-roundtrip` (C7). `check:worker` passes.
+
+**Q138: why the owners eat less** (`out/f8-owners.mjs` → `out/f8-owners.txt`). The probe reads the
+upper blocks on the checkpoints; each checkpoint is the morning after a month-end, so after the
+payout and the refinancing.
+
+| Upper-stratum owners of buildings | F4 final, day 365 / 730 | (B), day 365 / 730 |
+|---|---|---|
+| Persons, M | 13.6 / 13.5 | 13.4 / 13.0 |
+| Cash, bn RUSD | 24.5 / 32.7 | 4.0 / 3.3 |
+| Reserve (30 days of committed cost), bn | 0.35 / 0.43 | 0.25 / 0.17 |
+| Planned spending a day, M RUSD (of it committed) | 121.3 (11.6) / 75.3 (14.3) | 99.0 (8.2) / 58.6 (5.8) |
+| Cash ÷ planned spending, median days | 198 / 369 | 10.6 / **3.0** |
+| Persons with under 5 days of it | 16.6 % / 34.9 % | 30.2 % / 54.8 % |
+| Food sufficiency below 0.9 | 29.9 % / 29.4 % | 54.2 % / **70.0 %** |
+
+- **The mechanism.**
+  - The reserve of F4's test (Q107) is 30 days of the *committed* basket.
+  - An owner plans to spend that basket plus 60 % of its smoothed income above it (the upper
+    stratum's propensity). Its income is the monthly payout, so the plan is about ten times
+    the committed cost.
+  - The rule leaves the owner at the reserve right after that month's payout. The reserve buys
+    about three days of the plan. The rest of the month, the owner's purchases are cut to the
+    cash it has, and its food with them, until the next payout.
+  - Nothing in the demand plan holds back spending to protect the reserve. The reserve only
+    limits the drawdown of wealth.
+- F4's orders use the same test, but only a few hundred owners order in a month, and an order is
+  paid over a year.
+- The upper stratum's non-owners (2.6 to 2.9 M) are hungry in both runs (75 to 91 %): they have
+  no income. That is not F8's.
+
+**Q139. The owners' reserve.**
+
+- (a) **One owner's reserve for both rules: `CASH_RESERVE_DAYS` × the owner's planned spending
+  a day** (its demand plan's consumption, at the month-end's smoothed prices), in place of
+  × its committed cost. It applies to the refinancing and to F4's expansion orders
+  (`createReserveMeasure`, Q107). An owner then keeps a month of what it actually spends, and
+  it invests and refinances only above that.
+- (b) The same, for the refinancing only; F4's orders keep Q107's reserve.
+- (c) Keep Q107's reserve, and record C21 as a cost of the rule.
+
+**Recommended: (a).** The finding is about the measure, not about (B): a month of committed cost
+is not a month of an owner's spending, and both rules spend down to it. (a) changes F4's results
+too (fewer orders, by owners with less cash above the larger reserve), which the long runs
+measure. (b) leaves two different reserves for one household. (c) keeps a rule that cuts the
+owners' food when its cause is known.
+
+**Next, after Q139:** the rule changed as answered, with a test (an owner refinances only above a
+month of its planned spending), then the two 24-month runs, the probes, the timing, and the
+instrument (A′) of Q136 on the build.
