@@ -152,6 +152,10 @@ recommended:
 | Q132 (F6b) | (a) (2026-11-23, "Revert F6b"): F6b's two code commits are reverted, the records kept; then a short note on F6c and on what F6 leaves for the ten-year run |
 | Q133 (F6c) | (a) (2026-11-23, "Close F6, go on"): F6 closes without the relief law; relief is left to S14's law catalogue ("welfare and relief"); the input chains (C1 to C3) next, measured again (Q96) |
 | Q134 (C19) | (a) (2026-11-23, "I approve"): a sub-stage F8, the buildings with no cash, next, in a new session: a plan note that measures (A) a ceiling bounded by the wages paid, (B) owner refinancing and (C) a payout that keeps working capital as scratch instruments on seed 1, 24 months, one run at a time, before proposing a rule; C1 to C3 recorded as measured and small, carried to the ten-year run |
+| Q135 (F8) | (a) (2026-11-23, "Approve as recommended"): rule (B), the owner refinances, is built in S1 as the first slice of S10's financing, written as F4 was (the decision in its own module, which S10 replaces; the injection, the reserve test and the month-end slot kept); (C) is not built |
+| Q136 (F8) | (a): (B) is built alone; then (A) is measured again as an instrument on the (B) build, with the oscillation removed (a building that left wages unpaid may not raise its ceiling until it pays a month in full), seed 1, 24 months; C20 recorded meanwhile |
+| Q137 (F8) | (a): `WORKING_CAPITAL_DAYS` 30, PROVISIONAL |
+| Q138 (F8) | (a): C21 (the owners' food under (B)) is verified inside F8's build, with the upper blocks' demand plan on the (B) day-730 world, before the long runs |
 
 **How F1 was built** (differences from §10, for the report):
 
