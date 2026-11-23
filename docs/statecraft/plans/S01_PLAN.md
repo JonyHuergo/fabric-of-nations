@@ -2561,8 +2561,8 @@ fix would live; none is scheduled yet.
 | C17 | **The middle stratum is hungrier than the lower.** Day 730 of F4 final with Q115 (seed 20261023): 63.7 % of the middle stratum below a food sufficiency of 0.9 against 32.8 % of the lower; farmers 77.9 % at a mean of 0.29 with 122 RUSD a head; 30 % of the middle stratum's hungry have an income that buys their committed basket. A question of supply or of the demand plan, not of income; related to C12. | F6 step 1 | plan §31.2 | open: verify |
 | C18 | **The AI's hardship test fires almost everywhere.** It counts a block whose subsistence need has gone unmet 7 days or more for any item, so on day 730 it holds for 95 % of all persons (capitalists 89 %), and relieve-hardship is the goal of every solvent country. | F6 step 1 | plan §31.2 | AI: S8 replaces the planner |
 | C19 | **Buildings with no cash keep their staff and pay them nothing.** On day 730 of F4 final with Q115 (seed 20261023), 6,269 of 19,339 producing buildings start the day with no operating cash, so they buy no inputs and produce nothing. They keep 69.6 M workers, because the staffing ceiling reads prices, not cash. Producers leave 278.0 M of the day's 362.2 M RUSD of wages unpaid (77 %); 94.7 M workers are paid nothing and are counted as employed. Nothing pays a building's loss back. | input chains (Q133) | plan §34; diagnosis §9 Q96 | open: Q134 |
-| C20 | **Under F8's rule (B), workers paid nothing remain.** On day 730 of instrument (B) (seed 20261023), 49.3 M workers in producing buildings are paid nothing on the day (F4 final 94.7 M), in buildings with R < 1 or whose owners are at their reserve (8,717 candidates, 1,794 refinanced at month 24). They count as employed. | F8 (B) | plan §35.3, §35.4 | open: Q136 |
-| C21 | **Under F8's rule (B), the owners eat less.** Day 730: 73.4 % of the upper stratum (16 M) below a food sufficiency of 0.9, against 36.8 % in F4 final; the owners refinance down to their reserve. Not yet explained. | F8 (B) | plan §35.4 | open: Q138 |
+| C20 | **Under F8's rule (B), workers paid nothing remain.** Instrument (B), day 730 (seed 20261023): 49.3 M workers in producing buildings paid nothing on the day (F4 final 94.7 M). F8 as built (Q139): 55.7 M; 9,830 buildings qualify at month 24 and 1,868 are refinanced, the rest of their owners being at their reserve. They count as employed. | F8 (B) | plan §35.3, §35.12 | open: Q136, the instrument (A′) |
+| C21 | **Under F8's rule (B), the owners eat less.** Instrument (B), day 730: 73.4 % of the upper stratum (16 M) below a food sufficiency of 0.9, against 36.8 % in F4 final; cause found (Q138): the reserve was a month of the committed basket, about three days of an owner's plan. With Q139's reserve: 60.3 %, owners' cash a median 22.7 days of their plan, yet 54.4 % of owners hungry; a second cause, probably the markets (C17), is not measured. | F8 (B) | plan §35.11, §35.12 | open: with C17 |
 
 ---
 
@@ -5148,3 +5148,80 @@ owners' food when its cause is known.
 **Next, after Q139:** the rule changed as answered, with a test (an owner refinances only above a
 month of its planned spending), then the two 24-month runs, the probes, the timing, and the
 instrument (A′) of Q136 on the build.
+
+### 35.12 Result: rule B as built, with Q139 (2026-11-23)
+
+**The reserve** (commits `7f8ea30`, `17326db`). `createReserveMeasure` returns
+`CASH_RESERVE_DAYS` × the demand plan's consumption, with no drawdown of wealth, in place of
+× the committed cost. The refinancing and F4's orders both use it. One test was written first
+(`refinance.test.ts`, 11 tests now); it fails on the old measure. The same 15 suites pass (229
+tests), except the Q6 pin in `economy-roundtrip`. Typecheck, lint and `check:worker` pass.
+
+**Runs.** `longRun.js --years 2 --funds` from the main checkout at `17326db`; seed 20261023 also
+`--checkpoints` (`out/f8`), seed 20261024 `out/f8-s2`. Both ran 730 days with no failed day.
+Final hashes are `5862236c742cfa06` and `cf7f537e95a287c8`. The largest monthly change of
+designated cash was 0.0005 RUSD.
+
+| At 12 / 24 months | F4 final, seed 1 | F8, seed 1 | F4 final, seed 2 | F8, seed 2 |
+|---|---|---|---|---|
+| Unemployment | 6.4 % / 7.7 % | 6.5 % / **6.4 %** | 6.6 % / 7.0 % | 6.1 % / **5.6 %** |
+| Laborers unemployed, 24 months | 13.8 % | 11.3 % | 12.0 % | 10.0 % |
+| Wages paid to households, bn a month | 5.43 / 3.86 | 8.19 / 6.41 | 6.07 / 3.66 | 8.90 / 7.79 |
+| Buildings' sales, bn a month | 11.36 / 5.67 | 15.50 / 11.48 | 16.30 / 4.67 | 16.99 / 14.34 |
+| Household consumption, bn a month | 10.30 / 6.21 | 12.79 / 10.04 | 14.37 / 4.82 | 13.60 / 11.91 |
+| Cash lower / middle / upper, 24 months, bn | 51.0 / 21.7 / 32.8 | 59.7 / 25.0 / 11.6 | 52.4 / 27.1 / 26.0 | 55.2 / 28.4 / 9.1 |
+| Private buildings' cash, 24 months, bn | 3.95 | 13.16 | 4.06 | 16.50 |
+| Revenue, 24 months, bn a year | 2.53 | 4.87 | 2.47 | 7.81 |
+| Lower stratum below subsistence | 74.9 % / 82.0 % | 60.6 % / **71.2 %** | 74.3 % / 81.8 % | 50.3 % / **70.7 %** |
+| Population, M | 1,584.1 / 1,569.5 | 1,583.7 / 1,570.2 | 1,585.1 / 1,565.8 | 1,584.1 / 1,576.0 |
+| Product per head, 1900 RUSD a year | 321 / 162 | 359 / 238 | 332 / 170 | 380 / 295 |
+| Textiles, kg a day | 5.00 M / 1.59 M | 5.89 M / 3.15 M | 5.25 M / 1.73 M | 6.09 M / 4.15 M |
+| Owners' refinancing over 24 months, bn | – | 32.5 | – | 39.8 |
+
+- **F8 is better than F4 final in every column, on both seeds.** On seed 2, F4 final's fall in
+  month 17 (sales 10.86 → 6.62 bn, §30.11) does not happen: sales stay at 14 to 17 bn a month.
+- **Against the instrument (B)** (seed 1, §35.3), unemployment at 24 months is 6.4 % against
+  5.2 %, and below subsistence 71.2 % against 67.5 %. The owners keep more (11.6 against
+  3.4 bn) and refinance less (32.5 against 46.8 bn). The cause is Q139's larger reserve, and the
+  target counted on the workers paid (§35.11).
+- **On the seed-1 checkpoints** (`c-inputs.mjs`, `f8-cash.mjs`; day 365 / day 730):
+
+  | | F4 final | F8 |
+  |---|---|---|
+  | Producers' unpaid wages, M RUSD of the day's obligation | 231.9 of 383.1 / 278.0 of 362.2 | 102.1 of 349.8 / 127.9 of 319.2 |
+  | Workers paid nothing on the day, M | 65.7 / 94.7 | 18.6 / 55.7 |
+  | … of the lower stratum, M | 56.7 / 79.2 | 15.6 / 49.4 |
+  | Workers paid in full, M | 115.7 / 44.8 | 184.3 / 116.9 |
+  | Buildings that funded nothing; their workers, M | 5,903; 53.9 / 6,269; 69.6 | 2,857; 18.8 / 3,313; 30.2 |
+  | … output lost, points of nameplate | 21.4 / 21.4 | 9.3 / 10.8 |
+  | Private producing buildings at zero cash before the day | 10,990 / 14,595 | 6,328 / 7,643 |
+
+- **Hunger** (`f8-hunger.mjs`, food sufficiency below 0.9; day 365 / day 730):
+  - lower stratum 14.6 % / 30.0 % (F4 final 19.0 % / 32.8 %);
+  - middle stratum 62.5 % / 62.5 % (62.7 % / 63.7 %);
+  - upper stratum 58.9 % / **60.3 %** (39.7 % / 36.8 %; the instrument 60.8 % / 73.4 %).
+- **C21 is smaller, not gone** (`f8-owners.mjs` → `out/f8-build-owners.txt`).
+  - The owners' cash after a month-end now covers a median of 22.7 days of their planned
+    spending on day 730 (the instrument 3.0; F4 final 369). The share of owners with under 5
+    days is 29.7 % (54.8 %; F4 final 34.9 %).
+  - But 54.4 % of the owners are below a food sufficiency of 0.9, against 29.4 % in F4 final.
+    Cash alone does not explain this: more owners are hungry than are short of cash.
+  - The likely second cause is the markets. With wages paid, more households buy food, and the
+    upper stratum's food in the high-wage provinces, where most owners live, is rationed with
+    everyone else's. That is C17's question (the middle stratum hungrier than the lower). It is
+    not measured here.
+- **C20 is smaller, not gone.** On day 730, 55.7 M workers are paid nothing (F4 final 94.7 M).
+  At month 24, 9,830 buildings qualify and 1,868 are refinanced; the others' owners are at
+  their reserve.
+- **Cost.** Windows 11 Pro, Ryzen 5 2600, 8 GB, Node 24.22.1, 4,096 MB heap.
+  - `perfPhases.js 0 32`, three runs each, alternated with F4 final (`1f3c3cb`, in a scratch
+    worktree, removed). Mean day: F4 final 1,216.1 / 1,165.8 / 1,171.1 ms (median 1,171.1);
+    F8 1,182.7 / 1,184.2 / 1,173.8 ms (median 1,182.7). The difference is within the spread.
+  - The refinance phase averages 3.62 to 4.19 ms over the 32 days, which is 116 to 134 ms on
+    the one month-end it runs.
+  - The step alone on the day-730 checkpoint (`out/f8-time.mjs`, three fresh copies) takes
+    198.9 / 146.4 / 147.2 ms, for 8,276 candidates.
+  - That is more than §35.8 expected ("a few to a few tens of ms"). It runs once a month, so
+    about 5 ms a day on average. Most of it is probably the profitability and capacity of
+    every private building, and the demand plan of each candidate's owner. This was not
+    profiled. It is a month-wheel job for S2a (CONTRACTS §1.7).

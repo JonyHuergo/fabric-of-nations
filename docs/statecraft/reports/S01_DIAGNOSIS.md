@@ -1724,3 +1724,27 @@ One full-detail day on F4 final with Q115 (`out/q115`, seed 20261023): days 0, 3
   - In month 1 the month-end transfers out of the buildings take 9.7 bn against an operating
     surplus of 2.5 bn, and nothing pays a loss back. The upper households' cash rises from 1.5
     to 32.8 bn.
+
+### F8 — the buildings with no cash (2026-11-23)
+
+Plan §35 (Q135 to Q139). Three scratch instruments on seed 20261023, 24 months, against F4 final
+with Q115 (§35.3): (A) a ceiling bounded by the wages paid showed mass unemployment (17.6 % at 24
+months, laborers 37.6 %, population 23.6 M lower); (B) owner refinancing improved every column;
+(C) a payout that keeps working capital changed almost nothing, because a payout never takes a
+building's opening capital. Rule (B) is built (`economy/refinance.ts`, commits `d9a34bd` to
+`17326db`): at each month-end an owner tops up a building with R ≥ 1 to `WORKING_CAPITAL_DAYS`
+(30) of its cost, from household cash above a reserve of a month of its planned spending (Q139,
+which also applies to F4's orders).
+
+| At 24 months, seeds 1 / 2 | F4 final | F8 |
+|---|---|---|
+| Unemployment | 7.7 % / 7.0 % | 6.4 % / 5.6 % |
+| Lower stratum below subsistence | 82.0 % / 81.8 % | 71.2 % / 70.7 % |
+| Buildings' sales, bn a month | 5.67 / 4.67 | 11.48 / 14.34 |
+| Household consumption, bn a month | 6.21 / 4.82 | 10.04 / 11.91 |
+| Population, M | 1,569.5 / 1,565.8 | 1,570.2 / 1,576.0 |
+| Workers paid nothing on day 730, M (seed 1) | 94.7 | 55.7 |
+
+No failed day; money conserved. The upper stratum is hungrier than in F4 final (60.3 % below a
+food sufficiency of 0.9 against 36.8 %, C21), and 55.7 M workers are still paid nothing (C20).
+The month-end step costs about 150 ms once a month on the day-730 world (plan §35.12).
