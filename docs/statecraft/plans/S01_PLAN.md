@@ -5511,3 +5511,102 @@ posting would make asset account … negative"); after the fix, all pass.
 tests pass. The failure is the Q6 pin in `tick-validation`, whose value is unchanged
 (`36344248f965c5ae`, as in the full suite of §35.14). Typecheck, lint and `check:worker` pass,
 after the worker bundle was rebuilt. No state, save, data or protocol change.
+
+---
+
+## 38. The 25-year run after the C22 fix (2026-11-24, the brief's step 6)
+
+Q142 (a): `longRun.js --years 25 --checkpoints --funds` at `8ea6d86`, seed 20261023
+(`packages/bench/out/f8-25y2`), one run with nothing beside it. **9,131 days with no failed day**
+(`OK through day 9131; hash 4cfa6dd6fb1bb164`), in 13,504 s on the designer's 8 GB Windows
+desktop (Node 24, `--max-old-space-size=4096`; the first day of each month in full detail). The
+checkpoint hashes of 1901 to 1917 equal those of the failed run (§37), and 1901 to 1910 those of
+§36: the bound of §37.5 changed nothing before the day it was written for.
+
+### 38.1 The table of P7 §4.2
+
+| 1 January | 1900 | 1905 | 1910 | 1913 | 1915 | 1918 | 1920 | 1922 | 1925 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Population, M | 1,584.1 | 1,542.7 | 1,571.2 | 1,607.5 | 1,624.3 | 1,639.9 | 1,645.4 | 1,642.9 | 1,628.4 |
+| Births / deaths per 1,000 in the year before | – | 39.8 / 43.9 | 48.0 / 40.5 | 49.5 / 42.1 | 48.1 / 43.7 | 46.8 / 44.0 | 45.1 / 43.9 | 43.6 / 45.3 | not recorded |
+| Unemployment | 2.5 % | 6.4 % | 6.7 % | 6.5 % | 6.1 % | 5.9 % | 5.4 % | 5.2 % | 4.7 % |
+| Lower stratum below subsistence | 58.3 % | 80.8 % | 78.5 % | 80.2 % | 81.2 % | 81.8 % | 81.5 % | 81.2 % | 83.0 % |
+| Agricultural share | 62.4 % | 60.1 % | 58.5 % | 58.1 % | 57.9 % | 58.1 % | 58.0 % | 58.0 % | 58.1 % |
+| Urban share | 16.6 % | 21.5 % | 23.1 % | 23.2 % | 23.4 % | 23.7 % | 24.0 % | 24.2 % | 24.5 % |
+| Laborers: labour force M, unemployment | 128.5, 3.5 % | 153.1, 11.6 % | 166.7, 12.9 % | 173.5, 12.1 % | 174.1, 11.3 % | 178.0, 11.2 % | 179.1, 10.9 % | 180.3, 10.4 % | 181.7, 9.7 % |
+| Peasants: labour force, M | 198.6 | 174.7 | 173.8 | 177.2 | 176.4 | 180.2 | 178.9 | 177.8 | 177.7 |
+| Grain / produce price ÷ 1900 | 1.00 / 1.00 | 0.63 / 0.63 | 0.63 / 0.63 | 0.63 / 0.63 | 0.63 / 0.63 | 0.63 / 0.63 | 0.63 / 0.63 | 0.63 / 0.63 | 0.63 / 0.63 |
+| Textiles, M kg a day | – | 2.72 | 3.95 | 4.17 | 4.17 | 3.96 | 4.05 | 3.92 | 2.97 |
+| Product per head, 1900 RUSD a year | – | 240 | 325 | 341 | 326 | 302 | 300 | 292 | 234 |
+| Longest run at a price bound, days | 0 | 1,826 | 3,652 | 4,748 | 5,478 | 6,574 | 7,304 | 8,035 | 9,131 |
+
+Every year is in `out/f8-25y2/years.md`.
+
+- **Population** falls 1900 to 1905 (deaths above births in 1900 to 1904), grows 1906 to 1920 to
+  1,645.8 M, and falls again from 1921 (deaths above births in 1921 to 1923, and 6.9 M fewer
+  over 1924) to 1,628.4 M, 2.8 % above 1900. From 1913 the birth rate falls (49.5 → 42.7 per
+  1,000) and the death rate rises (42.1 → 45.1).
+- **Textiles and product per head** peak in 1911 (4.28 M kg a day) and 1913 (341), and fall to
+  2.97 M and 234 in 1925, both below 1901 (5.89 M, 359).
+
+### 38.2 The workers paid nothing (Q140 (a))
+
+| December | 1900 | 1903 | 1906 | 1909 | 1912 | 1915 | 1918 | 1921 | 1924 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Workers in paying buildings, M | 247.8 | 257.3 | 270.2 | 268.3 | 270.8 | 270.5 | 270.7 | 270.7 | 270.5 |
+| Paid nothing, M (lower stratum) | 16.5 (13.1) | 57.7 (50.5) | 67.8 (61.5) | 43.7 (39.4) | 43.2 (39.0) | 69.5 (64.6) | 69.8 (65.5) | 61.0 (57.6) | 68.8 (64.8) |
+| Share of the wage obligation unpaid | 31.1 % | 53.3 % | 45.7 % | 35.8 % | 37.8 % | 41.0 % | 41.5 % | 45.5 % | 52.0 % |
+| Wage obligation that day, M RUSD | 355.4 | 290.0 | 226.4 | 180.5 | 154.0 | 135.5 | 123.4 | 114.2 | 105.7 |
+
+- The peak of workers paid nothing is 81.7 M (September 1922); the peak unpaid share is 55.8 %
+  (August 1903), and December 1924 is near it.
+- The day's wage obligation falls every year, from 603.3 M RUSD on 1 January 1900 to 105.7 M in
+  December 1924, with as many workers. Wages fall in RUSD while food stays at its floor.
+
+### 38.3 Against the acceptance (§7)
+
+| Criterion | 25-year result | Met? |
+|---|---|---|
+| No failed day | 9,131 days | **yes** |
+| Under 15 % of the lower stratum below subsistence (from 1902) | 71.2 % to 83.0 % | **no** |
+| Unemployment 2 % to 12 % (from 1902) | 4.7 % to 7.1 %, counting the unpaid as employed (§36.2) | as counted |
+| Births above deaths where history grew | the world's deaths exceed births 1900 to 1904 and 1921 to 1924; the countries were not checked | **no** for the world |
+| Textile output rising | 5.89 M kg a day in 1901, peak 4.28 M in 1911, 2.97 M in 1925 | **no** |
+| No price at a bound for more than a year | the whole run, 9,131 days; grain and produce at 0.63 of 1900 from 1902 (C14) | **no** |
+| Product per head (reported) | 359 in 1901, 238 in 1902, peak 341 in 1913, 234 in 1925 | reported |
+
+### 38.4 The bands not met (the note Q141 (a) asks for)
+
+Four bands are not met. They share one measured chain, read from the checkpoints without ticking a
+world (`docs/statecraft/reports/S01_DIAGNOSIS.md`, "Why the population falls in 1901–1904"):
+
+1. **Hunger kills, though food is cheap.** Deaths rise with the shortfall of food sufficiency
+   (P4: adult × (1 + 1.5 shortfall), child × (1 + 3 shortfall)). Food sufficiency falls from 1 in
+   1900 to 0.69 in 1904 and is 0.78 in 1910, while grain is at its price floor.
+2. **The shortfall follows cash per block, not cash in total.** Households fund their committed
+   food from the cash they hold that day. In 1904, 380 M people (peasants apart) in blocks with
+   under 0.1 RUSD a person eat 0.30 of their requirement, and 368 M above 10 RUSD eat 0.98, while
+   the lower stratum's total cash grows (36 → 62 bn RUSD by 1902).
+3. **The cash leaves those blocks because wages are not paid** (C20): 41 % to 53 % of the wage
+   obligation unpaid in most years, and the wage bill falls by four-fifths in 25 years.
+4. **The floor price (C14) holds for 25 years**, so the farms' revenue and the food price cannot
+   adjust.
+
+Not established: whether farmers (0.42 already in 1901, with cash) and capitalists (0.57 to 0.68,
+with the most cash) lack cash or lack grain in their markets. A one-day full-detail tick from
+`out/f8-10y/checkpoint-1904.json` would show each food row's desired, funded and fulfilled
+quantity by profession, and separate the two. It was deferred until this run finished.
+
+### 38.5 Question
+
+**Q143. S1's bands after 25 years.**
+
+- (a) **Measure first: the one-day full-detail tick from the 1904 checkpoint** (a scratch script,
+  no code committed, one world loaded with nothing beside it), reported by profession and market.
+  Then a plan for the largest gap, the lower stratum below subsistence, with the measured cause.
+- (b) **Close S1 with the four bands carried as exceptions** to the stages that own them (C20 to
+  S10, C14 and the hunger to their stages), on the designer's acceptance.
+- (c) A plan for the hunger now, from the evidence of §38.4, without the measurement.
+
+**Recommended: (a).** The tick costs minutes, and it decides whether the fix is in the wages and
+cash (C20) or in the markets' supply; (c) would choose between them unmeasured.

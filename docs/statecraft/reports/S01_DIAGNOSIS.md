@@ -1777,3 +1777,38 @@ it also credits; the receivable was an ulp below the contract's accrual (C22, Q1
 population 1,635.3 M on 1 January 1917 and growing since 1905, unemployment 6.0 %, the lower
 stratum below subsistence 82.4 %, textiles 3.98 M kg a day (peak 4.28 M in 1911), and 76.8 M
 workers paid nothing.
+
+### Why the population falls in 1901–1904 (2026-11-24)
+
+Read from the ten-year run's checkpoints (`out/f8-10y`, seed 20261023), without ticking a world.
+Births barely move (37–39 per 1,000 against 38.8 in 1900); deaths rise from 39.1 in 1900 to about
+45 a year in 1901–1903, roughly 9–10 M extra deaths a year, which covers the 35 M fall to 1904.
+The cause is hunger through the P4 food factor: food sufficiency starts at 1 by calibration, and
+adult deaths rise by 1.5 and child deaths by 3 times the shortfall. The population-weighted food
+sufficiency is 0.82 on 1 January 1901, 0.69 in 1904, 0.73 in 1908 and 0.78 in 1910; children
+under five fall from 17.0 % to 14.3 % of the population by 1904.
+
+Food is not short overall (grain is at the price floor) and households' cash grows (lower stratum
+36 → 62 bn RUSD by 1902); the cash is in other blocks. Households fund their committed food
+(about 1,960 kcal a person) from the cash they hold that day. In 1904, 380 M people (peasants
+apart, who eat their own food) are in blocks with under 0.1 RUSD a person and eat 0.30 of their
+requirement; 368 M in blocks above 10 RUSD eat 0.98. Laborers in blocks under 0.1 RUSD rise from
+11 % to 52 % between 1901 and 1904 (food 0.97 → 0.60) while their mean cash stays near 85 RUSD a
+person. The timing follows the unpaid wages (C20; unpaid share peak 55.8 % in August 1903). This
+is inferred from timing and averages, not traced block by block.
+
+Open: farmers (158 M) eat 0.42 already in 1901 with cash, and capitalists 0.57–0.68 with the most
+cash, which may be grain missing from their markets rather than cash. **Follow-up, after the
+25-year run:** a one-day full-detail tick from `checkpoint-1904.json`, reporting each food row's
+desired, funded and fulfilled quantity by profession, to separate the two causes. Deferred
+because loading a world beside the long run would break the one-long-run rule.
+
+### The 25-year run after the C22 fix (2026-11-24)
+
+Plan §38. Seed 20261023, 9,131 days with no failed day, at `8ea6d86`; checkpoint hashes 1901 to
+1917 equal the failed run's. On 1 January 1925: population 1,628.4 M (peak 1,645.8 M in 1921;
+deaths above births 1900 to 1904 and 1921 to 1924), unemployment 4.7 %, the lower stratum below
+subsistence 83.0 %, textiles 2.97 M kg a day (peak 4.28 M in 1911), product per head 234 (peak
+341 in 1913), grain and produce at 0.63 since 1902. Workers paid nothing peak at 81.7 M
+(September 1922) and are 68.8 M in December 1924, with 52.0 % of the wage obligation unpaid.
+Bands not met: below subsistence, births above deaths, textiles rising, the price bound (Q143).
