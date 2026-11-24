@@ -1758,3 +1758,13 @@ little, and nothing in S1 employs them once released (plan §35.13, Q140).
 
 **Close (Q140 (a)).** F8 closes with (B) alone; C20 is carried to S10's contraction. The full
 suite at `65a36a0`: 1,681 of 1,687 tests pass, the six failures the Q6 hash pins (plan §35.14).
+
+### The ten-year run after F8 (2026-11-23)
+
+Plan §36. Seed 20261023, 3,652 days with no failed day. On 1 January 1910: unemployment 6.7 %
+(P7 25.2 %), lower stratum below subsistence 78.5 % (P7 99.0 %), population 1,571.2 M (P7
+1,452), peasants 173.8 M (P7 88.3), grain and produce at 0.63 of their 1900 price since 1902.
+Workers paid nothing peak at 73.8 M (January 1906) and are 43.7 M in December 1909, with 35.8 %
+of the wage obligation unpaid; counted as unemployed, they would put the rate at 15.9 %. Three
+bands are not met: below subsistence, textile output rising, and no price at a bound for more
+than a year.

@@ -5323,3 +5323,75 @@ needs a small bench change first, recorded before it starts.
 Scratch outputs: `packages/bench/out/f8a`, `f8b`, `f8c`, `f8`, `f8-s2`, `f8ap`, the patches
 `f8a.diff`, `f8b.diff`, `f8c.diff`, `f8ap.diff`, the scripts `f8-compare.mjs`, `f8-cash.mjs`,
 `f8-hunger.mjs`, `f8-owners.mjs`, `f8-time.mjs`, and `f8-full-test.log`.
+
+---
+
+## 36. The ten-year run after F8 (2026-11-23, the brief's step 6)
+
+`longRun.js --years 10 --checkpoints --funds` at `4fb10ed` (F8 with the report of Q140 (a)), seed
+20261023, country AI on, from the main checkout (`packages/bench/out/f8-10y`). It ran 3,652 days
+with no failed day in 5,324 s (89 min). The 1902 checkpoint hash is `5862236c742cfa06`, F8's
+two-year hash (§35.12), so the full-detail first day of each month changed nothing. Final hash
+`244502c25d95fea8`.
+
+### 36.1 The table of P7 §4.2
+
+| 1 January | 1900 | 1901 | 1902 | 1905 | 1910 | P7, 1910 |
+|---|---:|---:|---:|---:|---:|---:|
+| Unemployment | 2.5 % | 6.5 % | 6.4 % | 6.4 % | 6.7 % | 25.2 % |
+| Lower stratum below subsistence | 58.3 % | 60.6 % | 71.2 % | 80.8 % | 78.5 % | 99.0 % |
+| Population, M | 1,584.1 | 1,583.7 | 1,570.2 | 1,542.7 | 1,571.2 | 1,452 |
+| Peasants (labour force), M | 198.6 | 191.6 | 187.7 | 174.7 | 173.8 | 88.3 |
+| Laborers: labour force (M), unemployed | 128.5, 3.5 % | 129.1, 12.0 % | 134.9, 11.3 % | 153.1, 11.6 % | 166.7, 12.9 % | 212.3, 33.0 % |
+| Grain / produce price against 1900 | 1.00 / 1.00 | 0.77 / 0.66 | 0.64 / 0.63 | 0.63 / 0.63 | 0.63 / 0.63 | 0.69 / 0.63 |
+| Cotton against the 1900 crop | – | 0.37 | 0.12 | 0.07 | 0.18 | 0.36 |
+| Textiles, M kg a day (the year's mean) | – | 5.89 | 3.15 | 2.72 | 3.95 | – |
+| Product per head, 1900 RUSD a year | – | 359 | 238 | 240 | 325 | – |
+
+The whole table by year is `out/f8-10y/years.md`. World deaths exceed births in 1900 to 1904
+(45.5 against 37.0 per 1,000 in 1901) and births exceed deaths from 1905 (45.5 against 41.5 in
+1908, the last year recorded). Population is lowest in 1905 (1,542.7 M) and is 1,571.2 M in 1910.
+
+### 36.2 The workers paid nothing (Q140 (a))
+
+The first day of each month (`wages.jsonl`). Workers are counted in the building that employs
+them, by the share of the day's wage obligation it paid; all of them count as employed.
+
+| First day of | Workers in paying buildings, M | Paid nothing, M (lower stratum) | Paid in part, M | Paid in full, M | Wage share unpaid |
+|---|---:|---:|---:|---:|---:|
+| Jan 1900 | 262.1 | 0.0 (0.0) | 0.0 | 262.1 | 0.0 % |
+| Jan 1901 | 250.2 | 18.5 (15.6) | 47.4 | 184.3 | 29.2 % |
+| Jan 1902 | 257.0 | 55.7 (49.4) | 84.4 | 116.9 | 40.1 % |
+| Jan 1903 | 265.4 | 60.0 (52.8) | 124.7 | 80.7 | 51.0 % |
+| Jan 1905 | 266.6 | 66.9 (58.9) | 120.4 | 79.3 | 51.2 % |
+| Jan 1906 | 270.7 | 73.8 (66.5) | 112.3 | 84.6 | 49.3 % |
+| Jan 1908 | 269.2 | 60.4 (54.4) | 112.7 | 96.0 | 41.0 % |
+| Dec 1909 | 268.3 | 43.7 (39.4) | 110.7 | 114.0 | 35.8 % |
+
+- The figures of 1901 and 1902 are §35.12's on the checkpoints (102.1 of 349.8 M RUSD unpaid and
+  127.9 of 319.2 M); paid nothing on 1 January 1901 rounds to 18.5 M here and 18.6 M there.
+- The peak is 73.8 M paid nothing (January 1906) and a wage share unpaid of 55.8 % (August 1903). Both
+  fall from 1906 to 1909.
+- **The band read with them.** On 1 January 1910, 6.7 % of a labour force of 477.2 M is
+  unemployed (32.0 M). Counting the 43.7 M paid nothing a month earlier as unemployed too would
+  give 15.9 %.
+
+### 36.3 Against the acceptance (§7; ten of the 25 years)
+
+| Criterion | Ten-year result | Met? |
+|---|---|---|
+| No failed day | 3,652 days; checkpoints each year | so far |
+| Under 15 % of the lower stratum below subsistence (from 1902) | 71.2 % to 81.5 % | **no** |
+| Unemployment 2 % to 12 % (from 1902) | 4.8 % to 7.1 %, counting the unpaid as employed (§36.2) | as counted |
+| Births above deaths where history grew | the world's deaths exceed births 1900 to 1904; the countries were not checked | not measured |
+| Textile output rising | 5.89 M kg a day in 1901, 2.71 M in 1904, 3.95 M in 1910; the least-squares slope over 1901 to 1910 is negative (about −0.07 M kg a day a year); rising each year after 1904's low | **no** over ten years |
+| No price at a bound for more than a year | the longest run is the whole run, 3,652 days; grain and produce at 0.63 of 1900 from 1902 (C14) | **no** |
+| Product per head (reported) | 359 in 1901, 238 in 1902, 325 in 1910 (about 4.0 % a year from 1902; below 1901) | reported |
+
+Against P7, every row is better: unemployment 6.7 % against 25.2 %, below subsistence 78.5 %
+against 99.0 %, population 119 M higher in 1910, and the peasants keep 173.8 M against 88.3 M.
+Three of the bands are not met, and on this evidence the 25-year run would not meet them: below
+subsistence has held near 80 % since 1904, and the price floor has bound since 1902.
+
+Scratch outputs: `packages/bench/out/f8-10y` (`longrun.log`, `years.md`, `years.json`,
+`wages.jsonl`, `funds.jsonl`, `funds.md`, ten checkpoints), `f8-10y.stdout`.
