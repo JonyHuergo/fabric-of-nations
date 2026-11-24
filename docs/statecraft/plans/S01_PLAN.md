@@ -158,6 +158,7 @@ recommended:
 | Q138 (F8) | (a): C21 (the owners' food under (B)) is verified inside F8's build, with the upper blocks' demand plan on the (B) day-730 world, before the long runs |
 | Q139 (F8) | (a) (2026-11-23, "Yes, (a) both rules"): one owner's reserve for the refinancing and for F4's expansion orders, `CASH_RESERVE_DAYS` × the owner's planned spending a day (its demand plan's consumption at the month-end's smoothed prices), in place of × its committed cost (Q107) |
 | Q140 (F8) | (a) (2026-11-23, "Yes, (a) B alone"): F8 closes with (B) alone; C20 is carried to S10's contraction with the measurement of (A′) (§35.13); the ten-year run reports, beside unemployment, the workers paid nothing and the wage share unpaid; then F8's close (the full suite, the records) and the ten-year run |
+| Q141 (§36) | (a) (2026-11-24, "(a) Run 25 years"): the 25-year run now, one run with nothing beside it, reported with the same tables; then a plan note on the bands not met |
 
 **How F1 was built** (differences from §10, for the report):
 
