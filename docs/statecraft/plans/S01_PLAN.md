@@ -5395,3 +5395,19 @@ subsistence has held near 80 % since 1904, and the price floor has bound since 1
 
 Scratch outputs: `packages/bench/out/f8-10y` (`longrun.log`, `years.md`, `years.json`,
 `wages.jsonl`, `funds.jsonl`, `funds.md`, ten checkpoints), `f8-10y.stdout`.
+
+### 36.4 Question
+
+**Q141. Three bands are not met.** The criteria cannot be met by running longer. The brief's
+step 6 asks for 25 years as well.
+
+- (a) **Run the 25 years now** (about 3.7 hours, one run, nothing beside it), and report the
+  same tables. Only the run can show 25 years with no failed day and where the trends go
+  (population recovers from 1905, textiles and product from 1904). Then a plan note on the bands
+  not met.
+- (b) **Hold the 25-year run**, and write a plan note now on the largest gap: the lower stratum
+  below subsistence near 80 % with food at its price floor (C14, C17, C20). The 25 years would
+  be run after that fix.
+
+**Recommended: (a).** It costs machine time only, completes the brief's step 6 for the code as
+it is, and gives the plan note 25 years of evidence instead of ten.
