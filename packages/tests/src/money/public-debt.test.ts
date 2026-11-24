@@ -11,6 +11,7 @@ import {
   governmentPeriodTotals,
   hashWorld,
   issueGovernmentDebt,
+  repayGovernmentDebt,
   serializeWorld,
   type FinancialAccount,
   type World,
@@ -506,6 +507,97 @@ describe("bounded debt contracts and financing semantics", () => {
         account.subtype === "bond-asset",
     );
     expect(bondAsset?.balanceRUSD ?? 0).toBeCloseTo(activePrincipal, 6);
+    expect(() => assertValidWorld(world)).not.toThrow();
+  });
+});
+
+/**
+ * S1 C22 (plan §37, Q142 (a)): a holder's interest receivable and bond asset sum every
+ * contract it holds, and the contract keeps its own sums, so the two can drift by rounding.
+ * The 25-year run failed on day 6,359 when a payment exceeded the receivable by an ulp. Here
+ * the holder's account is set a little below the contract's figure (the difference moved to its
+ * interest income, so the books still balance) before the payment falls due.
+ */
+describe("S1 C22: debt payments are bounded by both sides' accounts", () => {
+  const GAP = 1e-12;
+
+  function lowerHolderAccount(world: World, subtype: "interest-receivable" | "bond-asset"): void {
+    const table = world.finance.accounts;
+    const from = account(world, "country", M5B_COUNTRY_B, subtype).id;
+    const income = account(world, "country", M5B_COUNTRY_B, "interest-income").id;
+    let moved = 0;
+    for (let position = 0; position < table.count; position += 1) {
+      const id = table.id[position];
+      if (id === from || id === income) {
+        table.balance[position] = (table.balance[position] ?? 0) - GAP;
+        moved += 1;
+      }
+    }
+    expect(moved).toBe(2);
+    assertAccountingIdentity(world.finance);
+  }
+
+  test("the month-end coupon pays no more than the holder's receivable", () => {
+    const scenario = m5bScenario({ debt: { termDays: 60, maxOutstandingPrincipalRUSD: 1000 } });
+    const world = createM5bWorld(scenario);
+    issue(world, 1000, 60);
+    tickM5b(world, scenario, 20);
+    lowerHolderAccount(world, "interest-receivable");
+    expect(account(world, "country", M5B_COUNTRY_B, "interest-receivable").balanceRUSD).toBeLessThan(
+      world.finance.debtContracts[0]!.accruedInterestRUSD,
+    );
+    tickM5b(world, scenario, 11);
+    expect(world.finance.postings.filter((posting) => posting.transactionKind === "interest-payment")).toHaveLength(1);
+    expect(world.finance.debtContracts[0]!.accruedInterestRUSD).toBe(0);
+    expect(account(world, "country", M5B_COUNTRY_B, "interest-receivable").balanceRUSD).toBeCloseTo(0, 9);
+    assertAccountingIdentity(world.finance);
+    expect(() => assertValidWorld(world)).not.toThrow();
+  });
+
+  test("the repayment at maturity pays no more than the holder's bond asset", () => {
+    const scenario = m5bScenario();
+    const world = createM5bWorld(scenario);
+    issue(world, 1000, 10);
+    tickM5b(world, scenario, 5);
+    lowerHolderAccount(world, "bond-asset");
+    tickM5b(world, scenario, 6);
+    const contract = world.finance.debtContracts[0]!;
+    expect(contract.status).toBe("repaid");
+    expect(contract.outstandingPrincipalRUSD).toBe(0);
+    expect(account(world, "country", M5B_COUNTRY_B, "bond-asset").balanceRUSD).toBe(0);
+    expect(account(world, "country", M5B_COUNTRY_A, "debt-liability").balanceRUSD).toBeCloseTo(0, 9);
+    assertAccountingIdentity(world.finance);
+    expect(() => assertValidWorld(world)).not.toThrow();
+  });
+
+  test("refinancing with the same drift does not fail: its batch issues before it repays", () => {
+    const scenario = m5bScenario({ debt: { termDays: 10, refinanceOnMaturity: true } });
+    const world = createM5bWorld(scenario);
+    issue(world, 1000, 10);
+    tickM5b(world, scenario, 5);
+    lowerHolderAccount(world, "bond-asset");
+    tickM5b(world, scenario, 6);
+    expect(world.finance.debtContracts).toHaveLength(2);
+    const [oldContract, replacement] = world.finance.debtContracts;
+    expect(oldContract?.status).toBe("repaid");
+    expect(replacement?.status).toBe("active");
+    expect(replacement?.principalRUSD).toBe(1000);
+    expect(account(world, "country", M5B_COUNTRY_B, "bond-asset").balanceRUSD).toBeCloseTo(1000 - GAP, 9);
+    assertAccountingIdentity(world.finance);
+    expect(() => assertValidWorld(world)).not.toThrow();
+  });
+
+  test("an early repayment pays no more than the holder's bond asset", () => {
+    const scenario = m5bScenario({ debt: { termDays: 60, maxOutstandingPrincipalRUSD: 1000 } });
+    const world = createM5bWorld(scenario);
+    issue(world, 1000, 60);
+    tickM5b(world, scenario, 5);
+    lowerHolderAccount(world, "bond-asset");
+    repayGovernmentDebt(world, { issuerCountryId: M5B_COUNTRY_A, contractId: 1, amountRUSD: 1000 });
+    const contract = world.finance.debtContracts.find((candidate) => candidate.id === 1)!;
+    expect(contract.outstandingPrincipalRUSD).toBe(0);
+    expect(account(world, "country", M5B_COUNTRY_B, "bond-asset").balanceRUSD).toBe(0);
+    assertAccountingIdentity(world.finance);
     expect(() => assertValidWorld(world)).not.toThrow();
   });
 });

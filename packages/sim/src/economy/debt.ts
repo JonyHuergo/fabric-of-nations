@@ -86,6 +86,31 @@ function principalRepaymentEntry(index: FinanceIndex, contract: DebtContract, am
     };
 }
 
+/**
+ * S1 C22 (plan §37, Q142 (a)): the most a principal repayment may move, the amount asked
+ * bounded by the two balances it reduces, the issuer's debt liability and the holder's bond
+ * asset. Those accounts sum every contract of the issuer and of the holder, and each contract
+ * keeps its own principal, so they can differ by a floating residual; a residual left on the
+ * contract is cleared by the `toleranceMoney` rule. The write-off bounds both sides the same way.
+ */
+function boundedPrincipalRepayment(index: FinanceIndex, contract: DebtContract, amount: number): number {
+    const issuer = issuerAccounts(index, contract.issuerCountryId);
+    const holder = holderAccounts(index, contract.holderKind, contract.holderId);
+    return Math.min(amount, issuer.liability.balanceRUSD, holder.bond.balanceRUSD);
+}
+
+/**
+ * S1 C22: the most an interest payment may move, the amount asked bounded by the issuer's
+ * interest payable and the holder's interest receivable (the two balances it reduces) and the
+ * issuer's treasury (the cash it pays from). Day 6,359 of the 25-year run failed when the
+ * receivable was an ulp below the contract's accrual.
+ */
+function boundedInterestPayment(index: FinanceIndex, contract: DebtContract, amount: number): number {
+    const issuer = issuerAccounts(index, contract.issuerCountryId);
+    const holder = holderAccounts(index, contract.holderKind, contract.holderId);
+    return Math.min(amount, issuer.payable.balanceRUSD, holder.receivable.balanceRUSD, issuer.treasury.balanceRUSD);
+}
+
 function interestAccrualEntry(index: FinanceIndex, contract: DebtContract, amount: number): JournalEntryInput {
     const issuer = issuerAccounts(index, contract.issuerCountryId);
     const holder = holderAccounts(index, contract.holderKind, contract.holderId);
@@ -395,7 +420,7 @@ export function repayGovernmentDebt(world: World, input: DebtRepaymentInput): De
     const contract = staged.debtContracts.find((candidate) => candidate.id === input.contractId);
     if (contract === undefined)
         throw new RangeError(`unknown debt contract ${String(input.contractId)}`);
-    const amount = Math.min(input.amountRUSD, contract.outstandingPrincipalRUSD);
+    const amount = boundedPrincipalRepayment(index, contract, Math.min(input.amountRUSD, contract.outstandingPrincipalRUSD));
     const principalBefore = contract.outstandingPrincipalRUSD;
     const posting = postJournalEntry(staged, world.dayIndex, "debt-principal-repayment", principalRepaymentEntry(index, contract, amount).lines, contract.issuerCountryId, contract.holderId);
     contract.outstandingPrincipalRUSD -= amount;
@@ -521,11 +546,9 @@ function accrueInterest(staged: FinanceState, index: FinanceIndex, contract: Deb
 function payAccruedInterest(staged: FinanceState, index: FinanceIndex, contract: DebtContract, dayIndex: DayIndex): number {
     if (contract.accruedInterestRUSD <= 0)
         return 0;
-    const treasury = index.get("country", contract.issuerCountryId, "treasury-cash");
-    const payable = index.get("country", contract.issuerCountryId, "interest-payable");
-    // Contract-level accrued interest and the posting account can differ by a
-    // floating residual; never debit more payable than actually exists.
-    const amount = Math.min(contract.accruedInterestRUSD, payable.balanceRUSD, treasury.balanceRUSD);
+    // Contract-level accrued interest and the posting accounts can differ by a floating
+    // residual; never move more than the payable, the receivable or the treasury holds (C22).
+    const amount = boundedInterestPayment(index, contract, contract.accruedInterestRUSD);
     if (!(amount > 0))
         return 0;
     postJournalEntry(staged, dayIndex, "interest-payment", interestPaymentEntry(index, contract, amount).lines, contract.issuerCountryId, contract.holderId);
@@ -537,7 +560,8 @@ function payAccruedInterest(staged: FinanceState, index: FinanceIndex, contract:
     return amount;
 }
 
-function repayPrincipal(staged: FinanceState, index: FinanceIndex, contract: DebtContract, dayIndex: DayIndex, amount: number): number {
+function repayPrincipal(staged: FinanceState, index: FinanceIndex, contract: DebtContract, dayIndex: DayIndex, asked: number): number {
+    const amount = boundedPrincipalRepayment(index, contract, asked);
     if (!(amount > 0))
         return 0;
     postJournalEntry(staged, dayIndex, "debt-principal-repayment", principalRepaymentEntry(index, contract, amount).lines, contract.issuerCountryId, contract.holderId);

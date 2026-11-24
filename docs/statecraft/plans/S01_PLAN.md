@@ -159,6 +159,7 @@ recommended:
 | Q139 (F8) | (a) (2026-11-23, "Yes, (a) both rules"): one owner's reserve for the refinancing and for F4's expansion orders, `CASH_RESERVE_DAYS` × the owner's planned spending a day (its demand plan's consumption at the month-end's smoothed prices), in place of × its committed cost (Q107) |
 | Q140 (F8) | (a) (2026-11-23, "Yes, (a) B alone"): F8 closes with (B) alone; C20 is carried to S10's contraction with the measurement of (A′) (§35.13); the ten-year run reports, beside unemployment, the workers paid nothing and the wage share unpaid; then F8's close (the full suite, the records) and the ten-year run |
 | Q141 (§36) | (a) (2026-11-24, "(a) Run 25 years"): the 25-year run now, one run with nothing beside it, reported with the same tables; then a plan note on the bands not met |
+| Q142 (C22) | (a) (2026-11-24, "(a) Fix all three"): the debt postings bounded by every account they move, a test first, then the 25 years again from 1900 (§37.5) |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -5438,7 +5439,8 @@ on day 6,359 (30 May 1917)**, after 9,464 s, in the debt phase:
 - `defaultWriteoffEntry` already bounds by both sides ("never write off more than both sides
   hold"). The principal repayment (`repayPrincipal`, bounded by the treasury only) and the
   refinancing's repayment (`refinanceContract`) post against the holder's `bond-asset` and the
-  issuer's `debt-liability` with the same exposure.
+  issuer's `debt-liability` with the same exposure. *Corrected in §37.5: the refinancing is not
+  exposed, and the player's early repayment (`repayGovernmentDebt`) is.*
 - The defect is in the E2 debt code, not in F8. It is of the class of C15 (a mint overdrawing its
   reserve by an ulp). It first shows in year 18 of this seed.
 
@@ -5481,3 +5483,31 @@ C22, debt payments bounded on one side only (§37.1; Q142).
 
 **Recommended: (a).** The three postings share the defect, and the fix is the rule the write-off
 already follows. (b) leaves two of them to fail later in the same way.
+
+### 37.5 Q142 (a): the fix (2026-11-24)
+
+`economy/debt.ts`: two helpers, `boundedInterestPayment` (the issuer's interest payable, the
+holder's interest receivable, the issuer's treasury) and `boundedPrincipalRepayment` (the issuer's
+debt liability, the holder's bond asset). The month-end and maturity coupon
+(`payAccruedInterest`), the principal at maturity (`repayPrincipal`) and the player's early
+repayment (`repayGovernmentDebt`) move no more than they return. A residual of under
+`toleranceMoney` left on the contract is cleared by the existing rule.
+
+Two corrections to §37.1, found by the tests:
+
+- **The refinancing is not exposed.** Its batch posts the new issue before the old repayment, so
+  the holder's bond asset and the issuer's liability rise by the principal before they fall, and
+  never go negative. The test of it passes on the old code. `refinanceContract` is unchanged, and
+  the test is kept as a check that it does not fail.
+- **The player's early repayment is exposed** and is included. It is the third of the three
+  postings Q142 (a) names.
+
+**Tests first** (`money/public-debt.test.ts`, a describe "S1 C22", 4 tests). Each moves 1e-12
+RUSD from the holder's account to its interest income (the books still balance) before the
+payment falls due. On the old code, three fail with the run's error ("insufficient funds;
+posting would make asset account … negative"); after the fix, all pass.
+
+**Checks.** `src/money`, `economy/integration` and `determinism/tick-validation`: 323 of 324
+tests pass. The failure is the Q6 pin in `tick-validation`, whose value is unchanged
+(`36344248f965c5ae`, as in the full suite of §35.14). Typecheck, lint and `check:worker` pass,
+after the worker bundle was rebuilt. No state, save, data or protocol change.
