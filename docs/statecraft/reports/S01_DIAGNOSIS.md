@@ -1768,3 +1768,12 @@ Workers paid nothing peak at 73.8 M (January 1906) and are 43.7 M in December 19
 of the wage obligation unpaid; counted as unemployed, they would put the rate at 15.9 %. Three
 bands are not met: below subsistence, textile output rising, and no price at a bound for more
 than a year.
+
+### The 25-year run after F8: a failed day (2026-11-24)
+
+Plan §37. Seed 20261023 failed on day 6,359 (30 May 1917) in the debt phase. An interest
+payment is bounded by the issuer's payable and treasury but not by the holder's receivable, which
+it also credits; the receivable was an ulp below the contract's accrual (C22, Q142). Up to then:
+population 1,635.3 M on 1 January 1917 and growing since 1905, unemployment 6.0 %, the lower
+stratum below subsistence 82.4 %, textiles 3.98 M kg a day (peak 4.28 M in 1911), and 76.8 M
+workers paid nothing.

@@ -2565,6 +2565,7 @@ fix would live; none is scheduled yet.
 | C19 | **Buildings with no cash keep their staff and pay them nothing.** On day 730 of F4 final with Q115 (seed 20261023), 6,269 of 19,339 producing buildings start the day with no operating cash, so they buy no inputs and produce nothing. They keep 69.6 M workers, because the staffing ceiling reads prices, not cash. Producers leave 278.0 M of the day's 362.2 M RUSD of wages unpaid (77 %); 94.7 M workers are paid nothing and are counted as employed. Nothing pays a building's loss back. | input chains (Q133) | plan §34; diagnosis §9 Q96 | open: Q134 |
 | C20 | **Under F8's rule (B), workers paid nothing remain.** Instrument (B), day 730 (seed 20261023): 49.3 M workers in producing buildings paid nothing on the day (F4 final 94.7 M). F8 as built (Q139): 55.7 M; 9,830 buildings qualify at month 24 and 1,868 are refinanced, the rest of their owners being at their reserve. They count as employed. | F8 (B) | plan §35.3, §35.12 | carried to S10's contraction (Q140 (a)); (A′) on F8 releases them at 21.3 % unemployment and doubled hunger (§35.13); reported in the ten-year run |
 | C21 | **Under F8's rule (B), the owners eat less.** Instrument (B), day 730: 73.4 % of the upper stratum (16 M) below a food sufficiency of 0.9, against 36.8 % in F4 final; cause found (Q138): the reserve was a month of the committed basket, about three days of an owner's plan. With Q139's reserve: 60.3 %, owners' cash a median 22.7 days of their plan, yet 54.4 % of owners hungry; a second cause, probably the markets (C17), is not measured. | F8 (B) | plan §35.11, §35.12 | open: with C17 |
+| C22 | **Debt payments are bounded on one side only.** Day 6,359 (30 May 1917) of the 25-year run (seed 20261023) failed: an interest payment of 2.5175649822408093 RUSD exceeded the holder's interest receivable, 2.5175649822408084, by an ulp. The principal and refinancing repayments have the same exposure. | S1 25-year run | plan §37 | Q142 |
 
 ---
 
@@ -5412,3 +5413,71 @@ step 6 asks for 25 years as well.
 
 **Recommended: (a).** It costs machine time only, completes the brief's step 6 for the code as
 it is, and gives the plan note 25 years of evidence instead of ten.
+
+---
+
+## 37. The 25-year run: a failed day in 1917 (2026-11-24, no code changed)
+
+Q141 (a): `longRun.js --years 25 --checkpoints --funds` at `e8c9289`, seed 20261023
+(`packages/bench/out/f8-25y`). Up to 1910 it repeats §36 (checkpoint hashes equal). **It failed
+on day 6,359 (30 May 1917)**, after 9,464 s, in the debt phase:
+
+> `RangeError: insufficient funds; posting would make asset account 366734 negative:
+> 2.5175649822408084 + -2.5175649822408093 < 0` (`payAccruedInterest`, `runDebtPhase`)
+
+### 37.1 The cause (read on the saved world `failed-day6359.json`, `out/f8-fail-acct.mjs`)
+
+- Account 366734 is country 1's `interest-receivable`, holding 2.5175649822408084. Country 1 holds
+  three bonds; one (contract 3, issuer 66) has accrued 2.5175649822408093 of interest, and the other
+  two none. The two figures differ by 8.9e-16 RUSD, one ulp.
+- The account sums the accruals of all the holder's contracts, and the contract keeps its own sum,
+  so the two can drift by rounding.
+- `payAccruedInterest` pays min(accrued, the issuer's `interest-payable`, the issuer's treasury). The
+  entry also credits the holder's receivable by the same amount, and that is not in the min. When
+  the receivable is the smaller by an ulp, the posting fails.
+- `defaultWriteoffEntry` already bounds by both sides ("never write off more than both sides
+  hold"). The principal repayment (`repayPrincipal`, bounded by the treasury only) and the
+  refinancing's repayment (`refinanceContract`) post against the holder's `bond-asset` and the
+  issuer's `debt-liability` with the same exposure.
+- The defect is in the E2 debt code, not in F8. It is of the class of C15 (a mint overdrawing its
+  reserve by an ulp). It first shows in year 18 of this seed.
+
+### 37.2 The 17 years it ran
+
+| 1 January | 1910 | 1911 | 1913 | 1915 | 1917 |
+|---|---:|---:|---:|---:|---:|
+| Unemployment | 6.7 % | 6.7 % | 6.5 % | 6.1 % | 6.0 % |
+| Lower stratum below subsistence | 78.5 % | 78.2 % | 80.2 % | 81.2 % | 82.4 % |
+| Population, M | 1,571.2 | 1,583.7 | 1,607.5 | 1,624.3 | 1,635.3 |
+| Births / deaths per 1,000 in the year before | 48.0 / 40.5 | 48.8 / 40.9 | 49.5 / 42.1 | 48.1 / 43.7 | not recorded |
+| Textiles, M kg a day | 3.95 | 4.28 | 4.17 | 4.17 | 3.98 |
+| Product per head, 1900 RUSD a year | 325 | 333 | 341 | 326 | 303 |
+| Longest run at a price bound, days | 3,652 | 4,017 | 4,748 | 5,478 | 6,209 |
+
+- Workers paid nothing are 76.8 M on 1 January 1917 (69.5 M on 1 May), with 41.8 % of the wage
+  obligation unpaid; paid in part 48.8 M, in full 145.1 M.
+- Population grows from 1905 to 1917. Textiles and product per head peak in 1911 and 1913 and fall
+  after.
+
+### 37.3 Items added to §17
+
+C22, debt payments bounded on one side only (§37.1; Q142).
+
+### 37.4 Question
+
+**Q142. The failed day.**
+
+- (a) **Fix the debt postings, then run the 25 years again from 1900.** Interest payment,
+  principal repayment and the refinancing's repayment are each bounded by every account they
+  move (the issuer's payable or liability and treasury, the holder's receivable or bond), as the
+  write-off already is. A residual of an ulp left on the contract is cleared by the existing
+  `toleranceMoney` rule. One test first (`packages/tests/src/economy/`), on a hand-built world
+  whose holder's receivable is an ulp below the contract's accrual; it fails on the current code.
+  No state, save, data or protocol change. Results change only on a day such a residual appears,
+  by an ulp. The new run takes about 3.7 hours.
+- (b) Fix the interest payment only, the posting that failed, and rerun.
+- (c) Leave the code, and record the 25-year run as failed in 1917 (the acceptance's "no failed
+  day" not met).
+
+**Recommended: (a).** The three postings share the defect, and the fix is the rule the write-off
+already follows. (b) leaves two of them to fail later in the same way.
