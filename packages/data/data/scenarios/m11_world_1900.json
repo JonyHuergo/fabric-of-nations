@@ -1,7 +1,7 @@
 {
   "meta": {
     "scenarioId": "m11-world-1900",
-    "dataVersion": "m3-economy-v18",
+    "dataVersion": "m3-economy-v19",
     "status": "provisional",
     "description": "Authored 1900 world for M11/M11b country selection: 67 polities (66 selectable), 66 dependent territories, and 20 documented markets. Population totals are rounded historical estimates; occupation composition, market grouping, building levels, fiscal and technology starts are provisional authored inputs; map geometry is Natural Earth 1:50m aggregated with an explicit 1900 crosswalk. Polities without reliable 1900 polygon data use marker-only map approximations. Not a full historical reconstruction.",
     "startDayIndex": 0,

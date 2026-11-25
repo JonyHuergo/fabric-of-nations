@@ -148,6 +148,35 @@ const round = (value, digits) => {
 const sig = (value) => Number(value.toPrecision(6));
 
 /**
+ * S1 (plan §40.10, C23; designer's decision of 2026-11-25): months of a block's own P7 income
+ * it holds as household cash on day 0, ratio. PROVISIONAL: no 1900 household money holdings are
+ * sourced (as P2b's `household-cash-months`, 2, which sized savings on the P2b income). 4 is the
+ * measured choice of plan §40.10: below it, owners paid at the month's close run out of cash
+ * before their first payout.
+ */
+const P7_HOUSEHOLD_CASH_MONTHS = 4;
+
+/**
+ * S1 (plan §40.10, C23): the blocks' opening savings and, for blocks P7 made without a calibrated
+ * source, their wealth level, from the P7 income (RUSD a person a day).
+ * - Savings: the larger of the carried savings and `P7_HOUSEHOLD_CASH_MONTHS` of the income, so no
+ *   block holds less than before and none opens without cash.
+ * - Wealth level of a block without the `p2b-money-calibration` source (P7's default gave 20):
+ *   P2b's rule, 10 + 20 ln(income a year ÷ the subsistence basket a year at the market's opening
+ *   prices), bounded to the indicator's domain [0, 99] as in P2b.
+ * Inputs: the P2b subsistence tier (`oldNeeds`), base prices (`goods`), the P2b markets' provinces
+ * and opening price multipliers. Every other field is unchanged.
+ */
+function openingSavingsAndWealth(pop, income, { subsistenceYearOfProvince }) {
+  const savings = Math.max(pop.savingsPerCapitaRUSD ?? 0, round((income * 365 * P7_HOUSEHOLD_CASH_MONTHS) / 12, 2));
+  if ((pop.sourceIds ?? []).includes("p2b-money-calibration")) return { ...pop, savingsPerCapitaRUSD: savings };
+  const subsistenceYear = subsistenceYearOfProvince(pop.provinceId);
+  if (!(subsistenceYear > 0)) throw new RangeError(`no subsistence cost for province ${String(pop.provinceId)}`);
+  const wealthLevel = round(Math.min(99, Math.max(0, 10 + 20 * Math.log(Math.max((income * 365) / subsistenceYear, 1e-9)))), 2);
+  return { ...pop, savingsPerCapitaRUSD: savings, wealthLevel };
+}
+
+/**
  * S1 F1 (plan §10.2): a definition whose whole upkeep, `constructionCostRUSD x
  * depreciation-rate / 365` per level and day, is bought as maintenance goods and services
  * by the split `upkeepSplit1900` of the P5b sources (every share provisional). A
@@ -1145,13 +1174,27 @@ function placeAndCalibrate({ goods, definitions, needs, oldNeeds, professions: p
   calibration.coverage = coverage;
   calibration.p7 = p7.trace({ finalRound: p7.finalRound });
 
+  // S1 (plan §40.10, C23): opening savings from the P7 income; P2b's subsistence basket at each
+  // market's opening prices for the wealth level of blocks without a calibrated source.
+  const subsistenceTier = oldNeeds.find((tier) => tier.tier === "subsistence");
+  const basePriceOfKey = new Map(goods.map((good) => [good.key, good.basePrice1900RUSD]));
+  const subsistenceBaseDay = subsistenceTier.items.reduce((acc, item) => acc + item.quantityPerCapitaPerDay * (basePriceOfKey.get(item.goodKey) ?? Number.NaN), 0);
+  const multiplierOfProvince = new Map();
+  for (const market of markets) for (const provinceId of market.provinceIds) multiplierOfProvince.set(provinceId, market.initialPriceMultiplier);
+  const subsistenceYearOfProvince = (provinceId) => subsistenceBaseDay * (multiplierOfProvince.get(provinceId) ?? Number.NaN) * 365;
+  const openingPops = pops.map((pop) => {
+    const income = sig(p6.incomeOf(pop));
+    return { ...openingSavingsAndWealth(pop, income, { subsistenceYearOfProvince }), incomeRUSDPerCapitaDay: income };
+  });
+
   return {
     outputs: {
       "provinces_1900.json": json(provinces),
       // P6 (D-153): the demand system and the blocks' 1900 incomes.
       "../p6/demand_1900.json": json(p6.demandSystem),
       // P7 (D-154): the sixteen-profession blocks with their measured 1900 incomes.
-      "../p7/pops_1900.json": json(pops.map((pop) => ({ ...pop, incomeRUSDPerCapitaDay: sig(p6.incomeOf(pop)) }))),
+      // S1 (plan §40.10, C23): with their opening savings and, where P7 had no source, wealth.
+      "../p7/pops_1900.json": json(openingPops),
       ...p7.outputs({ finalRound: p7.finalRound }),
       "countries_1900.json": json(countryRows),
       "buildings_1900.json": json(p7.finalRound.buildingRows),
