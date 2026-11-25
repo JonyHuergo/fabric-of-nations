@@ -2570,6 +2570,7 @@ fix would live; none is scheduled yet.
 | C20 | **Under F8's rule (B), workers paid nothing remain.** Instrument (B), day 730 (seed 20261023): 49.3 M workers in producing buildings paid nothing on the day (F4 final 94.7 M). F8 as built (Q139): 55.7 M; 9,830 buildings qualify at month 24 and 1,868 are refinanced, the rest of their owners being at their reserve. They count as employed. | F8 (B) | plan §35.3, §35.12 | carried to S10's contraction (Q140 (a)); (A′) on F8 releases them at 21.3 % unemployment and doubled hunger (§35.13); reported in the ten-year run |
 | C21 | **Under F8's rule (B), the owners eat less.** Instrument (B), day 730: 73.4 % of the upper stratum (16 M) below a food sufficiency of 0.9, against 36.8 % in F4 final; cause found (Q138): the reserve was a month of the committed basket, about three days of an owner's plan. With Q139's reserve: 60.3 %, owners' cash a median 22.7 days of their plan, yet 54.4 % of owners hungry; a second cause, probably the markets (C17), is not measured. | F8 (B) | plan §35.11, §35.12 | open: with C17 |
 | C22 | **Debt payments are bounded on one side only.** Day 6,359 (30 May 1917) of the 25-year run (seed 20261023) failed: an interest payment of 2.5175649822408093 RUSD exceeded the holder's interest receivable, 2.5175649822408084, by an ulp. The principal and refinancing repayments have the same exposure. | S1 25-year run | plan §37 | Q142 |
+| C23 | **55.9 M persons open without savings.** `scripts/p7/labour-build.mjs` creates a profession's block in a territory with no block of the profession it is drawn from and gives it a default of literacy 0.5, wealth level 20 and savings 0: shopkeepers 25.0 M, clerks 6.9, bureaucrats 6.2, academics 5.1, capitalists 3.9, teachers 3.8, engineers 2.0, aristocrats 1.8, medics 1.1. Owners are paid at the month's close, so these blocks cannot buy food in January. | §40.9 | plan §40.9 | data v19, to be approved |
 
 ---
 
@@ -6082,3 +6083,67 @@ hold, and a quarter of them run out of cash; laborers' purchases rise likewise (
   its spending. To be measured on day 0 against the sourced 1900 incomes before any change.
 - **The supply of animal food** (livestock, fish, food products) against funded demand by market:
   measured on day 0 to day 30.
+
+### 40.9 The opening incomes, and spending spread to the next income (2026-11-25, no code committed)
+
+Designer's answer: the opening incomes first, then spread spending.
+
+**The opening incomes** (`historical/p7/pops_1900.json` and §40.8's trace):
+
+| Profession | Data income, RUSD a person a day | Savings in days of it | Persons in blocks with savings under 1 RUSD a person | Model income: days 0–29 / 30–59 / 60–89 |
+|---|---:|---:|---:|---|
+| Capitalists | 19.17 | 6 | 34 % | 0 / 38.49 / 45.07 |
+| Aristocrats | 1.89 | 17 | 36 % | 0 / 0.66 / 0.26 |
+| Farmers | 1.61 | 27 | 0 % | 0 / 1.76 / 0.83 |
+| Shopkeepers | 1.31 | 129 | 30 % | 0 / 1.41 / 1.33 |
+| Academics | 0.70 | 85 | 28 % | 0.08 / 0.77 / 0.38 |
+| Laborers | 0.71 | 66 | 0 % | 0.80 / 0.70 / 0.66 |
+| Attendants | 0.47 | 89 | 0 % | 0.63 / 0.59 / 0.58 |
+| Clerks | 3.14 | 80 | – | 3.16 / 2.96 / 2.94 |
+
+- **Owners are paid nothing in January.** Profit is paid at the month's close in arrears, and the
+  first close is on day 30.
+- **55.9 M persons open with no savings at all** (shopkeepers 25.0 M, clerks 6.9, bureaucrats 6.2,
+  academics 5.1, capitalists 3.9, teachers 3.8, engineers 2.0, aristocrats 1.8, medics 1.1).
+  Every such block lacks the `p2b-money-calibration` source, and every block with that source has
+  savings. Cause: `scripts/p7/labour-build.mjs` creates a profession's block in a territory with no
+  block of the profession it is drawn from, and then uses a default of literacy 0.5, wealth level
+  20 and savings 0. A data defect (C23).
+- **Owners' incomes then depart from the data.** Capitalists receive about twice their data income
+  from February; aristocrats a third, then a seventh; farmers and academics about half by the third
+  month, as their profits fall. Wage earners are paid about their data income.
+
+**Spending spread to the next income** (item 4 redesigned; `out/spread.diff`, on items 2 + 7): a
+block may spend in a day its last settled day's wages (building and domestic) plus the rest of its
+cash ÷ the days left in the month, today included. The last day's wages are held outside the saved
+state (instrument only).
+
+| Day 89 | Items 2 + 7, seed 1 | + spread, seed 1 | + spread, seed 2 |
+|---|---:|---:|---:|
+| Purchases ÷ funded; without dwellings | 43.7 %; 77.3 % | 46.1 %; 69.3 % | 56.2 %; 75.7 % |
+| Unpaid share of the wage bill | 19.9 % | 19.7 % | 20.1 % |
+| Food sufficiency | 0.927 | 0.941 | 0.942 |
+| Death rate; first day beyond 10 % | 34.6; day 58 | 34.0; day 63 | 34.0; day 64 |
+| Food: capitalists / aristocrats / farmers / peasants | 0.760 / 0.674 / 0.891 / 0.966 | 0.941 / 0.853 / 0.949 / 0.991 | 0.938 / 0.848 / 0.952 / 0.991 |
+| Food: attendants / shopkeepers / academics | 0.741 / 0.716 / 0.534 | 0.683 / 0.734 / 0.548 | 0.667 / 0.750 / 0.564 |
+
+Revenue passes; purchases, unpaid wages, food and deaths still fail.
+
+- **Spreading feeds the owners** who have cash: capitalists, aristocrats, farmers, peasants.
+- **It cannot feed a block with no cash.** In January 34 % of capitalists and 30 % of shopkeepers
+  still run dry: they opened with nothing (C23).
+- **The rest of the hunger is unfunded food** (days 60–89, kcal a person a day: attendants 860,
+  shopkeepers 624, academics 1,062; unsupplied 10 to 19): incomes below spending. Academics'
+  payouts halve (380 → 165 M a month). Attendants are paid by households from the employer's cash,
+  and 17 % are near cashless by day 90.
+
+**Item added to §17:** C23, 55.9 M persons open without savings (the P7 generator's default).
+
+**Proposed next:**
+
+- **C23, the opening savings** (a data change, v18 → v19, to be approved): blocks without a
+  calibrated source get their savings by P2b's rule (income × `household-cash-months` ÷ 12) and a
+  wealth level from their income, as calibrated blocks do. First as an instrument (the pops data
+  patched in the scratch worktree), on items 2 + 7 + spread.
+- Then **item 5** (the 20 % of wages unpaid) and the **owner-operators' falling profits**
+  (academics, shopkeepers), and the servants' pay.
