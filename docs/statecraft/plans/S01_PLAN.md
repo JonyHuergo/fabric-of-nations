@@ -5983,3 +5983,48 @@ the death rate (day 26 to 31).
 food up to the calorie requirement) and item 7 (the hunger reference of mortality) as instruments
 on the 90-day check, before item 3; item 2 kept in every run from now on; the check's purchases
 measure without dwellings.
+
+### 40.7 Items 4 and 7 on the 90-day check (2026-11-25, no code committed)
+
+Designer's answer: items 4 and 7 next, before item 3. Instruments in the scratch worktree, on top
+of item 2 in every run (item 1 dropped, §40.6): `out/item2.diff`, `out/item4.diff`,
+`out/item7.diff`. The check also reports purchases without dwellings (§40.6).
+
+- **Item 4a, a food reserve:** a household funds its basic and comfort tiers only from cash above
+  `CASH_RESERVE_DAYS` (30) days of its subsistence tier at today's prices.
+- **Item 4b, the farm's calories:** a family farm keeps food up to the old basket's calories in
+  the goods it grows (the basket's need × basket kcal ÷ the kcal of the grown goods' part), not
+  the basket's quantity of each good.
+- **Item 7, hunger from the 1900 intake:** each block's intake ratio on day 0 is recorded; the
+  mortality and fertility food terms use 1 − max(0, reference − food sufficiency). Blocks made
+  later keep the absolute rule.
+
+| Day 89, seed 20261023 | Item 2 (§40.6) | 2 + 4 | 2 + 7 | 2 + 4 + 7 |
+|---|---:|---:|---:|---:|
+| Purchases ÷ funded; without dwellings | 42.0 %; – | 32.2 %; 56.1 % | 43.7 %; 77.3 % | 32.5 %; 56.1 % |
+| Revenue ≥ costs each week | pass | pass | pass | pass |
+| Unpaid share of the wage bill | 19.9 % | 24.2 % | 19.9 % | 23.9 % |
+| Food sufficiency | 0.928 | 0.931 | 0.927 | 0.931 |
+| Death rate per 1,000 (day 0: 29.1); first day beyond 10 % | 36.0; day 26 | 35.8; day 22 | 34.6; day 58 | 34.5; day 63 |
+| Population, M | 1,587.1 | 1,587.1 | 1,587.7 | 1,587.8 |
+
+Seed 20261024, items 2 + 7: purchases 42.8 % (68.9 % without dwellings), unpaid 20.4 %, food
+0.923, death rate 34.8 (beyond 10 % from day 59), population 1,587.7 M; revenue passes; the rest
+fails, as on seed 1.
+
+- **Item 7 removes the part of the death rise that came from the calibration**: the rate stays
+  within 10 % of day 0 for twice as long, and peaks 1.4 per 1,000 lower. The rest of the rise is
+  real hunger, below each block's own 1900 intake.
+- **Item 4 does not help.** The reserve rations spending without creating income: purchases
+  without dwellings fall from 77 % to 56 % and unpaid wages rise; food does not move. The farm
+  rule changes nothing visible in 90 days, as peasants still eat 0.97.
+- **Who is hungry on day 89** (items 2 + 7, seed 1; share in blocks with under 0.1 RUSD a person):
+  attendants 0.741 (0.26), shopkeepers 0.716 (0.21), academics 0.534 (0.36), aristocrats 0.674
+  (0.58), capitalists 0.760 (0.02), farmers 0.891 (0.03); laborers 0.988, peasants 0.966 (0.47,
+  fed by their farms), clerks, bureaucrats and teachers above 0.98. The hungry are the groups whose
+  income stops: domestic servants, retailers, state research staff, landowners. The capitalists'
+  hunger with cash is not yet explained.
+
+**Proposed next:** measure the incomes of these groups (who pays attendants, shopkeepers,
+academics and aristocrats, and when it stops) before choosing between items 5 and 6, keeping
+items 2 and 7 in every run. Item 4 is set aside.
