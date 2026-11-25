@@ -6181,7 +6181,7 @@ Revenue passes in every run; purchases, unpaid wages, food and the death rate st
 
 - **S2 is worse:** two months of the P7 income is less than today's savings for attendants (28
   against 41 RUSD a person), shopkeepers (80 against 168) and academics (42 against 59).
-- **S4max is the best:** unpaid wages halve (because owners' cash refinances their buildings), the
+- **S4max is the best:** unpaid wages halve (likely through the owners' refinancing of their buildings, not traced), the
   owners and peasants are fed, aristocrats rise from 0.40 to 0.89, and food holds above 0.98 for 50
   days instead of 24.
 - **Savings do not feed a group whose income stays below its spending.** Attendants (0.712, 15 %
