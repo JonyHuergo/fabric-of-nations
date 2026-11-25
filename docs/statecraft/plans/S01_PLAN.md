@@ -162,6 +162,7 @@ recommended:
 | Q142 (C22) | (a) (2026-11-24, "(a) Fix all three"): the debt postings bounded by every account they move, a test first, then the 25 years again from 1900 (§37.5) |
 | Q143 (§38) | (a) (2026-11-24, "(a) Measure first"): a one-day full-detail tick from the ten-year run's 1904 checkpoint (a scratch script, no code committed, one world loaded with nothing beside it), each food row's desired, funded and fulfilled quantity reported by profession and market; then a plan for the lower stratum below subsistence with the measured cause |
 | Q144 (§39) | (a) (2026-11-24, "(a) Measure first"): §39.3 measured first as the instrument of §39.4 (a scratch build, never committed, seed 20261023, 24 months, nothing beside it), against F8 at 24 months; then the decision whether to build it |
+| Q146 (§40) | (a) (2026-11-25, "Yes, I approve your recommendations"): the 90-day check of §40.3 with the proposed thresholds (purchases at least 90 % of funded demand every day; producers' revenue at least their costs over each week; unpaid wages under 2 % of the wage bill; food sufficiency at least 0.98; the death rate within 10 % of day 0's), on seed 20261023 and a second seed; then the items of §40.3 in order, items 1 and 2 first as scratch instruments on the check, each alone and together; Q145 held until the check passes |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -5936,3 +5937,49 @@ open; I recommend holding it until the 90-day check passes, then measuring it ag
 
 **Recommended: (a).** The first month decides every long run, a 90-day check costs minutes, and
 item 2 alone (the instrument of §40.1) does not keep the population.
+
+### 40.6 Q146 (a): the 90-day check and items 1 and 2 (2026-11-25, no code committed)
+
+`packages/bench/scratch/check90.mjs` (git-ignored): a fresh world, 90 days in full detail, the
+thresholds of Q146 (a). The instruments are patches in a scratch worktree at `19f8144`
+(`../century-q144`), never committed: item 1, producers' input orders (tiers 2 and 5) served
+before households in Pass A (`M3_MARKET_TIERS` = [2, 5, 1, 3, 6], `out/inputs-first.diff`);
+item 2, no household tier gating (`isEligible` true for households, `out/notier.diff`); both
+(`out/both.diff`). One run at a time, nothing beside it. Outputs `out/check90-*.txt`.
+
+| Day 89, seed 20261023 | Baseline | Item 1 | Item 2 | Items 1 + 2 |
+|---|---:|---:|---:|---:|
+| Purchases ÷ funded (lowest day) | 24.0 % (19.6 %) | 18.4 % (17.6 %) | 42.0 % (36.6 %) | 38.2 % (32.7 %) |
+| Revenue ≥ costs each week | fails week 3 | pass | pass | pass |
+| Unpaid share of the wage bill | 36.7 % | 38.6 % | 19.9 % | 20.7 % |
+| Food sufficiency | 0.939 | 0.939 | 0.928 | 0.929 |
+| Death rate per 1,000 (day 0: 29.1) | 35.2 | 35.2 | 36.0 | 35.9 |
+
+| Day 89, seed 20261024 | Baseline | Items 1 + 2 |
+|---|---:|---:|
+| Purchases ÷ funded; without dwellings | 38.8 %; 60.9 % | 47.5 %; 76.9 % |
+| Revenue ≥ costs each week | fails week 4 | pass |
+| Unpaid share of the wage bill | 31.9 % | 19.3 % |
+| Food sufficiency | 0.933 | 0.932 |
+| Death rate per 1,000 | 35.5 | 35.7 |
+
+Every run fails purchases (from day 1 or 2), unpaid wages (day 6 to 8), food (day 23 to 30) and
+the death rate (day 26 to 31).
+
+- **Item 2 carries the market's gain; item 1 adds nothing measurable** alone or with item 2.
+  Producers' revenue covers their costs once households can buy at every tier.
+- **Dwellings dominate what remains unsupplied.** Households fund dwellings from cash above their
+  reserve (tier 6), the cash accumulates, and builders cannot supply them: 238 M RUSD a day
+  unsupplied on day 29, 1,867 M on day 59 (items 1 + 2, seed 1). Then commerce (99 to 132 M),
+  transport services, clothing. The check's purchases measure should leave dwellings out, or
+  count a dwelling order once.
+- **Unpaid wages fall by half but still reach 20 %,** in manufacturing, mining, services and food
+  processing, while producers' total revenue is 1.7 times their costs: the cash is in some
+  buildings and missing from others.
+- **Food and deaths do not move.** The hunger of the first 90 days does not come from the
+  market's delivery rules; it comes from the blocks whose income stops (items 4 to 7).
+
+**Proposed next (within Q146 (a)):** item 4 (household budgets on cash flow, and the farm keeping
+food up to the calorie requirement) and item 7 (the hunger reference of mortality) as instruments
+on the 90-day check, before item 3; item 2 kept in every run from now on; the check's purchases
+measure without dwellings.
