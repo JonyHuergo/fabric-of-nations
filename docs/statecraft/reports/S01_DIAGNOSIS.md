@@ -1822,3 +1822,111 @@ be enough: in the wage blocks the wage owed is 0.191 RUSD a person a day against
 basket of 0.295 (food 0.220), and only 32 % of those persons would cover their food with it (China
 5 %, the British market 31 %, Germany 65 %). The wage owed fell further than food since 1900;
 why is not yet established.
+
+### Why the world starves from its first weeks (2026-11-25)
+
+The designer asked what remains broken. Measured on a fresh 1900 world (seed 20261023, the build
+of `8ea6d86`), day by day in full detail, with scratch scripts that commit nothing
+(`packages/bench/scratch/first-month*.mjs`, `first-week-inputs.mjs`, `decompose-mortality.mjs`;
+outputs in `packages/bench/out/first-month*.txt`). Plan §40 proposes what to do.
+
+**The world opens in balance.** On 1 January 1900 births are 39.8 and deaths 29.1 per 1,000 a
+year (growth 1.1 % a year, about right for 1900); the average person eats 1.30 times the 1,950
+kcal requirement (peasants 1.10 with 1.1 % below it, laborers 1.32 with 10.2 % below); households
+buy 1,117 of the 1,195 M RUSD a day they plan; producers' revenue is 1,471 against costs of 958 M
+a day.
+
+**It breaks within days, and not for lack of money.** M RUSD a day, households' rows at opening
+prices (unfunded: the plan cash could not fund; unsupplied: funded but not filled):
+
+| 1900 | Planned | Unfunded | Unsupplied | Bought | Producers' revenue / costs | Unpaid wages | Producing buildings without cash |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 January | 1,195 | 14 | 64 | 1,117 | 1,471 / 958 | 0 | 0 |
+| 4 January | 1,149 | 14 | 378 | 757 | 982 / 828 | 0 | 0 |
+| 15 January | 1,102 | 40 | 345 | 717 | 957 / 810 | 34 | 63 |
+| 31 January | 1,070 | 47 | 651 | 372 | 669 / 840 | 60 | 238 |
+
+The plan does not fall (it follows a year-smoothed income). What fails is delivery. On 31 January
+the blocks paid wages that day hold 45 bn RUSD and are filled for 27 % of what they funded. The
+lower stratum's cash rises 36.4 → 40.3 bn in the month. Deaths are 32.2 per 1,000 by 31 January.
+
+**1. The rationing tiers throw spending away.** `market.ts` `isEligible`: a household's tier-3
+row is served only if every one of its tier-1 rows was filled that day, and a tier-6 row only if
+every tier-1 and tier-3 row was; a good's tier-3 and tier-6 rows are also skipped when a
+producer's input order of it went short. Tier 1 holds food and its retail margins (commerce,
+transport). One short item blocks the household's basic and comfort spending, including goods
+that are on the shelf, and a service produced for it perishes. Inside single markets: personal
+services, 130.4 M units produced every day, 6 January funded 148.7, delivered 67.2, lost 63.2; on
+31 January in market 1, transport 81.9 produced, 57.9 funded, 7.7 delivered, 70.2 lost.
+
+**2. Supply chains starve on day 1 while the goods exist.** Producers buy inputs only from the
+opening stock, after households (C1, D-136), and trade ships only a maker's surplus after
+clearing (C2). On 4 January producers' funded input orders got nothing for: paper, 994 of 2,550
+buyers (households took 0.0057 M units, nine times producers' 0.0006; shops and trading houses:
+1,259 of 2,022 idle on 3 January); cotton, 361 of 747 mills, while the world's cotton stock
+doubled where it is grown (8.85 → 17.2 M); coal, 967 of 3,410; grain, 282 of 1,073 processors;
+textiles, 505 of 1,271 workshops. Clothing output falls 36 % by 3 January; commerce, the retail
+margin of every purchase, is 77 % unsupplied by 31 January.
+
+**3. Prices cannot find a level.** The price step counts the opening stock as the day's supply,
+and households' quantities are set at 30-day smoothed prices, so demand does not answer today's
+price. Storables with a stock fall at the maximum 5 % a day: grain −45 % in January (purchase-
+weighted world price 0.554 on 31 January) while its stock grows 1.40 → 2.29 bn units; livestock
+and produce −49 %. Inputs in shortage rise: textiles +71 %. Grain and produce then sit at the
+floor from 1902 to 1925 (C14); farm revenue, farmers' income and the land-income wage floor fall
+with them.
+
+**4. Households spend from a year-smoothed income, not from what comes in.** When income stops
+(wages unpaid, treasuries that cannot pay, farm profits at floor prices, servants' employers
+broke), the demand plan keeps spending at the old rate until the block's cash is gone; then it
+cannot fund even its food. Nothing replaces it: no credit, no pooling between blocks, no relief.
+Food sufficiency on 1 January 1901 (F8 run): farmers 0.42, attendants 0.43, academics 0.35,
+aristocrats 0.33, shopkeepers 0.72, bureaucrats 0.70; laborers 0.97, peasants 0.92.
+
+**5. Nothing re-balances work.** A building without cash keeps its staff and pays nothing
+(C19, C20; 31 % of the wage bill unpaid by December 1900); the unemployment rate counts those
+workers as employed; mobility values a job at its wage owed × (1 − u) (`mobility.ts`
+`expectedIncome`), so peasants leave the land for unpaid jobs (labour force 198.6 → 174.7 M by
+1905); the wage rule falls without a resting level (§39).
+
+**6. The states start spending twice their revenue.** Appropriations 22.2 bn a year against 13.1
+bn of income tax on wages (Q50); every country is below its means by April 1900; the funded share
+falls 0.89 → 0.21 by 1902. Public health staff 858,770 → 466,070 (April 1900) → 249,665 (end 1901),
+administration and schools likewise: their staff go unpaid (academics and bureaucrats starve). The
+health factor of mortality barely moves (0.98 throughout), so the damage is to incomes.
+
+**7. The demography turns all of it into deaths.** Mortality causes, weighted by persons of the
+age group (`decompose-mortality.mjs`, F8 run):
+
+| 1 January | Adult food | Child food | Adult crowding | Child crowding | Health | Adult level ÷ residual |
+|---|---:|---:|---:|---:|---:|---:|
+| 1900 | 1.000 | 1.000 | 1.000 | 1.000 | 0.983 | 1.020 |
+| 1901 | 1.270 | 1.486 | 1.008 | 1.012 | 0.986 | 1.315 |
+| 1904 | 1.494 | 1.636 | 1.042 | 1.081 | 0.984 | 1.642 |
+| 1910 | 1.358 | 1.428 | 1.099 | 1.229 | 0.984 | 1.534 |
+| 1922 | 1.484 | 1.660 | 1.165 | 1.353 | 0.984 | 1.722 |
+
+Food is the cause of the excess deaths; crowding adds later (dwellings 74 % unsupplied on 31
+January 1900); health and the urban term are flat. The residuals are fitted at full food, and the
+food factor charges any intake under 1,950 kcal, so every shortfall from 1900's own nutrition is
+an excess over the sourced death rate. A family farm keeps at most the old basket's grain (0.527
+kg, about 1,792 kcal a person, `agriculture.ts` `planOwnConsumption`), so a peasant block without
+cash for the rest of its basket sits near 0.93 (1904).
+
+**Instrument: the household tier gating removed** (`out/notier.diff`, scratch worktree, never
+committed; `isEligible` true for households), 1900:
+
+| 1 January 1901 | F8 | No tier gating |
+|---|---:|---:|
+| Share of the wage bill unpaid (December 1900) | 31.1 % | 12.0 % |
+| Unemployment / laborers | 6.5 % / 12.0 % | 5.2 % / 8.3 % |
+| Grain / produce price ÷ 1900 | 0.77 / 0.66 | 1.02 / 1.30 |
+| Textiles, M kg a day | 5.89 | 8.06 |
+| Product per head | 359 | 406 |
+| Population, M | 1,583.7 | 1,581.7 |
+| Adult / child food factor | 1.270 / 1.486 | 1.304 / 1.560 |
+
+The economy circulates, but the same groups starve (farmers 0.53, attendants 0.44, academics
+0.30, shopkeepers 0.63, aristocrats 0.41; laborers worse, 0.88 against 0.97, as more of them
+spend their cash and run out): the tier rule is the trigger of the first weeks, not the only
+fault. Points 2 to 7 remain.

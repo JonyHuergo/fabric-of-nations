@@ -5842,3 +5842,97 @@ show it.
 
 **Recommended: (a).** The rules part after the second year, so only a longer run can show
 whether holding the wage lowers the share below subsistence or raises unemployment.
+
+---
+
+## 40. The first weeks: what remains broken, and a proposed order (2026-11-25, no code changed)
+
+The designer asked what remains broken, given that the world loses population from 1900 in a
+period of growth. Findings: `docs/statecraft/reports/S01_DIAGNOSIS.md`, "Why the world starves
+from its first weeks" (a fresh world measured day by day, and one instrument).
+
+### 40.1 The finding in short
+
+The world opens in balance: births 39.8 and deaths 29.1 per 1,000 a year, food at 1.30 of the
+requirement, households buying 93 % of their plan, producers' revenue above their costs. Within
+days the market stops delivering: households lose a third of their purchases by 4 January 1900 and
+two-thirds by 31 January, though cash funds nearly all of their plan. Three rules of the market and
+of production cause it, and four others turn it into hunger and deaths:
+
+1. producers buy inputs only from the opening stock and after households, and trade ships only a
+   maker's surplus, so mills, shops, transport and food processors starve of cotton, paper, coal
+   and grain while the world holds them (C1, C2, D-136);
+2. the rationing tiers block a household's basic and comfort purchases when one item of a lower
+   tier is short, including the retail margin on food, and services produced for it perish;
+3. the price step counts the stock as the day's supply against demand fixed at smoothed prices,
+   so prices run to their bounds (C14);
+4. households spend from a year-smoothed income until their cash is gone, with no fallback;
+5. buildings keep unpaid staff, mobility values jobs at the wage owed, and the wage rule has no
+   resting level (C19, C20, §39);
+6. the states open spending 1.7 times their revenue (Q50) and stop paying their staff;
+7. the death rate charges every calorie below 1,950 kcal as an excess over the sourced 1900 rate.
+
+The instrument that removes the household tier gating (item 2) for 1900 lowers the unpaid share
+of the wage bill from 31 % to 12 % and unemployment from 6.5 % to 5.2 %, and keeps prices near
+1900, but not the population (1,581.7 against 1,583.7 M): the same professions starve through
+items 4 to 7.
+
+### 40.2 What the fixes so far left
+
+F1 to F8 each removed a consequence measured over months: the money sink, the price response, the
+state's means, labour flows, the textile chain, the opening supply, the family farms, investment,
+refinancing. None made the first weeks hold, and every long run inherits its first month.
+
+### 40.3 Proposed: make the first 90 days hold before any long run
+
+**A check** (a scratch script first, a test once it passes): a fresh world, days 0 to 90, seed
+20261023 and a second seed, with thresholds for the designer to set. Proposed:
+
+- household purchases at least 90 % of funded demand on every day;
+- producers' revenue at least their costs, summed over each week;
+- unpaid wages under 2 % of the wage bill;
+- population-weighted food sufficiency at least 0.98;
+- the death rate within 10 % of day 0's (29.1 per 1,000).
+
+**The order of work.** Each item gets a plan note, a cause-isolating instrument on the 90-day
+check, and the designer's approval before it is built; the long runs follow only once the check
+passes.
+
+1. **Inputs reach producers** (C1, C2, D-136): producers' input orders served before households'
+   basic and comfort tiers, and trade that ships to unmet input orders as well as surplus.
+2. **The rationing tiers on cash, not supply:** a higher tier is still funded only after the lower
+   ones (the demand plan already does this), but a shortage of one item no longer blocks the
+   rest. This changes a GDD mechanic.
+3. **The price step on flow:** a stock up to the good's cover target is not the day's supply, so
+   normal inventory stops reading as a glut.
+4. **Household budgets on cash flow:** spending bounded by cash plus near-term income (the
+   buffer-stock candidate of diagnosis §6), and a fallback for blocks without cash: a family farm
+   keeps food up to the calorie requirement, not the old basket's grain; relief as plan Q12.
+5. **Work that is not paid:** release or short time after a stated grace, only once 1 to 4 hold
+   ((A′) alone gave mass unemployment, §35.13); mobility on wages paid.
+6. **The opening fiscal balance** (Q50): 1900 revenue that matches the appropriations, or
+   appropriations sized to the revenue.
+7. **The hunger reference of mortality:** the food factor measured against each block's day-0
+   intake, so 1900's own nutrition gives the sourced rates and only a change from it moves them.
+   This changes D-142.
+
+**Not established:** whether items 1 to 3 alone hold the 90 days; each is measured as it comes.
+One seed so far.
+
+### 40.4 Q145
+
+Q145 (the level wage rule, ten years) acts on wages after the first weeks have broken. It stays
+open; I recommend holding it until the 90-day check passes, then measuring it again.
+
+### 40.5 Question
+
+**Q146. The first weeks.**
+
+- (a) **Adopt §40.3:** the 90-day check with thresholds you set, then the items in order; first,
+  items 1 and 2 as two instruments on the 90-day check (inputs first; the tiers on cash), each
+  alone and together.
+- (b) **Item 2 alone first**, the measured trigger, then decide the rest.
+- (c) **Keep the current path** (Q145 (a): the level wage rule over ten years).
+
+**Recommended: (a).** The first month decides every long run, a 90-day check costs minutes, and
+item 2 alone (the instrument of §40.1) does not keep the population.
