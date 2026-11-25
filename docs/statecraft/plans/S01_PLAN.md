@@ -161,6 +161,7 @@ recommended:
 | Q141 (§36) | (a) (2026-11-24, "(a) Run 25 years"): the 25-year run now, one run with nothing beside it, reported with the same tables; then a plan note on the bands not met |
 | Q142 (C22) | (a) (2026-11-24, "(a) Fix all three"): the debt postings bounded by every account they move, a test first, then the 25 years again from 1900 (§37.5) |
 | Q143 (§38) | (a) (2026-11-24, "(a) Measure first"): a one-day full-detail tick from the ten-year run's 1904 checkpoint (a scratch script, no code committed, one world loaded with nothing beside it), each food row's desired, funded and fulfilled quantity reported by profession and market; then a plan for the lower stratum below subsistence with the measured cause |
+| Q144 (§39) | (a) (2026-11-24, "(a) Measure first"): §39.3 measured first as the instrument of §39.4 (a scratch build, never committed, seed 20261023, 24 months, nothing beside it), against F8 at 24 months; then the decision whether to build it |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -5789,3 +5790,55 @@ on day 0. No new per-day work.
 
 **Recommended: (a).** It costs machine time only, and §39.3's risk (more unpaid wages, fewer
 jobs) can only be seen in a run.
+
+### 39.9 Q144 (a): the instrument at 24 months (2026-11-24, no code committed)
+
+The patch is `out/q144.diff`, applied in a scratch worktree at `19f8144` (`../century-q144`):
+§39.3 with ε 0.1, λ 1/12, u_min 0.01, in `updateLabourMarketMonth`. One deviation from §39.3:
+W⁰, u⁰ and P⁰ are taken at the first monthly update (1 February 1900), not on day 0, and are
+held outside the saved state (instrument only; a reloaded world takes them again). Seed
+20261023, 730 days with no failed day (final hash `c61d25180e01822e`, `out/q144`), with nothing
+beside it.
+
+| At 12 / 24 months | F8 (`f8-25y2`) | §39.3 (`q144`) |
+|---|---|---|
+| Unemployment | 6.5 % / 6.4 % | 6.6 % / 7.0 % |
+| Laborers' unemployment | 12.0 % / 11.3 % | 12.7 % / 12.4 % |
+| Lower stratum below subsistence | 60.6 % / 71.2 % | 70.3 % / 74.2 % |
+| Population, M | 1,583.7 / 1,570.2 | 1,584.2 / 1,568.7 |
+| Textiles, M kg a day | 5.89 / 3.15 | 5.65 / 2.96 |
+| Product per head, 1900 RUSD a year | 359 / 238 | – / 224 |
+| Laborers' effective wage, RUSD a year (1 January) | 1,253 / 1,032 | 1,262 / 1,093 |
+| Attendants' effective wage | 995 / 819 | 1,014 / 866 |
+| Workers paid nothing, M (1 June / 1 December 1901) | 52.7 / 45.7 | 70.9 / 35.9 |
+| Wage obligation over the 24 months, mean of the 1st of each month, M RUSD; share unpaid | 386.7; 28.8 % | 379.4; 31.4 % |
+
+- **Every column is a little worse at 24 months, and the wage is only 6 % higher.** Over two
+  years the two rules hardly differ. The rate rule as built takes 0.04 × u − v (about 0.11) a
+  month, about 10 % over 24 months. The level rule closes 1 − (11/12)^24 = 88 % of the way to a
+  target 0.88 × the price term below its start. The fall of the 1900 price index (π 0.5 in both)
+  dominates both. The rules part only later: by 1910 the rule as built has cut the laborers'
+  wage to 36 % of its 1901 level (§39.2), and the level rule would hold it near its target.
+- The wage obligation is lower with the higher wage (379.4 against 386.7 M RUSD a day), and the
+  share unpaid higher (31.4 % against 28.8 %): the staffing ceilings employ fewer at the higher
+  wage bill, and buildings leave more of it unpaid. §39.3's risk shows in the first two years.
+- Below subsistence is 3.0 points higher at 24 months (9.7 at 12). Whether this is the rule or
+  the divergence of two runs of one seed is not known: no second seed was run.
+
+**Not established:** the long-run effect, which is what §39.3 is for. A 24-month instrument cannot
+show it.
+
+### 39.10 Question
+
+**Q145. The instrument does not decide at 24 months.**
+
+- (a) **Run the instrument ten years** (about 1.5 hours, the same worktree and seed, nothing
+  beside it), against §36's ten-year run, with the same tables and §38.6's food-row measure on
+  1 January 1904 and 1910.
+- (b) **A second seed at 24 months first** (20 minutes for each build), to tell the rule from the
+  divergence of runs, then decide on (a).
+- (c) **Drop §39.3**: keep the rule as built and carry the falling wage with the bands not met
+  (Q143 (b)).
+
+**Recommended: (a).** The rules part after the second year, so only a longer run can show
+whether holding the wage lowers the share below subsistence or raises unemployment.
