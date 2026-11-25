@@ -6147,3 +6147,56 @@ Revenue passes; purchases, unpaid wages, food and deaths still fail.
   patched in the scratch worktree), on items 2 + 7 + spread.
 - Then **item 5** (the 20 % of wages unpaid) and the **owner-operators' falling profits**
   (academics, shopkeepers), and the servants' pay.
+
+### 40.10 Everyone's savings (2026-11-25, no code or data committed)
+
+Designer's answer: "fix the savings of EVERYONE. The current savings are too low, and, as you found
+out, sometimes non-existent."
+
+**Today's rule.** `scripts/p2b/build-money-calibration.mjs` step 10: savings = the P2b income ×
+`household-cash-months` ÷ 12, with `household-cash-months` = 2, a provisional coefficient ("No
+cross-country 1900 household money holdings sourced"). P7 then recomputed every block's income
+(`incomeRUSDPerCapitaDay`) and carried the P2b savings over, or gave 0 (C23). Measured on
+`historical/p7/pops_1900.json`: savings 70.2 bn RUSD against 486 bn a year of the data's household
+income, 1.73 months; by stratum lower 2.14, middle 1.97, upper 0.22 months.
+
+**Instruments** (`packages/bench/scratch/savings-rule.mjs`, git-ignored; the pops file rewritten in
+the scratch worktree only), each on items 2 + 7 + spread, seed 20261023, 90 days:
+
+- (S2) every block holds 2 months of its P7 income: 81.0 bn;
+- (S4) 4 months: 161.9 bn, which lowers 98.1 M persons' savings below today's;
+- (S4max) the larger of today's savings and 4 months: 165.5 bn, nobody lower.
+
+| Day 89 | Today's savings (§40.9) | S2 | S4 | S4max |
+|---|---:|---:|---:|---:|
+| Household savings on day 0, bn | 70.2 | 81.0 | 161.9 | 165.5 |
+| Purchases without dwellings | 69.3 % | 78.3 % | 76.0 % | 76.8 % |
+| Unpaid share of the wage bill | 19.7 % | 14.1 % | 10.5 % | 10.9 % |
+| Food sufficiency; first day under 0.98 | 0.941; day 24 | 0.927; day 32 | 0.943; day 38 | 0.953; day 50 |
+| Death rate; first day beyond 10 % | 34.0; day 63 | 34.6; day 50 | 34.5; day 57 | 34.3; day 61 |
+| Food: capitalists / aristocrats / peasants | 0.941 / 0.853 / 0.991 | 0.996 / 0.402 / 0.991 | 0.997 / 0.403 / 0.994 | 0.997 / 0.891 / 0.994 |
+| Food: attendants / shopkeepers / academics | 0.683 / 0.734 / 0.548 | 0.587 / 0.670 / 0.445 | 0.676 / 0.778 / 0.503 | 0.712 / 0.836 / 0.576 |
+
+Revenue passes in every run; purchases, unpaid wages, food and the death rate still fail.
+
+- **S2 is worse:** two months of the P7 income is less than today's savings for attendants (28
+  against 41 RUSD a person), shopkeepers (80 against 168) and academics (42 against 59).
+- **S4max is the best:** unpaid wages halve (because owners' cash refinances their buildings), the
+  owners and peasants are fed, aristocrats rise from 0.40 to 0.89, and food holds above 0.98 for 50
+  days instead of 24.
+- **Savings do not feed a group whose income stays below its spending.** Attendants (0.712, 15 %
+  near cashless), shopkeepers (0.836) and academics (0.576) remain hungry; the death rate still
+  rises 18 % by day 89.
+
+**Proposed: S4max in the generators** (data v18 → v19, C23 closed):
+
+1. `scripts/p7/labour-build.mjs`: a new block without a source block gets the territory mean, or
+   (none) its savings and wealth level by the P2b rules from its P7 income, never the 0 default.
+2. A final pass: savings = max(the carried savings, P7 income × 365 × `household-cash-months` ÷
+   12), with `household-cash-months` = 4, PROVISIONAL, its note recording this measurement and
+   that no 1900 household money holdings are sourced.
+3. The data version, the data tests that pin savings, money totals or the data hash, and the Q6
+   pins, re-recorded with your approval of each changed value.
+
+The world's money rises from 111.6 to about 207 bn RUSD (households 70.2 → 165.5). Not measured:
+the effect on prices and the long runs.
