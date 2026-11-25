@@ -5665,3 +5665,127 @@ than food.
 **Not established:** why the wage owed falls. That is the next question for a plan on the lower
 stratum below subsistence, and it may lie in the labour market's wage rule rather than in F8 or
 C20.
+
+---
+
+## 39. The wage owed falls for 25 years: a plan (2026-11-24, no code changed)
+
+Q143 (a)'s plan for the lower stratum below subsistence. §38.6 found that the hungry lack cash,
+and that the wage owed, paid in full, would cover the food for 32 % of the wage blocks' persons.
+This section finds why the wage owed falls, and proposes a fix to be measured before it is built.
+The wage rule is in S1's scope (brief, "Where the mechanisms are": `updateLabourMarketMonth`,
+`WAGE_RISE_PER_GAP`, `WAGE_FALL_PER_GAP`); no other stage is touched.
+
+### 39.1 The rule as built (`economy/labourMarket.ts` `updateLabourMarketMonth`, D-154)
+
+On the first day of each month, for each customs territory m and profession p:
+
+  Δln W_mp = κ↑·max(0, v − u) − κ↓·max(0, u − v) + π·Δln P_m
+
+with κ↑ = `WAGE_RISE_PER_GAP` 0.1, κ↓ = `WAGE_FALL_PER_GAP` 0.04, π = `WAGE_PRICE_PASS_THROUGH`
+0.5, u the unemployed eligible ÷ the eligible labour force, v the unfilled offered slots ÷ the
+offered slots, and P the territory's consumer price index. The effective wage of a province is
+max(W_mp · d_rp, floors), the floor of the wage professions being the peasant alternative income
+(what a worker earns on the land, smoothed over a year, S1 F5).
+
+The rule is a rate of change with no level at which it rests. Whenever u exceeds v, the wage
+falls every month, whatever its level. Its own documentation cites the wage curve (Blanchflower &
+Oswald 1994) for κ↓, but that curve is a relation of levels, ln w = −0.1 ln u + …: a persistent
+unemployment rate gives a persistent wage, not a falling one.
+
+### 39.2 Measured (`out/f8-25y2` checkpoints, read without ticking)
+
+Laborers, weighted by working-age laborers per province, RUSD a year:
+
+| 1 January | 1901 | 1902 | 1903 | 1904 | 1905 | 1907 | 1910 | 1913 | 1916 | 1919 | 1922 | 1925 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Reference wage × differential | 1,141 | 970 | 855 | 819 | 662 | 543 | 424 | 351 | 301 | 267 | 246 | 231 |
+| Land-income floor | 622 | 483 | 392 | 327 | 291 | 267 | 206 | 185 | 168 | 157 | 139 | 119 |
+| Effective wage | 1,253 | 1,032 | 914 | 847 | 700 | 596 | 447 | 357 | 309 | 283 | 267 | 252 |
+| Share of laborers on the floor | 5.3 % | 4.5 % | 4.7 % | 3.8 % | 4.3 % | 4.0 % | 4.2 % | 5.6 % | 10.8 % | 15.8 % | 15.9 % | 19.4 % |
+| Territory price index | 1.65 | 1.33 | 1.17 | 1.35 | 1.07 | 1.00 | 0.95 | 0.95 | 0.91 | 0.90 | 0.92 | 0.91 |
+
+- The laborers' effective wage falls by 80 % in 24 years, the same fall as the day's wage
+  obligation (§38.2). Attendants fall from 995 to 186.
+- Of the fall in the log of the reference wage (−1.60 from 1901 to 1925), the price
+  pass-through explains −0.30 (0.5 × ln(0.91 ÷ 1.65)). The rest, −1.30 over 288 months, implies
+  an average u − v of 0.113 at κ↓ 0.04, which is the laborers' unemployment (9.7 % to 14.8 %,
+  §38.1) with almost no vacancies. Vacancies were not read directly; the figure is inferred.
+- The floor does not stop the fall: it is the land's income, which falls with food at its price
+  floor (622 to 119).
+- A lower wage does not restore employment. The laborers' unemployment is 11.6 % in 1905 and
+  9.7 % in 1925 while their wage falls by 64 %: hiring is held by the buildings' cash and staffing
+  ceilings, not by the wage, and the lower wage takes demand away from the food and goods that
+  pay for it (prices at their floor, §38.3).
+- E6 (the diagnosis's experiment table; κ↓ = κ↑ = 0.1, on the pre-F build) lowered unemployment at 24 months (14.7 % →
+  11.1 %) and left below subsistence unchanged (92.8 % → 92.5 %).
+
+### 39.3 The fix proposed: a wage curve in levels (subject to Q144)
+
+Each territory and profession keeps its day-0 reference wage W⁰_mp and unemployment rate u⁰_mp,
+and each territory its day-0 price index P⁰_m (new state; the present state keeps only the
+current and previous wage and the index at the last update). Each month the reference wage moves part of the way toward a target:
+
+  ln W*_mp = ln W⁰_mp − ε · ln(max(u, u_min) ÷ max(u⁰, u_min)) + κ↑-term + π · ln(P_m ÷ P⁰_m)
+  W_mp ← W_mp · exp(λ · (ln W*_mp − ln W_mp))
+
+- ε = 0.1, the wage-curve elasticity the constant already cites (dimensionless, PROVISIONAL).
+- λ, the monthly share of the gap closed, 1/month; 1/12 proposed, so a change in u reaches the
+  wage over about a year (PROVISIONAL).
+- u_min, the unemployment rate below which the curve is not extrapolated (a documented domain of
+  the formula, not a clamp on a conserved quantity); 0.01 proposed (PROVISIONAL).
+- The κ↑-term keeps the present rise for tight markets, κ↑ · max(0, v − u), now as a level premium
+  relative to the target, so a shortage raises the wage and its end lets it return.
+- π stays 0.5, now on the price level relative to 1900 rather than on the month's change.
+
+At the laborers' present 12 % (u⁰ 3.5 % on 1 January 1900), the unemployment term is 0.88. The
+price term, read from 1901 (the day-0 index was not read), is (0.91 ÷ 1.65)^0.5 = 0.74. The
+target is then about 0.65 of the starting wage, and it stays there while u and P do. The rule
+as built reached 0.20 of its 1901 level by 1925.
+
+**Not established, and the reason to measure first:** a higher wage raises the obligation of
+buildings that already leave half of it unpaid (C20), and the staffing ceilings respond to the
+wage bill through R, so employment may fall. Whether the net effect lowers the share below
+subsistence is not known.
+
+### 39.4 Instrument before the build
+
+A scratch build (never committed) of §39.3, seed 20261023, 24 months, with nothing beside it,
+against F8 at 24 months (§35.12: unemployment 6.4 %, below subsistence 71.2 %, workers paid
+nothing 55.7 M on day 730, population 1,570.2 M). Reported: the same columns, the laborers'
+effective wage, the wage obligation and the share unpaid, food sufficiency, and the share of the
+wage blocks whose wage owed covers the food (§38.6's measure on day 730). About 45 minutes.
+
+### 39.5 State, save, data and protocol (if built)
+
+W⁰ and u⁰ per territory and profession, and P⁰ per territory, are new authoritative state:
+schema 38 → 39, old saves rejected (no migration). No data or protocol change. A DECISIONS.md entry
+records the change of D-154's rule.
+
+### 39.6 Tests first (if built; `packages/tests/src/economy/labour-market.test.ts`)
+
+1. Persistent slack: a hand-built territory with u = 12 %, v = 0 and constant prices for 36
+   months. On the current code the wage falls every month; on the new rule it converges to
+   W⁰ · (0.12 ÷ u⁰)^−0.1 and stays within a documented tolerance.
+2. Return: u rises to 12 % for a year and returns to u⁰; the wage returns toward W⁰.
+3. Prices: a 37 % fall in the price index lowers the target by π · ln 0.63.
+4. Determinism and save round-trip of the new state.
+
+### 39.7 Cost
+
+The update runs once a month over 63 territories × 16 professions, as now; u⁰ is measured once,
+on day 0. No new per-day work.
+
+### 39.8 Question
+
+**Q144. The wage rule.**
+
+- (a) **Measure §39.3 first** as the instrument of §39.4 (24 months, scratch, about 45 minutes),
+  then decide whether to build it.
+- (b) **Build §39.3 now** with the tests of §39.6, and measure it in the ten-year run.
+- (c) **A natural rate in the present rule**: Δln W = κ↑·max(0, v − u + u*) − κ↓·max(0, u − v − u*),
+  u* one constant. No new state, but the wage still falls without end wherever u stays above u*.
+- (d) **Keep the rule**, and carry the falling wage with the bands not met (Q143 (b)).
+
+**Recommended: (a).** It costs machine time only, and §39.3's risk (more unpaid wages, fewer
+jobs) can only be seen in a run.
