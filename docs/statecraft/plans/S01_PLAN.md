@@ -6028,3 +6028,57 @@ fails, as on seed 1.
 **Proposed next:** measure the incomes of these groups (who pays attendants, shopkeepers,
 academics and aristocrats, and when it stops) before choosing between items 5 and 6, keeping
 items 2 and 7 in every run. Item 4 is set aside.
+
+### 40.8 The hungry groups' incomes (2026-11-25, no code committed)
+
+Designer's answer: measure the incomes first. `packages/bench/scratch/incomes90.mjs` (git-ignored)
+on items 2 + 7 (scratch worktree), seed 20261023, 90 days in full detail: each profession's
+household cash at every phase boundary (phase observer), the wages received and market purchases
+of settlement, the food rows' unfunded and unsupplied kcal, and the cash, food and share of persons
+in blocks with under 0.1 RUSD a person at each 30-day mark. Output `out/incomes90.txt`, `.json`.
+
+| Profession | Cash day 0 → 30 → 60 → 90, bn | Income, M RUSD in days 0–29 / 30–59 / 60–89 | Purchases, same | Under 0.1 RUSD a person, day 30 / 90 | Food, day 90 |
+|---|---|---|---|---|---:|
+| Capitalists (11.7 M) | 1.36 → 0.02 → 5.78 → 14.60 | payout 0 / 13,452 / 15,754, less refinancing 0 / 4,655 / 3,229 | 1,126 / 2,697 / 3,308 | 0.97 / 0.02 | 0.760 |
+| Shopkeepers (84 M) | 14.21 → 11.75 → 11.05 → 11.30 | payout 0 / 3,570 / 3,375, less refinancing 0 / 1,537 / 67 | 2,203 / 2,446 / 2,813 | 0.30 / 0.21 | 0.716 |
+| Farmers (162 M) | 7.20 → 2.48 → 5.93 → 5.04 | payout 0 / 8,570 / 4,004 | 4,302 / 4,469 / 4,486 | 0.15 / 0.03 | 0.891 |
+| Academics (18 M) | 1.08 → 0.79 → 0.82 → 0.64 | training and education 43 / 39 / 35; payout 0 / 380 / 173 | 300 / 346 / 354 | 0.27 / 0.36 | 0.534 |
+| Aristocrats (5 M) | 0.16 → 0.10 → 0.13 → 0.11 | payout 0 / 101 / 39 | 58 / 54 / 50 | 0.45 / 0.58 | 0.674 |
+| Attendants (131 M) | 5.43 → 5.83 → 5.86 → 3.99 | wages 2,489 / 2,336 / 2,279 | 1,944 / 2,151 / 4,019 | 0.01 / 0.26 | 0.741 |
+| Laborers (544 M) | 25.44 → 28.50 → 28.95 → 23.63 | wages 13,038 / 11,423 / 10,673 | 9,215 / 10,278 / 15,368 | 0.00 / 0.01 | 0.988 |
+| Peasants (564 M) | 5.50 → 3.38 → 2.97 → 1.53 | payout 0 / 2,653 / 870 | 2,122 / 2,952 / 2,345 | 0.00 / 0.47 | 0.966 |
+
+Four causes, none of them the market's delivery:
+
+1. **Owners are paid once a month and open with less cash than a month of spending.** Profit is
+   paid at the month's close (`profit.ts`), so in January owners live on their opening cash.
+   Capitalists open with 1.36 bn against 1.13 bn of purchases in 30 days, run dry, and 97 % are in
+   blocks under 0.1 RUSD a person by day 30 (food 0.608, 1,690 kcal a person a day unfunded);
+   shopkeepers 30 %; farmers spend 7.20 bn down to 2.48 bn. The demand plan spends at its income
+   rate until the cash is gone, then buys nothing until the payout: within each month, hunger.
+   Payouts also shrink as profits fall (farmers 8,570 → 4,004 M, peasants' farms 2,653 → 870 M),
+   and the refinancing (F8) takes back up to a third of the owners' payouts.
+2. **Academics have almost no income from day 0.** No wages from buildings; 35 to 43 M RUSD a
+   month from training and education (and payouts of 173 to 380 M) against 300 to 354 M of
+   purchases, for 6.4 M employed academics. Their employment does not pay a wage.
+3. **Aristocrats open nearly without cash** (0.16 bn for 5.1 M persons, 0.03 RUSD a person) and
+   receive 39 to 101 M a month; 45 % are under 0.1 RUSD a person by day 30.
+4. **The well-off cannot buy the food they fund.** Unsupplied food per person a day in days 30–59:
+   capitalists 2,736 kcal, farmers 930, clerks 757, bureaucrats 332: livestock, fish and food
+   products are short (fish 196 M, livestock 135 M RUSD a day unsupplied on day 59, §40.7).
+
+Not explained: attendants' purchases double in days 60–89 (4,019 against 2,151 M) while their wages
+hold, and a quarter of them run out of cash; laborers' purchases rise likewise (15,368 against
+10,278 M). Dwellings bought from cash above the reserve are the candidate (§40.6), not measured.
+
+**Proposed next (within Q146 (a), each an instrument on the 90-day check with items 2 + 7):**
+
+- **Item 4, redesigned: spending spread to the next income.** A block's daily spending is
+  bounded by its cash ÷ the days to its next income plus its daily wage: owners paid at the
+  month's close spread their cash over the month instead of running dry. This replaces §40.7's
+  food reserve, which rationed spending without spreading it.
+- **The opening incomes** (a new item, data and calibration): what academics are paid for, the
+  aristocrats' opening cash and land income, and every owner's opening cash against a month of
+  its spending. To be measured on day 0 against the sourced 1900 incomes before any change.
+- **The supply of animal food** (livestock, fish, food products) against funded demand by market:
+  measured on day 0 to day 30.
