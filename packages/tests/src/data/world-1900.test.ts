@@ -521,10 +521,13 @@ describe("S1 F7a: the textile chain of the 1900 world", () => {
     const scenario = loadM11World();
     const woolId = scenario.definitions.goods.find((good) => good.key === "wool")!.id;
     const world = createEconomyWorld(scenario, { seed: 20_261_023 });
+    // Summary detail (the suite runs in 900 MB, plan §40.10): the markets' inventory flows are
+    // the same as in full detail, and the day's production demand records carry the funded
+    // quantities the full result lists by market (both checked equal on days 0 and 1, 2026-11-25).
     const context: TickContext = {
       population: { definitions: scenario.population.definitions },
       economy: { definitions: scenario.definitions },
-      detail: "full",
+      detail: "summary",
     };
     tickPhaseMode(world, context);
     const day1 = tickPhaseMode(world, context).economy!;
@@ -534,8 +537,8 @@ describe("S1 F7a: the textile chain of the 1900 world", () => {
     let funded = 0;
     for (const market of day1.markets) {
       for (const flow of market.inventory) if (flow.goodId === woolId) openingStock += flow.openingStock;
-      for (const demand of market.productionDemands) if (demand.goodId === woolId) funded += demand.fundedQuantity;
     }
+    for (const demand of day1.productionDemands) if (demand.goodId === woolId) funded += demand.fundedQuantity;
     expect(funded).toBeGreaterThan(0);
     expect(openingStock).toBeGreaterThanOrEqual(funded);
   }, 3_600_000);
@@ -705,6 +708,10 @@ describe("S1 F7b: the opening supply of the 1900 world", () => {
 
   // Day 0 of the 1900 world, shared by the two tests below. Only the figures they need are
   // kept, so the world and its day-0 snapshot can be collected (the suite runs in 900 MB).
+  // Summary detail (plan §40.10): the full result's lists raised the day's live heap to 860 MB
+  // with data v19. The inventory flows are the same in both details, and the funded wool of a
+  // market is the sum of the day's production demand records of the buildings in it, which is
+  // what the full result lists by market (checked equal on days 0 and 1, 2026-11-25).
   type DayZero = {
     woolByMarket: { marketId: number; funded: number; stock: number }[];
     producersByGood: Record<string, { marketsWith: number; idle: number[] }>;
@@ -717,17 +724,25 @@ describe("S1 F7b: the opening supply of the 1900 world", () => {
       const context: TickContext = {
         population: { definitions: scenario.population.definitions },
         economy: { definitions: scenario.definitions },
-        detail: "full",
+        detail: "summary",
       };
       const economy = tickPhaseMode(world, context).economy!;
       const goodId = (key: string) => scenario.definitions.goods.find((good) => good.key === key)!.id;
       const woolId = goodId("wool");
-      const woolByMarket = economy.markets.map((market) => {
-        let funded = 0;
-        for (const demand of market.productionDemands) if (demand.goodId === woolId) funded += demand.fundedQuantity;
-        return { marketId: market.marketId, funded, stock: market.inventory.find((flow) => flow.goodId === woolId)?.openingStock ?? 0 };
-      });
       const marketOf = new Map(world.provinceEconomies.map((province) => [province.id, province.marketId]));
+      const marketOfBuilding = new Map(world.buildings.map((building) => [building.id, marketOf.get(building.provinceId)]));
+      const woolFunded = new Map<number | null | undefined, number>();
+      for (const demand of economy.productionDemands) {
+        if (demand.goodId !== woolId) continue;
+        const marketId = marketOfBuilding.get(demand.buyerBuildingId);
+        woolFunded.set(marketId, (woolFunded.get(marketId) ?? 0) + demand.fundedQuantity);
+      }
+      expect([woolFunded.has(undefined), woolFunded.has(null)]).toEqual([false, false]);
+      const woolByMarket = economy.markets.map((market) => ({
+        marketId: market.marketId,
+        funded: woolFunded.get(market.marketId) ?? 0,
+        stock: market.inventory.find((flow) => flow.goodId === woolId)?.openingStock ?? 0,
+      }));
       const producersByGood: DayZero["producersByGood"] = {};
       for (const key of ["dairy", "food-products"]) {
         const id = goodId(key);

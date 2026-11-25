@@ -36,6 +36,14 @@
  * The hashes below were recorded with the D-169 build by running the 1900 world (seed
  * 20261023, default player) in phase mode (`tickPhaseMode`, the rollback runner's day) with
  * the default result detail. Memory (D-155): one 1900 world, ticked in place.
+ *
+ * Plan §40.10 (data v19, 2026-11-25): the run now uses `detail: "summary"`. The day result's
+ * full-detail lists, which this test never reads, raised the first day's live heap from 738 to
+ * 860 MB with v19's opening savings (measured outside Jest at each phase boundary), and with
+ * Jest's own heap the suite passed its 900 MB ceiling; in summary detail the same day peaks at
+ * about 100 MB. Summary detail leaves the world as full detail does
+ * (`performance-invariants.test.ts`); on this world the 60-day run in summary detail gave the
+ * same seven hashes as the full-detail run (checked on 2026-11-25).
  */
 
 import { loadM11World } from "@century/data";
@@ -62,6 +70,7 @@ describe("D-165/D-166 1900-world hash pin and the first 60 days", () => {
     const context: TickContext = {
       population: { definitions: scenario.population.definitions },
       economy: { definitions: scenario.definitions },
+      detail: "summary",
     };
     const observed: Record<number, string> = { 0: hashWorld(world) };
     while (world.dayIndex < 60) {

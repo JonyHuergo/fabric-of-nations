@@ -163,6 +163,7 @@ recommended:
 | Q143 (§38) | (a) (2026-11-24, "(a) Measure first"): a one-day full-detail tick from the ten-year run's 1904 checkpoint (a scratch script, no code committed, one world loaded with nothing beside it), each food row's desired, funded and fulfilled quantity reported by profession and market; then a plan for the lower stratum below subsistence with the measured cause |
 | Q144 (§39) | (a) (2026-11-24, "(a) Measure first"): §39.3 measured first as the instrument of §39.4 (a scratch build, never committed, seed 20261023, 24 months, nothing beside it), against F8 at 24 months; then the decision whether to build it |
 | Q146 (§40) | (a) (2026-11-25, "Yes, I approve your recommendations"): the 90-day check of §40.3 with the proposed thresholds (purchases at least 90 % of funded demand every day; producers' revenue at least their costs over each week; unpaid wages under 2 % of the wage bill; food sufficiency at least 0.98; the death rate within 10 % of day 0's), on seed 20261023 and a second seed; then the items of §40.3 in order, items 1 and 2 first as scratch instruments on the check, each alone and together; Q145 held until the check passes |
+| §40.10 (C23) | (2026-11-25, "Yes, fix the savings of EVERYONE" then "I approve your recommendations"): S4max in the generators as data v19: every block's opening savings = max(the carried savings, its P7 income × 365 × `P7_HOUSEHOLD_CASH_MONTHS` (4, provisional) ÷ 12); a block without the `p2b-money-calibration` source gets its wealth level by the P2b rule from its P7 income; the data tests, money totals, data hash and Q6 pins that change are re-recorded with the designer's approval of each value |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -6200,3 +6201,59 @@ Revenue passes in every run; purchases, unpaid wages, food and the death rate st
 
 The world's money rises from 111.6 to about 207 bn RUSD (households 70.2 → 165.5). Not measured:
 the effect on prices and the long runs.
+
+### 40.11 Data v19 built (2026-11-25)
+
+**Where the rule went.** Both steps of §40.10 are one final pass of `scripts/p5b/build-goods-1900.mjs`,
+which writes `historical/p7/pops_1900.json` after P7 has set every block's income: savings = max(the
+carried savings, income × 365 × `P7_HOUSEHOLD_CASH_MONTHS` ÷ 12), with `P7_HOUSEHOLD_CASH_MONTHS` = 4,
+PROVISIONAL; a block without the `p2b-money-calibration` source also gets its wealth level by the P2b
+rule (10 + 20 ln(income × 365 ÷ the province's subsistence basket a year), within 0 to 99). Step 1
+of §40.10 named `scripts/p7/labour-build.mjs`; the final pass covers the same blocks, so the P7
+generator is unchanged. Changed rows: savings 15,695, wealth levels 7,008 (the 55.9 M persons of
+C23); no row's savings fall. Households' savings 70.2 → 165.5 bn RUSD; 1.45 M persons in blocks
+with near-zero income still hold under 1 RUSD a person. The new wealth means of these blocks are
+below the calibrated blocks' (shopkeepers 11.3 against 62.0, academics 2.9 against 38.6, teachers
+15.6 against 38.8), because their P7 incomes are.
+
+**Version.** `m3-economy-v18` → `m3-economy-v19` in the data, the scenarios, the fixtures,
+`DEFAULT_DATA_VERSION` and the generated worker scenario. The P2b and P5 build reports record the
+checksums of `technology.json` and the scenario, which carry the version, and were regenerated:
+only those checksums changed. The P5b `--check` is current.
+
+**Full `pnpm test`** (5,229 s): 1,629 tests, 1,622 pass. Failures:
+
+- the six Q6 hash pins (naming-audits, replay, calibration, tick-validation, economy-roundtrip,
+  perf-hash-equality: days 0, 1, 31, 52, 53, 54 and 60, the run reaching day 60 without a failed
+  day);
+- the P2b and P5 `--check` (the version checksums above, regenerated);
+- three suites that exhausted the 900 MB heap: `world-1900`, `perf-hash-equality`,
+  `supply-response`.
+
+No data test that pins savings or money totals changed value: run alone at 1.6 GB, `world-1900`
+passes its 41 tests and `supply-response` its 21.
+
+**The heap** (designer: trim the suites). Measured outside Jest, live heap after a forced
+collection at each phase boundary of day 1: the day result's full-detail lists hold 738 MB at
+the day's end with v18 and 860 MB with v19 (market clearing to settlement +455 MB, settlement
++156, unrest +86), released when the tick returns; in summary detail the day peaks near 100 MB.
+The world itself stays under 90 MB of heap and about 215 MB of typed arrays to day 60. So:
+
+- `perf-hash-equality` runs in summary detail. Its 60 days give the same seven hashes as in full
+  detail (checked); `performance-invariants.test.ts` already pins that summary detail leaves the
+  world as full detail does.
+- The two full-detail ticks of `world-1900` (Q73 a, Q80 a) run in summary detail. The markets'
+  inventory flows are the same in both details, and a market's funded wool is the sum of the
+  day's production demand records of its buildings, which equals the full result's list by
+  market (checked on days 0 and 1: 126 market-days, difference 0; 378 inventory flows identical).
+- The seven-day 1900 run of `supply-response` runs in summary detail. The fields it checks
+  (demography, spoilage, own consumption, utilisation) and the world's hash are the same in both
+  details (checked on all seven days).
+
+At the test script's 900 MB: `world-1900` 41 of 41 pass (240 MB at the end); `supply-response`
+21 of 21 (300 MB); `perf-hash-equality` reaches day 60 and fails only on its Q6 hashes, the same
+values as in full detail (345 MB). No assertion was removed or loosened. The full `pnpm test`
+has not been rerun since.
+
+**Not measured:** v19 on the 90-day check as built (§40.10's S4max figures were measured with the
+pops patched in the scratch worktree, on items 2 + 7 + spread, which are not built).

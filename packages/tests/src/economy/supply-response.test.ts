@@ -500,6 +500,11 @@ describe("F2 on the 1900 world", () => {
     const context: TickContext = {
       population: { definitions: scenario.population.definitions },
       economy: { definitions: scenario.definitions },
+      // Plan §40.10: the full result's lists, which this run never reads, took the day's live
+      // heap to 860 MB with data v19. The fields checked below (demography, spoilage, own
+      // consumption, utilisation) and the world's hash are the same in summary detail (checked
+      // on all seven days, 2026-11-25).
+      detail: "summary",
     };
     for (let day = 0; day < DAYS; day += 1) {
       const result = tickPhaseMode(world, context);
@@ -530,9 +535,9 @@ describe("F2 on the 1900 world", () => {
     return hashWorld(world);
   }
 
-  // One run: a 1900 world needs about 790 MB at its peak and the suite's heap is 900 MB, so
-  // a second world cannot be held; its determinism over the same days is checked by the
-  // bench run (two runs, equal hash) and the pinned 1900 hashes of perf-hash-equality.
+  // One run: a 1900 world in full detail needed about 790 MB at its peak and the suite's heap
+  // is 900 MB, so a second world was not held; its determinism over the same days is checked by
+  // the bench run (two runs, equal hash) and the pinned 1900 hashes of perf-hash-equality.
   test("seven days run with the rule; people, goods and the exemption hold", () => {
     expect(run1900(true)).toMatch(/^[0-9a-f]{16}$/);
   }, 3_600_000);
