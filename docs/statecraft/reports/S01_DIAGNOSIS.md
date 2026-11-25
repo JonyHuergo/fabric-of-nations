@@ -1812,3 +1812,13 @@ subsistence 83.0 %, textiles 2.97 M kg a day (peak 4.28 M in 1911), product per 
 341 in 1913), grain and produce at 0.63 since 1902. Workers paid nothing peak at 81.7 M
 (September 1922) and are 68.8 M in December 1924, with 52.0 % of the wage obligation unpaid.
 Bands not met: below subsistence, births above deaths, textiles rising, the price bound (Q143).
+
+### Q143 (a): the food rows on 1 January 1904 (2026-11-24)
+
+Plan §38.6. One full-detail day from the ten-year run's 1904 checkpoint. The hunger is cash, not
+supply: per person a day 645 kcal of the subsistence rows are unfunded and 7 unsupplied, with
+about 29 days of grain on offer; farmers and capitalists alike. Paying the wages in full would not
+be enough: in the wage blocks the wage owed is 0.191 RUSD a person a day against a committed
+basket of 0.295 (food 0.220), and only 32 % of those persons would cover their food with it (China
+5 %, the British market 31 %, Germany 65 %). The wage owed fell further than food since 1900;
+why is not yet established.

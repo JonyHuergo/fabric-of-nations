@@ -160,6 +160,7 @@ recommended:
 | Q140 (F8) | (a) (2026-11-23, "Yes, (a) B alone"): F8 closes with (B) alone; C20 is carried to S10's contraction with the measurement of (A′) (§35.13); the ten-year run reports, beside unemployment, the workers paid nothing and the wage share unpaid; then F8's close (the full suite, the records) and the ten-year run |
 | Q141 (§36) | (a) (2026-11-24, "(a) Run 25 years"): the 25-year run now, one run with nothing beside it, reported with the same tables; then a plan note on the bands not met |
 | Q142 (C22) | (a) (2026-11-24, "(a) Fix all three"): the debt postings bounded by every account they move, a test first, then the 25 years again from 1900 (§37.5) |
+| Q143 (§38) | (a) (2026-11-24, "(a) Measure first"): a one-day full-detail tick from the ten-year run's 1904 checkpoint (a scratch script, no code committed, one world loaded with nothing beside it), each food row's desired, funded and fulfilled quantity reported by profession and market; then a plan for the lower stratum below subsistence with the measured cause |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -5610,3 +5611,57 @@ quantity by profession, and separate the two. It was deferred until this run fin
 
 **Recommended: (a).** The tick costs minutes, and it decides whether the fix is in the wages and
 cash (C20) or in the markets' supply; (c) would choose between them unmeasured.
+
+### 38.6 Q143 (a): the measurement (2026-11-24, no code committed)
+
+`packages/bench/scratch/q143-food-rows.mjs` (git-ignored) loads `out/f8-10y/checkpoint-1904.json`
+(day 1,460, hash `aefce58b023b37a1`) and ticks 1 January 1904 in full detail (8.3 s; hash after
+`8d56ba5601c703b0`), with nothing beside it. Food rows are counted in kcal (grain, livestock,
+fish, food products); "unfunded" is the subsistence rows' desired less funded, "unsupplied" their
+funded less fulfilled. Outputs: `out/q143-food-rows-1904.txt`, `.json`, `-wages.json`.
+
+**The shortfall is cash, not supply.** Per person a day, the world's subsistence rows want 1,370
+kcal from the market (650 more are kept from own farms); 645 are unfunded and 7 unsupplied.
+Grain on offer is 9.05 bn units against 0.31 bn bought that day, about 29 days. Every profession
+is the same: farmers 559 unfunded against 24 unsupplied, capitalists 301 against 15.
+
+| Cash per person at the needs phase, RUSD | Persons, M | Eaten ÷ 1,950 kcal | Unfunded kcal | Unsupplied kcal |
+|---|---:|---:|---:|---:|
+| under 0.01 (mostly peasants, who keep 1,378 kcal) | 545.3 | 0.72 | 610 | 1 |
+| 0.01 to 0.1 | 381.1 | 0.26 | 1,547 | 5 |
+| 0.1 to 0.5 | 86.7 | 0.60 | 841 | 16 |
+| 0.5 to 2 | 61.5 | 1.00 | 73 | 17 |
+| 2 to 10 | 105.5 | 1.14 | 0 | 7 |
+| 10 and over | 368.9 | 1.22 | 0 | 16 |
+
+The hungry are concentrated where cash per person is near zero: China (367.8 M, eats 0.48, cash
+0.16 RUSD a person), the British market (344 M, 0.59; its cash of 73.5 a person is held by few
+blocks), Korea, Ethiopia, Siam, Brazil. Germany (1.62), France (1.21) and Japan (1.14) eat in
+full. Farmers' and capitalists' low food sufficiency (§38.4) is their blocks without cash, not
+missing grain: 52.7 % of farmers and 20.5 % of capitalists eat under 1,950 kcal that day.
+
+**Paying the wages in full would not be enough.** For the blocks whose workers are in paying
+buildings (1,507 M persons, 273 M workers), the day's wage obligation is split by workers and
+set against the committed basket at smoothed prices (the P7 "below subsistence" call), per person
+of the block:
+
+| | Persons, M | Wage owed | Wage paid | Committed basket | Its food | Above the basket if paid in full / as paid | Wage covers the food if paid in full |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| All wage blocks | 1,507.2 | 0.191 | 0.088 | 0.295 | 0.220 | 22.5 % / 11.8 % | 32.0 % |
+| Laborers | 601.7 | 0.270 | 0.119 | 0.271 | 0.202 | 38.6 % / 17.1 % | 54.9 % |
+| Attendants | 112.6 | 0.369 | 0.163 | 0.779 | 0.565 | 19.3 % / 9.3 % | 22.6 % |
+| Farmers | 138.1 | 0.144 | 0.093 | 0.185 | 0.156 | 34.6 % / 25.8 % | 46.9 % |
+| China | 361.6 | 0.097 | 0.023 | 0.235 | 0.168 | 1.8 % / 0.0 % | 5.2 % |
+| British market | 335.1 | 0.207 | 0.050 | 0.211 | 0.158 | 17.2 % / 5.2 % | 31.0 % |
+| Germany | 67.9 | 0.362 | 0.312 | 0.153 | 0.115 | 63.6 % / 63.3 % | 64.7 % |
+
+RUSD a person a day; wage income only (other income is not counted, and the basket is the whole
+committed basket, as in the "below subsistence" column). Read: the unpaid half of the wage (C20)
+is one cause, and the other is the wage owed, which is below the food in most of the world. The
+day's wage obligation fell from 603.3 M RUSD on 1 January 1900 to 253.4 M in December 1904 with
+as many workers (§38.2), while food fell to 0.63 of its 1900 price: the wage owed fell further
+than food.
+
+**Not established:** why the wage owed falls. That is the next question for a plan on the lower
+stratum below subsistence, and it may lie in the labour market's wage rule rather than in F8 or
+C20.
