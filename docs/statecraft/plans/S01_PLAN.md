@@ -172,6 +172,7 @@ recommended:
 | Q152 (§40.17) | (a) (2026-11-25, "Yes, trace days 0–7"): the first week traced; supply falls, not demand, the service makers get no paper (§40.18; the cause given there, the allocation order, refuted in §40.19) |
 | Q153 (§40.18) | (a) (2026-11-25, "I approve your recommendation"): the order and paper instruments; neither moves the check (§40.19) |
 | Q154 (§40.19) | (a) (2026-11-26, "Yes, combined run"): g1 + routes ×2 with the cap raised + (O) together; the check still fails on every criterion it failed (§40.20) |
+| Q157 (§40.22) | (a) (2026-11-26, "Yes, I approve your recommendations"): free prices (R9) and wage feedback (R10) as instruments on the year run; neither corrects the drift, free prices make it worse, and the drift is falling supply of the wrong goods, not growing demand (§40.23) |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -7125,6 +7126,9 @@ whether the drift is the same without the instruments of items 2, 7 and spread s
 
 **So R1 to R3 remove the defects but do not make the market correct itself.** With today's
 adjustment rules, a year later most of the world's spending is on goods priced at the cap.
+(§40.23 corrects this: the cap share above weights each good at the day's price and includes
+dwellings. At day-0 prices it is 13.5 % by day 179, mostly rents, and the last sentence is
+withdrawn.)
 
 **Further proposals** (for approval, none built):
 
@@ -7143,4 +7147,186 @@ adjustment rules, a year later most of the world's spending is on goods priced a
   about 20 minutes, then together), and measure what grows the demand; then a plan note, before
   any of R1 to R11 is built.
 - (b) Build R1 to R3 as planned and treat self-correction as a later sub-stage.
+- (c) Something else.
+
+### 40.23 Q157 (a): free prices and wage feedback, and what the year's drift is (2026-11-26, no code committed)
+
+**Method.** The scratch worktree and `year.mjs` as in §40.22, seed 20261023, 365 days in full
+detail, alone, one run at a time. R1 to R3 as instruments in every run (`nofloor`, `marginslast`,
+`minor`). Four runs:
+
+- **D2:** R1 to R3 alone, a repeat of §40.22's run.
+- **R9:** the price band widened from [0.25, 4] to [0.01, 100] × the 1900 base, with the 5 %
+  daily step kept (`freeprices`).
+- **R10:** a market's rolling 30-day unpaid ÷ wage obligation added to the unemployment rate in
+  the monthly wage rule (`wagefb`).
+- **R9R10:** both together.
+
+`year.mjs` also reports each month:
+
+- household, building and treasury cash ÷ day 0;
+- households' funded value a day, at the day's prices and at day-0 prices;
+- wages paid a day;
+- the laborer wage rule's three terms (vacancies, unemployment, prices), weighted by eligible
+  workers.
+
+Two diagnostic runs, also alone:
+
+- **D3:** D again for a year, with output, producer use, sellable supply and closing stock at
+  day-0 prices, and household desire, funding and purchases by tier.
+- **probe180:** `packages/bench/scratch/probe90.mjs` (git-ignored), 180 days of D, per good and
+  30-day window. It reports:
+  - production, household funding and purchases, producer use and closing stock, at day-0
+    prices;
+  - each good's price ÷ base;
+  - food in kcal a person a day;
+  - tier-1 funded ÷ desired by profession;
+  - the cap share weighted at day-0 prices;
+  - the largest capped market-goods;
+  - where the raw-material stocks lie.
+
+Outputs: `out/year-D2.txt`, `year-R9.txt`, `year-R10.txt`, `year-R9R10.txt`, `year-D3.txt` and
+`probe180-D.txt` (each with `.json`).
+
+D2 reproduces §40.22's D to every digit reported, and D3 does the same. The instrumented run is
+deterministic.
+
+| Run, day 359 | Purchases | Unpaid (the month) | Food | Death rate | Laborer wage (peak) | Wage employment (lowest) | Household cash, day 364 | Building cash, day 364 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| D2 | 85.8 % | 9.20 % | 0.864 | 41.2 | ×1.322 | ×0.980 (0.975) | ×0.989 | ×1.233 |
+| R9 | 72.4 % | 20.52 % | 0.759 | 48.0 | ×1.797 (1.958) | ×0.913 (0.808) | ×0.690 | ×2.804 |
+| R10 | 86.4 % | 7.87 % | 0.860 | 41.6 | ×1.267 | ×0.980 (0.975) | ×0.985 | ×1.252 |
+| R9R10 | 68.4 % | 20.92 % | 0.768 | 47.4 | ×1.617 (1.849) | ×0.924 (0.810) | ×0.690 | ×2.803 |
+
+**Neither instrument makes the market correct itself, and freeing prices makes it worse.**
+
+- **R9 starts a wage–price spiral.**
+  - The wage rule's price term (half the change of the territory's price index,
+    `WAGE_PRICE_PASS_THROUGH` 0.5) adds 12 to 15 % to the laborer wage a month in months four to
+    six, where D2 has −5 to +7 %. Both runs add about 16 % in the second month. The wage peaks at ×1.96 on day 299.
+  - Wage employment falls to ×0.81 on day 149. This is mass unemployment, in an instrument run
+    only. Under the standing rule I stop here and report it.
+  - Unpaid wages reach 20 %, food 0.76 and deaths 48 a thousand.
+  - Money moves from households to sellers. On day 364, after the year's last monthly payout,
+    household cash is ×0.69 and building cash ×2.80. Sellers keep half of each month's profit
+    (`DEFAULT_PRIVATE_PAYOUT_RATE` 0.5) and cannot invest it within the year (§40.22, rule 3).
+- **R10 barely moves anything.**
+  - The unemployment term deepens from −0.14 to about −0.6 % a month.
+  - The wage ends at ×1.27 instead of ×1.32, and unpaid at 7.9 % instead of 9.2 %.
+  - Food and deaths are unchanged.
+
+**What drifts, measured (D2 and D3).**
+
+1. **Demand does not grow.**
+   - Households' funded value at day-0 prices falls from 1,145 M RUSD a day in the first month
+     to 986 M in the twelfth (−14 %).
+   - At the day's prices it moves from 1,213 M to 1,148 M, and wages paid a day from 519 M to
+     504 M.
+   - Money is roughly where it was. On days 89 and 364, each the last day of a month just after
+     the monthly profit payout, household cash is ×0.98 and ×0.99 of day 0, and building cash
+     ×1.17 and ×1.23. The other rows are sampled mid-month, before the payout.
+   - The treasuries fall to ×0.37 in the year, and why is not established. §40.22's "what makes
+     funded demand outgrow supply" was the wrong question.
+2. **Supply falls, and the wrong goods pile up** (probe180, day-0 prices, dwellings apart):
+   - Output falls from 1,255 to 1,138 M RUSD a day between the first and the sixth month (−9 %),
+     while closing stock rises from 2,277 to 3,574 M.
+   - Raw fibres and gold pile up at the price floor (0.25 × base) in their producing markets:
+     - wool from 373 to 1,286 M;
+     - cotton from 275 to 773 M, 97 % of it in the USA;
+     - gold from 114 to 498 M.
+   - Textiles meanwhile stay at the cap in Australia on every day from day 30 to day 119. Later
+     windows list only the twelve largest capped market-goods, and dwellings crowd it out.
+   - Steel output falls from 10.7 to 2.7 to 3.6 M a day (−70 %).
+   - Grain output falls from 183 to 153 M a day (−17 %), and the food produced from 2,656 to
+     2,192 kcal a person a day.
+   - Not established: why steel and grain fall (inputs, labour, the harvest calendar).
+3. **§40.22's cap share was a nominal measure, and it was mostly rents.**
+   - `year.mjs` weights each market-good by its funded quantity at the day's price, and it
+     includes dwellings. A good at the cap therefore counts six to sixteen times as much as one at
+     the floor.
+   - Weighted at day-0 prices, the share at the cap is 0.1, 1.8, 3.4, 5.3, 9.9 and 13.5 % in
+     the six windows to day 179. The nominal measure gives 0.2, 7.4, 22.5, 23.5, 37.5 and
+     44.5 %.
+   - From day 119 the largest capped market-goods are dwellings in the USA, Germany, France,
+     Austria, Canada and Australia. On day 179 the USA's dwellings are funded at 97 M a day
+     against 14 M sellable.
+   - Next come construction materials, machinery, commerce and transport in China, silk in the
+     USA and textiles in Australia.
+   - World dwelling output falls from 154 M on day 0 to 48 M in the first month and recovers to
+     97 M by the sixth. Residential builders use timber, steel, chemicals and construction
+     materials.
+   - The share at day-0 prices was not measured past day 179. §40.22's "a year later most of the
+     world's spending is on goods priced at the cap" is withdrawn. By volume it was an eighth by
+     month six, and mostly housing.
+4. **Hunger is income, not food.**
+   - The world produces 2,192 to 2,656 kcal a person a day against the 1,950 required
+     (`FOOD_REQUIREMENT_KCAL_PER_PERSON_PER_DAY`).
+   - Food trades at or below its base (each good's funded-weighted world price ÷ base):
+     - grain at the floor for most of the half-year;
+     - food products at 0.55 to 0.90;
+     - livestock at 0.39 to 0.54.
+   - Tier-1 desire stays at 203 to 206 M RUSD a day while its funding falls 21 %.
+   - Tier-1 funded ÷ desired on day 179, by profession:
+     - peasants 0.345 (from 1.000);
+     - attendants 0.714;
+     - academics 0.728;
+     - shopkeepers 0.766;
+     - farmers 0.902;
+     - laborers 0.986.
+   - Not established: why the peasants' funding collapses after day 89. Their income is the
+     farm's sales; grain is at the floor in most markets but at the cap in China on 16 days of the
+     window to day 179.
+5. **Wages.**
+   - The laborer wage's rise in D2 comes from two terms:
+     - the price term in the second month (+16.8 %, a laborer-weighted price-index rise of about
+       40 % in the first month);
+     - a steady vacancy term of 0.85 % a month (about 10 % a year), from jobs the opening cannot
+       fill.
+   - The unemployment term is −0.1 % a month.
+   - The wage bill hardly moves (wages paid −3 %) while the population-weighted reference wage
+     rises 32 %. Where the rise falls is not established; the gap suggests territories with few
+     laborers on wages.
+
+**So the answer to "will the market fix itself" is no, and the reason is not stiff prices.**
+Prices already move the right way: to the floor where goods are in surplus (fibres, gold, grain)
+and to the cap where they are short (rents, steel-made goods, Australian textiles). Nothing acts on
+those signals:
+
+- A producer at the floor keeps producing, since it stops only when its stock reaches twice its
+  60-day cover target (`STOCK_COVER_STOP_MULTIPLE` 2), and keeps paying wages for goods nobody buys.
+- A good at the floor in one market does not move to the market where it is at the cap, as with
+  cotton in the USA and textiles in Australia.
+- Capacity answers only after 12 profitable months, and never in a market without a maker.
+- People who sell into a glutted market lose income with nothing to replace it, and the hungry
+  are mostly those households, not the places short of food.
+
+Freeing prices (R9) only makes the transfers larger, and the wage rule's price pass-through turns
+them into a spiral.
+
+**Proposals, revised** (for approval, none built):
+
+- **R9 withdrawn.** The band stays.
+- **R10 narrowed.** The price pass-through follows the price index's 3-month change, not each
+  month's, so a one-off price jump is not passed on in full. Unfillable vacancies stop raising
+  the wage once the territory has no eligible unemployed. The unpaid-as-slack part is dropped,
+  since it measured too small to matter.
+- **R12 (new). Output follows sales.** A producer whose good sits at the floor with more than
+  N days of its own sales in stock cuts throughput and releases workers, who return to the
+  labour pool. It pays for the work done (R7). This replaces the 120-day stop.
+- **R13 (new). Surplus finds the shortage.** Trade carries a good from a market at the floor to a
+  connected market at the cap. This is the acceptance test of R4's merchants: no good stays at
+  the floor in one market and at the cap in a market one route away for more than 30 days.
+- **R11 kept, with exit.** Capacity enters where a good stays short and profitable, and leaves
+  where it stays at the floor.
+- **To measure next:** the steel collapse, the fall in food output, the peasants' income and
+  the treasuries' drain.
+
+**Q158. Quantity responses.**
+
+- (a) **Recommended:** test R12 and R13 as instruments on the year run with R1 to R3. R13 is
+  §40.20's `teleport` (trade without distance) with arrivals sent to the markets short of the
+  good. Run each alone, then together (three runs of about 20 minutes). Trace the four unexplained
+  items in the same runs. Then write a plan note, before any of R1 to R13 is built.
+- (b) Build R1 to R3 now for the 90-day defects, and design self-correction (R4, R10 to R13) as a
+  later sub-stage.
 - (c) Something else.
