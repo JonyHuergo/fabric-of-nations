@@ -174,6 +174,7 @@ recommended:
 | Q154 (§40.19) | (a) (2026-11-26, "Yes, combined run"): g1 + routes ×2 with the cap raised + (O) together; the check still fails on every criterion it failed (§40.20) |
 | Q157 (§40.22) | (a) (2026-11-26, "Yes, I approve your recommendations"): free prices (R9) and wage feedback (R10) as instruments on the year run; neither corrects the drift, free prices make it worse, and the drift is falling supply of the wrong goods, not growing demand (§40.23) |
 | Q158 (§40.23, amended §40.24) | (a) amended (2026-11-26, "I approve your recommendation"): R10′ (points 1 to 3), R12 and R13 as instruments on the year run, each alone and together, with the four traces; none makes the market correct itself, R13 alone helps, R10′ and R12 deepen hunger by cutting incomes; the treasuries' drain is the opening budget, steel stops in the USA and Germany, food falls with China's strike (§40.25) |
+| Q159 (§40.25) | (a) (2026-11-26, "Ok, I approve your recommendation", with the peasants' savings and spending by class to trace): two years of D and R13; the year-end expansions come a year late and partly to goods not short; the US mills stop for want of cash; China's unrest starts from subsistence judged good by good; peasants keep less than they need, their surplus goes to hired hands and upkeep, and they spend kept food as cash (§40.26) |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -7598,4 +7599,198 @@ re-employs the workers.**
   Then a plan note on R11 (its cadence and its exit), before anything is built.
 - (b) Build R13 (merchants carrying surplus to shortage, the acceptance test of R4) now, as the
   first self-correcting piece, and design R11 after it.
+- (c) Something else.
+
+### 40.26 Q159 (a): two years, and why the peasants run out of savings (2026-11-26, no code committed)
+
+**Designer, with the approval of Q159 (a):** "see why it is that peasants run out of savings
+completely. They should be fed by what they produce and the excess should be sold, making them a
+profit. Also, no all people waste the same money. The upper classes spend a lot, while as people
+get poorer they should spend less and less until they only spend on what is essential."
+
+Later, on own consumption: "that should apply to anyone that produces what they own", then
+refined: "it doesn't seem right that a capitalist wouldn't buy stuff, even if they own factories
+that produce it. Also, I bet a rich farmer (even a rich peasant) would want some variety in their
+food and would buy fish, meat, wine, etc." The design is for later ("we'll take a proper look at
+that later").
+
+**Method.** The scratch worktree, seed 20261023, R1 to R3 in every run, one run at a time.
+
+- `packages/bench/scratch/year3.mjs` (git-ignored) is `year2.mjs` with the traces of
+  `q159trace.mjs`, reported every 30 days:
+  - households by stratum and by profession: cash income (the change in cash plus purchases, so
+    the monthly profit payout lands in it), wages, food kept from their own farms at the day's
+    prices, and purchases by tier and by category;
+  - peasant-owned buildings' sales, inputs, hired wages, upkeep and profit;
+  - expansions by main output good, with that good's short share;
+  - the American steel makers' inputs one by one, their cash and their unpaid wages;
+  - the terms of China's unrest target.
+- Two runs of 730 days: **D** (R1 to R3 alone) and **R13** (with `teleport`). Year one of each
+  reproduces D4 and R13 of §40.25 to every digit reported.
+- `probe_peas` (git-ignored), 90 days of D: peasants by country.
+
+Outputs: `out/year2y-D.txt`, `year2y-R13.txt` (each with `.json`) and `probe_peas-D.txt`.
+
+**Results.**
+
+| Run, day | Purchases | Unpaid (the month) | Food | Death rate | Laborer wage | Wage employment | Treasuries |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| D, 359 | 85.8 % | 9.20 % | 0.864 | 41.2 | ×1.322 | ×0.980 | ×0.378 |
+| D, 479 | 85.6 % | 6.12 % | 0.925 | 35.1 | ×1.320 | ×0.993 | ×0.279 |
+| D, 729 | 85.2 % | 6.67 % | 0.864 | 39.9 | ×1.415 | ×0.948 | ×0.507 |
+| R13, 359 | 93.6 % | 5.04 % | 0.906 | 38.6 | ×1.335 | ×0.969 | ×0.385 |
+| R13, 729 | 93.3 % | 8.20 % | 0.885 | 39.4 | ×1.331 | ×0.995 | ×0.482 |
+
+No run shows mass unemployment or a failed day. The lowest wage employment is ×0.948, in D on
+day 719.
+
+**The second year does not correct the first.**
+
+- Food recovers to 0.925 by day 479 in D, then falls back to 0.86. The countries in a strike stage
+  or worse fall from 34 to 22, then rise to 42 of 67 by day 729. Why the early recovery happens
+  was not traced; the year's new harvest weather is one candidate.
+- The treasuries rise at the close of the second year, from ×0.29 to ×0.51. That was not traced.
+
+**The year-end expansions come too late, and many go to goods that are not short.**
+
+- 2,108 expansions are authorised on day 364 in D (2,186 in R13), and 39 to 153 more each 30 days
+  of year two (44 to 218 in R13).
+- None completes before day 719. 213 have completed by day 729 in D, and 300 in R13.
+- The largest by cost in D on day 719, each with that good's short share that month:
+  - short: dwellings 321 (100 %), construction materials 199 (83 %), machinery 109 (88 %);
+  - not short: transport services 460 (27 %), finance services 160 (17 %), commerce 139 (14 %),
+    personal services 219 (0 %), communication 120 (0 %).
+- So capacity follows the year's profits, not the shortages, and it arrives a year after the
+  decision. R11's case is confirmed: a monthly response to sustained shortages, with an exit.
+
+**The American steel mills stop for want of cash.**
+
+- In D the mills' mean operating cash is 131 M in the window to day 29, 48 M to day 59, and 0
+  to day 89 and to day 119.
+- Over the same windows unpaid wages are 0, 12, 97 and 95 %, and executed ÷ capacity 0.91, 0.85,
+  0.007 and 0.000.
+- They are funded and supplied for what they plan (reserved ÷ desired 0.99 or more in the window
+  to day 89), while coal (50 M) and iron ore (4 M) lie in the US market. So once their cash is
+  gone they plan almost no output.
+- What ties the plan to cash was not traced, nor what drains the cash. In the second window
+  construction materials are at the cap (4 × base) and the laborer wage has risen 19 %.
+- They stop again from day 240 and work at 0 to 17 % of capacity until day 389.
+- So a firm with inputs at hand and buyers for its steel can stop for a lack of day-to-day cash
+  alone. That is a working-credit question, recorded for R4/R11.
+
+**China's unrest starts with "unmet subsistence" from the first month.**
+
+- China's population-weighted unrest target terms are:
+  - militancy (0.5 ×), from 0.10 in the first window to 0.44 by day 149, 0.74 by day 359 and 0.90
+    by day 729;
+  - unmet subsistence (0.3 ×), the share of people in blocks with 7 or more days of subsistence
+    not fully met: 0.72 in the first window, 1.00 in the second, and 0.85 to 1.00 after;
+  - unemployment (0.15 ×), 0.43 to 0.50, which counts eligible workers without an assignment;
+  - overload (0.3 ×), 0.42 to 0.99;
+  - institutions (−0.2 ×), 0.24 to 0.62.
+- Unrest is 0.36, 0.64 by day 59, 0.95 by day 359 and 0.99 by day 729.
+- "Fully met" requires every row of the subsistence tier to be filled in full (`day.ts`,
+  `updateNeedsCounters` and the tier loop before it). The rows are each food good and its retail
+  commerce and transport.
+  - One short good, or one short retail service, counts as unmet, whatever the calories eaten.
+  - Unmet subsistence adds militancy, militancy adds unrest, and at 0.6 a strike halves the
+    province's output (§40.25).
+- Countries in a strike stage or worse (window means): none to day 89, 2 in the window to day
+  119, 34 by day 359 and 42 of 67 by day 729.
+
+**Why the peasants run out of savings** (probe_peas, a person a day):
+
+1. **Every peasant keeps 1,720 to 1,791 kcal, whatever the farm makes.**
+   - Their farms make 3,850 kcal a person in China, 7,300 in the UK and 18,200 in Germany.
+   - The amount kept is capped by the older needs table (`populationDefinitions.needs`): grain
+     0.527 a person (1,792 kcal) plus small amounts of meat, fish and processed food.
+   - What they must buy comes from the demand system's committed basket: grain 0.709 per adult
+     equivalent plus meat, fish and processed food, about 2,650 kcal per adult equivalent.
+   - The kept grain offsets the grain line only. So every peasant buys the rest of the grain line,
+     plus meat, fish and processed food that a grain farm does not make.
+   - Food is 42 to 74 % of their purchases, and clothing 21 to 55 %.
+2. **The surplus is sold, but the farms' costs take it.**
+   - Sales are 0.18 to 0.21. Hired hands take 0.054 to 0.072 (30 to 36 % of sales).
+   - Upkeep rises from 0.021 to 0.048 to 0.116 (×5.5), because the maintenance goods trade at
+     shortage prices. China's inputs rise from 0.012 to 0.12.
+   - Profit falls from 0.096 in the first window to 0.052 and then −0.037.
+   - Half of a positive month's profit is paid out (`DEFAULT_PRIVATE_PAYOUT_RATE`). A loss is
+     carried forward.
+3. **The food they keep counts as spendable income.**
+   - Measured income includes the kept food at the day's prices (`demandDay.ts`). The demand system
+     then spends μ (0.94 for the lower stratum) of the income above the committed cost.
+   - In D's first year, since day 0, peasants' cash income is 0.074, kept food 0.138 and purchases
+     0.131. 42 % of the purchases (0.055) are tier-6 "comfort" rows, which include extra food.
+4. **Below the basket, the whole basket is bought from savings until they are gone.** Peasants'
+   cash a person falls:
+   - for all peasants, from 20.5 on day 29 to 11.9 on day 89, when 73 % have under 30 days of their
+     purchases in cash;
+   - in China from 9.45 to 0.15 (100 % under 30 days);
+   - in Russia 96 % under 30 days, the Netherlands 98 % and the UK 68 %.
+   - In D peasants' cash is ×0.157 of day 0 by day 359 and ×0.143 by day 729.
+
+So the designer's reading is right on each point:
+
+- they are not fed by what they produce;
+- the surplus is sold but its profit goes to hired hands and upkeep;
+- and they spend as if the food they eat were cash.
+
+**Spending by class** (D, since day 0, RUSD a person a day):
+
+| Class | Cash income | Spent | Of which tier-6 comfort | Food share of purchases (window to day 359) | Cash, day 359 (day 729) |
+|---|---:|---:|---:|---:|---:|
+| Capitalists | 46.8 | 41.8 | 14.1 | 4 % | ×1.77 (×2.92) |
+| Upper stratum | 32.9 | 29.6 | 10.1 | 4 % | ×1.71 (×2.83) |
+| Middle stratum | 1.00 | 1.29 | 0.81 | 27 % | ×0.50 (×0.57) |
+| Farmers | 0.71 | 1.06 | 0.79 | 41 % | ×0.36 (×0.34) |
+| Lower stratum | 0.38 | 0.43 | 0.22 | 35 % | ×0.71 (×0.60) |
+| Laborers | 0.68 | 0.71 | 0.40 | 34 % | ×0.87 (×0.72) |
+| Peasants | 0.074 | 0.131 | 0.055 | 47 % | ×0.157 (×0.143) |
+
+- Spending rises steeply with class, and the food share falls with it (Engel's law holds). Most of
+  the upper stratum's spending is dwellings: 35 of 52 a day in the window to day 359.
+- But every class below the upper spends more than its cash income, and the poorer the class, the
+  larger the overspend: peasants spend 1.8 times their cash income.
+- The upper stratum saves, and its cash nearly triples in two years. Money moves up, through the
+  profit payouts.
+- The rule does not make the poor spend less as they get poorer:
+  - Above the committed cost they spend μ (0.94) of their income, kept food included.
+  - Below it they buy the whole committed basket (food, clothing, fuel) from cash until it is gone,
+    and then nothing.
+  - Spending does not shrink toward essentials. It holds at the basket and then stops at a cliff.
+
+**Proposals** (for approval, none built; R14 is the designer's to shape later):
+
+- **R14. Own produce covers the essentials** (the designer's rule).
+  - A household that works its own farm or holding covers its committed basket from its own
+    output first, food by calories, from the same basket the demand system uses. It sells the
+    rest.
+  - Kept goods count toward needs, not toward spendable income.
+  - Variety beyond the essentials is still bought, and more of it as the household gets richer.
+  - Owners of factories buy at market like anyone else.
+- **R15. Spending follows means.**
+  - A household's cash spending is bounded by its cash income and a slow drawdown of savings, not
+    by a basket valued at its in-kind income.
+  - As means fall it cuts comfort first, then basics, and keeps food (by calories) last, so
+    spending shrinks toward essentials instead of holding at the basket until the cash is gone.
+- **R16. Subsistence judged by calories.**
+  - A household's subsistence is met when its food reaches the requirement in calories (1,950 kcal
+    a person), not when every row of the tier is filled.
+  - Retail services do not count toward it.
+  - This keeps the unrest rule's "unmet subsistence" for real hunger.
+- **R11 confirmed.** Capacity answers sustained shortages within months, with an exit. The year-end
+  expansions measured here are too slow and partly misdirected.
+- **Recorded, not proposed yet:**
+  - working credit for firms with inputs and buyers but no cash (the American steel stop);
+  - the opening budget (§40.25);
+  - the treasuries' rise at the close of year two.
+
+**Q160. What next.**
+
+- (a) **Recommended:** test R15 and R16 as instruments on the year run with R1 to R3, each alone
+  and then together (three runs of about 20 minutes, one at a time). Trace the peasants' cash, food
+  and deaths, spending by class, China's unrest and the spread of strikes. Then write a plan note,
+  before anything is built. R14 waits for the designer's later look, as asked.
+- (b) Build an R11 instrument first (monthly capacity where a good stays short and profitable) and
+  test it on the year run.
 - (c) Something else.
