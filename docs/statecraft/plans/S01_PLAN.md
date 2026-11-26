@@ -176,6 +176,7 @@ recommended:
 | Q158 (§40.23, amended §40.24) | (a) amended (2026-11-26, "I approve your recommendation"): R10′ (points 1 to 3), R12 and R13 as instruments on the year run, each alone and together, with the four traces; none makes the market correct itself, R13 alone helps, R10′ and R12 deepen hunger by cutting incomes; the treasuries' drain is the opening budget, steel stops in the USA and Germany, food falls with China's strike (§40.25) |
 | Q159 (§40.25) | (a) (2026-11-26, "Ok, I approve your recommendation", with the peasants' savings and spending by class to trace): two years of D and R13; the year-end expansions come a year late and partly to goods not short; the US mills stop for want of cash; China's unrest starts from subsistence judged good by good; peasants keep less than they need, their surplus goes to hired hands and upkeep, and they spend kept food as cash (§40.26) |
 | Q160 (§40.26) | (a) (2026-11-26, "I approve your recommendations"): R15 (spending follows means) and R16 (subsistence by calories) as instruments on the year run; R15 keeps the poor's savings but, bounding the rich too, cuts wages and jobs; R16 delays China's unrest, but by calories the hunger is real and grows (§40.27) |
+| Q161 (§40.27) | (a) (2026-11-26, "I approve your recommendation"): R14 (the family keeps food to 1,950 kcal, by calories) as an instrument, alone, with R16, and with R15 bounded to the poor; R14 feeds the peasants and moves the hunger to the buyers; R14 with R16 is the best year so far (food 0.923, deaths 37.4) and still fails (§40.28) |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -7897,4 +7898,101 @@ as it saves.**
     what, and variety bought beyond it) is not pre-empted. The instrument only measures how much
     of the hunger the peasants' own food would remove.
 - (b) Build R16 now (subsistence by calories in the unrest rule), and test R14 after.
+- (c) Something else.
+
+### 40.28 Q161 (a): R14 as an instrument (2026-11-26, no code committed)
+
+**Method.** As in §40.27: `year3.mjs`, seed 20261023, 365 days in full detail, R1 to R3 in every
+run, one run at a time. With the instruments off, the first month reproduces D to every digit
+reported.
+
+- **R14** (`ownfood`):
+  - **What a family keeps** (`agriculture.ts`). A family farm's household keeps the same share of
+    every food good its farms make, enough for 1,950 kcal a person, or all of it if the farms make
+    less. Before, it kept good by good up to the old needs table (grain 0.527 a person, 1,792 kcal).
+  - **What it buys** (`householdDemand.ts`). Its committed food basket is scaled by
+    1 − kept kcal ÷ committed food kcal. Food bought beyond the committed basket (variety) is
+    still bought.
+  - **Income** (`demandDay.ts`). Kept food is not spendable income.
+- **R14R16:** R14 with R16 (subsistence met by calories, §40.27).
+- **All:** R14, R16 and R15 bounded to households whose demand-system income is at or below their
+  committed cost (`meanspoor`). Richer households spend from wealth as before.
+
+Outputs: `out/year-R14.txt`, `year-R14R16.txt` and `year-R14R16R15p.txt` (each with `.json`),
+against D (`year2y-D`) and R16 (§40.27).
+
+| Run | Food, day 179 | Deaths, day 179 | Purchases | Unpaid (the month) | Food | Death rate | Laborer wage | Wage employment (lowest) | Output, day-0 prices | Countries in strike or worse | China's unrest |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| D | 0.883 | 39.2 | 85.8 % | 9.20 % | 0.864 | 41.2 | ×1.322 | ×0.975 | 1,203 M | 33.7 | 0.95 |
+| R16 | 0.947 | 35.0 | 77.5 % | 6.09 % | 0.881 | 38.7 | ×1.318 | ×0.975 | 1,157 M | 30.6 | 0.66 |
+| R14 | 0.899 | 38.1 | 74.7 % | 12.53 % | 0.839 | 43.2 | ×1.479 | ×0.948 | 1,057 M | 52.0 | 0.84 |
+| R14R16 | 0.951 | 34.8 | 71.5 % | 9.69 % | 0.923 | 37.4 | ×1.404 | ×0.951 | 1,120 M | 41.4 | 0.64 |
+| All | 0.954 | 34.6 | 69.1 % | 15.74 % | 0.842 | 43.1 | ×1.419 | ×0.951 | 1,079 M | 42.0 | 0.82 |
+
+Columns from "Purchases" onward are on day 359.
+
+No run shows mass unemployment or a failed day.
+
+**R14 feeds the peasants, and the people who buy their food go hungrier.**
+
+- On day 359, food by class:
+
+  | Run | Peasants | Laborers | Farmers | Lower stratum | Middle stratum | Upper stratum |
+  |---|---:|---:|---:|---:|---:|---:|
+  | R16 | 0.917 | 0.901 | 0.859 | 0.900 | 0.816 | 0.778 |
+  | R14 | 0.981 | 0.817 | 0.717 | 0.876 | 0.707 | 0.708 |
+
+- Peasants' cash is ×0.43 of day 0, against ×0.09 in R16. Their food purchases fall to nearly
+  nothing (0.002 a person a day in the first month, against 0.036).
+- The grain they now keep is grain the market used to get. Kept food is worth 4,539 M in the
+  window to day 179, against 1,055 M in R16. Purchases ÷ funded fall to 69 to 77 % from the second
+  month.
+- Under the good-by-good test of subsistence, the buyers' hunger spreads unrest. 52 countries are
+  in a strike stage or worse by day 359 (D 34), and output at day-0 prices falls to 1,057 M a day
+  (D 1,203).
+
+**R14 with R16 is the best year so far.**
+
+- Food is 0.923 on day 359 and deaths 37.4 a thousand (D 0.864 and 41.2), and the population is
+  the largest of any run (1,594.8 M).
+- Food by class on day 359: peasants 0.983, laborers 0.942, lower stratum 0.948, farmers 0.856,
+  middle stratum 0.834, upper stratum 0.810.
+- Strikes stay at 2 countries to day 179 (D 17), then spread to 41 by day 359.
+- It still fails:
+  - purchases ÷ funded 71.5 %;
+  - unpaid wages 9.7 %;
+  - output at day-0 prices 1,120 M a day;
+  - food falling every month (0.96 on day 119, 0.91 on day 364).
+
+**R15, bounded to the poor, undoes it in the last quarter.**
+
+- To day 269 "All" runs as R14R16 (food 0.94 to 0.97).
+- Then food falls to 0.89, 0.85 and 0.84. Unpaid wages reach 15.7 % and deaths 43.1.
+- Why it turns in the last quarter was not traced.
+
+**What this says.**
+
+- With the peasants fed from their own farms, there is not enough food left on the market for
+  everyone else at the prices they can pay.
+- §40.23 measured the world's food output falling from 2,656 to 2,192 kcal a person a day in six
+  months. Producers use about half of the grain marketed, for food products and feed (94 of 183 M
+  a day in the first month, probe180).
+- The world's food balance (made, kept, used by producers, lost, sold, by market) has not been
+  measured against need. Nor is it known whether the 1900 data or the rules leave the non-farm
+  population short.
+- R16 is worth having in any case. It keeps the unrest rule for real hunger and holds strikes off
+  for half a year.
+- R14 is right for the peasants, but alone it moves the hunger to the buyers.
+
+**Q162. What next.**
+
+- (a) **Recommended:** a food-balance audit, 180 days of R14R16 and of D, one run at a time (about
+  15 minutes each). By market and month, in kcal a person a day, against the 1,950 requirement:
+  - food made, kept, used by producers (by product), lost, stocked and sold to households;
+  - households' calories by class;
+  - what limits the farms (land, labour, strikes, weather).
+
+  Then a plan note on where the calories go and whether the 1900 supply or the rules leave the
+  buyers short, before anything is built.
+- (b) Build R16 now, and run the audit after.
 - (c) Something else.
