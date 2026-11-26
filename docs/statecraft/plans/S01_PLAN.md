@@ -2571,7 +2571,7 @@ fix would live; none is scheduled yet.
 | C20 | **Under F8's rule (B), workers paid nothing remain.** Instrument (B), day 730 (seed 20261023): 49.3 M workers in producing buildings paid nothing on the day (F4 final 94.7 M). F8 as built (Q139): 55.7 M; 9,830 buildings qualify at month 24 and 1,868 are refinanced, the rest of their owners being at their reserve. They count as employed. | F8 (B) | plan §35.3, §35.12 | carried to S10's contraction (Q140 (a)); (A′) on F8 releases them at 21.3 % unemployment and doubled hunger (§35.13); reported in the ten-year run |
 | C21 | **Under F8's rule (B), the owners eat less.** Instrument (B), day 730: 73.4 % of the upper stratum (16 M) below a food sufficiency of 0.9, against 36.8 % in F4 final; cause found (Q138): the reserve was a month of the committed basket, about three days of an owner's plan. With Q139's reserve: 60.3 %, owners' cash a median 22.7 days of their plan, yet 54.4 % of owners hungry; a second cause, probably the markets (C17), is not measured. | F8 (B) | plan §35.11, §35.12 | open: with C17 |
 | C22 | **Debt payments are bounded on one side only.** Day 6,359 (30 May 1917) of the 25-year run (seed 20261023) failed: an interest payment of 2.5175649822408093 RUSD exceeded the holder's interest receivable, 2.5175649822408084, by an ulp. The principal and refinancing repayments have the same exposure. | S1 25-year run | plan §37 | Q142 |
-| C23 | **55.9 M persons open without savings.** `scripts/p7/labour-build.mjs` creates a profession's block in a territory with no block of the profession it is drawn from and gives it a default of literacy 0.5, wealth level 20 and savings 0: shopkeepers 25.0 M, clerks 6.9, bureaucrats 6.2, academics 5.1, capitalists 3.9, teachers 3.8, engineers 2.0, aristocrats 1.8, medics 1.1. Owners are paid at the month's close, so these blocks cannot buy food in January. | §40.9 | plan §40.9 | data v19, to be approved |
+| C23 | **55.9 M persons open without savings.** `scripts/p7/labour-build.mjs` creates a profession's block in a territory with no block of the profession it is drawn from and gives it a default of literacy 0.5, wealth level 20 and savings 0: shopkeepers 25.0 M, clerks 6.9, bureaucrats 6.2, academics 5.1, capitalists 3.9, teachers 3.8, engineers 2.0, aristocrats 1.8, medics 1.1. Owners are paid at the month's close, so these blocks cannot buy food in January. | §40.9 | plan §40.9 | closed: data v19 (§40.11) |
 
 ---
 
@@ -6252,8 +6252,171 @@ The world itself stays under 90 MB of heap and about 215 MB of typed arrays to d
 
 At the test script's 900 MB: `world-1900` 41 of 41 pass (240 MB at the end); `supply-response`
 21 of 21 (300 MB); `perf-hash-equality` reaches day 60 and fails only on its Q6 hashes, the same
-values as in full detail (345 MB). No assertion was removed or loosened. The full `pnpm test`
-has not been rerun since.
+values as in full detail (345 MB). No assertion was removed or loosened.
+
+**Full `pnpm test` after the trims** (at `d59e80c`, 105 min wall, alone): 1,686 of 1,692 tests pass
+(118 of 124 suites). The six failures are the Q6 hash pins listed above; no suite exhausts the
+heap, and the P2b and P5 `--check` pass.
 
 **Not measured:** v19 on the 90-day check as built (§40.10's S4max figures were measured with the
 pops patched in the scratch worktree, on items 2 + 7 + spread, which are not built).
+
+### 40.12 Item 5 plan note: work that is not paid (2026-11-25, no code changed)
+
+**What is known.** On the 90-day check with items 2 + 7 + spread and S4max savings (§40.10), the
+unpaid share of the wage bill on day 89 is 10.9 %, against the threshold of 2 %; it first passes
+2 % on day 6 to 8 (§40.6), before the first month-end. It is in manufacturing, mining, services
+and food processing, while producers' total revenue is 1.7 times their costs (§40.6): the cash is
+in some buildings and missing from others. Not yet measured on v19 as built (§40.11).
+
+**The rules that make it** (read in the code, 2026-11-25):
+
+- A building opens with `working-capital-days` (30, provisional, P2b) × its wage bill, inputs and
+  upkeep a day, valued at the P2b and P5b wages and prices (`build-money-calibration.mjs` step
+  12, `p5b/placement.mjs`). P7 later sets the wages and staffing; whether its 30 days are still
+  30 days of the day-0 obligation is not measured.
+- A building's input and maintenance orders are funded from its whole operating cash
+  (`day.ts`, the production demand plan), settled before wages (`settlement.ts`, steps 2 and 3).
+  The wages get what is left, pro rata; there is no reserve for the wage bill.
+- The owner refinances only at the month-end (F8 (B), `refinance.ts`), and only a building with
+  R ≥ 1. The first month-end is day 30, three weeks after the first unpaid day.
+- A building whose wages go unpaid keeps its staff: the staffing ceiling reads prices, not cash,
+  and mobility values a job at the wage owed (C19, C20). (A′), the release of the unpaid, gave
+  21.3 % unemployment and doubled hunger on F8 (§35.13), because the released found no work.
+
+**So the 10.9 % has two possible origins, and the cure differs:**
+
+- (L) **liquidity:** buildings that would cover their costs over a month, but whose cash runs out
+  first (opening cash short of the P7 obligation, inputs paid before wages, a month between
+  refinancings). The cure is in the timing and the order of payment; nobody need lose a job.
+- (S) **structural loss:** buildings whose revenue is below their costs at today's prices. No
+  timing helps; their staff are paid by nobody, and item 5 proper (release or short time, and
+  mobility on wages paid) applies, with the risk of §35.13.
+
+**Step 1, a trace (scratch, no code changed).** `packages/bench/scratch/unpaid90.mjs` on items 2
++ 7 + spread over v19 (a fresh scratch worktree at `d59e80c` with `out/item2.diff`,
+`out/item7.diff`, `out/spread.diff`), seed 20261023, 90 days in summary detail, one run alone. For
+every building that leaves any wage unpaid, by definition and sector:
+
+- opening cash ÷ the day-0 obligation (wages + inputs + maintenance), in days;
+- revenue ÷ costs over days 0–6, 0–29 and 30–89;
+- the day its wages first go unpaid, and the share of its obligation unpaid by day 29 and 89;
+- R on that day, whether its owner had cash above the reserve on the next month-end, and whether
+  it was refinanced;
+- inputs bought on the days its wages went unpaid.
+
+Each building is classed (L) or (S): (S) when revenue stays below costs over days 30–89. The
+owner-operators' falling profits (academics, shopkeepers, §40.9) are in the same trace: their
+buildings' revenue and costs by month.
+
+**Step 2, candidates, chosen on the trace and each first an instrument on the 90-day check:**
+
+- (5a) **wages before inputs:** a building's input and maintenance orders are funded from its cash
+  above today's wage obligation. Workers are paid; a building short of cash produces less. For
+  (L) from the order of payment.
+- (5b) **the owner's refinancing when wages would go unpaid**, not only at the month-end: F8 (B)'s
+  test and payment, run on the day a candidate's cash falls below a week of its obligation. For
+  (L) from timing. After S2 it must be a scheduled job with a measured cost; in S1 it visits only
+  the buildings short of cash.
+- (5c) **opening working capital at the P7 obligation** (data, if the trace shows the opening
+  cash short): `working-capital-days` applied to the P7 wages and staffing, a data version.
+- (5d) **item 5 proper, for (S) only:** after a grace of a month unpaid, short time (the staffing
+  ceiling bounded by the share paid, (A) of §35.2) and mobility on wages paid. Measured only once
+  (L) is cured, so its size is the structural part alone; the stop condition of §35.13 applies.
+
+**Not established:** the split between (L) and (S); whether the 30 days of opening cash match the
+P7 obligation; whether 5a costs output the households need. Nothing is built before the trace.
+
+**Q147. Item 5** (superseded by §40.13, where the trace was run on the designer's "Do what you
+think is best").
+
+- (a) **The trace first** (step 1, one 90-day run once the full suite has finished), then a plan
+  of instruments from (5a) to (5d) chosen on its (L)/(S) split.
+- (b) Instruments (5a) and (5b) at once on the 90-day check, without the trace.
+- (c) (5d) as §40.3 wrote it: release or short time after a grace, now.
+
+**Recommended: (a).** It costs one run. It decides whether the unpaid wages need a cure in the
+payment order and timing, which costs no jobs, or a release, which §35.13 showed costs a fifth of
+the labour force.
+
+### 40.13 Item 5, step 1: the trace (2026-11-25, no code committed)
+
+Designer: "Do what you think is best"; I took Q147 (a), the trace, which changes no code.
+`packages/bench/scratch/unpaid90.mjs` and `unpaid90b.mjs` (git-ignored; the second adds output,
+capacity and utilisation), run in the scratch worktree `../century-q144` moved to `d59e80c` (v19)
+with `out/item2.diff`, `out/item7.diff` and `out/spread.diff`; seed 20261023, 90 days in full
+detail, one run at a time, 3 min 40 s each. Outputs `out/unpaid90.txt`, `out/unpaid90b.txt`
+(`.json`). The daily figures reproduce §40.10's S4max column (unpaid 10.9 % on day 89, food 0.953,
+death rate 34.3), so v19 as built matches the instrument it came from.
+
+**Where the unpaid wages are.** 1,647 of 18,821 buildings with a wage bill leave any wage unpaid
+in 90 days; they leave 30.6 % of their own obligation unpaid, 3,074.5 M RUSD (5.8 % of the world's
+obligation of 53,382 M over the 90 days). Owners: capitalists 1,430 buildings, 95 % of the unpaid.
+The 17,174 never unpaid opened with a median 41.4 days of their day-0 cost in cash.
+
+**Not liquidity.** Only 42 of the 1,647 (2 % of the unpaid) cover their costs over days 30–89 (L).
+The other 1,605 (S) earned 0.45 of their costs in days 0–6, before any cash ran out; their median
+opening cash, 32 days of the day-0 cost, carried them to a median first unpaid day of 64. Timing
+and the order of payment cannot pay these wages: (5a) to (5c) of §40.12 are not worth an
+instrument. They also buy almost nothing once unpaid (14.3 M RUSD of inputs on their unpaid days).
+
+**Why they lose, days 30–89** (unpaid-weighted; output valued at the day's opening prices):
+
+| Group | Unpaid, M RUSD | Output value ÷ costs | Sold ÷ output | Executed ÷ capacity (days 0–29) | Staffing ratio | Utilisation |
+|---|---:|---:|---:|---:|---:|---:|
+| All unpaid buildings | 3,074.5 | 0.41 | 0.91 | 0.70 (0.80) | 0.76 | 0.98 |
+| Manufacturing | 1,192.4 | 0.29 | 1.10 | 0.25 (0.48) | 0.86 | 0.97 |
+| — residential builders | 692.0 | 0.34 | 1.20 | 0.24 (0.37) | 0.87 | 0.98 |
+| — machine works | 250.5 | 0.12 | 0.74 | 0.20 (1.00) | 0.84 | 1.00 |
+| Mining | 792.5 | 0.41 | 0.84 | 0.96 (0.95) | 0.86 | 0.99 |
+| — gold mines | 368.2 | 0.09 | 0.11 | 0.23 (0.15) | 0.82 | 1.00 |
+| — coal mines | 150.1 | 0.42 | 0.85 | 1.00 (1.00) | 0.85 | 1.00 |
+| Services (transport 214.7, trading houses 67.9) | 331.9 | 0.53 | 0.76 | 0.33 (0.35) | 0.67 | 1.00 |
+| Textile mills | 317.9 | 0.46 | 1.02 | 0.46 (0.68) | 0.79 | 0.93 |
+| Food processing | 235.6 | 0.41 | 1.04 | 0.47 (0.69) | 0.67 | 1.00 |
+| Agriculture (commercial farms 115.5) | 200.4 | 0.73 | 0.73 | 1.00 (1.00) | 0.72 | 0.94 |
+| Logging camps | 200.5 | 0.46 | 0.87 | 1.00 (1.00) | 0.87 | 1.00 |
+
+Two families, and neither is a market that cannot sell (they sell 0.91 of what they make):
+
+- **(I) Staffed, not producing:** manufacturing, construction, transport, workshops, textile and
+  food mills execute 0.06 to 0.47 of capacity while staffed at 0.79 to 0.93 and with the supply
+  rule's utilisation at 0.93 to 1.00, and less in days 30–89 than in days 0–29. The gap between
+  staffing × utilisation and execution is most likely their inputs not arriving (inferred from
+  these three ratios; the reserved and used inputs of the production result were not traced). It
+  is under way before their cash runs out (manufacturing 0.48 of capacity in days 0–29, first unpaid
+  day 65), so it is a cause, not a consequence, of the unpaid wages. Item 1's tier order (§40.6)
+  did not change this; the supply of the inputs (C1, C2) is the next candidate.
+- **(II) Producing, priced below cost:** mines, logging camps, commercial farms work at full
+  capacity, sell most of it, and still make goods worth 0.42 to 0.46 of their costs; their revenue
+  ÷ costs fell from 0.61 to 0.99 in days 0–6 to 0.35 to 0.53 by days 30–89. Either their prices
+  fell or their costs rose; the prices were not traced. Item 3 (the price step on flow, C14) is
+  the candidate. Gold mines (0.09) sell to the mint and are their own case.
+
+**Two side findings.**
+
+- **F8's refinancing funds the losers.** 922 of the 1,647 received 2,652 M RUSD from their owners
+  at the month-ends, because R reads value added at smoothed prices and full capacity, not what the
+  building makes or sells, so the loss of (S) is invisible to it. The owners' savings go into
+  buildings that cannot produce, and their wages still go unpaid.
+- **The owner-operators' buildings are profitable.** Academics' staffed buildings earn 327 / 291 /
+  291 M RUSD a month against 122 / 126 / 132 M of costs, shopkeepers' 5,732 / 7,197 / 8,087 against
+  4,341 / 5,661 / 4,193. Their falling payouts (§40.9) are not their buildings' losses; not traced
+  further.
+
+**What this says about item 5.** Releasing the unpaid ((5d), (A′)) would release the staff of
+buildings that cannot get inputs or whose prices fell, so it would fix the symptom by the
+unemployment §35.13 measured. Item 5 should follow the causes, not precede them.
+
+**Q148. After the trace.**
+
+- (a) **Item 3 and the inputs of family (I), traced before any change:** one 90-day run that
+  records, for the buildings above, the reserved and used inputs against the recipe (I), and the
+  opening prices of their outputs and inputs against day 0 (II); then a plan note for item 3 and
+  for whichever input-supply cause the trace shows. Item 5 waits.
+- (b) Item 3 as an instrument now (the price step on flow, §40.3), and measure (II) with it.
+- (c) Item 5 (5d) now, as §40.3 ordered.
+
+**Recommended: (a).** One run (4 minutes) separates input starvation from falling prices, and the
+two need different cures; item 5 would only release workers from buildings that the cure of
+(I) or (II) could make productive.
