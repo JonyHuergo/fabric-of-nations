@@ -6890,3 +6890,180 @@ in transit (§40.15's herding); and a fixed set of definitions loses money whate
 and two of the thresholds (purchases ≥ 90 % of funded, unpaid < 2 % from day 1) may not be
 reachable on any 1900 opening without a trade model the GDD does not have yet; that is your
 decision before (a) or (b).
+
+### 40.21 Why the economy fails: the diagnosis (2026-11-26, no code committed)
+
+Designer: "Think deeply about what's the reason the economy in our game is still not working
+properly. Do all the tests you need. Don't be afraid of proposing changes to the GDD or anything
+else. It doesn't make sense that the world is so fragile."
+
+**Method.** Scripts in `packages/bench/scratch` (git-ignored), run in the scratch worktree
+`../century-q144` (`d59e80c`, v19, with items 2 + 7 + spread), one run at a time, full detail,
+seed 20261023 unless stated: `bymarket.mjs` (each market's outcome against its day-0 import
+dependence), `wageshare.mjs` (wages ÷ value added by market), `market53.mjs`, `ausfloor.mjs` and
+`altfloor.mjs` (the wage floor), `anatomy.mjs` (unpaid wages by market and definition, hunger by
+market and profession), `hunger.mjs` (what the hungry fund and receive), `overflow.mjs` (what is
+destroyed) and `q155.mjs`, the 90-day check of §40.3 with instruments switched on by name. The
+instruments are scratch hooks in the worktree's sim (`globalThis.__q155`, every line marked
+"Instrument q155", never committed) or changes to the world between days; with none switched on
+the run reproduces §40.13 exactly (3,074.5 M RUSD unpaid), so the hooks are inert when off.
+Outputs `out/bymarket.txt`, `wageshare.txt`, `altfloor.txt`, `anatomy.txt`, `hunger60.txt`,
+`overflow30.txt` and `q155-*.txt` (`.json`).
+
+**The answer.** The world is not fragile in general. It fails through a few specific defects, each
+measured below, and each turns a local problem into a world failure: a wage floor that makes whole
+markets insolvent on day 0; a household bundle that makes the poor stop buying food they can
+afford when shops are short; a recipe rule under which one missing sheet of paper stops a shop; and
+an opening that relies on imports the trade layer cannot deliver, with one day of stock. With
+instruments that remove them (combination F below), the 90-day check passes on food, deaths,
+unpaid wages and weekly revenue and fails only on purchases after day 41; the near-pass without
+the stock and short time (C) holds on a second seed. None of the levers tried in §40.15 to §40.20
+touched the first two.
+
+**1. The first weeks' unpaid wages are one market's, and a floor rule makes them.**
+
+- By market (`bymarket`): the markets that make most of their own inputs (8 markets, three
+  quarters of the world's wage bill) leave nothing unpaid in the first 14 days. The Australian colonies (3.8 M
+  people) carry 5.9 % of the world's wage obligation, 53 % of the 90 days' unpaid wages (1,637 of
+  3,074 M RUSD) and 98 % of the first 14 days' (130.7 of 133.1 M); on day 0 they owe 46.2 M RUSD a
+  day in wages against 27.6 M of revenue (4,439 RUSD a year a head).
+- Wages ÷ value added on day 0 (`wageshare`): world 0.52; Australia 2.15 (revenue ÷ costs 0.53),
+  Andorra 1.10, Canada 0.93, New Zealand 0.70, the British market 0.67; every other market 0.18
+  to 0.55.
+- **The cause is S1 F5's floor** (§13.3 rule 3, Q57 (b), `landIncome.ts`): every wage profession
+  earns at least the average product of labour on its province's family farms, their value added
+  ÷ (subsistence workers + hired). Where family farms are large and peasants few, the average is
+  huge: Australian provinces 28,951 to 40,556 RUSD a year against a laborer reference wage of
+  7,333 (×3.9 to ×5.5), British provinces up to ×2.8, Canadian ×2.4. It binds in 125 of 1,687
+  provinces and adds 11.4 % to the world's wage bill (271.0 → 301.8 bn RUSD a year): Australia
+  ×3.72, Canada ×1.72, the British market ×1.29 (+14.1 bn a year), New Zealand ×1.26, the
+  Netherlands ×1.18. In an Australian province it pays laborers, clerks, academics, attendants,
+  servicemen, officers, teachers, medics, engineers, bureaucrats and clergy alike 40,556 RUSD a
+  year (`ausfloor`); scaling the territory's reference wages changes none of them (the `wagefix`
+  instrument did nothing for that reason).
+- Test `nofloor` (the floor off): unpaid 5.76 → 2.62 %, the criterion first fails on day 51
+  instead of day 8; Australia 1,637 → 107 M RUSD.
+
+**2. The hungry are servants and owner-operators, and the household bundle starves them.**
+
+- Hunger on day 89 (`anatomy`; persons × the gap below 0.98, 64.4 M in all): attendants 49 %
+  (China 34.4 M persons at food 0.57, Russia 12.5 M at 0.39, the British market 24.1 M at 0.77,
+  Brazil, Korea, the Ottoman market), shopkeepers 15 %, academics 9 %, farmers 8 %.
+- Servants: Chinese attendants receive 0.06 to 0.11 RUSD a head a day and want 0.90 of
+  subsistence goods; they eat on day 0 on their opening savings (7.2 RUSD a head), which run down
+  to 1.9 by day 89. Food fails around day 50 in every run without a margin fix; when their
+  savings would last no longer is not measured.
+- **The bundle** (`householdDemand.ts`): urban households buy commerce and transport margins
+  with every good, inside the same tier and at one funding ratio. Commerce is short (its makers
+  lack paper, finding 3), so its price rises to the band (16× day 0 in China, 3.9× in the British
+  market) and takes the whole subsistence tier's cost with it: the ratio falls for the grain too,
+  though grain is in stock at 0.80 of its day-0 price. On day 59 (`hunger`) British-market
+  academics hold 82.6 RUSD a head and fund 30 % of their grain; Chinese attendants fund 17 % of
+  theirs, and the commerce they fund is never delivered.
+- Tests: `nomargin` (no margins bought): food lowest 0.952 → 0.977 (first fails on day 73, not
+  50), deaths highest 34.3 → 32.4 (day 74, not 61); but it takes the shops' market away (trading
+  houses 201 M RUSD unpaid at revenue 0.06 of costs in combination A). `marginslast` (each tier
+  funds its goods first and the margins from what is left): food 0.976 (day 71), deaths 32.5
+  (day 72), the shops' demand kept.
+- Faster prices make hunger worse (`prices`, the price step 4× faster: food fails on day 36):
+  the margin's price spikes sooner. Item 3 (the price step) is not the lever.
+
+**3. A minor input halts production.** Throughput is the strict minimum over recipe inputs
+(`production.ts:1151`): shops, trading houses, banks and practices stop at a third of capacity for
+want of paper, a trivial share of their costs (§40.18, §40.19); builders for steel or chemicals.
+Test `minor` (an input worth under 5 % of the recipe's output value never limits throughput):
+unpaid 5.76 → 4.60 %, purchases lowest 60.0 → 70.9 % and day 89 76.7 → 88.2 %, overflow 79 → 47 M
+RUSD a day; food unchanged.
+
+**4. The opening assumes trade that the trade layer cannot carry.** Purchases follow import
+dependence across markets (weighted correlation −0.66; households' dependence with food −0.56).
+The generator gives an importing market stock for its (demand − output) × transit days, held by
+"the merchant" (`placement.mjs`, Q78 a): it assumes those imports, 124 M RUSD a day on day 0
+against 64 M of route capacity (§40.16), while the trade layer moves a building's own surplus one
+route on today's price gap (§40.15). Test `teleport` (frictionless trade: each night every
+storable, tradeable good's world stock is redistributed to the markets in proportion to the day's
+funded demand, owners kept): purchases day 89 76.7 → 95.1 %, lowest 69.5 %, unpaid 4.43 %; food
+unchanged (finding 2). Once findings 1 to 3 are removed, trade is worth more: unpaid 2.50 → 0.76 %
+and purchases lowest 71.1 → 81.6 % (combinations D and C below).
+
+**5. Other rules tested.**
+
+- `short` (wages owed follow the day's executed ÷ staffed capacity): unpaid 5.76 → 1.45 %, but the
+  unpaid wages become unearned ones (wages paid 50.3 → 40.9 bn RUSD in 90 days) and food is no
+  better.
+- `stock30` (every opening lot ×30, storage unlimited): purchases first fail on day 23 instead of
+  day 1; nothing else moves. Buffers buy time, not a cure.
+- Overflow destroys 79 M RUSD a day over the 90 days of the base (7,130 M): 3.6 M a day in the
+  first week and 22 M by days 23 to 29, 62 % of it storable (timber, machinery, grain, coal).
+  Producers aim at 60 days of cover and stop only at 120 (`stockCoverTargetDays` 60,
+  `STOCK_COVER_STOP_MULTIPLE` 2) while a market stores about 5 days of a good
+  (`storage-headroom-days` 5): goods are made, paid for and destroyed. (The `nooverflow` hook
+  covers the market's close only; production waves overflow separately.)
+
+**6. Together** (deaths limit 32.0, 10 % above day 0's 29.1):
+
+| Run | Unpaid, 90 days (first day over 2 %) | Purchases ÷ funded, lowest (first fail); day 89 | Food, lowest (first fail) | Death rate, highest (first fail) |
+|---|---:|---:|---:|---:|
+| Base | 5.76 % (8) | 60.0 % (1); 76.7 % | 0.952 (50) | 34.3 (61) |
+| Base, seed 20261024 | 6.61 % (7) | 61.8 % (1); 75.5 % | 0.954 (52) | 34.2 (62) |
+| D: nofloor + minor + marginslast | 2.50 % (50) | 71.1 % (2); 89.2 % | 0.971 (67) | 32.9 (69) |
+| C: D + teleport | 0.76 % (77) | 81.6 % (4); 94.3 % | 0.979 (86) | 32.2 (83) |
+| C, seed 20261024 | 0.70 % (76) | 81.2 % (5); 95.0 % | 0.981 (passes) | 32.1 (87) |
+| E: C + stock30 | 1.13 % (55) | 84.1 % (41); 85.8 % | 0.986 (passes) | 31.7 (passes) |
+| F: E + short | 1.1 % at most (passes) | 84.2 % (42); 86.1 % | 0.985 (passes) | 31.7 (passes) |
+
+Revenue covers costs each week in every run. In E and F the wage bill falls from 519 to about 400
+M RUSD a day after the first month; in the base and C it returns to its day-0 level (not traced;
+the 30-fold stock is the likely cause). The base on the second seed fails as the first does
+(Australia 57 % of its unpaid wages).
+
+**What remains after F:** purchases drift from 90 % to 85 % once the stock is drawn down, the
+opening's consumer gap (§40.16 gap 1: households fund 5 to 33 % more of many goods and services
+than the world makes); world shortfalls of construction materials (0.76 of demand), paper (0.80)
+and machinery (0.88), which leave the builders the largest late unpaid wages; servants' pay; and
+overflow.
+
+**Proposed changes** (each a GDD or rule change for you to approve; none is built):
+
+- **R1. The F5 floor (a defect).** The floor is meant to stop a wage worker earning less than he
+  would on the land; the average product overstates that wherever land is plentiful and peasants
+  few. Options: (a) the marginal product (the farm labour elasticity × the average), for laborers
+  only, the profession that competes with farm work; (b) no floor where subsistence workers are a
+  small share of the province's labour force; (c) the floor removed, leaving the move between farm
+  and wage work to the monthly mobility. Measured: (c) takes unpaid from 5.76 to 2.62 %.
+- **R2. Margins after the goods.** A household funds its goods first and the commerce and
+  transport margins from what is left, so a shortage of retail services never stops it buying food
+  it can afford (or: the margin becomes a markup paid to the seller, not a separate service bought
+  in fixed proportion). Measured: food 0.976 instead of 0.952.
+- **R3. Supplies are not materials.** Recipe inputs split into materials, which bind, and
+  supplies (under a provisional 5 % of the output's value), whose shortage cuts output by at most
+  their cost share. Measured (the upper bound, supplies never binding): purchases day 89 88 %
+  instead of 77 %.
+- **R4. Trade that carries the opening's imports.** E6a redesigned: merchants (the trading
+  houses) buy surpluses, hold stock and ship to unmet demand; a shipment sees what is already in
+  transit to its destination; goods may cross more than one route; route capacity at least the
+  flows the opening assumes, until a 1900 bilateral source sets it. Measured upper bound
+  (frictionless): unpaid 2.50 → 0.76 % on top of R1 to R3.
+- **R5. A consistent opening, checked at build time** (data v20): opening stock from 1900
+  inventory-to-sales ratios (weeks, not a day); storage consistent with the cover targets, and the
+  cover rule bounded by storage room, so nothing is made to be destroyed; consumer capacity
+  against the funded demand of the opening households (§40.16 gap 1); and a data-build gate that
+  every market's wages are below its value added, every definition covers its costs at the opening
+  prices, and a short run of the 90-day check passes.
+- **R6. Servants' pay in board.** Domestic servants in 1900 were mostly paid in room and board;
+  their food comes with the job, and their cash wage is what is left (the S1 servants' pay item).
+- **R7. Short time (optional).** Wages owed follow the work done, as piece rates and short time
+  did in 1900. Measured: unpaid 1.45 % alone, 0.46 % with the rest, at 19 % less income.
+- **R8. The check by market.** The 90-day check also reports each market, so one market's defect
+  is seen as one market's.
+- **Item 3** (the price step) is withdrawn as a cure: faster prices made hunger worse.
+
+**Q156. Which of R1 to R8, and in what order.**
+
+- (a) **Recommended:** R1, R2 and R3 first, as one sub-stage with the 90-day check (and R8) as
+  its acceptance: each is a small rule change, each is measured, and together (D) they move the
+  unpaid criterion from day 8 to day 50 and food from day 50 to day 67. Then R5 and R6 as data
+  v20, then R4 as its own stage (the largest), with R7 decided on the results.
+- (b) R4 first, the trade redesign, since geography is the largest remaining gap once R1 to R3
+  are done.
+- (c) Another order or a subset, as you choose.
