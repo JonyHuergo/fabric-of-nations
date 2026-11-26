@@ -168,6 +168,7 @@ recommended:
 | Q148 (§40.13) | (a) (2026-11-25, "I approve your recommendation"): the inputs and prices of the losing buildings traced before item 3; item 5 waits (§40.14) |
 | Q149 (§40.14) | (a) (2026-11-25, "Yes, run both"): the two trade instruments on the 90-day check; neither cures it, and unbounded trade makes it worse (§40.15) |
 | Q150 (§40.15) | (a) (2026-11-25, "Yes, run the audit"): the day-0 supply audit; the opening is out of balance before any rule acts (§40.16) |
+| Q151 (§40.16) | (c) (2026-11-25, "Yes, rank the gaps"): the three gaps closed crudely, each alone; none moves the check, and a slide in the first five days common to all is the next thing to trace (§40.17) |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -6645,3 +6646,64 @@ wages, and why staffing opens at 0.904.
 
 **Recommended: (c).** Three 4-minute runs, one at a time, rank the gaps by their effect on the
 check before any data or rule is proposed; (a) and (b) then target the gap that matters.
+
+### 40.17 Q151 (c): the three gaps ranked (2026-11-25, no code committed)
+
+Designer: "Yes, rank the gaps". `packages/bench/scratch/q151.mjs` (git-ignored; q149.mjs's report
+after a setup step), the scratch worktree as in §40.15, seed 20261023, 90 days in full detail, one
+run at a time, about 5 minutes each. For g1 and g3 a probe world measures day 0 as in §40.16 and
+the run starts from a fresh world. Each closes one gap crudely, factors capped at 3:
+
+- **g1 (gap 1, consumer output):** each building making a consumer good (world household demand
+  above building demand) gets its technique multiplied so that its market's day-0 capacity meets
+  that market's day-0 demand; 9,583 buildings, mean factor 1.48, 687 capped. This also raises
+  their output per worker, so their profits, as well as supply.
+- **g2 (gap 2, location):** route capacity ×2 with `MAX_TRADE_SHIPMENTS` raised to 1,000,000 in
+  the scratch worktree only (restored to 4,096 and rebuilt after the run).
+- **g3 (gap 3, losing makers):** in each market, the opening price and smoothed price of a good
+  made by buildings that lose at day 0 are multiplied by their costs ÷ output value; 322
+  market-goods, mean factor 1.93, 93 capped.
+
+Outputs `out/q151-g1.txt`, `out/q151-g2.txt`, `out/q151-g3.txt` (`.json`); the base is §40.15's.
+
+| | Base | g1 consumer output | g2 routes ×2 | g3 opening prices |
+|---|---:|---:|---:|---:|
+| Purchases ÷ funded on day 0 | 94.3 % | 98.5 % | 94.3 % | 97.2 % |
+| Lowest without dwellings; day 89 | 60.0 %; 76.7 % | 62.4 %; 69.4 % | 57.7 %; 77.7 % | 59.6 %; 75.8 % |
+| Unpaid wages, 90 days (share) | 5.76 % | 5.66 % | 5.61 % | 8.35 % |
+| Unpaid on day 89 | 10.9 % | 9.5 % | 10.6 % | 15.9 % |
+| Food, lowest (first day under 0.98) | 0.952 (50) | 0.960 (62) | 0.952 (48) | 0.949 (52) |
+| Death rate, highest (first day out of 10 %) | 34.3 (61) | 33.8 (66) | 34.3 (59) | 34.5 (61) |
+| Shipped, M RUSD a day; most in transit | 53.3; 3,046 | 52.2; 2,826 | 92.1; 4,310 | 53.3; 3,302 |
+
+**What it shows:**
+
+- **No gap, closed alone, moves the check.** g1 and g2 cut the 90 days' unpaid wages by 0.1 to
+  0.15 points; g1 delays the food and death-rate failures by 12 and 5 days and is the only one
+  that improves them. Every criterion that failed still fails, and within a day or two of when it
+  did.
+- **g3 makes it worse**: unpaid 8.35 %, food processing alone 1,266 M RUSD unpaid (225 M in the
+  base) at revenue 0.70 of its costs. Dearer food products sell less from the same budgets; an
+  opening price is not a setting the opening can fix, because the price rule moves it from day 1.
+- **A slide common to every run.** Building revenue falls by a third in five days in the base
+  (1,459, 1,321, 1,166, 1,082, 1,047, 991 M RUSD on days 0 to 5) and in g1 (1,529 to 1,075),
+  while purchases ÷ funded falls from 94 to 68 % (98 to 76 % in g1); unpaid wages start on day 3,
+  after it. Whatever gap is closed, the world loses a third of its sales in the first week, and
+  the failures of §40.13 to §40.16 follow. These runs do not say whether funded demand rises,
+  supply falls, or goods stop reaching buyers in those days.
+
+**So** the opening's gaps are real (§40.16) but are not what fails the check; the first week's
+fall in sales is. It is the next thing to trace, before any data or rule is changed.
+
+**Q152. What next.**
+
+- (a) **Trace days 0 to 7** (one run, about a minute, full detail): per good and per market, day
+  by day, funded and desired demand (households and buildings), opening stock, output, sold,
+  unsold, prices and smoothed prices; households' cash, income and spending; buildings' output
+  and utilisation. It says which of demand, supply or delivery falls, and in which goods. Then a
+  plan note on its cause.
+- (b) Item 3 (the price step) as an instrument now.
+- (c) The three gaps closed together, one run, to see whether they act only jointly.
+
+**Recommended: (a).** It is the cheapest run yet and the slide comes first in every run; (b) and
+(c) would act without knowing what falls.
