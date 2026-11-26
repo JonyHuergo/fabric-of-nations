@@ -169,7 +169,8 @@ recommended:
 | Q149 (§40.14) | (a) (2026-11-25, "Yes, run both"): the two trade instruments on the 90-day check; neither cures it, and unbounded trade makes it worse (§40.15) |
 | Q150 (§40.15) | (a) (2026-11-25, "Yes, run the audit"): the day-0 supply audit; the opening is out of balance before any rule acts (§40.16) |
 | Q151 (§40.16) | (c) (2026-11-25, "Yes, rank the gaps"): the three gaps closed crudely, each alone; none moves the check, and a slide in the first five days common to all is the next thing to trace (§40.17) |
-| Q152 (§40.17) | (a) (2026-11-25, "Yes, trace days 0–7"): the first week traced; supply falls, not demand, and the allocation order starves the service makers of paper (§40.18) |
+| Q152 (§40.17) | (a) (2026-11-25, "Yes, trace days 0–7"): the first week traced; supply falls, not demand, the service makers get no paper (§40.18; the cause given there, the allocation order, refuted in §40.19) |
+| Q153 (§40.18) | (a) (2026-11-25, "I approve your recommendation"): the order and paper instruments; neither moves the check (§40.19) |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -6752,7 +6753,7 @@ the share of target throughput it holds back, and that input's reserved ÷ funde
   is in surplus worldwide (§40.16, 1.21); fertiliser works no nitrates; the aluminium works no
   bauxite.
 
-**Why paper goes to households first.** The market allocates by tier (D-133, `M3_MARKET_TIERS`
+**Why paper goes to households first** (a hypothesis, refuted by §40.19: with the order changed, these buyers still get no paper). The market allocates by tier (D-133, `M3_MARKET_TIERS`
 [1, 2, 3, 5, 6]): households' subsistence (1), critical producers (2, `productionTier`: a building
 whose output is a critical good, or essential infrastructure), households' basic tier (3), every
 other producer (5), the rest of households (6). Shops, trading houses, banks and practices make no
@@ -6781,3 +6782,65 @@ paper demand is right for 1900 (needs data, P5b); why the dairy farms' grain sta
 
 **Recommended: (a).** Two short runs decide between a rule (the order) and data (paper); both
 follow from what the trace found.
+
+### 40.19 Q153 (a): the order and paper instruments (2026-11-25, no code committed)
+
+Designer: "I approve your recommendation". The scratch worktree as in §40.15, seed 20261023, 90
+days in full detail, one run at a time, about 5 minutes each:
+
+- **(O) the order:** `productionTier` (`day.ts`) and `productionInputTier` (`market.ts`) return 2
+  for every building, so every producer's recipe inputs clear before households' basic tier;
+  `scratch/q149.mjs` at route scale 1; removed and rebuilt after the runs. `out/q153-order.txt`,
+  and `scratch/bind7.mjs` under (O), `out/bind7-order.txt`.
+- **(P) paper:** `scratch/q151.mjs` mode `p`, g1's rule for paper alone: the technique of each
+  paper mill raised so its market's day-0 paper capacity meets that market's day-0 demand; 99
+  mills, mean factor 1.43, 10 capped at 3. `out/q153-paper.txt`.
+
+| | Base | (O) order | (P) paper |
+|---|---:|---:|---:|
+| Unpaid wages, 90 days (share) | 5.76 % | 5.83 % | 5.73 % |
+| Unpaid on day 89 | 10.9 % | 10.7 % | 11.1 % |
+| Purchases ÷ funded without dwellings, lowest; day 89 | 60.0 %; 76.7 % | 61.2 %; 79.3 % | 61.4 %; 75.5 % |
+| Food, lowest (first day under 0.98) | 0.952 (50) | 0.950 (50) | 0.950 (53) |
+| Death rate, highest (first day out of 10 %) | 34.3 (61) | 34.4 (61) | 34.5 (62) |
+| Paper supplied ÷ funded, days 30–89 | 0.58 | 0.59 | 0.58 |
+
+**What it shows:**
+
+- **(O) works where the inputs are in the market, and changes nothing else.** On day 5 furniture
+  works rise from 0.15 to 0.70 of target, builders from 0.42 to 0.67, dairy farms from 0.78 to
+  0.86; the check does not move.
+- **§40.18's explanation of the paper is wrong.** Under (O) the shops, trading houses, banks and
+  practices still get no paper on day 5 (reserved ÷ funded 0.00, executed 0.32 to 0.41), so
+  households are not taking it: those markets have none once the opening stock is gone. Paper is
+  short in 61 of 63 markets, and (P)'s extra output, made only where mills are, does not reach
+  them (paper supplied 0.58 as in the base; 0.09 of world demand shipped). Paper is a location
+  gap (§40.16, gap 2), not an order one; the paragraph in §40.18 is marked as refuted.
+- **The service makers are not the unpaid wages.** Trading houses leave 2.9 to 3.2 % of their
+  wages unpaid at revenue 1.86 to 2.00 of costs; their low output costs households commerce (the
+  purchases criterion), not wages.
+- **The unpaid wages sit in the same definitions in all eight runs** (base, T1, T∞, g1, g2, g3, O,
+  P; M RUSD over 90 days): residential builders 628 to 892 (368 in g3), gold mines 360 to 479,
+  textile mills 227 to 346, transport companies 164 to 313, food processing 212 to 255 (1,266 in
+  g3), logging camps 155 to 444, coal mines 114 to 255, machine works 92 to 251. No lever tried
+  moves them much.
+
+**So** each lever tried alone (trade capacity, the opening's three gaps, the allocation order,
+paper) leaves every failing criterion within a few days and a few tenths of a point of the base.
+Either the failure needs several of them at once, or it is elsewhere: in the definitions that
+lose in every run, or in the check's own threshold (purchases ≥ 90 % of funded, on an opening
+whose funded demand exceeds world output, §40.16 gap 1).
+
+**Q154. What next.**
+
+- (a) **One combined run** (about 5 minutes): g1 + route capacity ×2 with the shipment cap raised
+  + (O), g3 left out because it made the check worse. It says whether the levers act only
+  together; if the check still fails with all of them, the cause is not among them.
+- (b) **The stable losers, one at a time**, starting with the gold mines (revenue 0.09 of costs in
+  every run, 12 % of the unpaid wages): trace their price and their buyer (the mints, D-149).
+- (c) **The check itself, with you**: whether "purchases ≥ 90 % of funded" is the right test when
+  the 1900 opening's households fund more than the world makes, or whether it should compare
+  consumption with 1900 levels instead.
+
+**Recommended: (a).** One run answers whether S1 is still a matter of these levers; (b) and (c)
+follow from its answer.
