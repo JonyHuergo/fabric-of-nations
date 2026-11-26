@@ -7067,3 +7067,80 @@ overflow.
 - (b) R4 first, the trade redesign, since geography is the largest remaining gap once R1 to R3
   are done.
 - (c) Another order or a subset, as you choose.
+
+### 40.22 Does the market correct itself? A year with R1 to R3 (2026-11-26, no code committed)
+
+Designer: "Will it make wages and prices flow realistically so the market fixes itself after a
+while?"
+
+**Method.** `packages/bench/scratch/year.mjs` (git-ignored), the scratch worktree as in §40.21,
+instruments `nofloor`, `minor` and `marginslast` (combination D: R1 to R3 as instruments), seed
+20261023, 365 days in full detail, alone, about 20 minutes. Each month: purchases ÷ funded
+(without dwellings), unpaid ÷ obligation, food, the death rate (30-day mean), population; the
+share of the price rule's funded value (at opening prices) in market-goods whose price ends the
+day at the band's cap (4 × the 1900 base) or floor (0.25 × base); the value-weighted mean
+|imbalance| of the price rule; the share of funded value short or glutted by more than 20 %; the
+population-weighted laborer reference wage and the wage employment (assigned workers), both ÷
+day 0; expansions ordered and built. Output `out/year-D.txt` (`.json`).
+
+| Day | Purchases | Unpaid (the month) | Food | Death rate | Funded value at the cap | Short > 20 % | Glut > 20 % | Laborer wage | Wage employment |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 29 | 75.7 % | 0.07 % | 0.991 | 30.7 | 0.2 % | 40.7 % | 20.7 % | 1.000 | 1.000 |
+| 59 | 82.4 % | 1.94 % | 0.985 | 31.4 | 7.4 % | 37.5 % | 17.3 % | 1.191 | 0.986 |
+| 89 | 88.9 % | 5.34 % | 0.971 | 32.4 | 22.5 % | 37.4 % | 19.0 % | 1.191 | 0.985 |
+| 149 | 79.1 % | 3.37 % | 0.901 | 37.2 | 37.5 % | 58.7 % | 10.1 % | 1.186 | 0.977 |
+| 179 | 81.5 % | 2.64 % | 0.883 | 39.2 | 44.5 % | 61.6 % | 7.3 % | 1.174 | 0.975 |
+| 269 | 82.3 % | 8.61 % | 0.868 | 40.9 | 52.5 % | 62.9 % | 5.3 % | 1.286 | 0.978 |
+| 359 | 85.8 % | 9.20 % | 0.864 | 41.2 | 58.2 % | 66.6 % | 5.1 % | 1.322 | 0.980 |
+
+**It does not settle; it drifts into a shortage economy.**
+
+- The share of spending in market-goods whose price is pinned at the cap rises from 0.2 % in the
+  first month to 58 % in the twelfth (72 % in the last five days), and the share short by more
+  than 20 % from 41 % to 67 %; the mean |imbalance| rises from 0.40 to 0.56. A price at the cap
+  no longer rations, so the shortage stays and is rationed by quantity instead.
+- Hunger follows: food 0.99 → 0.86, the death rate 30.7 → 41.2 a thousand, population falling
+  from the seventh month.
+- The laborer reference wage rises 32 % in the year while wage employment falls 2 %.
+- Unpaid wages rise again from the eighth month, mostly in China (715 to 907 M RUSD a month).
+- Capacity cannot answer within the year: an expansion needs 12 profitable months, so the first
+  2,108 were ordered on day 364 and none was built.
+
+**Why, from the rules.**
+
+1. Prices are clamped to [0.25, 4] × the 1900 base (`M3_PRICE_MIN_RATIO`, `M3_PRICE_MAX_RATIO`)
+   and move at most 5 % a day. At the cap a price stops rising, so excess demand is never priced
+   away.
+2. Wages rise with vacancies and with half the change of the territory's price index, and fall
+   only slowly with unemployment (`WAGE_RISE_PER_GAP` 0.10 and `WAGE_FALL_PER_GAP` 0.04 a month
+   per unit gap). A building that cannot pay keeps its workers, so unpaid wages never reach the
+   wage rule; the opening's unfilled jobs (staffing 0.904 on day 0, §40.16) are vacancies from the
+   first month.
+3. Capacity grows only by one-level expansions of existing buildings after 12 profitable months
+   (`EXPANSION_PROFITABLE_MONTHS`); no building enters a market that lacks a maker.
+
+**Not established:** what makes funded demand outgrow supply (the wage rise, savings drawn down,
+money issued by the mints, profits paid out); which of the wage rule's terms drives the 32 %; and
+whether the drift is the same without the instruments of items 2, 7 and spread spending.
+
+**So R1 to R3 remove the defects but do not make the market correct itself.** With today's
+adjustment rules, a year later most of the world's spending is on goods priced at the cap.
+
+**Further proposals** (for approval, none built):
+
+- **R9. Prices free to clear.** The level band removed, or widened by an order of magnitude, with
+  the daily step kept; a scarce good's price then rises until demand meets supply.
+- **R10. Wages that feel the employer's purse.** Unpaid wages count in the wage rule as slack, or
+  an employer that cannot pay cuts hours first (R7); and vacancies the population cannot fill do
+  not raise wages without limit.
+- **R11. Capacity entry.** New buildings where a good stays short and profitable, sooner than
+  12 months, including the definitions a market lacks (a slice of S10).
+- **Measure first** what grows nominal demand.
+
+**Q157. Self-correction.**
+
+- (a) **Recommended:** test R9 and R10 as instruments on the year run with R1 to R3 (two runs of
+  about 20 minutes, then together), and measure what grows the demand; then a plan note, before
+  any of R1 to R11 is built.
+- (b) Build R1 to R3 as planned and treat self-correction as a later sub-stage.
+- (c) Something else.
