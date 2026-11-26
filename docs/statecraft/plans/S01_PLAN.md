@@ -175,6 +175,7 @@ recommended:
 | Q157 (§40.22) | (a) (2026-11-26, "Yes, I approve your recommendations"): free prices (R9) and wage feedback (R10) as instruments on the year run; neither corrects the drift, free prices make it worse, and the drift is falling supply of the wrong goods, not growing demand (§40.23) |
 | Q158 (§40.23, amended §40.24) | (a) amended (2026-11-26, "I approve your recommendation"): R10′ (points 1 to 3), R12 and R13 as instruments on the year run, each alone and together, with the four traces; none makes the market correct itself, R13 alone helps, R10′ and R12 deepen hunger by cutting incomes; the treasuries' drain is the opening budget, steel stops in the USA and Germany, food falls with China's strike (§40.25) |
 | Q159 (§40.25) | (a) (2026-11-26, "Ok, I approve your recommendation", with the peasants' savings and spending by class to trace): two years of D and R13; the year-end expansions come a year late and partly to goods not short; the US mills stop for want of cash; China's unrest starts from subsistence judged good by good; peasants keep less than they need, their surplus goes to hired hands and upkeep, and they spend kept food as cash (§40.26) |
+| Q160 (§40.26) | (a) (2026-11-26, "I approve your recommendations"): R15 (spending follows means) and R16 (subsistence by calories) as instruments on the year run; R15 keeps the poor's savings but, bounding the rich too, cuts wages and jobs; R16 delays China's unrest, but by calories the hunger is real and grows (§40.27) |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -7793,4 +7794,107 @@ So the designer's reading is right on each point:
   before anything is built. R14 waits for the designer's later look, as asked.
 - (b) Build an R11 instrument first (monthly capacity where a good stays short and profitable) and
   test it on the year run.
+- (c) Something else.
+
+### 40.27 Q160 (a): R15 and R16 as instruments (2026-11-26, no code committed)
+
+**Method.** The scratch worktree (v19 with items 2, 7 and the spending spread, as in §40.18
+onward), `year3.mjs` with the traces of §40.26, plus each block's food sufficiency by class and
+the world's share of people with 7 or more days of subsistence unmet. Seed 20261023, 365 days in
+full detail, R1 to R3 in every run, one run at a time. With both instruments off, the first month
+reproduces D to every digit reported.
+
+- **R15** (`means`):
+  - a block's measured income leaves out the food it keeps (`demandDay.ts`);
+  - its basic and comfort rows, their retail margins and its dwellings are funded only from what
+    the demand system's income (smoothed income plus the drawdown above the reserve) leaves after
+    the rows already funded that day (`householdDemand.ts`);
+  - food is still funded from cash.
+- **R16** (`kcal`): a block's subsistence is met when that day's calories from every tier,
+  including kept food, reach 1,950 kcal a person (`day.ts`), instead of every row of the tier
+  being filled in full.
+  - A first version counted only the subsistence tier's calories. In the first month it raised
+    the world's share of people with 7+ days unmet from 43 to 49 %, because the comfort tier also
+    buys food.
+  - The version run counts every tier: 43.8 %.
+- **R15R16:** both together.
+
+Outputs: `out/year-R15.txt`, `year-R16.txt` and `year-R15R16.txt` (each with `.json`), against D
+of §40.26 (`year2y-D`).
+
+| Run | Food, day 179 | Deaths, day 179 | Purchases | Unpaid (the month) | Food | Death rate | Laborer wage | Wages paid a day | Wage employment (lowest) | Household cash | China's unrest | Countries in strike or worse | People with 7+ days unmet |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| D | 0.883 | 39.2 | 85.8 % | 9.20 % | 0.864 | 41.2 | ×1.322 | 504 M | ×0.975 | ×0.796 | 0.95 | 33.7 | not measured |
+| R15 | 0.937 | 34.5 | 85.5 % | 11.34 % | 0.881 | 40.2 | ×1.194 | 413 M | ×0.929 | ×0.970 | 0.95 | 35.5 | 54 % |
+| R16 | 0.947 | 35.0 | 77.5 % | 6.09 % | 0.881 | 38.7 | ×1.318 | 514 M | ×0.975 | ×0.809 | 0.66 | 30.6 | 72 % |
+| R15R16 | 0.958 | 34.0 | 80.0 % | 13.35 % | 0.876 | 40.0 | ×1.202 | 417 M | ×0.958 | ×0.972 | 0.83 | 28.1 | 66 % |
+
+Columns from "Purchases" onward are on day 359. Household cash is mid-month, before the payout.
+The last column is by rows of the tier in R15 and by calories in R16 and R15R16.
+
+No run shows mass unemployment or a failed day. R15's wage employment falls every month from
+day 209 to ×0.929 on days 359 and 364, the lowest of any run in §40.25 to §40.27.
+
+**R15 protects the poor's savings and the first half-year, and by the year's end it costs as much
+as it saves.**
+
+- Savings last. On day 359 (D in brackets), peasants' cash is ×0.524 (×0.157), the lower
+  stratum's ×0.983 (×0.714) and the middle stratum's ×0.777 (×0.499).
+- On day 179 food is 0.937 against 0.883, and deaths are 34.5 a thousand against 39.2.
+- But it also bounds the rich, who spend out of wealth.
+  - In D the upper stratum's purchases are 29.6 RUSD a person a day, most of them dwellings bought
+    from savings above the reserve. Under R15 they are 7.6.
+  - Profits fall with that spending: the upper stratum's cash income is 9.5 against 32.9.
+  - Wages paid fall 18 % (413 against 504 M a day), wage employment falls to ×0.929, and unpaid
+    wages rise to 11 to 14 %.
+- By day 359 food is 0.881 against 0.864, and deaths are 40.2 against 41.2.
+- So the principle holds for the poor: spend from income, protect food, cut the rest. Bounding the
+  rich's spending out of wealth starves the economy of demand. The designer's own reading is that
+  the upper classes spend a lot.
+- Peasants still buy tier-6 rows (0.053 a person a day). These come from peasant blocks whose
+  cash income is above their basket, such as Germany's (§40.26).
+
+**R16 delays China's unrest. The hunger behind it is real, and it grows.**
+
+- By calories, the share of the world's people with 7+ days below 1,950 kcal is 33 % in the
+  window to day 89, 50 % to day 179 and 72 % to day 359.
+- China's share unmet is 0.16 to day 89 (D 0.99), its unrest 0.40 and 0.44 on days 89 and 179
+  (D 0.62 and 0.71). Countries in a strike stage or worse number 14.7 on day 179 (D 17.1) and 30.6
+  on day 359 (D 33.7).
+- From midyear China's people fall below 1,950 kcal too (0.90 unmet on day 359), and its unrest
+  reaches 0.66 to 0.72.
+- So the good-by-good rule overstated hunger at the start, as §40.26 said. But most of the unmet
+  share by the end is a real shortfall of calories.
+- Purchases ÷ funded fall to 77.5 % on day 359 and 73 % on day 364 (D 85.8 %). Why is not
+  established.
+- Peasants' cash falls faster than in D (×0.086 against ×0.157). That was not traced.
+
+**R15R16** behaves as R15 in money and as R16 in unrest, and adds nothing beyond them:
+- unpaid wages reach 17 % on day 364;
+- output at day-0 prices falls to 1,065 M a day (D 1,203).
+
+**What this says.**
+
+- The two instruments act on how hunger is spent and how it is judged. Neither adds food where
+  people are short of it.
+- The shortfall is real and largely the peasants', who are 36 % of the world's people. Their farms
+  make 2 to 10 times the food the family needs, but they keep 1,720 to 1,791 kcal (§40.26) and
+  cannot afford the rest. R14 is the measure aimed at that.
+- R15 needs a boundary. It should bound spending from savings for a household below its basket,
+  and leave spending from wealth above the reserve (dwellings, the rich's comfort) as it is.
+- R16 is the right test for "unmet subsistence" in the unrest rule. It is small, and it does not
+  change food or money.
+
+**Q161. What next.**
+
+- (a) **Recommended:** test R14 as an instrument on the year run, with R16, and with R15 bounded
+  to households below their basket.
+  - R14 as tested: a family farm's household keeps food up to 1,950 kcal a person from its own
+    output (in place of the old needs table's 1,792), set against its whole committed food basket
+    by calories. Kept food is not spendable income.
+  - Three runs, one at a time: R14 alone, R14 with R16, and all three.
+  - Then a plan note before anything is built. The designer's later design of R14 (who keeps
+    what, and variety bought beyond it) is not pre-empted. The instrument only measures how much
+    of the hunger the peasants' own food would remove.
+- (b) Build R16 now (subsistence by calories in the unrest rule), and test R14 after.
 - (c) Something else.
