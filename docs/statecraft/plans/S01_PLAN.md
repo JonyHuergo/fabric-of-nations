@@ -7330,3 +7330,88 @@ them into a spiral.
 - (b) Build R1 to R3 now for the 90-day defects, and design self-correction (R4, R10 to R13) as a
   later sub-stage.
 - (c) Something else.
+
+### 40.24 Why wages follow prices (2026-11-26, no code committed)
+
+Designer: "Shouldn't the wages fall? Why do they follow prices? If the economy sucks, wages should
+stay low, am I right?"
+
+**Why they follow prices.** The P7 wage rule (P7 plan Q6 (a), approved 2026-11-08;
+`labourMarket.ts`, constants in `economy/constants.ts`) runs monthly for each customs territory
+and profession:
+
+    Δln W = 0.10·max(0, v − u) − 0.04·max(0, u − v) + 0.5·Δln P
+
+- v is the vacancy rate and u the unemployment rate.
+- P is the territory's consumer price index.
+- π = 0.5 (`WAGE_PRICE_PASS_THROUGH`, provisional, no source given) passes half of each month's
+  price change into the wage, whether or not the employer can pay. It was the P7 plan's reading
+  of the GDD's "inflation/price conditions" (archived GDD §7.7).
+
+**What the runs show.** From `out/year-*.json`:
+
+- consumer prices are households' funded value at the day's prices ÷ at day-0 prices, with rents
+  excluded;
+- wages owed are wages paid ÷ (1 − the unpaid share);
+- the reference wage is the population-weighted laborer wage of §40.22.
+
+| Run | Day | Consumer prices | Wages owed | Wages paid | Real pay received | Reference wage |
+|---|---:|---:|---:|---:|---:|---:|
+| D2 | 179 | ×1.26 | ×0.97 | ×0.94 | ×0.75 | ×1.17 |
+| D2 | 359 | ×1.10 | ×1.07 | ×0.97 | ×0.88 | ×1.32 |
+| R9 | 179 | ×1.72 | ×1.14 | ×1.01 | ×0.59 | ×1.70 |
+| R9 | 359 | ×1.30 | ×1.26 | ×1.00 | ×0.77 | ×1.80 |
+
+- Pay received does not follow prices. With R1 to R3, workers' real pay falls by an eighth in the
+  year and by a quarter at the worst (day 179). It falls further once rents are counted, since
+  they rose to the cap in the USA, Germany and France (§40.23).
+- What follows prices is the wage on paper: the reference wage and what employers owe. The gap is
+  unpaid wages.
+- So the world gets the worst of both. Employers' costs rise on paper while workers get poorer,
+  and neither adjusts.
+
+**Why wages do not fall.** The falling term acts only where unemployment exceeds vacancies, and
+neither rate sees the trouble.
+
+- Workers are not released.
+  - A building that cannot pay keeps its workers (§40.22, rule 2).
+  - The one rule that lowers a building's staffing (`STAFFING_CEILING_RATE`, 0.5 a month per
+    unit of R − 1) judges value added per unit of output at smoothed prices against the wage
+    bill. It does not ask whether the output sold or the wages were paid.
+  - Wage employment falls only 2 % in the year, so unemployment does not rise.
+- Vacancies count jobs nobody can pay for.
+  - The opening's unfilled jobs (staffing 0.904 on day 0, §40.16) are vacancies, including
+    those at employers that cannot pay.
+  - The rule therefore reads a tight labour market and adds about 0.85 % a month.
+
+**The designer is right, with one qualification.**
+
+- **The price term does not belong in this model.**
+  - Automatic cost-of-living indexation was rare before the First World War.
+  - The price index here has no monetary inflation to follow: prices are in RUSD, a fixed unit,
+    and inflation is deferred (GDD, "Monetary depth beyond v1").
+  - A rise of the index is therefore scarcity. Indexing wages to scarcity raises employers' costs
+    when they can least pay.
+- **The qualification: wages should not fall everywhere.**
+  - Wages are most of households' income, so a general fall would cut demand and deepen the glut.
+  - They should fall where the employer's goods do not sell (fibres, gold) and rise where goods
+    are short and the employer is profitable (textiles in Australia), so that workers move.
+  - Historical precedent: the sliding scales of British coal and iron in the late nineteenth
+    century tied wages to the selling price of coal and iron. Wages followed what the worker
+    made, not what the worker bought.
+
+**R10 revised (R10′, for approval, none built).**
+
+1. **No cost-of-living term** (π = 0).
+2. **Only vacancies someone can pay for count.** An unfilled job counts in v only at an employer
+   that paid its wages in full the previous month.
+3. **Unpaid work ends.** An employer that cannot pay cuts hours first (R7), then releases workers.
+   A worker unpaid for a month leaves and counts as unemployed until hired elsewhere. Unemployment
+   then shows the slack, and the falling term acts.
+4. **Later, as a larger change:** pay set by the employer, a sliding scale on its selling price,
+   with workers moving toward the better-paid jobs.
+
+**Q158 (a), amended.** Test R10′ (points 1 to 3), R12 and R13 as instruments on the year run with
+R1 to R3. Run each alone, then all three together (four runs of about 20 minutes), and trace the
+four unexplained items of §40.23 in the same runs. Then write a plan note, before any of R1 to R13
+is built. Options (b) and (c) are unchanged.
