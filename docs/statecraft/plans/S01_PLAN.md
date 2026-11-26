@@ -164,6 +164,8 @@ recommended:
 | Q144 (§39) | (a) (2026-11-24, "(a) Measure first"): §39.3 measured first as the instrument of §39.4 (a scratch build, never committed, seed 20261023, 24 months, nothing beside it), against F8 at 24 months; then the decision whether to build it |
 | Q146 (§40) | (a) (2026-11-25, "Yes, I approve your recommendations"): the 90-day check of §40.3 with the proposed thresholds (purchases at least 90 % of funded demand every day; producers' revenue at least their costs over each week; unpaid wages under 2 % of the wage bill; food sufficiency at least 0.98; the death rate within 10 % of day 0's), on seed 20261023 and a second seed; then the items of §40.3 in order, items 1 and 2 first as scratch instruments on the check, each alone and together; Q145 held until the check passes |
 | §40.10 (C23) | (2026-11-25, "Yes, fix the savings of EVERYONE" then "I approve your recommendations"): S4max in the generators as data v19: every block's opening savings = max(the carried savings, its P7 income × 365 × `P7_HOUSEHOLD_CASH_MONTHS` (4, provisional) ÷ 12); a block without the `p2b-money-calibration` source gets its wealth level by the P2b rule from its P7 income; the data tests, money totals, data hash and Q6 pins that change are re-recorded with the designer's approval of each value |
+| Q147 (§40.12) | (a) (2026-11-25, "Do what you think is best"): the trace of the unpaid wages first; it showed them to be losses, not liquidity (§40.13) |
+| Q148 (§40.13) | (a) (2026-11-25, "I approve your recommendation"): the inputs and prices of the losing buildings traced before item 3; item 5 waits (§40.14) |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -6420,3 +6422,88 @@ unemployment §35.13 measured. Item 5 should follow the causes, not precede them
 **Recommended: (a).** One run (4 minutes) separates input starvation from falling prices, and the
 two need different cures; item 5 would only release workers from buildings that the cure of
 (I) or (II) could make productive.
+
+### 40.14 Q148 (a): the inputs and the prices of the losing buildings (2026-11-25, no code committed)
+
+Designer: "I approve your recommendation". Two runs, each alone, in the scratch worktree of §40.13,
+seed 20261023, 90 days in full detail (4 min each): `scratch/unpaid90c.mjs` (each unpaid
+building's recipe inputs, desired, funded, reserved and used; the input that binds its throughput;
+its output and input prices against day 0) and `scratch/unpaid90d.mjs` (for the binding goods and
+the outputs of the below-cost group: per market, days 30–89, stock, buildings' and households'
+funded and supplied, price ÷ day 0, exports, imports; route capacity use; the blocked-shipment
+reasons, a sample of 64 a day). Outputs `out/unpaid90c.txt`, `out/unpaid90d.txt` (`.json`).
+
+Read in the code: throughput is capacity × the supply rule's utilisation, cut to the scarcest
+reserved recipe input (`production.ts`); so a building that runs below its utilisation lacks an
+input.
+
+**(I) Staffed, not producing: the inputs are funded and not supplied.** For every binding input
+the buildings fund what they want (funded ÷ desired 0.96 to 1.00), and the market delivers less:
+
+| Unpaid buildings | Binding input | Reserved ÷ funded, days 0–6 / 7–29 / 30+ | Executed ÷ capacity × utilisation, 30+ |
+|---|---|---|---:|
+| Residential builders | chemicals, construction materials, steel, timber | 0.91 / 0.68 / 0.54; 0.69 / 0.60 / 0.65; 0.80 / 0.81 / 0.81; 1.00 | 0.25 |
+| Textile mills | cotton | 0.72 / 0.73 / 0.85 | 0.51 |
+| Food processing | grain | 0.76 / 0.71 / 0.98 | 0.46 |
+| Transport companies | coal | 0.75 / 0.52 / 0.17 | 0.06 |
+| Trading houses | paper | 0.37 / 0.08 / 0.41 | 0.32 |
+| Workshops | textiles | 0.48 / 0.00 / 0.10 | 0.06 |
+| Cement and brick works | coal | 0.35 / 0.04 / 0.00 | 0.00 |
+
+**(II) Producing, priced below cost: their output prices fell where they are.** At day-0 prices,
+logging camps, coal mines and commercial farms would cover their costs over days 30–89 (output ÷
+costs 1.17, 1.25, 1.44); their output prices fell to 0.47, 0.34 and 0.32 of day 0, against 0.80,
+0.62 and 0.57 for the buildings of the same kind that stayed paid, while their input prices rose
+2.4 to 4.8 times. Machine works that went unpaid sold at 0.27 of day 0, those that stayed paid at
+2.68: the same good, other markets.
+
+**The markets are not connected** (days 30–89, the goods above):
+
+| Good | World stock, days of demand | Supplied ÷ funded | Short markets (supplied < 0.8): number; share of world demand; price ÷ day 0 | Glutted markets (stock > 10 days of local demand): number; share of world stock; price ÷ day 0 |
+|---|---:|---:|---|---|
+| Cotton | 24.4 | 0.79 | 51; 0.29; 7.29 | 8; 0.97; 2.02 |
+| Steel | 7.8 | 0.88 | 44; 0.15; 6.75 | 14; 0.64; 1.34 |
+| Machinery | 2.1 | 0.38 | 61; 0.69; 9.70 | 2; 0.57; 0.49 |
+| Coal | 3.2 | 0.83 | 54; 0.33; 8.70 | 4; 0.12; 0.77 |
+| Chemicals | 2.1 | 0.63 | 50; 0.73; 6.20 | 9; 0.33; 0.88 |
+| Timber | 10.1 | 1.00 | 6; 0.01; 8.31 | 37; 0.42; 0.73 |
+| Construction materials | 1.3 | 0.61 | 57; 0.57; 9.44 | none |
+| Paper | 1.4 | 0.58 | 60; 0.99; 7.48 | 8; 0.15; 3.46 |
+| Textiles | 1.3 | 0.84 | 44; 0.10; 9.88 | none |
+
+- **The trade routes are full.** 72 % of route-days are at capacity (14,503 of 20,160; 168
+  routes); all routes together carry 64.1 M RUSD a day at origin prices, 85 % of their capacity,
+  about a tenth of the world's daily wage obligation. "Capacity" is the most frequent reason in
+  the blocked sample for every good but grain and iron ore, where it is the margin (bulk freight);
+  timber had no blocked shipment in the sample and ships almost nothing (0.00 of world demand).
+  Glutted markets export 0.01 to 0.43 of their stock a day.
+- **The rule.** A route's capacity is `route-capacity-share` (0.05, provisional, "until bilateral
+  1900 trade (RICardo, Federico-Tena) is sourced") × the smaller market's covered value added a
+  day (`p5b/build-goods-1900.mjs`, P2b rule 15). Goods cross one route only: a building exports
+  from its own market, and imported lots are sold where they land (no re-export, E6a).
+- **A second cap, not measured:** `MAX_TRADE_SHIPMENTS` (4,096 consignments in transit, the
+  world's state-size bound) also refuses shipments as "capacity". 1,700 to 2,800 shipments are
+  dispatched a day, so it may bind; the in-transit count was not recorded.
+- **Some goods are short everywhere:** construction materials, paper and textiles have no glutted
+  market and 1.3 to 1.4 days of stock in the world; trade cannot supply them, their makers can.
+  Machinery is short in 61 markets while its two glutted markets hold 57 % of the stock.
+
+**So the first weeks fail through trade.** (I) is input goods stranded in the markets that make
+them; (II) is the makers' prices falling in those same markets while the short markets pay 6 to 10
+times day 0. Item 3 (the price step on flow) would soften the falls where stock is normal cover,
+but these gluts are real (above 10 days of local demand); it does not move a good between markets.
+Not established: how much of the unpaid wages trade explains, and whether the shipment cap or the
+route capacity binds first.
+
+**Q149. Trade, measured before item 3.**
+
+- (a) **Two instruments on the 90-day check** (items 2 + 7 + spread, v19), each alone, 4 to 8
+  minutes: (T1) `route-capacity-share` 0.05 → 0.20 in the scratch data; (T∞) route capacity and
+  the in-transit cap unbounded, the upper bound of what capacity can do. Each reports the check,
+  the unpaid wages by family, and the price gaps above. Then a plan note: trade capacity (data, a
+  sourced or a newly provisional share), re-export across two routes, or item 3, on these numbers.
+- (b) Item 3 as an instrument now, as §40.3 ordered, and trade after it.
+- (c) (T1) built as data v20 now, without the upper bound.
+
+**Recommended: (a).** It costs two short runs. It says whether the first weeks' unpaid wages and
+price gaps are trade's, before choosing a coefficient that has no 1900 source.
