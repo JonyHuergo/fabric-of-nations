@@ -169,6 +169,7 @@ recommended:
 | Q149 (§40.14) | (a) (2026-11-25, "Yes, run both"): the two trade instruments on the 90-day check; neither cures it, and unbounded trade makes it worse (§40.15) |
 | Q150 (§40.15) | (a) (2026-11-25, "Yes, run the audit"): the day-0 supply audit; the opening is out of balance before any rule acts (§40.16) |
 | Q151 (§40.16) | (c) (2026-11-25, "Yes, rank the gaps"): the three gaps closed crudely, each alone; none moves the check, and a slide in the first five days common to all is the next thing to trace (§40.17) |
+| Q152 (§40.17) | (a) (2026-11-25, "Yes, trace days 0–7"): the first week traced; supply falls, not demand, and the allocation order starves the service makers of paper (§40.18) |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -6707,3 +6708,76 @@ fall in sales is. It is the next thing to trace, before any data or rule is chan
 
 **Recommended: (a).** It is the cheapest run yet and the slide comes first in every run; (b) and
 (c) would act without knowing what falls.
+
+### 40.18 Q152 (a): the first week traced (2026-11-25, no code committed)
+
+Designer: "Yes, trace days 0–7". Three short scripts (git-ignored) in the scratch worktree as in
+§40.15, seed 20261023, full detail, one at a time, about a minute each:
+`packages/bench/scratch/trace7.mjs` (8 days, world totals a day and goods by fall, day 0 against
+day 5; `out/trace7.txt`), `split7.mjs` (day 5's unmet funded demand split by whether the same
+market held the stock; against closing stock, `out/split7.txt`, and opening stock,
+`out/split7-opening.txt`) and `bind7.mjs` (day 5's executed throughput and binding recipe input by
+definition; `out/bind7.txt`).
+
+**Demand holds; supply falls** (M RUSD a day at each day's opening prices):
+
+| Day | Households funded; filled | Buildings' inputs funded; reserved | Output | Producers' revenue | Executed ÷ capacity (utilisation) | Price index (smoothed) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 1,171; 1,105 | 370; 358 | 1,551 | 1,459 | 0.997 (1.000) | 1.000 (1.000) |
+| 1 | 1,151; 1,030 | 354; 309 | 1,339 | 1,321 | 0.930 (0.989) | 0.976 (0.999) |
+| 2 | 1,138; 931 | 356; 257 | 1,186 | 1,166 | 0.887 (0.988) | 0.958 (0.997) |
+| 3 | 1,133; 861 | 353; 243 | 1,149 | 1,082 | 0.856 (0.969) | 0.947 (0.995) |
+| 5 | 1,143; 776 | 357; 235 | 1,062 | 991 | 0.845 (0.974) | 0.935 (0.991) |
+| 7 | 1,168; 818 | 368; 238 | 1,109 | 1,040 | 0.850 (0.981) | 0.938 (0.988) |
+
+Households' funded demand and cash barely move (cash 165.5 → 163.3 bn RUSD in seven days); wages
+are paid in full to day 3. Output falls by a third while utilisation stays near 0.97: buildings
+are cut by their inputs, not by their own choice (§40.13's family (I), from day 1). World stock
+rises meanwhile (cotton ×3.3, wool ×3.4, machinery ×2.4, timber ×2.4 of day 0's closing stock).
+
+**What stops them on day 5** (`bind7`; executed ÷ capacity × utilisation, then the binding input,
+the share of target throughput it holds back, and that input's reserved ÷ funded):
+
+- **Paper stops the service makers**: shops 0.37, trading houses 0.37, banks and offices 0.41,
+  professional practices 0.32, each held back by paper (0.59 to 0.68 of target) with reserved ÷
+  funded **0.00**: they get no paper at all. Commerce output falls to 0.37 of day 0 (about 160 M
+  RUSD a day of output at day-0 capacity, a third of the world's fall in output) and finance
+  services to 0.37; households then lack 72.6 M RUSD a day of commerce and 24.0 M of finance
+  services, which cannot be shipped.
+- **The textile chain**: textile mills 0.56 (cotton 0.43 of funded, wool 0.66), then workshops
+  0.62 and peasant workshops 0.65 (textiles 0.43 and 0.61), furniture works 0.15 (textiles 0.15);
+  clothing output falls to 0.62 and household goods to 0.15.
+- **Others with nothing reserved**: builders get no steel or chemicals (0.00); pharmaceutical works,
+  paper mills, gold mines no chemicals (0.00 to 0.03); dairy farms no grain (0.00), although grain
+  is in surplus worldwide (§40.16, 1.21); fertiliser works no nitrates; the aluminium works no
+  bauxite.
+
+**Why paper goes to households first.** The market allocates by tier (D-133, `M3_MARKET_TIERS`
+[1, 2, 3, 5, 6]): households' subsistence (1), critical producers (2, `productionTier`: a building
+whose output is a critical good, or essential infrastructure), households' basic tier (3), every
+other producer (5), the rest of households (6). Shops, trading houses, banks and practices make no
+critical good, so they buy at 5, after households' basic tier. Households fund 8.9 k units of
+paper a day, buildings 645 (§40.16), and the world can make 0.80 of the sum; households take what
+there is. Paper is a trivial share of those buildings' costs, but a recipe input binds in full (the
+scarcest input sets the throughput), so a missing sheet of paper stops a shop.
+
+**Inside the market, too.** Against opening stock, 47.9 M RUSD of the buildings' 122 M unmet input
+demand on day 5 (39 %) was in the buyer's own market when it opened: textiles 33.4 M, grain 14.4 M
+(households' 20.7 M of 367 M). Part of that is the tier order above; why grain stays unsold beside
+dairy farms that funded it is not traced (the sellers' stock-cover rule, F2, is a candidate).
+
+**Not established:** the share of the 90 days' unpaid wages this explains; whether households'
+paper demand is right for 1900 (needs data, P5b); why the dairy farms' grain stays unsold.
+
+**Q153. What next.**
+
+- (a) **Two instruments on the 90-day check, each alone** (4 to 5 minutes each): (O) the
+  allocation order with every producer's recipe inputs at tier 2, ahead of households' basic tier
+  (a D-133 change for you to decide if it works); (P) paper supply raised to day-0 demand (the
+  paper mills' technique, as g1 did for consumer goods), the order unchanged. They say whether the
+  order or the paper shortage is what costs the check. Then a plan note.
+- (b) (O) built as a rule change now.
+- (c) Trace the unsold grain beside the dairy farms first.
+
+**Recommended: (a).** Two short runs decide between a rule (the order) and data (paper); both
+follow from what the trace found.
