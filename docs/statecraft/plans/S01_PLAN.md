@@ -167,6 +167,7 @@ recommended:
 | Q147 (§40.12) | (a) (2026-11-25, "Do what you think is best"): the trace of the unpaid wages first; it showed them to be losses, not liquidity (§40.13) |
 | Q148 (§40.13) | (a) (2026-11-25, "I approve your recommendation"): the inputs and prices of the losing buildings traced before item 3; item 5 waits (§40.14) |
 | Q149 (§40.14) | (a) (2026-11-25, "Yes, run both"): the two trade instruments on the 90-day check; neither cures it, and unbounded trade makes it worse (§40.15) |
+| Q150 (§40.15) | (a) (2026-11-25, "Yes, run the audit"): the day-0 supply audit; the opening is out of balance before any rule acts (§40.16) |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -6577,3 +6578,70 @@ trade rule herds once capacity stops hiding it, which matters only after (1).
 
 **Recommended: (a).** It is cheap and it tests the cause that the three runs leave standing; (b)
 and (c) act on prices and flows of goods the world does not make enough of.
+
+### 40.16 Q150 (a): the day-0 supply audit (2026-11-25, no code committed)
+
+Designer: "Yes, run the audit". `packages/bench/scratch/audit0.mjs` (git-ignored), one day in full
+detail, seed 20261023, about 2 minutes, in the scratch worktree with items 2 + 7 + spread
+(`out/audit0.txt`) and again on v19 as built, the three diffs removed and restored afterwards
+(`out/audit0-clean.txt`). The two agree to within 1 % on every good but dwellings, so what follows
+is v19's opening, not the instruments'.
+
+Measured: per good, world output at day-0 capacity (each building's `capacityTU` at its opening
+staffing, before utilisation or input cuts; on day 0 executed equals capacity in all but
+shipyards, jewellery workshops and builders) against world demand (buildings' recipe and optional
+inputs at that capacity plus maintenance per level, and households' funded demand), and the same
+per market; per building definition, output value at full capacity against inputs, maintenance and
+the day-0 wage obligation, at its market's day-0 opening prices. Mean staffing ratio 0.904
+(unweighted, 19,307 producing buildings; why it is below 1 is not traced).
+
+**Three gaps in the opening:**
+
+1. **Households want more than the world makes, and with v19's savings they fund nearly all of
+   it** (funded ÷ desired 0.99 or more for every good). World capacity ÷ demand: finance services
+   0.67, household goods 0.67, transport services 0.75, pharmaceuticals 0.75, communication 0.78,
+   personal services 0.83, sugar 0.86, food products 0.88, clothing 0.95. Non-tradeable services
+   are short by 61 M RUSD a day in the markets that lack them, which no trade can carry. The
+   check's "purchases ≥ 90 % of funded" cannot pass on such an opening unless prices rise until
+   the same budgets buy what exists, or output rises; before v19 the shortfall was probably hidden by
+   households who could not fund their needs (§40.10; not measured on v18).
+2. **Intermediate goods balance worldwide but not where they are used.** World capacity ÷ demand:
+   cotton 1.00, chemicals 1.00, iron ore 1.00, coal 0.99, steel 1.02, wool 1.01; yet the short
+   markets would need to import 46 % of world cotton demand, 60 % of machinery, 74 % of silk, 39 %
+   of bast fibre, 24 % of coal. Summed over the short markets at their own prices, 124 M RUSD a day
+   of tradeable goods would have to arrive, about twice all route capacity (64.1 M), before margin,
+   freight, transit time or the shipment cap. Some are short worldwide as well: construction
+   materials 0.76, paper 0.80, machinery 0.88, rubber 0.90, fertiliser 0.46, ships 0.44, nitrates
+   0.39, electrical equipment 0.30, fuel oil 0.21.
+3. **Some definitions lose money at their opening prices at full capacity**: food processing 0.68
+   (397 of 619 buildings lose; inputs alone are 0.86 of output value), textile mills 0.77 (402 of
+   747), gold mines 0.53, the bauxite mine 0.35, copper mines 0.93; hydro stations are 1.19 in
+   aggregate, but 160 of 178 lose, as do 94 of 321 post and telegraph offices and 68 of 324
+   professional practices. The builders, logging camps, coal mines and commercial farms that
+   §40.13 found losing open profitable (1.66, 1.47, 1.17, 1.60): their losses come later, from
+   prices (§40.14 (II)).
+
+**So** the first weeks fail on the opening, before any price, trade or payment rule acts: the
+generator balances the world's totals for intermediates, not the markets, sizes consumer output
+below the needs that v19's households can now fund, and prices some recipes below their inputs.
+§40.15's trade runs fit this: more capacity cannot carry twice its size, and goods the world does
+not make cannot be shipped. Not established: which of the three gaps costs most of the unpaid
+wages, and why staffing opens at 0.904.
+
+**Q151. What next.**
+
+- (a) **A plan note on the opening's balance** (data v20, `scripts/p5b`), one proposal for each
+  gap, each from sourced data or a newly documented provisional rule: (1) consumer output, needs
+  or opening prices so that day 0's funded demand meets world capacity; (2) route capacity (the
+  share at least doubled, to carry day 0's need) together with the herding fix of §40.15 (b), or
+  the opening stock and placement of intermediate makers checked against their markets; (3) the
+  recipes or opening prices of the definitions that lose at day 0. Then you choose before any data
+  are built. It changes the data version, the fixtures and the pins (§1 rule: ask).
+- (b) Item 3 (the price step) as an instrument first: prices that rise where funded demand exceeds
+  supply close gap 1 and part of gap 3 without new data, and leave gap 2 to trade.
+- (c) Measure first which gap costs most: three 90-day instruments, each closing one gap crudely
+  in the scratch data (consumer capacity raised to day-0 demand; route capacity ×2 with the
+  in-transit cap raised; the losing definitions' opening prices raised to cover costs).
+
+**Recommended: (c).** Three 4-minute runs, one at a time, rank the gaps by their effect on the
+check before any data or rule is proposed; (a) and (b) then target the gap that matters.
