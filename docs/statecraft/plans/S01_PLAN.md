@@ -171,6 +171,7 @@ recommended:
 | Q151 (§40.16) | (c) (2026-11-25, "Yes, rank the gaps"): the three gaps closed crudely, each alone; none moves the check, and a slide in the first five days common to all is the next thing to trace (§40.17) |
 | Q152 (§40.17) | (a) (2026-11-25, "Yes, trace days 0–7"): the first week traced; supply falls, not demand, the service makers get no paper (§40.18; the cause given there, the allocation order, refuted in §40.19) |
 | Q153 (§40.18) | (a) (2026-11-25, "I approve your recommendation"): the order and paper instruments; neither moves the check (§40.19) |
+| Q154 (§40.19) | (a) (2026-11-26, "Yes, combined run"): g1 + routes ×2 with the cap raised + (O) together; the check still fails on every criterion it failed (§40.20) |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -6844,3 +6845,48 @@ whose funded demand exceeds world output, §40.16 gap 1).
 
 **Recommended: (a).** One run answers whether S1 is still a matter of these levers; (b) and (c)
 follow from its answer.
+
+### 40.20 Q154 (a): the levers together (2026-11-26, no code committed)
+
+Designer: "Yes, combined run". `scratch/q151.mjs` mode `all`: g1's consumer-output rule (9,583
+buildings, mean factor 1.48, 687 capped at 3), route capacity ×2, and in the scratch worktree
+`MAX_TRADE_SHIPMENTS` raised to 1,000,000 and (O) (every recipe input at tier 2); g3 left out. Seed
+20261023, 90 days in full detail, alone, about 6 minutes. The cap and (O) were removed and sim
+rebuilt after the run; the worktree is back to v19 with items 2 + 7 + spread. `out/q154-all.txt`.
+
+| | Base | All levers |
+|---|---:|---:|
+| Purchases ÷ funded on day 0; lowest without dwellings; day 89 | 94.3 %; 60.0 %; 76.7 % | 98.5 %; 61.9 %; 81.4 % |
+| Unpaid wages, 90 days (share); first day over 2 % | 5.76 %; day 8 | 5.42 %; day 8 |
+| Unpaid on day 10; day 89 | 2.5 %; 10.9 % | 2.5 %; 8.9 % |
+| Food, lowest (first day under 0.98) | 0.952 (50) | 0.958 (62) |
+| Death rate, highest (first day out of 10 %) | 34.3 (61) | 33.8 (66) |
+| Shipped, M RUSD a day; most in transit | 53.3; 3,046 | 91.7; 3,942 |
+
+**What it shows.** Together the levers do slightly better than any alone (unpaid 5.42 %, food and
+deaths 12 and 5 days later) but every failing criterion still fails, the unpaid-wage criterion from
+day 8, as in all nine runs (days 7 to 9), at about 2.5 % on day 10. The unpaid wages sit in the same
+definitions (builders 641 M RUSD, gold mines 374, food processing 272, textile mills 258, machine
+works 227). Purchases still fall to 72 % of funded by day 10.
+
+**So the cause is not among these levers.** What every run shares, and none of the levers
+touches: the first week's supply falls because inputs are missing from the buyer's market (74 of
+the buildings' 122 M RUSD unmet on day 5, §40.18), once the one day of opening stock is gone; trade
+can only move a building's own surplus one route, on today's price gap, blind to what is already
+in transit (§40.15's herding); and a fixed set of definitions loses money whatever else changes.
+
+**Q155. What next.**
+
+- (a) **A plan note on trade dispatch** (an E6a change, for you to approve before any code): a
+  shipment sees the arrivals already in transit to its destination and ships only towards the
+  destination's unmet demand, so unbounded capacity no longer herds; with one instrument, that
+  rule at unbounded capacity, the upper bound of what working trade can do for the check.
+- (b) **The stable losers, one at a time**, starting with gold mines (revenue 0.09 to 0.11 of their
+  costs in every run, 12 % of the unpaid wages): their price and buyer (the mints, D-149).
+- (c) **The check itself, with you**: whether its thresholds suit a 1900 opening whose households
+  fund more than the world makes, before more levers are tried.
+
+**Recommended: (c).** Nine runs have changed the failing criteria by days and tenths of a point,
+and two of the thresholds (purchases ≥ 90 % of funded, unpaid < 2 % from day 1) may not be
+reachable on any 1900 opening without a trade model the GDD does not have yet; that is your
+decision before (a) or (b).
