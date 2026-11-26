@@ -166,6 +166,7 @@ recommended:
 | §40.10 (C23) | (2026-11-25, "Yes, fix the savings of EVERYONE" then "I approve your recommendations"): S4max in the generators as data v19: every block's opening savings = max(the carried savings, its P7 income × 365 × `P7_HOUSEHOLD_CASH_MONTHS` (4, provisional) ÷ 12); a block without the `p2b-money-calibration` source gets its wealth level by the P2b rule from its P7 income; the data tests, money totals, data hash and Q6 pins that change are re-recorded with the designer's approval of each value |
 | Q147 (§40.12) | (a) (2026-11-25, "Do what you think is best"): the trace of the unpaid wages first; it showed them to be losses, not liquidity (§40.13) |
 | Q148 (§40.13) | (a) (2026-11-25, "I approve your recommendation"): the inputs and prices of the losing buildings traced before item 3; item 5 waits (§40.14) |
+| Q149 (§40.14) | (a) (2026-11-25, "Yes, run both"): the two trade instruments on the 90-day check; neither cures it, and unbounded trade makes it worse (§40.15) |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -6507,3 +6508,72 @@ route capacity binds first.
 
 **Recommended: (a).** It costs two short runs. It says whether the first weeks' unpaid wages and
 price gaps are trade's, before choosing a coefficient that has no 1900 source.
+
+### 40.15 Q149 (a): the two trade instruments (2026-11-25, no code committed)
+
+Designer: "Yes, run both". `packages/bench/scratch/q149.mjs` (git-ignored) in the scratch worktree
+`../century-q144` (`d59e80c`, v19, with `out/item2.diff`, `out/item7.diff` and `out/spread.diff`):
+the 90-day check of §40.3 plus the in-transit count, route use, the unpaid wages by building
+definition and §40.14's market table, with every route's `baseCapacityRUSDPerDay` multiplied after
+the world is built. Seed 20261023, 90 days in full detail, one run at a time, about 4 minutes each.
+For (T∞) `MAX_TRADE_SHIPMENTS` was raised to 1,000,000 in the scratch worktree only, and restored
+to 4,096 and rebuilt after the run. Outputs `out/q149-base.txt`, `out/q149-t1.txt`,
+`out/q149-tinf.txt` (`.json`). The baseline (×1) reproduces §40.13 (3,074.5 M RUSD unpaid).
+
+| | Base (×1) | T1 (×4, share 0.20) | T∞ (unbounded) |
+|---|---:|---:|---:|
+| Shipped, M RUSD a day (origin prices) | 53.3 | 132.3 | 432.2 |
+| Route capacity used | 0.83 | 0.52 | 0.00 |
+| Shipments in transit, most | 3,046 | 4,096 (the cap, most days from day 10) | 11,158 (day 0) |
+| Unpaid wages, 90 days, M RUSD (share of obligation) | 3,074.5 (5.76 %) | 2,798.6 (5.25 %) | 3,911.0 (6.86 %) |
+| Unpaid on day 89 | 10.9 % | 9.2 % | 13.3 % |
+| Purchases ÷ funded without dwellings, lowest; day 89 | 60.0 %; 76.7 % | 60.6 %; 72.9 % | 50.7 %; 67.8 % |
+| Food, lowest (first day under 0.98) | 0.952 (50) | 0.948 (45) | 0.943 (33) |
+| Death rate, highest (first day out of 10 %) | 34.3 (61) | 34.5 (52) | 35.0 (38) |
+| Revenue ≥ costs each week | pass | pass | pass |
+
+Supplied ÷ funded, days 30–89 (base / T1 / T∞): machinery 0.38 / 0.36 / 0.16; paper 0.58 / 0.50 /
+0.33; construction materials 0.61 / 0.72 / 0.48; chemicals 0.63 / 0.58 / 0.57; coal 0.83 / 0.76 /
+0.42; textiles 0.84 / 0.79 / 0.63; cotton 0.79 / 0.77 / 0.71; steel 0.88 / 0.90 / 0.90.
+
+**What it shows:**
+
+- **Route capacity is not the main cause.** Four times the capacity cuts the unpaid wages by 9 %
+  (276 M RUSD) and leaves food and deaths slightly worse. At ×4 the in-transit cap of 4,096 binds
+  on most days, so (T1) measures the cap as much as the share; §40.14's open question is answered:
+  at today's share the route capacity binds first (at most 3,046 in transit), and at four times it
+  the shipment cap does.
+- **Unbounded trade makes every failing criterion worse.** Eight times the base's trade raises the
+  unpaid wages by 27 %, brings the food failure forward from day 50 to day 33 and the death-rate
+  failure from day 61 to day 38. The short markets stay as many and as short (machinery 61, paper
+  55, construction materials 58), while gluts spread to more markets (coal 4 → 27, textiles 0 → 25,
+  cotton 8 → 25) at prices still 2 to 5 times day 0. This is consistent with herding: every origin
+  ships on the same day's price gap, and none sees the others' shipments already in transit to the
+  same destination, so arrivals overshoot. Not traced shipment by shipment.
+- **The goods short everywhere stay short at any capacity**: machinery, paper, construction
+  materials and chemicals. Their buyers are the (I) family of §40.13 (builders, trading houses,
+  workshops, transport companies). That is a shortfall of world output, not of trade.
+- **Some losses do not move at all**: gold mines leave 62.6 % of their wages unpaid with revenue
+  0.09 of their costs in all three runs (about 365 M RUSD, an eighth of the unpaid); copper mines
+  28 to 32 % with revenue 0.24 to 0.35.
+
+**So:** the first weeks' failure is not trade capacity. Keep `route-capacity-share` at 0.05 (no
+data v20). Two causes remain, both untested: (1) the world makes less machinery, paper,
+construction materials and chemicals than its buildings and households fund at day-0 prices, and
+some buildings (gold and copper mines) cannot cover their costs at day-0 prices at all; (2) the
+trade rule herds once capacity stops hiding it, which matters only after (1).
+
+**Q150. What next.**
+
+- (a) **A day-0 supply audit, no long run.** For every good: world output at full staffing and
+  full input supply, against world funded demand (buildings and households) at day-0 prices, then
+  the same per market; for every building definition, revenue ÷ costs at day-0 prices and full
+  output. One day's tick, minutes. It says whether the 1900 opening funds more of some goods than
+  the world can make, and which definitions lose at their opening prices, a data and generator
+  question (P5b), which no price or trade rule can fix. Then a plan note on what it finds.
+- (b) A plan note on the trade rule: a shipment counts the arrivals already in transit to its
+  destination (an E6a change, for the designer to approve); capacity stays at 0.05.
+- (c) Item 3 (the price step) as an instrument, as §40.3 ordered.
+
+**Recommended: (a).** It is cheap and it tests the cause that the three runs leave standing; (b)
+and (c) act on prices and flows of goods the world does not make enough of.
