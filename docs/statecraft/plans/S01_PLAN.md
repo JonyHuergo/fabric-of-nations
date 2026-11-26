@@ -173,6 +173,7 @@ recommended:
 | Q153 (§40.18) | (a) (2026-11-25, "I approve your recommendation"): the order and paper instruments; neither moves the check (§40.19) |
 | Q154 (§40.19) | (a) (2026-11-26, "Yes, combined run"): g1 + routes ×2 with the cap raised + (O) together; the check still fails on every criterion it failed (§40.20) |
 | Q157 (§40.22) | (a) (2026-11-26, "Yes, I approve your recommendations"): free prices (R9) and wage feedback (R10) as instruments on the year run; neither corrects the drift, free prices make it worse, and the drift is falling supply of the wrong goods, not growing demand (§40.23) |
+| Q158 (§40.23, amended §40.24) | (a) amended (2026-11-26, "I approve your recommendation"): R10′ (points 1 to 3), R12 and R13 as instruments on the year run, each alone and together, with the four traces; none makes the market correct itself, R13 alone helps, R10′ and R12 deepen hunger by cutting incomes; the treasuries' drain is the opening budget, steel stops in the USA and Germany, food falls with China's strike (§40.25) |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -7415,3 +7416,186 @@ neither rate sees the trouble.
 R1 to R3. Run each alone, then all three together (four runs of about 20 minutes), and trace the
 four unexplained items of §40.23 in the same runs. Then write a plan note, before any of R1 to R13
 is built. Options (b) and (c) are unchanged.
+
+### 40.25 Q158 (a) amended: R10′, R12 and R13 as instruments, and the four traces (2026-11-26, no code committed)
+
+**Method.** The scratch worktree as in §40.22, seed 20261023, 365 days in full detail, alone, one
+run at a time. R1 to R3 are on in every run (`nofloor`, `marginslast`, `minor`).
+`packages/bench/scratch/year2.mjs` (git-ignored) is `year.mjs` with the instruments below and
+monthly traces of the four items. Five runs:
+
+- **D4:** R1 to R3 alone. It reproduces D2's figures to every digit reported, so the new hooks
+  change nothing when off.
+- **R10′:** points 1 to 3 of §40.24, with R7 (wages owed follow the work done), since point 3
+  cuts hours first:
+  - no cost-of-living term (`nopass`);
+  - vacancies count only at employers with no unpaid wages in the last 30 days (`payvac`);
+  - each month a building's staffing ceiling falls by its 30-day unpaid share (`release`).
+- **R12:** with R7. An output at the floor with more than 30 days of its market's sales in stock
+  adds nothing to the building's utilisation, and the month's ceiling falls to the month's mean
+  executed ÷ capacity (`follow`).
+- **R13:** §40.20's `teleport`. Each night every producer's stock of a movable good is shared
+  among all markets in proportion to the day's funded demand, with no distance or cost, and the
+  owners keep it.
+- **All:** R10′, R12 and R13 together.
+
+Three probes, also alone (git-ignored scripts):
+
+- **probe_tr** (150 days of D): the treasuries' monthly accounts by revenue and expense, and
+  steel and grain capacity split into level, condition, technique and the rest;
+- **probe_glut** (35 days of R12): which buildings R12 binds and what happens to their ceilings;
+- **probe_steel and probe_grain** (150 days of D each): capacity by country, with staffing and
+  the strike factor, and each building's scarcest profession.
+
+Outputs: `out/year-D4.txt`, `year-R10p.txt`, `year-R12.txt`, `year-R13.txt`,
+`year-R10pR12R13.txt` (each with `.json`), and `probe_tr-D.txt`, `probe_glut-R12.txt`,
+`probe_steel-D.txt` and `probe_grain-D.txt`.
+
+**Results.** On day 359, except where noted:
+
+- Wages paid and real pay are relative to D4's first month.
+- Real pay is wages paid ÷ the consumer price index of §40.24.
+- Treasuries are on day 364.
+
+| Run | Purchases | Unpaid (the month) | Food | Death rate | Laborer wage | Wages paid a day | Real pay received | Wage employment (lowest) | Treasuries |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| D4 | 85.8 % | 9.20 % | 0.864 | 41.2 | ×1.322 | 504 M (×0.97) | ×0.88 | ×0.980 (0.975) | ×0.372 |
+| R10′ | 83.8 % | 0.78 % | 0.773 | 46.8 | ×1.049 | 389 M (×0.75) | ×0.68 | ×0.977 (0.975) | ×0.356 |
+| R12 | 86.4 % | 2.47 % | 0.854 | 41.9 | ×1.297 | 438 M (×0.84) | ×0.77 | ×0.980 (0.974) | ×0.359 |
+| R13 | 93.6 % | 5.04 % | 0.906 | 38.6 | ×1.335 | 524 M (×1.01) | ×0.79 | ×0.969 (0.963) | ×0.380 |
+| All | 91.6 % | 0.42 % | 0.767 | 47.4 | ×1.044 | 395 M (×0.76) | ×0.63 | ×0.970 (0.949) | ×0.356 |
+
+No run shows mass unemployment or a failed day. The lowest wage employment is ×0.949, in the
+combined run on day 239.
+
+**No instrument makes the market correct itself.** In every run:
+
+- output at day-0 prices falls during the year (D4 from 1,303 to 1,203 M RUSD a day; the others
+  end between 1,215 and 1,288 M);
+- households' funding at day-0 prices falls 14 to 21 %;
+- tier-1 funded ÷ desired falls from 0.996 to between 0.72 and 0.80.
+
+**R13 is the only instrument that helps, and it does not stop the drift.**
+
+- In the first month output is 1,450 M a day against 1,303, and purchases reach 86 % against 76 %.
+- On day 359 food is 0.906 against 0.864, and deaths are 38.6 a thousand against 41.2.
+- Food still falls all year, as in D4.
+
+**R10′ and R12 cut unpaid wages but deepen hunger, because they cut incomes and nothing
+re-employs the workers.**
+
+- **R7 alone takes a sixth of the wage bill.**
+  - In the first month wages paid are 432 and 425 M a day under R10′ and R12, against 519 M in D4,
+    whose unpaid share that month is 0.07 %.
+  - So in D, about a sixth of wages pays for capacity standing idle (inputs short, or the supply
+    rule holding output down). That pay is a large part of households' income, and income tax
+    falls with it (27.3 against 32.3 M a day).
+- **Without the price term the wage stays at ×1.05** while consumer prices are ×1.11, so real pay
+  received falls to ×0.68 (D4 ×0.88).
+- **Releasing workers at employers that cannot pay strips the family farms.**
+  - Under R10′ grain makers' capacity falls to ×0.756 (D4 ×0.816).
+  - The food households keep from their own farms falls from 653 to 530 kcal a person a day, and
+    peasants' food from 0.926 to 0.747.
+  - In the combined run they are 436 kcal and 0.638.
+- **Payable vacancies hardly change the wage rule.** The vacancy term is 0.67 to 1.04 % a month
+  under R10′, against 0.83 to 1.04 % in D4, so most of the unfilled jobs are at employers that
+  pay.
+- **R12's release did not act, owing to a defect in the instrument.**
+  - The output half acted. In January 1,263 buildings were bound at a mean month utilisation of
+    0.03 to 0.95: residential builders (504, at 0.18), plantations, fibre farms, oil refineries,
+    ranches, silk farms and others. Their workers are mostly hired laborers (24 M).
+  - No ceiling was cut in any month, even at bound buildings that have a ceiling. I have not found
+    why. R12 therefore measured output stopping with pay for work done, not the release.
+  - Released workers with no other job would earn nothing, so I do not expect the release to raise
+    incomes. That is an expectation, not a measurement.
+
+**The four traces.**
+
+1. **The treasuries' drain is the opening budget** (probe_tr):
+   - Treasury cash is 8,704 M on day 0.
+   - The only revenue is income tax. Every country has the same rate (7.8 %), no business-profit
+     tax and no customs revenue.
+   - In the first month income tax is 32.3 M a day against 41.6 M of spending (administration
+     28.9, education 11.9, training 0.8). The treasuries lose 9.3 M a day from day 0.
+   - From the second month administration is 39 to 41 M a day, and welfare rises from 0 to 6.6 by the end of the year (D4).
+     The loss is 16 to 23 M a day to day 149, and the treasuries end the year at ×0.372 of day 0.
+   - Administration rises 43 % in the second month, and 31 % in R10′, so the wage rule's price
+     term is not the main cause. What raises it is not established.
+   - No debt is issued.
+2. **Steel collapses because the American and German mills stop, not because of strikes or
+   wear** (probe_steel):
+   - Condition stays 1.000 and technique is fixed.
+   - The United States has 39 % of steel capacity and Germany 25 %. The USA's capacity ÷
+     reference falls from 1.00 on day 29 to 0.95, 0.66, 0.35 and 0.07 by day 149; Germany's to
+     0.48; Austria's to 0.74. The United Kingdom stays at 0.98 to 0.99.
+   - The mills first stop working: the USA's executed ÷ capacity is 0.01 in the window to day 89
+     and 0.00 in the window to day 119. Their staff then go, the staffing ceiling cutting the
+     clerks and engineers each month (the scarcest professions, at 0.59 and 0.66 of the jobs by day
+     149).
+   - No steel-making country is in a strike stage. Strikes reach China, Siam, Ethiopia, Haiti and
+     others from about day 120.
+   - Why the American mills stop is not established. The world's steel makers are funded for all
+     their inputs and get 79 to 86 % of them, and the supply rule does not hold them back (rule u
+     1.000).
+   - From day 239 capacity recovers to ×0.80 to 0.85 of day 0 (D4), while unpaid wages at the mills
+     are 34 to 58 % a month from day 269.
+3. **Food output falls mostly because China's farms strike** (probe_grain):
+   - Grain makers run at full capacity all year (executed ÷ capacity 1.000), so the fall is in
+     capacity. Condition and technique do not change.
+   - China has 20 % of grain makers' reference capacity. It enters unrest around day 45 and a
+     strike stage around day 105. By the window to day 149 its whole grain capacity carries the
+     strike factor 0.50 (`STRIKE_OUTPUT_FACTOR`, at unrest ≥ 0.6), and its capacity ÷ reference
+     falls from 1.20 to 0.64.
+   - Among the six largest grain countries (72 % of the reference), that accounts for about four
+     fifths of the fall to day 149.
+   - The rest is hired hands leaving the farms. Laborers are the scarcest profession on 1,236 of
+     the grain makers. Their staffing ceiling falls to 0.87 by day 149, and staffing falls from
+     0.97 to 0.88 in France and from 0.98 to 0.85 in the USA.
+   - Hunger and the strike may feed each other: China's unpaid wages are the world's largest from
+     day 239 (715 to 907 M a month). What raises China's unrest was not traced.
+4. **The peasants' income:**
+   - Peasants draw no wages. As far as I can see, their only cash income is their farms' monthly
+     profit payout, and grain is at the floor.
+   - Most of their food is kept from their own farms, which is why it stays at 0.93 in D4.
+   - What they buy (45 to 127 M a day) comes from savings, which run out in every run. Their cash
+     falls to:
+     - ×0.136 of day 0 in D4;
+     - ×0.082 in R10′;
+     - ×0.096 in R12;
+     - ×0.037 in R13;
+     - ×0.033 in the combined run.
+   - This is the collapse of their tier-1 funding in §40.23 (0.345 on day 179).
+   - Why their cash runs out fastest under R13 is not established.
+
+**What this says.**
+
+- Each quantity response tried acts where goods do not sell: output stops, hours are cut, workers
+  are released. Each cuts incomes there.
+- Nothing creates jobs or output where goods are short. Capacity comes only from the yearly
+  expansion decision: no project is authorised during the year, and 2,108 to 2,424 are authorised
+  on day 364.
+- R13 helps because it moves goods without cutting anyone's income.
+- So the missing response is the one that moves labour and capital toward the shortages (R11,
+  capacity entering where a good stays short and profitable), not more ways to stop production.
+- R7, R10′ point 3 and R12 should not be built until something re-employs the people they
+  release.
+- Three defects are independent of all this:
+  - the opening budget (one income-tax rate and nothing else against the full spending);
+  - the American and German steel stop;
+  - China's strike.
+
+**Q159. What next.**
+
+- (a) **Recommended:** run two years of D4 and of R13, one at a time (about 40 minutes each), to
+  see whether the day-364 expansions correct the shortages in the second year. They are the
+  model's only existing response that moves capital to the goods in short supply. The run also
+  traces:
+  - which goods the expansions make, and whether those are the short ones;
+  - the jobs they create;
+  - why the American steel mills stop (input by input, in the US market);
+  - what raises China's unrest.
+
+  Then a plan note on R11 (its cadence and its exit), before anything is built.
+- (b) Build R13 (merchants carrying surplus to shortage, the acceptance test of R4) now, as the
+  first self-correcting piece, and design R11 after it.
+- (c) Something else.
