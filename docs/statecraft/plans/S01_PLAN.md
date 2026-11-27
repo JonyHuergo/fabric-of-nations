@@ -177,6 +177,7 @@ recommended:
 | Q159 (§40.25) | (a) (2026-11-26, "Ok, I approve your recommendation", with the peasants' savings and spending by class to trace): two years of D and R13; the year-end expansions come a year late and partly to goods not short; the US mills stop for want of cash; China's unrest starts from subsistence judged good by good; peasants keep less than they need, their surplus goes to hired hands and upkeep, and they spend kept food as cash (§40.26) |
 | Q160 (§40.26) | (a) (2026-11-26, "I approve your recommendations"): R15 (spending follows means) and R16 (subsistence by calories) as instruments on the year run; R15 keeps the poor's savings but, bounding the rich too, cuts wages and jobs; R16 delays China's unrest, but by calories the hunger is real and grows (§40.27) |
 | Q161 (§40.27) | (a) (2026-11-26, "I approve your recommendation"): R14 (the family keeps food to 1,950 kcal, by calories) as an instrument, alone, with R16, and with R15 bounded to the poor; R14 feeds the peasants and moves the hunger to the buyers; R14 with R16 is the best year so far (food 0.923, deaths 37.4) and still fails (§40.28) |
+| Q162 (§40.28) | (a) (2026-11-26, "I approve your recommendation"): the food-balance audit, 180 days of D and of R14R16; the world makes enough, but 40 to 48 % of people live in markets eating under 1,950 kcal; the poor farming markets are short from the first month because of their 1900 supply; elsewhere farm labour leaves, funded food is not delivered, grain overflows when processors stop, and little food is traded (§40.29) |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -7995,4 +7996,198 @@ No run shows mass unemployment or a failed day.
   Then a plan note on where the calories go and whether the 1900 supply or the rules leave the
   buyers short, before anything is built.
 - (b) Build R16 now, and run the audit after.
+- (c) Something else.
+
+### 40.29 Q162 (a): the food-balance audit (2026-11-26, no code committed)
+
+**Method.** As in §40.28: the scratch worktree, seed 20261023, full detail, one run at a time.
+
+- `packages/bench/scratch/year4.mjs` (git-ignored) is `year3.mjs` with `foodtrace.mjs`, which reports
+  every 30 days for the world and each market.
+  - Units: kcal a person a day, against the 1,950 requirement.
+  - **The balance:**
+    - food made (marketed and kept), and kept by owner households;
+    - arrivals and dispatches between markets;
+    - used by producers, by their main output;
+    - losses (storage overflow, market and transit spoilage);
+    - the change in stock, and sold to households.
+  - **Households:** the calories they desire, fund and get from the market, by tier, plus what they
+    keep. Then calories eaten by class.
+  - **The farms** (land-using buildings that make food), weighted by potential calories:
+    - potential, meaning full staffing, day-0 land and mean weather;
+    - staffing^0.6, land ÷ day 0, weather, strike factor;
+    - the rest (condition, productivity, qualification, hours);
+    - executed ÷ capacity.
+- Calories come from `foodEnergy`: grain 3,400, livestock 2,300, fish 1,000 and food products 2,500
+  kcal a unit. Dairy and produce count none.
+- The market identity closes to within 6 kcal a person a day (residual 0.0 to 5.6). Dispatches leave
+  after the day's closing stock is recorded, and the trace corrects for that.
+- Two runs of 180 days: **D** (R1 to R3) and **R14R16** (§40.28). Their monthly purchases, food and
+  deaths match §40.26 and §40.28 to every digit compared.
+- `probe_farm0.mjs` (git-ignored), day 0 only: farm staffing by profession, and dairy and produce
+  made, by market.
+
+Outputs: `out/food-D.txt`, `food-R14R16.txt` (each with `.json`).
+
+**The world, kcal a person a day.** Each cell is D / R14R16.
+
+| Window to day | 29 | 179 |
+|---|---:|---:|
+| Made | 3,323 / 3,321 | 2,848 / 3,082 |
+| of which kept | 667 / 799 | 656 / 802 |
+| Used by producers (food products 89 to 93 %, dairy the rest) | 853 / 851 | 736 / 699 |
+| Lost (storage overflow) | 17 / 23 | 2 / 114 |
+| Change in stock | +9 / +14 | −56 / +35 |
+| Arrivals from other markets (dispatches equal) | 272 / 276 | 171 / 103 |
+| Households' market calories: desired | 1,973 / 1,838 | 1,903 / 1,651 |
+| funded | 1,970 / 1,835 | 1,743 / 1,577 |
+| got | 1,776 / 1,632 | 1,504 / 1,429 |
+| Eaten (got + kept) | 2,442 / 2,431 | 2,160 / 2,231 |
+| People in markets whose mean eaten is under 1,950 | 40 % / 40 % | 41 % / 48 % |
+| Farms: potential | 3,149 / 3,149 | 3,140 / 3,138 |
+| staffing^0.6 | 0.937 / 0.937 | 0.893 / 0.884 |
+| strike factor | 1.000 / 1.000 | 0.901 / 1.000 |
+
+Weather is 0.996, land 1.000, the rest 0.998 to 1.000, and executed ÷ capacity 0.996 or more,
+throughout both runs.
+
+**1. The world makes enough food, but it does not reach everyone.**
+
+- Mean eaten is 2,160 to 2,442 kcal in every window, above the 1,950 requirement.
+- But 40 to 48 % of the world's people live in markets whose mean is under 1,950. Within a market,
+  the classes differ further (5).
+
+**2. The poor farming markets are short from the first month, in both runs, because of what they
+make.**
+
+- 39 % of the world's people live in markets whose farms, at full potential, make under 2,400 kcal a
+  person a day.
+
+  | Market | People | Farm potential | Eaten, month 1 |
+  |---|---:|---:|---:|
+  | China | 401 M | 2,192 | 1,917 |
+  | Russia | 139 M | 2,304 | 1,929 |
+  | Brazil | 18 M | 2,099 | 1,888 |
+  | Korea | 17 M | 2,277 | 1,913 |
+  | Ethiopia | 11 M | 2,238 | 1,891 |
+  | Thailand | 7 M | 2,170 | 1,864 |
+  | Nepal | 5 M | 2,186 | 1,922 |
+
+- They make 1,930 to 2,060 in the first month, and their people eat under 1,950, before any
+  failure of money or trade.
+- **What cuts the margin on day 0:**
+  - **Staffing.** A farm's staffing is the minimum over its professions. China's farms have all
+    their peasants but 81 % of the hired laborers they need, so their staffing is 0.815
+    (`probe_farm0`). The Ottoman market's is 0.788, Russia's 0.874 and Korea's 0.921.
+  - **Trade.** Little food comes in from other markets. China's arrivals are 0 to 33 kcal a person
+    a day in the first three windows. In D they rise to about 350 once the strike has halved its
+    farms.
+- Dairy and produce carry no calories, but in these markets they are small. China makes 0.003 units
+  of dairy and 0.010 of produce a person a day, against 0.59 and 0.67 in the US.
+- So even if every market worked, the 1900 supply would leave these markets at the requirement or
+  a little above. Whether the data are right is a calibration question for the designer, not an
+  economic failure: their farm output, the hired labor their farms need, and the 1,950
+  requirement. Nothing was changed.
+
+**3. China: in D the hunger comes from the strike; in R14R16, from money.**
+
+- **D.**
+  - The strike factor on China's farms is 0.78 in the window to day 119 and 0.50 after.
+  - Food made falls from 1,984 to 1,019, and eaten from 1,872 to 1,366.
+- **R14R16.**
+  - No strike. Staffing rises to 1.00 by day 149, and food made to 2,278.
+  - But eaten stays at 1,877. Households keep 1,024 and desire 949 from the market, 1,973 in all,
+    just above the requirement. They fund 898 and get 853.
+  - Meanwhile the market's stock rises 146 a person a day.
+- So food piles up in China while buyers can pay for only part of it.
+
+**4. Elsewhere, four rules waste food or hold it back.** Day 179 unless stated, D / R14R16:
+
+- **a. Farm labor leaves in western Europe**, in both runs, from about day 60.
+  - Staffing^0.6 by day 179:
+    - Italy 0.58 / 0.56;
+    - Spain 0.53 / 0.49;
+    - Sweden 0.71 / 0.47;
+    - Austria 0.82 / 0.52.
+  - Output nearly halves: Spain's from 3,878 to 2,225 / 1,932, and Spain eats 2,046 / 1,886.
+  - Where the workers go was not traced.
+- **b. Funded food is not delivered where food is plentiful.** Funded minus got, kcal a person a
+  day:
+  - United States 741 / 1,011 (1,150 / 1,167 on day 59), though it makes 7,100;
+  - Canada 427 / 724 (1,253 in R14R16 on day 149);
+  - Austria up to 735 / 823;
+  - Germany 454 / 564 on day 149;
+  - Japan 515 in D.
+
+  Which goods were short was not traced. One candidate is processors stopping: the US makers' use
+  of food falls from 4,460 to 3,285.
+- **c. Grain overflows storage when processors stop.**
+  - In R14R16, Japan's use of food by producers falls from 936 to 13 kcal a person a day. 1,081
+    overflow by day 179. Peru loses 680, Mexico 514 and the United Kingdom 291.
+  - In D Japan loses nothing, and its people eat 2,399 against 1,937 in R14R16.
+  - Why R14 stops Japan's processors was not traced.
+  - The US loses 530 to 731 in the windows to days 59 and 89, in both runs.
+- **d. Little food moves between markets after the first month.** Arrivals fall from 272 / 276 to
+  17 / 22 in the second window, and are 17 to 171 later.
+
+**5. By class, the hungriest are shopkeepers and aristocrats, and the rich eat three to four times
+the requirement.**
+
+| Class, day 179 | Eaten, D / R14R16 | Food sufficiency, D / R14R16 | Eaten, month 1 |
+|---|---:|---:|---:|
+| Peasants | 1,911 / 2,000 | 0.938 / 0.996 | 2,058 / 2,081 |
+| Laborers | 2,222 / 2,281 | 0.908 / 0.971 | 2,443 / 2,405 |
+| Farmers | 2,860 / 2,813 | 0.862 / 0.922 | 3,251 / 3,226 |
+| Shopkeepers | 1,588 / 1,735 | 0.687 / 0.756 | 2,575 / 2,549 |
+| Aristocrats | 1,561 / 1,909 | 0.516 / 0.701 | 2,367 / 2,342 |
+| Upper stratum | 6,359 / 6,346 | 0.809 / 0.895 | 6,181 / 6,323 |
+| Capitalists | 8,411 / 8,249 | 0.934 / 0.978 | 7,851 / 8,067 |
+
+- Shopkeepers lose a third of their calories in six months, and aristocrats a fifth (R14R16) to a
+  third (D). Why was not traced.
+- The rich buy food in the comfort tier as quantities. 6,000 to 8,400 kcal is counted as eaten.
+  - The 17 M people of the upper stratum eat about 3 % of the world's calories, so the effect on the
+    balance is small.
+  - But it is not the variety the designer described (fish, meat, wine): quality bought at a higher
+    price, not four times the food.
+- A class's mean can be above 1,950 while its sufficiency is below 1, because the blocks inside it
+  differ (sufficiency is capped at 1 a block).
+- Under R14 the world's kept food rises from 667 to 799, and households' market desire falls by
+  about 135. That is what R14 was meant to do.
+
+**What this says.**
+
+- **The 1900 supply.** In the poor farming markets, home to 39 % of the world's people, it leaves
+  almost no margin even with perfect markets. That is a data question for the designer:
+  - their farm output;
+  - hired laborers as a binding minimum on family farms;
+  - the 1,950 requirement;
+  - calories for dairy and produce.
+- **The rules.** Elsewhere, and later everywhere, food is lost or held back by:
+  - farm labor leaving (western Europe);
+  - funded food not delivered (US, Canada, Austria, Germany);
+  - grain overflowing when processors stop (Japan, Peru, Mexico);
+  - strikes (China, in D);
+  - money (China, in R14R16);
+  - little trade between markets.
+- R14 and R16 address neither the margin nor these failures. Their gains in §40.28 come from feeding
+  the peasants and keeping strikes off.
+
+**Q163. What next.**
+
+- (a) **Recommended:** trace the three largest rule failures, with short probes of R14R16, one at a
+  time (90 to 180 days, about 10 to 15 minutes each):
+  1. why farm workers leave in Italy, Spain, Sweden and Austria: which profession, where to, and at
+     what wage;
+  2. which food goods are funded but not delivered in the US, Canada, Austria and Germany, and why;
+  3. why Japan's processors stop, and why its grain overflows.
+
+  Then a plan note, before anything is built. The poor markets' data question stays recorded, for
+  (b) after.
+- (b) First check the poor farming markets' 1900 food data against sources, and propose corrections
+  for approval:
+  - farm output a person;
+  - hired labor on family farms;
+  - the 1,950 kcal requirement;
+  - calories for dairy and produce.
 - (c) Something else.
