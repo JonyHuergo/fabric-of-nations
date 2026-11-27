@@ -40,6 +40,10 @@
  * - Customs territories (D-119): every country is its own territory unless it is a
  *   member of a recorded 1900 union; colonies and protectorates are part of their
  *   sovereign's territory (they are already that country's provinces).
+ * - Markets are price zones (S1 §41, P1): a dependency of at least
+ *   DEPENDENCY_MARKET_MIN_POPULATION people is its own market under its sovereign's customs
+ *   administration (duty-free with that administration's other markets), joined by sea to the
+ *   administration's home market when both have a coast; smaller ones stay in the home market.
  * - Routes: territories sharing a land border, plus each coastal territory's three
  *   nearest coastal territories; distance units are kilometres / 1,000 between the
  *   closest border (land) or coastal (sea) province labels, at least 0.5. Capacity uses
@@ -69,6 +73,13 @@ const BUNDLES = [
 const CHECK = process.argv.includes("--check");
 /** P7 (D-154): settlement of the 1900 professions (docs/P7_PLAN.md §3.2). */
 const P7_SETTLEMENT = { peasants: "rural", laborers: "by-job", clerks: "urban", capitalists: "urban", academics: "urban" };
+/**
+ * S1 §41 (P1): a dependency of at least this many people (the territory's authored total) is its
+ * own market (price zone). Provisional: it gives the 50 dependencies above 0.1 M people, all of
+ * the dependent population but 1 M, their own market; the smaller ones (islands, enclaves) stay
+ * in their sovereign's market.
+ */
+const DEPENDENCY_MARKET_MIN_POPULATION = 100_000;
 
 const INPUTS = {
   territories: join(M11, "territories_1900.json"),
@@ -351,16 +362,32 @@ function build() {
       if (country !== undefined) oldMarketOfCountry.set(country.tag, market);
     }
   }
+  // S1 §41 (P1, D-119 amended): a market is a price zone. A dependency of at least
+  // DEPENDENCY_MARKET_MIN_POPULATION people is its own market, administered by its sovereign's
+  // customs administration (duty-free with the sovereign's other markets, D-119's tariff rule
+  // unchanged), with its own prices. One market for an empire gave British India, the Dutch East
+  // Indies or the Philippines the price level of London, Amsterdam or the United States on their
+  // own wages, and the metropoles the price level of their colonies (plan §41.7). Most of these
+  // dependencies kept their own tariff and currency in 1900 (India, the Indies, the Philippines,
+  // the Straits, Egypt, Finland). Smaller dependencies stay in their sovereign's market.
+  const territoryPeople = new Map();
+  for (const row of pops) territoryPeople.set(row.territoryId, (territoryPeople.get(row.territoryId) ?? 0) + row.population);
+  const ownMarketTerritories = territories
+    .filter((territory) => territory.kind === "dependent" && (territoryPeople.get(territory.id) ?? 0) >= DEPENDENCY_MARKET_MIN_POPULATION)
+    .sort((a, b) => a.id - b.id);
+  const ownMarketProvince = new Set(ownMarketTerritories.flatMap((territory) => territoryProvinceIds.get(territory.id)));
   const lotsByMarketKey = new Map();
   const marketRows = [];
   const marketMeta = [];
   const marketOfCountry = new Map();
   admins.forEach((admin, index) => {
     const members = membersByAdmin.get(admin.tag).sort((a, b) => a.id - b.id);
-    const provinceIds = members.flatMap((member) => member.provinceIds).sort((a, b) => a - b);
-    const hasDependencies = members.some((member) =>
-      member.provinceIds.some((id) => territoryById.get(territoryOfProvince.get(id)).kind === "dependent"),
-    );
+    const provinceIds = members
+      .flatMap((member) => member.provinceIds)
+      .filter((id) => !ownMarketProvince.has(id))
+      .sort((a, b) => a - b);
+    if (provinceIds.length === 0) throw new Error(`customs territory of ${admin.tag} keeps no province`);
+    const hasDependencies = provinceIds.some((id) => territoryById.get(territoryOfProvince.get(id)).kind === "dependent");
     const kind = members.length > 1 ? "shared" : hasDependencies ? "imperial" : "national";
     const key = `customs-${admin.tag.toLowerCase()}`;
     const unionNotes = customs.unions
@@ -404,6 +431,44 @@ function build() {
     for (const member of members) marketOfCountry.set(member.id, index);
     lotsByMarketKey.set(key, []);
   });
+  const countryById = new Map(countryRows.map((country) => [country.id, country]));
+  const homeMarketOfDependency = new Map();
+  for (const territory of ownMarketTerritories) {
+    const index = marketRows.length;
+    const provinceIds = [...territoryProvinceIds.get(territory.id)];
+    const sovereign = countryById.get(countryOfProvince.get(provinceIds[0]));
+    if (sovereign === undefined || provinceIds.some((id) => countryOfProvince.get(id) !== sovereign.id)) {
+      throw new Error(`dependency ${territory.key} is not one country's territory`);
+    }
+    const admin = countryByTag.get(adminTagOf.get(sovereign.tag));
+    const key = `customs-${territory.polityTag.toLowerCase()}`;
+    if (lotsByMarketKey.has(key)) throw new Error(`dependency market key ${key} is taken`);
+    marketRows.push({
+      id: index,
+      key,
+      name: territory.name,
+      provinceIds,
+      customsCountryTag: admin.tag,
+      priceBasis: "base-1900",
+      initialPriceMultiplier: oldMarketOfCountry.get(admin.tag)?.initialPriceMultiplier ?? 0.25,
+      stockLots: [],
+      status: "provisional",
+      sourceIds: ["customs-territories-1900", "project-authored-p2", "s1-price-zones"],
+    });
+    marketMeta.push({
+      marketId: index,
+      key,
+      name: territory.name,
+      kind: "dependency",
+      description: `${territory.name}, a dependency of ${sovereign.name} with its own market and prices, under ${admin.name}'s customs administration (duty-free with its other markets).`,
+      customsCountryId: admin.id,
+      memberCountryIds: [sovereign.id],
+    });
+    homeMarketOfDependency.set(index, marketOfCountry.get(admin.id));
+    lotsByMarketKey.set(key, []);
+  }
+  const marketIdOfProvince = new Map();
+  for (const market of marketRows) for (const id of market.provinceIds) marketIdOfProvince.set(id, market.id);
 
   // Opening stock follows the building's level shares.
   let lotTotalBefore = 0;
@@ -421,7 +486,7 @@ function build() {
         const quantity = split.get(instance.provinceId) ?? 0;
         if (!(quantity > 0)) continue;
         lotTotalAfter += quantity;
-        const marketId = marketOfCountry.get(countryOfProvince.get(instance.provinceId));
+        const marketId = marketIdOfProvince.get(instance.provinceId);
         marketRows[marketId].stockLots.push({
           goodKey: lot.goodKey,
           ownerBuildingKey: instance.key,
@@ -439,7 +504,19 @@ function build() {
   // Generated trade routes.
   const marketOfProvince = new Map();
   for (const market of marketRows) for (const id of market.provinceIds) marketOfProvince.set(id, market.id);
-  const labelById = new Map(provinces.map((province) => [province.id, province.label]));
+  // A province's place for distances is its map label, unless the map parks the label outside the
+  // province (10 provinces: residual gaps, Lagos, southern Ceylon, Tokelau, Chagos, the Dahomey
+  // coast, New Zealand's West Coast); then the centre of its bounding box. S1 §41 (P1): parked
+  // labels at one point put Ceylon, British West Africa, British East Africa and New Zealand
+  // 500 km apart and chose their nearest coasts.
+  const placeOf = (province) => {
+    const [x, y] = province.label;
+    const box = province.bbox;
+    if (!Array.isArray(box) || box.length !== 4) return province.label;
+    const [x0, y0, x1, y1] = box;
+    return x >= x0 - 1 && x <= x1 + 1 && y >= y0 - 1 && y <= y1 + 1 ? province.label : [(x0 + x1) / 2, (y0 + y1) / 2];
+  };
+  const labelById = new Map(provinces.map((province) => [province.id, placeOf(province)]));
   const coastal = new Set(borders.filter((border) => border.b === -1).map((border) => border.a));
   const pairKm = new Map();
   const notePair = (a, b, km, kind) => {
@@ -478,6 +555,23 @@ function build() {
       .sort((x, y) => x.km - y.km || x.b - y.b)
       .slice(0, 3);
     for (const { b, km } of nearest) notePair(a, b, km, "sea");
+  }
+  // S1 §41 (P1): each dependency market is joined by sea to its customs administration's home
+  // market (the imperial line), when both have a coast; its length runs to the coast of the
+  // administration's home territory, not to the nearest small dependency left in that market.
+  for (const [dependency, home] of homeMarketOfDependency) {
+    if (home === undefined) continue;
+    const homeCoast = coastsByMarket
+      .get(home)
+      .filter((id) => territoryById.get(territoryOfProvince.get(id)).kind === "home");
+    const ownCoast = coastsByMarket.get(dependency);
+    if (homeCoast.length === 0 || ownCoast.length === 0) continue;
+    let km = Infinity;
+    for (const x of ownCoast) for (const y of homeCoast) km = Math.min(km, haversineKm(labelById.get(x), labelById.get(y)));
+    const key = `${Math.min(dependency, home)}:${Math.max(dependency, home)}`;
+    const existing = pairKm.get(key);
+    // The imperial line replaces a shorter sea link drawn to a small dependency of the home market.
+    if (existing === undefined || existing.kind === "sea") pairKm.set(key, { km, kind: "sea" });
   }
   // Connect any remaining components through their closest province labels.
   const parent = marketRows.map((market) => market.id);
@@ -614,6 +708,14 @@ function build() {
         notes: "Customs unions and tariff autonomy in 1900 with sources (D-119).",
       },
       {
+        id: "s1-price-zones",
+        title: "Statecraft S1 plan §41: markets as price zones (scripts/p2/build-province-scenario.mjs)",
+        url: "docs/statecraft/plans/S01_PLAN.md",
+        accessDate: "2026-11-27",
+        license: "Project authored",
+        notes: "A dependency of at least 0.1 M people is its own market under its sovereign's customs administration (D-119 amended); provisional threshold.",
+      },
+      {
         id: "project-authored-p2",
         title: "P2 province scenario builder (scripts/p2/build-province-scenario.mjs)",
         url: "scripts/p2/build-province-scenario.mjs",
@@ -660,6 +762,14 @@ function build() {
         accessDate: "2026-11-09",
         license: "Project data",
         notes: "Sixteen professions, occupation shares (census or proxy), the job, owner and institution remaps and the measured opening incomes; trace in calibration_1900.json p7 (D-154).",
+      },
+      {
+        id: "s1-opening-labour",
+        title: "Statecraft S1 plan §41 O1: the opening's jobless workers (scripts/p7/labour-build.mjs matchOpeningLabour)",
+        url: "docs/statecraft/plans/S01_PLAN.md",
+        accessDate: "2026-11-27",
+        license: "Project authored",
+        notes: "Persons relabelled inside each province: the jobless and the peasants beyond every farm job fill vacant laborer and attendant jobs, then the jobless join peasant households the family farms can feed; trace in calibration_1900.json p7.placementSteps.openingLabour.",
       },
   ];
   for (const source of p2Sources) {

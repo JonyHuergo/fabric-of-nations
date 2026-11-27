@@ -1801,6 +1801,7 @@ export function assertValidEconomyState(
   }
 
   // D-119: a market's provinces are derived from `ProvinceEconomy.marketId`.
+  const customsOfMarket = new Map(world.markets.map((market) => [market.id, market.customsCountryId]));
   const provinceMarket = new Map<number, number>();
   const provincesByMarket = new Map<number, number[]>();
   for (const province of world.provinceEconomies) {
@@ -2006,9 +2007,13 @@ export function assertValidEconomyState(
       }
       if (countryMarket === undefined) countryMarket = marketId;
       else if (countryMarket !== marketId) {
-        throw new RangeError(
-          `country ${String(country.id)} spans markets ${String(countryMarket)} and ${String(marketId)}; a country belongs to one customs territory (D-119)`,
-        );
+        // S1 §41 (P1): several markets under one customs administration (price zones).
+        const customs = customsOfMarket.get(countryMarket) ?? null;
+        if (customs === null || customs !== (customsOfMarket.get(marketId) ?? null)) {
+          throw new RangeError(
+            `country ${String(country.id)} spans markets ${String(countryMarket)} and ${String(marketId)} of different customs administrations; a country belongs to one customs territory (D-119)`,
+          );
+        }
       }
     }
   }

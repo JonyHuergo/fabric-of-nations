@@ -178,6 +178,7 @@ recommended:
 | Q160 (§40.26) | (a) (2026-11-26, "I approve your recommendations"): R15 (spending follows means) and R16 (subsistence by calories) as instruments on the year run; R15 keeps the poor's savings but, bounding the rich too, cuts wages and jobs; R16 delays China's unrest, but by calories the hunger is real and grows (§40.27) |
 | Q161 (§40.27) | (a) (2026-11-26, "I approve your recommendation"): R14 (the family keeps food to 1,950 kcal, by calories) as an instrument, alone, with R16, and with R15 bounded to the poor; R14 feeds the peasants and moves the hunger to the buyers; R14 with R16 is the best year so far (food 0.923, deaths 37.4) and still fails (§40.28) |
 | Q162 (§40.28) | (a) (2026-11-26, "I approve your recommendation"): the food-balance audit, 180 days of D and of R14R16; the world makes enough, but 40 to 48 % of people live in markets eating under 1,950 kcal; the poor farming markets are short from the first month because of their 1900 supply; elsewhere farm labour leaves, funded food is not delivered, grain overflows when processors stop, and little food is traded (§40.29) |
+| Q163 (§41.10) | open: (a) item 7's 1900 intake reference from the block's 1900 means (opening income ÷ committed basket at opening prices, capped at 1), recommended; (b) keep item 7 and restate the two tests; and the world-1900 bands and snapshot bound measured again after O2 to O4 (recommended) or restated now |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -8325,3 +8326,297 @@ block field); D3c (builders sell spare capacity); the full test suite; the D-169
 (`labour-market.test.ts`) still finds no movers; no long run of the build yet. R2 may need to go
 now that R3 removes the commerce shortage (it starves the shops). Next: fix the tests, run the full
 suite, then 10 and 25 years of the build against the S1 acceptance.
+
+### 41.6 The build measured, one year at a time (2026-11-27)
+
+`packages/bench/scratch/year4.mjs` on the build itself (no instrument modes), seed 20261023, 365
+days in full detail, one run at a time; each build adds to the one before. Outputs
+`packages/bench/out/build<n>-year.txt` and `.json`.
+
+| Day 359 | Build 1 | Build 3 | Build 4 | Build 5 | Build 6 |
+|---|---:|---:|---:|---:|---:|
+| Purchases ÷ funded | 85.8 % | 82.8 % | 85.5 % | 80.5 % | 79.8 % |
+| Unpaid (the month) | 3.05 % | 2.93 % | 2.37 % | 4.28 % | 3.51 % |
+| Food | 0.917 | 0.923 | 0.929 | 0.943 | 0.952 |
+| Death rate (‰ a year) | 37.8 | 37.5 | 37.2 | 36.2 | 35.6 |
+| Population | 1,595.3 M | 1,596.0 M | 1,596.1 M | 1,597.7 M | 1,598.2 M |
+| Hungry (food < 0.9, day 364) | | 207 M | 191.4 M | 165.0 M | 101.1 M |
+
+- **Build 1:** the build as §41.5 left it.
+- **Build 2** (stopped at day 179, no better than build 1 there): R2 reverted (a tier's goods and
+  margins funded at one ratio), income smoothing 90 days, trade ships only stock above the
+  origin's cover target. China had been exporting 395 kcal a person a day, a fifth of its food,
+  while its households funded 727 of the 937 they wanted. Kept in build 3.
+- **Build 3:** item 7 (mortality and fertility against each block's 1900 intake, a new block field)
+  and the spending spread without new state: a day's spending at most the smoothed income a day
+  plus the cash ÷ the days left in the month.
+- **Build 4:** strikes withdraw hired labour only (U1); subsistence met at 90 % of the calorie
+  requirement for the needs counters (U2); route capacity 10 % of the smaller market's value added a
+  day, was 5 % (data v20).
+- **Build 5:**
+  - H3, the owner's reserve: an expansion's payer pays its batch from its cash above its own reserve
+    (`economy/ownerReserve.ts`), so building does not starve the owner's household. 96 % of hungry
+    building capitalists and 90 % of hungry building shopkeepers had no cash in build 4.
+  - P1, markets as price zones (D-119 amended): a dependency of at least 0.1 M people is its own
+    market under its sovereign's customs administration, joined to the home territory's coast by an
+    imperial sea line: 51 dependency markets, 114 in all (was 63). British India (294 M; a laborer
+    on 177 RUSD a year against the UK's 5,194) had paid the British market's prices, and the UK sat
+    at 0.31 × base. The mints keep a country's home market.
+  - The opening price multiplier may lie in 0.1..4 (floor was 0.25). It had lifted 24 poor markets
+    above their calibrated levels (Brazil +15 %, India +8 %, China +6 %); no market is clamped now.
+  - Parked labels: ten provinces have map labels outside the province (Ceylon, West Africa, East
+    Africa and New Zealand came out 500 km apart); P2 places them at their bounding-box centre.
+  - New opening price levels: UK 0.917, India 0.25, Netherlands 0.739, Dutch East Indies 0.264,
+    France 0.680, United States 1.0.
+- **Build 6:** O1, the opening's jobless (§41.8).
+
+What build 5 shows against build 4 (step 1 of the session's brief):
+
+- **Food and hunger improve:** food 0.944 against 0.930 on day 364, deaths 36.3 against 37.2,
+  population +1.6 M, the hungry 165.0 M against 191.4 M. The colonial hunger in the former British,
+  French, Dutch, Belgian, American and Portuguese markets is mostly gone; what remains is China
+  (37.6 M), Russia (31.1 M) and British India (26.0 M).
+- **Unpaid wages rise** (4.28 % against 2.37 % on day 359) and purchases fall (80.5 against 85.5 %).
+  The probe `scratch/unpaidprobe.mjs` (150 days, by market and definition) finds them:
+  - in the United Kingdom, now its own price zone: coal mines 69 % of their wage bill unpaid by day
+    149, trading houses 55 %, steel works 85 %, machine works 83 % by day 119. UK and India together
+    went from about 1.5 M RUSD a day unpaid to 7.8 M;
+  - in British India's logging camps (44 to 63 %) and Italy's residential builders (55 %);
+  - and in the capital-goods chain everywhere, which build 4 had as well: US steel works execute
+    nothing from day 45 to the year end (75 to 96 % unpaid), iron and copper mines about 100 %.
+    Machinery falls to its floor in the first two months (0.25 × the US 1900 price by day 59): the
+    chain is placed for the investment of 1900, which nothing buys until expansions start on day
+    59. When machinery is short again (2.9 × its 1900 price by day 150) the steel works have no cash
+    to buy inputs and cannot restart. **This is the next circuit to close (§41.10).**
+- **The "at cap" share of the year report was a stale measure.** It counted prices at 4 × the world
+  base, while the band (D2) is 4 × each market's own 1900 price. Measured against the local band
+  the share is 55 to 62 % of funded value from day 119, and almost all of it is dwellings (their
+  funded value is new homes bought from cash above the reserve; dwellings sit at their cap in every
+  large market). Without dwellings it is a few per cent. `year4.mjs` now measures the local band
+  and leaves dwellings out.
+
+### 41.7 The opening's jobless, measured again (2026-11-27)
+
+`scratch/farmvac.mjs` measures day 1 by territory: vacancies by profession on farms and elsewhere,
+jobless eligible workers, servants. **The handoff's finding 3 did not count the households'
+servants** (`world.labourMarket.householdEmployment`) or the institution posts, so it took the
+servants for jobless:
+
+| Day 1, M workers | China | Russia | India | USA | UK | Germany | France |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Jobless attendants | 1.45 | 0.16 | 0.00 | 0.08 | 0.32 | 0.02 | 0.07 |
+| Jobless laborers | 0.01 | 0.12 | 0.00 | 0.85 | 1.50 | 0.11 | 0.25 |
+| Servants | 4.73 | 1.36 | 1.23 | 1.19 | 1.08 | 0.62 | 0.49 |
+| Vacant laborer jobs (farms + other) | 5.64 | 1.26 | 0.88 | 0 | 0 | 0 | 0.09 |
+
+So China's attendants are mostly servants, not jobless, and China lacks laborers: 5.6 M laborer
+jobs stand vacant beside 1.45 M jobless attendants and 35.5 M peasant work-sharers beyond every
+farm job. The attendants' hunger is their pay (0.377 RUSD a day for 4.2 persons in China) against
+the town price of food (§41.9), not unemployment.
+
+### 41.8 O1: the opening's jobless (build 6, data v20 regenerated)
+
+- **Generator** (`scripts/p7/labour-build.mjs` `matchOpeningLabour`, after R3's re-split, on its
+  day-1 employment with servants; S16 of `docs/P7_OCCUPATIONS_1900.md` §10.3 extended). Inside each
+  province, in the day-1 rule's worker equivalents:
+  - (a) the vacant laborer and attendant jobs are filled by relabelling persons, first from the
+    other profession's jobless beyond u* = 4 %, then from the peasants beyond every peasant job of
+    the province (the work-sharers of full family farms, the farm's surplus labour);
+  - (b) the attendants and laborers still jobless beyond u* join the province's peasant households
+    where the family farms can feed them: room = family food ÷ 1,950 kcal − peasants, the family
+    food being the peasant-owned food buildings' kcal a day at capacity × the family's share of
+    their jobs.
+  - Persons are conserved and province totals kept; profession totals change. Trace:
+    `calibration_1900.json` `p7.placementSteps.openingLabour`; source `s1-opening-labour`.
+- **Moves (persons):** peasants → laborers 60.9 M (China 25.1 M, India 8.2 M, Russia 3.8 M, Dutch
+  East Indies 2.7 M, Austria-Hungary 2.4 M), attendants → laborers 7.4 M (China 4.4 M), laborers →
+  peasants 4.0 M and attendants → peasants 2.1 M (the United Kingdom 3.7 M of them: English
+  provinces now have 8 to 15 % family-farm households, East Anglia 14 %).
+- **Day 1 after O1:** laborer vacancies China 5.64 → 0 M, Russia 1.26 → 0.42 M, India 0.88 → 0 M;
+  UK jobless laborers 1.50 → 0.67 M.
+- **Simulation** (`economy/landIncome.ts` `measureFamilyFoodRoom`, `economy/mobility.ts`): the
+  family farms take in whom their food can feed. A subsistence profession's room for arrivals is
+  its vacancies plus max(0, family food ÷ 1,950 kcal − its persons) in worker equivalents, in place
+  of the frictional pool, which counts work-sharers as employed and so admitted 4 % of the labour
+  force a month whatever the farms could feed. Monthly, at the labour phase; worlds without food
+  energy keep the old room. Tests: `economy/labour-flows.test.ts` "S1 §41 O1".
+- Build 6's year run measured the simulation rule as first written (the food room added to the
+  frictional pool); the replacement above came after, with its test, and is what the ten-year run
+  measures.
+
+What build 6 shows against build 5 (`out/build6-year.txt`):
+
+- **The hungry fall by 64 M** to 101.1 M on day 364 (attendants 83.3 → 44.5 M, laborers 39.3 →
+  26.9 M, shopkeepers 18.6 → 14.3 M). **China's hunger is gone** (37.6 → 1.4 M): its farms, staffed
+  now, make 6 % more food (2,112 against 1,989 kcal a person a day on day 149). Russia (32.8 M) and
+  British India (25.7 M) remain, and both are wages against prices, not unemployment (§41.7).
+- Food 0.952 against 0.944, deaths 35.6 against 36.3, population 1,598.4 M against 1,597.8 M;
+  unpaid 3.51 against 4.28 % on day 359; purchases 79.8 against 80.5 %.
+- **Wage employment falls 9.5 % in the year** (×0.905 against ×0.977), from month 6. China's food
+  prices fall from 0.19 to 0.11 × base: output rose, the poor's cash did not, and farms' value
+  added at the lower prices no longer pays their new hands, so the staffing ceilings shed them
+  (China's unemployment term 0.40 → 0.51; unpaid wages appear in China, 93 M RUSD in the month to
+  day 209). They go back to the family farms: peasants grow 10.4 M in the year against 5.0 M in
+  build 5. Over the year O1 moves people both ways; whether unemployment settles inside the S1
+  band is for the long run (§41.11).
+- The food price cycle of the rich markets is unchanged (§41.12, O4).
+
+### 41.9 Finding 5, the town price of food: decided
+
+- **The cause.** A town household's retail price is the good's price plus its urban share × the
+  margin's commerce and transport units at their market prices (`retailPrice`). The margin units are
+  sourced, from US retail food prices of 1901 against base prices (grain 0.31 commerce + 0.207
+  transport units a kg against 0.406 RUSD: 127 %). Every good of a market, services included, opens
+  at one national price level, so the margin costs 127 % in Shanghai as in New York. The committed
+  basket (0.709 kg of grain, 0.04 kg each of food products, fish and meat an adult equivalent) costs
+  2.23 times as much in town as on the farm at any price level.
+- **What the margin should cost.** Distribution is labour (porters, carters, shop hands) priced at
+  local wages. In China a laborer earns 0.053 of the United States' wage while goods cost 0.25 of
+  theirs, so a service unit priced at the goods' level costs four to five times its local labour.
+  This is the Balassa–Samuelson effect: in poor economies non-tradable services are cheap against
+  tradable goods.
+- **Decision:** the services' prices follow local wages, not the margins. The margin quantities stay
+  as sourced, since cutting them would hide the cost and take away the demand the shops and trading
+  houses were placed for. To build, as its own step (O3) after the O1 long runs:
+  - the opening price of the non-tradable services (commerce, transport services, personal
+    services, finance services, communication) in each market = base × PL_S, with
+    PL_S = λ × w + (1 − λ) × PL, w the market's laborer wage ÷ the United States', λ the services'
+    labour share;
+  - tradable goods open at PL_T, so that the expenditure-weighted average stays the calibrated
+    national level PL;
+  - first as an instrument on the year run, then in P2b, with the D2 band following the new
+    opening prices.
+- **Estimate for China** (λ = 0.6, services 30 % of spending): PL_S 0.13, PL_T 0.30. The grain
+  margin falls from 127 to about 56 %, and the town price of grain from 0.231 to 0.190 RUSD a kg
+  (−18 %); the farm price rises 20 %, which the peasants sell at.
+
+### 41.10 The full suite and every test change (2026-11-27)
+
+`pnpm typecheck` passes in every package; `pnpm lint` passes (369 files). `pnpm test` from the
+root, alone on the machine (`packages/bench/out/tests-s41.txt`): **18 of 125 suites failed, 100 of
+1,707 tests, 6,491 s**. By cause:
+
+**Hash pins, left failing (Q6: one re-recording commit after the last fix of S1).** Old → new:
+- `determinism/perf-hash-equality`, the 1900 world after 0, 1, 31, 52, 53, 54 and 60 ticks:
+  d5ff5c1cdfd51d46 → cd3ca68e15e5f958, 7676d6b3d3e07a81 → 1467488911b4bb73, fb88c761e024a893 →
+  c90055d5c82a9d6b, c0ceeff9ab3bbe9f → e9712930c252db8e, 7774a146939ab1b0 → c925ca44ff9ca6ea,
+  4b7a291c25890d8a → 4d222bca54b47738, 7c53910371a46b7d → 1c96678911c51073;
+- `architecture/naming-audits`, the 1900 world hash: d5ff5c1cdfd51d46 → cd3ca68e15e5f958;
+- `determinism/replay`, the empty-world century driver: e2b92d2e2b425748 → 2cdd362ab3a0a4a0;
+- `population/calibration`, WPP 1950 to 2000: ef0172ebc10f2ead → 41f4b382427af46c;
+- `determinism/tick-validation`, 22 ticks: 178318150b72f867 → cf05eefeff170ac0;
+- `serialization/economy-roundtrip`, the M3a structural world: c41c8f55205c57c7 → 0d1aeb18702e8596.
+
+Reasons: schema 39 (D4's wage anchors), item 7's block field, data v20 and the rules of D-174.
+
+**Fixed in code.**
+- The app still declared save schema 38 (`app/src/storage/saveStorage.ts`
+  `SUPPORTED_SAVE_SCHEMA_VERSION`), so it would have refused to store or offer the schema-39
+  saves of this build on every platform: now 39. Fixes `ui-shell/save-storage-adapter`,
+  `save-library` and `app-wiring`.
+- `architecture/generated-drift`: the worker bundle was older than the last simulation change;
+  rebuilt (`pnpm -F @century/app build:worker`).
+
+**Restated to a rule D-174 changed** (each assertion kept where the rule kept it):
+- `economy/labour-flows`: three new tests, "S1 §41 O1" (the food room's measure, a farm not worked
+  by its owner, and the move with and without food energy).
+- `data/world-1900`: 63 → 114 markets and market metadata, and 51 of kind `dependency` (the
+  session's brief).
+- `data/province-world`: "every country has its own tariff authority" now checks every market of
+  a country's provinces is under its customs administration (a country may span several);
+  "dependent territories trade under their sovereign's customs administration" checks the
+  dependency market's administrator, not membership of the sovereign's one market.
+- `money/money-calibration`: the day-0 wage is the table's (R1: the land floor is measured, not
+  applied); the floor is still required to be above the table somewhere and not mostly.
+- `money/profit-distribution`: a private building pays out more than half its profit when its
+  cash above WORKING_CAPITAL_DAYS of its costs is larger (D3a); the retained-profit identity and
+  accounts unchanged.
+- `data/upkeep-split-1900` (79 tests): F1's 3 % of construction cost as goods and services is
+  replaced by M1: no money upkeep, the family definitions self-maintained, every other definition
+  maintaining exactly its capital construction materials at their depreciation rates.
+- `government/country-ai` "zero invalid AI actions": with food by calories (R14, R16) no fixture
+  block reaches the AI's hardship threshold and the AI proposed nothing, so the test checked
+  nothing; the first country is given a welfare budget its revenue cannot carry, so the AI acts.
+- `money/metal-standard` (a setup fault): the test adds 500 kg of gold for the US market's first
+  building, which under v20's opening stocks already owns a gold lot; the lots merge.
+
+**Carried from builds 1 to 5** (written in the earlier session, in the same working tree, listed
+for the record):
+- schema 38 → 39 and data v19 → v20 in `architecture/naming-audits`,
+  `money/local-currency-display`, the `fixtures/data/m2_*`, `m3_small_economy` and `fixtures/m5.ts`;
+- `economy/demand-system`: H1 (below the reserve the plan's income is cut by the gap ÷
+  HOUSEHOLD_BUFFER_REBUILD_DAYS), the wealth test extended;
+- `economy/investment`: D3b (two profitable months, utilisation 0.8) restated in the no-order
+  test, and a new test of H3 (an expansion pays only from its owner's cash above its reserve);
+- `economy/labour-market`: R1 (the land floor no longer raises wages) and D4 (the wage curve in
+  levels: the acceptance test now checks the step toward the curve from its anchor, and a new test
+  that a persistent unemployment rate gives a persistent wage);
+- `economy/labour-institutions` and `economy/multi-country-world`: with D4 and R1 the M5
+  fixture's people no longer move in the first month, so the movement the tests check is made
+  explicit (more jobs, wage work paying three times its opening wage);
+- `economy/market-clearing`: item 2, a household whose lower tier is short still buys its higher
+  tiers;
+- `economy/economic-day`: an H2 buyer made well-off; `economy/price-rule.test.ts` (new): D1 and D2.
+
+**Reruns after the fixes** (the changed suites alone): `money/metal-standard` and
+`money/money-calibration` 28 of 28; `money/profit-distribution` 16 of 16; `government/country-ai`
+13 of 13; `data/upkeep-split-1900` 81 of 81; `architecture/generated-drift` and `ui-shell/*` 138
+of 138; `economy/labour-flows` 16 of 16. `data/province-world` passed in the full run, and so did
+`data/world-1900`'s market counts. The full suite was not run again.
+
+**Left failing; the designer's question (Q163, below).**
+- `economy/land-resources` "P5 bad harvest in a low-access market (acceptance)" (6,139 deaths,
+  expected above 6,140) and `population/demography-causes` "P4 famine raises mortality only
+  through food shortfall" (1,798, expected above 2,697). Item 7 records each block's 1900 intake on
+  its first food update, so a shock already present on day 0 becomes its own reference and raises
+  no deaths. In the 1900 world that hides the 1900 harvest's shocks and any opening shortage.
+- `data/world-1900`: cotton 0.688 of the USDA 1900 crop (band 0.85 to 1.15; 0.925 at v19), the
+  wool clip at full staffing 1.8 % off (tolerance 0.5 %), the Russian and Italian cotton mills'
+  share 2.5 % off (tolerance 2 %), and the protocol-22 snapshot 759,524 characters (bound
+  700,000; 114 markets). The same values without O1 (generator run with O1 switched off): they
+  come from the earlier §41 builds.
+
+**Q163.** (a) Item 7's reference from the block's 1900 means: its opening income ÷ its committed
+basket at opening prices, capped at 1, which a supply shock does not move; the two tests then
+pass as written. (b) Keep item 7 and restate the two tests with the reference set to fed. (c)
+Something else. **Recommended: (a).** For the world-1900 bands and the snapshot bound:
+(a) measure them again after O2 to O4 and restate them then with the measured values;
+(b) restate them now. **Recommended: (a).**
+
+### 41.11 Twenty-five years of the build (running, 2026-11-27)
+
+`packages/bench` `node --max-old-space-size=4096 dist/longRun.js --years 25 --out out/s41-25y
+--checkpoints`, seed 20261023, country AI on, alone on the machine. One run: it is deterministic,
+so its first ten years are the ten-year run, read on 1 January 1910. The long-run tool now
+counts a price at a bound against its market's own band (D2), not the world base. Results to
+follow; on 1 January 1900 unemployment is 2.6 % and 37.8 % of the lower stratum is below
+subsistence.
+
+### 41.12 What comes next (recommended order)
+
+1. **O2, the capital-goods restart.** The steel, machine and mine chain is placed for the
+   investment of 1900, which nothing buys in the first two months, so machinery reaches its floor
+   by day 59 and the chain stops. When machinery is short again its producers have no cash for
+   inputs: US steel executes nothing from day 45 to the year end with 66 to 96 % of its wages
+   unpaid. Refinancing (F8) reaches only buildings profitable at smoothed prices whose owner has
+   cash above reserve; a lagging smoothed price keeps R below 1 while the good is short. Two parts
+   to measure: (a) the opening's investment demand, so the chain is not placed for orders nobody
+   gives (expansions from day 0, or the opening's order book); (b) refinancing that reads the
+   good's scarcity (price against its 1900 level, stock against its target), so a building whose
+   product is short can restart.
+2. **O3, service prices at local wages** (§41.9), as an instrument first.
+3. **O4, the price cycle of the inventory rule.** Food prices in the rich markets swing by a
+   factor of five to ten within the first year of build 5 (monthly food price ÷ base: the UK 0.56
+   → 3.28 → 1.12, the United States 0.36 → 2.72 → 1.72, France 0.28 → 2.06 → 0.72; China and India
+   stay within 0.16 to 0.22). Harvest weather is drawn once a year and output is daily, so the
+   cycle is not seasonal: D1 reads the whole gap between the stock and its 60-day target as
+   today's demand, so a stock half below target raises the price by the 5 % daily cap for weeks
+   while households are fully served (the UK on day 239: households funded 2,801 kcal a person a
+   day and got 2,796, the stock rising by 1,426, food at 3.28 × base). Above target, the cover rule
+   cuts output and the price falls, and the cycle repeats. To measure: the stock-flow form, in
+   which the gap is closed over a horizon H,
+   imbalance = (D + (T·ŝ − stock) ÷ H − output) ÷ max(·).
+4. **Food leaves hungry markets.** Trade ships stock above the origin's cover target, and the
+   stock builds where the poor cannot fund their food: China exports food while its poor go
+   hungry (§41.8). It is Sen's entitlement failure and historically real, but here it follows from
+   the poor's cash, which O3 and the wage rules address.

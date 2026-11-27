@@ -50,7 +50,7 @@ import {
 } from "./production.js";
 import { attachProductionColumns, mergeProductionColumns, productionBuildingObjects } from "./productionColumns.js";
 import { scratchCopyF64, scratchF64, scratchI32, scratchU8, type DayScratch } from "./dayScratch.js";
-import type { BuildingDef, EconomyDefinitions } from "./types.js";
+import { MONETARY_STANDARDS, type BuildingDef, type EconomyDefinitions, type Market } from "./types.js";
 import { marketProvinceIds } from "./country.js";
 
 export const M3_MARKET_TIERS = [1, 2, 3, 5, 6] as const;
@@ -527,16 +527,83 @@ function validateMarketDayInput(
   return { marketId: market.id, criticalGoods, buildingById };
 }
 
-function tierMet(desired: number, fulfilled: number): boolean {
-  return desired <= tolerance(desired) || fulfilled >= desired - tolerance(desired, fulfilled);
+/**
+ * S1 §41 D1 and D2: the price rule's reference for one market on its market day.
+ *
+ * - Band reference: the market's base-period prices (`world.priceIndex.basePrices`, its 1900
+ *   opening prices), except the monetary metals, whose mints hold them at a world parity and
+ *   keep the world base price. A world without base prices (a hand-built fixture) keeps the
+ *   world base prices.
+ * - Target stock: for every storable good with a cover target T (days), T × the market's
+ *   smoothed offtake (units a day). None before the market's first day has been smoothed.
+ */
+export function priceRuleReference(
+  world: World,
+  definitions: EconomyDefinitions,
+  market: Market,
+): PriceRuleReference {
+  const goodCount = definitions.goods.length;
+  const base = world.priceIndex.basePrices.find((entry) => entry.marketId === market.id)?.prices;
+  let referencePriceByGood: number[] | undefined;
+  if (base !== undefined && base.length === goodCount) {
+    referencePriceByGood = definitions.goods.map((good) =>
+      MONETARY_METAL_KEYS.has(good.key) ? good.basePrice1900RUSD : (base[good.id] ?? good.basePrice1900RUSD),
+    );
+  }
+  let targetStockByGood: number[] | undefined;
+  if (market.offtakeSmoothed.length === goodCount) {
+    targetStockByGood = definitions.goods.map((good) => {
+      const days = good.stockCoverTargetDays;
+      if (days === undefined || good.storable === false) return 0;
+      return days * (market.offtakeSmoothed[good.id] ?? 0);
+    });
+  }
+  return {
+    ...(referencePriceByGood === undefined ? {} : { referencePriceByGood }),
+    ...(targetStockByGood === undefined ? {} : { targetStockByGood }),
+  };
 }
 
-/** Update all market prices once, after clearing, using bounded incremental rules. */
+/** The goods a currency standard can name: their mints hold them at a world parity. */
+const MONETARY_METAL_KEYS: ReadonlySet<string> = new Set(MONETARY_STANDARDS.filter((standard) => standard !== "paper"));
+
+/**
+ * What the price rule compares besides the day's funded demand and sellable supply
+ * (S1 §41, D1 and D2). Both arrays are indexed by good id; an absent array or entry keeps the
+ * M3d rule.
+ */
+export interface PriceRuleReference {
+  /**
+   * D2: the price the band is drawn around, RUSD per unit: the market's own 1900 price (its
+   * base-period price), so a market that opens at its national price level can move both ways.
+   * Absent or not positive: the good's world base price.
+   */
+  readonly referencePriceByGood?: readonly number[];
+  /**
+   * D1: the stock the market holds as normal inventory, physical units: the good's cover target
+   * times the market's smoothed offtake. It is added to the day's funded demand, so the price
+   * rests when the market's stock is at the producers' own cover target instead of reading
+   * every unit of it as a glut.
+   */
+  readonly targetStockByGood?: readonly number[];
+}
+
+/**
+ * Update all market prices once, after clearing, using bounded incremental rules.
+ *
+ *   imbalance = (D + S* − S) ÷ max(D + S*, S, ε)
+ *   change    = clamp(κ · imbalance, −δ, +δ)
+ *   price'    = clamp(price · (1 + change), r · minRatio, r · maxRatio)
+ *
+ * with D the day's funded demand, S the sellable supply, S* the target stock (0 without one),
+ * and r the band's reference price (the world base price without one).
+ */
 export function updateMarketPrices(
   market: { readonly id: number; priceRUSD: number[] },
   goods: readonly { readonly id: number; readonly basePrice1900RUSD: number }[],
   fundedDemandByGood: readonly number[],
   sellableSupplyByGood: readonly number[],
+  reference: PriceRuleReference = {},
 ): PriceUpdate[] {
   if (market.priceRUSD.length !== goods.length) {
     throw new RangeError("market price array does not match goods");
@@ -557,14 +624,24 @@ export function updateMarketPrices(
     if (!Number.isFinite(sellableSupply) || sellableSupply < 0) {
       throw new RangeError(`sellable supply for good ${String(goodId)} is invalid`);
     }
-    const denominator = Math.max(fundedDemand, sellableSupply, M3_PRICE_EPSILON);
-    const imbalance = (fundedDemand - sellableSupply) / denominator;
+    const targetStock = reference.targetStockByGood?.[goodId] ?? 0;
+    if (!Number.isFinite(targetStock) || targetStock < 0) {
+      throw new RangeError(`target stock for good ${String(goodId)} is invalid`);
+    }
+    const wanted = fundedDemand + targetStock;
+    const denominator = Math.max(wanted, sellableSupply, M3_PRICE_EPSILON);
+    const imbalance = (wanted - sellableSupply) / denominator;
     const boundedChange = Math.max(
       -M3_PRICE_MAX_DAILY_CHANGE,
       Math.min(M3_PRICE_MAX_DAILY_CHANGE, M3_PRICE_KAPPA * imbalance),
     );
-    const lower = good.basePrice1900RUSD * M3_PRICE_MIN_RATIO;
-    const upper = good.basePrice1900RUSD * M3_PRICE_MAX_RATIO;
+    const referencePrice = reference.referencePriceByGood?.[goodId];
+    if (referencePrice !== undefined && !Number.isFinite(referencePrice)) {
+      throw new RangeError(`reference price for good ${String(goodId)} is invalid`);
+    }
+    const bandBase = referencePrice !== undefined && referencePrice > 0 ? referencePrice : good.basePrice1900RUSD;
+    const lower = bandBase * M3_PRICE_MIN_RATIO;
+    const upper = bandBase * M3_PRICE_MAX_RATIO;
     const newPrice = Math.min(upper, Math.max(lower, oldPrice * (1 + boundedChange)));
     if (!Number.isFinite(newPrice) || !(newPrice > 0)) {
       throw new RangeError(`updated price for good ${String(goodId)} is invalid`);
@@ -867,55 +944,12 @@ export function runMarketDay(
       slotCount += 1;
     }
   }
-  const blockSlot = { size: slotCount };
-  const desired1 = scratchF64(scratch, "market.desired1", blockSlot.size);
-  const fulfilled1 = scratchF64(scratch, "market.fulfilled1", blockSlot.size);
-  const desired3 = scratchF64(scratch, "market.desired3", blockSlot.size);
-  const fulfilled3 = scratchF64(scratch, "market.fulfilled3", blockSlot.size);
-  /**
-   * D-158: `tierMet` of each slot's tier-1 and tier-3 totals, computed when the totals are
-   * refreshed (its only inputs), instead of once per demand row that asks.
-   */
-  const met1 = scratchU8(scratch, "market.met1", blockSlot.size);
-  const met3 = scratchU8(scratch, "market.met3", blockSlot.size);
-  const slotOfDemand = scratchI32(scratch, "market.slotOfDemand", householdCount, -1);
-  for (let index = 0; index < householdCount; index += 1) slotOfDemand[index] = slotOfBlock(buyer[index] ?? 0);
-  // `householdTierTotals` over the current fulfilment, summed in demand order.
-  // D-139: desired totals never change; fulfilled totals are re-summed (in the same
-  // demand order, from zero) only after an allocation changed a tier-1/3 household
-  // fulfilment, which is when the former per-pass recomputation could differ.
-  for (let item = 0; item < tierOneThreeCount; item += 1) {
-    const index = tierOneThree[item] as number;
-    const slot = slotOfDemand[index] ?? 0;
-    if (tierOf[index] === 1) desired1[slot] = (desired1[slot] ?? 0) + (desired[index] ?? 0);
-    else desired3[slot] = (desired3[slot] ?? 0) + (desired[index] ?? 0);
-  }
-  let totalsStale = true;
-  const refreshTotals = (): void => {
-    if (!totalsStale) return;
-    totalsStale = false;
-    fulfilled1.fill(0);
-    fulfilled3.fill(0);
-    for (let item = 0; item < tierOneThreeCount; item += 1) {
-      const index = tierOneThree[item] as number;
-      const slot = slotOfDemand[index] ?? 0;
-      if (tierOf[index] === 1) fulfilled1[slot] = (fulfilled1[slot] ?? 0) + (fulfilled[index] ?? 0);
-      else fulfilled3[slot] = (fulfilled3[slot] ?? 0) + (fulfilled[index] ?? 0);
-    }
-    for (let slot = 0; slot < met1.length; slot += 1) {
-      met1[slot] = tierMet(desired1[slot] ?? 0, fulfilled1[slot] ?? 0) ? 1 : 0;
-      met3[slot] = tierMet(desired3[slot] ?? 0, fulfilled3[slot] ?? 0) ? 1 : 0;
-    }
-  };
-  const isEligible = (index: number): boolean => {
-    if (kind[index] !== 0) return true;
-    const tier = tierOf[index];
-    if (tier === 1) return true;
-    const slot = slotOfDemand[index] ?? -1;
-    if (slot >= 0 && met1[slot] !== 1) return false;
-    if (tier === 3) return true;
-    return slot < 0 || met3[slot] === 1;
-  };
+  // S1 §41 (item 2, plan §40.6): a household's tiers are not gated by one another in the market.
+  // Its budget already funds the tiers in order (`householdDemand.ts`), so a shortage of one good
+  // or service no longer stops it buying the rest. Every demand row is eligible from the start.
+  void slotCount;
+  const refreshTotals = (): void => {};
+  const isEligible = (_index: number): boolean => true;
 
   // Reservations in columns, in creation order. D-158: household pieces are kept only in full
   // detail; their quantities and money go straight into the totals declared with the lots.
@@ -1074,7 +1108,6 @@ export function runMarketDay(
         if (quantity > 0) {
           const demand = relevant[buyerIndex] ?? 0;
           fulfilled[demand] = (fulfilled[demand] ?? 0) + quantity;
-          if (kind[demand] === 0 && (tierOf[demand] === 1 || tierOf[demand] === 3)) totalsStale = true;
           if (phase === 0) passA[demand] = (passA[demand] ?? 0) + quantity;
           else passB[demand] = (passB[demand] ?? 0) + quantity;
           const household = kind[demand] === 0;
@@ -1562,6 +1595,7 @@ export function runMarketDay(
       definitions.goods,
       priceFundedByGood,
       sellableSupplyByGood,
+      priceRuleReference(world, definitions, market),
     );
 
     const householdConsumptionByGood = householdTakenByGood;

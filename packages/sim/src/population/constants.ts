@@ -225,6 +225,15 @@ export const URBAN_MORTALITY_PENALTY_ADULT = 0.3;
 export const FOOD_REQUIREMENT_KCAL_PER_PERSON_PER_DAY = 1950;
 
 /**
+ * S1 §41 (U2): a block's subsistence is met, for the needs counters that drive militancy and
+ * unrest, when its day's calories reach this share of the requirement: hunger is a shortfall of
+ * the order of the minimum dietary energy requirement (FAO's MDER, about 1,700 to 1,900 kcal), not
+ * a day at 95 % of the average need. Dimensionless; PROVISIONAL. Food sufficiency, and so
+ * mortality and fertility, still read the full requirement.
+ */
+export const SUBSISTENCE_MET_KCAL_SHARE = 0.9;
+
+/**
  * Smoothing time of the block's food sufficiency, days: sufficiency +=
  * (today − sufficiency) / 30. Mortality responds to sustained under-nutrition
  * over weeks, not to one day's market. PROVISIONAL. Daily.
@@ -318,12 +327,14 @@ export const ADULT_EQUIVALENT_FEMALE_BY_AGE: readonly number[] = Array.from({ le
 );
 
 /**
- * Household income is smoothed over a year before the demand system reads it
- * (permanent income; plan Q15): smoothed += (today − smoothed) / 365. A good or bad
- * harvest therefore moves cash (saving or dissaving) before it moves the spending
- * pattern. Days; PROVISIONAL. Daily.
+ * Household income is smoothed before the demand system reads it (permanent income; plan
+ * Q15): smoothed += (today − smoothed) / INCOME_SMOOTHING_DAYS. A good or bad harvest
+ * therefore moves cash (saving or dissaving) before it moves the spending pattern. Days;
+ * PROVISIONAL. Daily. S1 §41: 90, was 365. Over a year an owner whose business had failed, or a
+ * worker who had lost a job, kept planning on the old income for months and spent its cash to
+ * nothing (plan §41.2 finding 10); a quarter still smooths the monthly payouts of owners.
  */
-export const INCOME_SMOOTHING_DAYS = 365;
+export const INCOME_SMOOTHING_DAYS = 90;
 
 /**
  * Market prices are smoothed over 30 days before households read them (plan Q15):
@@ -361,6 +372,14 @@ export const WEALTH_CONSUMPTION_RATE_PER_YEAR = 0.04;
  * days of its committed spending. Days; PROVISIONAL.
  */
 export const CASH_RESERVE_DAYS = 30;
+
+/**
+ * S1 §41 (H1, buffer stock): days over which a household below its cash reserve plans to rebuild
+ * it: its plan's income is cut by (reserve − cash) ÷ this. Days. PROVISIONAL, no source: the order
+ * of the precautionary saving of Carroll's (1997) buffer-stock households, which rebuild a lost
+ * buffer within months.
+ */
+export const HOUSEHOLD_BUFFER_REBUILD_DAYS = 60;
 
 /**
  * Housing (plan §4): annual depreciation of the dwelling stock. US non-farm starts

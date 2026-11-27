@@ -1855,7 +1855,8 @@ export interface MarketSnapshot {
   readonly label: string;
   readonly name: string;
   readonly description: string;
-  readonly kind: "national" | "imperial" | "shared" | "unspecified";
+  /** S1 §41 (P1): `dependency` is a large dependency's own market under its sovereign's customs. */
+  readonly kind: "national" | "imperial" | "shared" | "dependency" | "unspecified";
   readonly provinceIds: readonly number[];
   /** Countries with at least one province in this market, ascending. */
   readonly memberCountryIds: readonly number[];

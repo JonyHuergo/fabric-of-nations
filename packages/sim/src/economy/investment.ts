@@ -29,17 +29,13 @@
  * Deterministic: buildings, owners and candidates are taken in fixed orders; no randomness.
  */
 
-import { daysInYear, dayIndexToCivilDate } from "../calendar.js";
-import { CASH_RESERVE_DAYS, MARGINAL_PROPENSITY_TO_CONSUME } from "../population/constants.js";
-import { createDemandPlanOutput, planHouseholdDemand } from "../population/demandSystem.js";
-import { adultEquivalents } from "../population/housing.js";
-import { populationTotal } from "../population/state.js";
 import type { PopulationDefinitions } from "../population/types.js";
 import type { DayIndex, Id } from "../types.js";
 import type { World } from "../world.js";
 import { buildFinanceIndex } from "./accounts.js";
 import { hydroRoomPerDay } from "./construction.js";
-import { constructionMaterialRemaining, constructionProjectIsTerminal } from "./constructionModel.js";
+import { constructionLabourCostRatio, constructionMaterialRemaining, constructionProjectIsTerminal } from "./constructionModel.js";
+import { buildLabourWageTable, labourMarketEnabled } from "./labourMarket.js";
 import {
   EXPANSION_MIN_UTILISATION,
   EXPANSION_PROFITABLE_MONTHS,
@@ -47,7 +43,6 @@ import {
   EXPANSION_STAFFED_SHARE,
 } from "./constants.js";
 import { buildProvinceOwnerMap } from "./country.js";
-import { demandSystemOf } from "./demandDay.js";
 import { provinceLandHa } from "./land.js";
 import { buildBuildingCapacityIndex, computeBuildingCapacity } from "./production.js";
 import type { ProfitDistributionResult } from "./profit.js";
@@ -55,6 +50,10 @@ import { depositRemaining } from "./resourceState.js";
 import { findDeposit } from "./resources.js";
 import type { BuildingDef, ConstructionProfitRun, ConstructionProject, EconomyDefinitions, Market } from "./types.js";
 import { peekMonthUtilisation } from "./utilisationRecord.js";
+import { createReserveMeasure } from "./ownerReserve.js";
+
+// S1 §41 (H3): the owner's reserve moved to `ownerReserve.ts` (construction reads it too).
+export { createReserveMeasure };
 
 /** One month's investment decisions (transient; bench and tests read it). */
 export interface InvestmentMonthResult {
@@ -102,11 +101,12 @@ export function updateProfitRuns(world: World, profit: ProfitDistributionResult)
 
 /**
  * The cost of one more level of a building at the market's posted prices: the definition's
- * labour cost plus its construction materials, RUSD. Null when a material has no positive
- * price there (the construction phase could not buy it).
+ * labour cost at the province's construction wage (`labourCostRatio`, S1 §41 D3d) plus its
+ * construction materials, RUSD. Null when a material has no positive price there (the
+ * construction phase could not buy it).
  */
-export function expansionCostRUSD(definition: BuildingDef, market: Market): number | null {
-  let cost = definition.constructionCostRUSD;
+export function expansionCostRUSD(definition: BuildingDef, market: Market, labourCostRatio = 1): number | null {
+  let cost = definition.constructionCostRUSD * labourCostRatio;
   for (const material of definition.constructionMaterials) {
     const price = market.priceRUSD[material.goodId];
     if (price === undefined || !Number.isFinite(price) || !(price > 0)) return null;
@@ -139,60 +139,29 @@ function unpaidRUSD(project: ConstructionProject, market: Market | undefined): n
 }
 
 /**
- * An owner block's cash reserve for its investment and refinancing, RUSD: `CASH_RESERVE_DAYS` ×
- * its planned spending a day, the demand plan's consumption (the committed basket plus its
- * propensity × its smoothed income above the basket, with no drawdown of wealth) at its market's
- * smoothed prices (posted prices before the first smoothing). S1 F8 (Q139 (a)): a month of what
- * the owner spends, not of its committed basket only: an owner's income is its monthly payout,
- * and a month of the basket bought about three days of an owner's plan (plan §35.11). Null for
- * an unknown block or one without a market; 0 for an empty block. The measure keeps one
- * demand-plan buffer, so one call per owner a month allocates nothing per call.
+ * S1 §41 (D3b): whether a building's main output (its largest by value at the market's prices) is
+ * a storable good whose market holds more than its cover target (T × smoothed offtake, the
+ * price rule's normal inventory, D1). One more level would only add to unsold stock.
  */
-export function createReserveMeasure(
-  world: World,
+function mainOutputGlutted(
   definitions: EconomyDefinitions,
-  population: PopulationDefinitions,
-  dayIndex: DayIndex,
-): (blockId: Id) => number | null {
-  const system = demandSystemOf(population, definitions);
-  const plan = createDemandPlanOutput(system);
-  const available = new Uint8Array(system.goodCount).fill(1);
-  const year = daysInYear(dayIndexToCivilDate(dayIndex).year);
-  const blockById = new Map(world.popBlocks.map((block) => [block.id, block]));
-  const professionById = new Map(definitions.professions.map((profession) => [profession.id, profession]));
-  const provinceById = new Map(world.provinceEconomies.map((province) => [province.id, province]));
-  const marketById = new Map(world.markets.map((market) => [market.id, market]));
-  return (blockId) => {
-    const block = blockById.get(blockId);
-    if (block === undefined) return null;
-    const marketId = provinceById.get(block.provinceId)?.marketId;
-    const market = marketId === null || marketId === undefined ? undefined : marketById.get(marketId);
-    const profession = professionById.get(block.professionId);
-    const persons = populationTotal(block);
-    if (market === undefined || profession === undefined) return null;
-    if (!(persons > 0)) return 0;
-    planHouseholdDemand(
-      system,
-      {
-        adultEquivalents: adultEquivalents(block),
-        persons,
-        incomePerCapitaDay: block.incomeSmoothedRUSDPerCapitaDay,
-        cash: 0,
-        marginalPropensityToConsume: MARGINAL_PROPENSITY_TO_CONSUME[profession.stratum],
-        urbanShare: block.urbanShare,
-        prices: market.priceSmoothedRUSD.length > 0 ? market.priceSmoothedRUSD : market.priceRUSD,
-        available,
-        taste: null,
-        wealthConsumptionRatePerYear: 0,
-        cashReserveDays: CASH_RESERVE_DAYS,
-        daysInYear: year,
-      },
-      plan,
-    );
-    const reserve = CASH_RESERVE_DAYS * plan.consumption;
-    if (!Number.isFinite(reserve) || reserve < 0) throw new RangeError(`block ${String(blockId)} has an invalid reserve`);
-    return reserve;
-  };
+  definition: BuildingDef,
+  market: Market,
+  stockOf: (market: Market) => Float64Array,
+): boolean {
+  let main = -1;
+  let mainValue = -1;
+  for (const output of definition.outputs) {
+    const value = output.quantityPerThroughputUnit * (market.priceRUSD[output.goodId] ?? 0);
+    if (value > mainValue) {
+      mainValue = value;
+      main = output.goodId;
+    }
+  }
+  const good = definitions.goods[main];
+  if (good === undefined || good.storable === false || good.stockCoverTargetDays === undefined) return false;
+  if (market.offtakeSmoothed.length !== definitions.goods.length) return false;
+  return (stockOf(market)[main] ?? 0) > good.stockCoverTargetDays * (market.offtakeSmoothed[main] ?? 0);
 }
 
 interface Candidate {
@@ -201,6 +170,8 @@ interface Candidate {
   readonly provinceId: Id;
   readonly countryId: Id;
   readonly costRUSD: number;
+  /** S1 §41 D3d: the level's labour at the province's construction wage, RUSD. */
+  readonly labourCostRUSD: number;
   readonly expectedReturn: number;
 }
 
@@ -228,6 +199,22 @@ export function orderExpansions(
   const ceilings = new Map(world.labourMarket.staffingCeilings.map((entry) => [entry.buildingId, entry.ceiling]));
   const utilisation = peekMonthUtilisation(world);
   const capacityIndex = buildBuildingCapacityIndex(world, definitions);
+  const wages = labourMarketEnabled(world) ? buildLabourWageTable(world, definitions) : undefined;
+  // S1 §41 (D3b): each market's stock by good, taken once (for the glut test).
+  const stockByMarket = new Map<Id, Float64Array>();
+  const stockOf = (market: Market): Float64Array => {
+    let stock = stockByMarket.get(market.id);
+    if (stock === undefined) {
+      stock = new Float64Array(definitions.goods.length);
+      const lots = market.stockLots;
+      for (let index = 0; index < lots.count; index += 1) {
+        const goodId = lots.good[index] ?? 0;
+        stock[goodId] = (stock[goodId] ?? 0) + (lots.quantity[index] ?? 0);
+      }
+      stockByMarket.set(market.id, stock);
+    }
+    return stock;
+  };
   const index = buildFinanceIndex(world.finance);
   // Live expansions: their buildings, and what each owner account still has to pay.
   const expanding = new Set<Id>();
@@ -256,14 +243,16 @@ export function orderExpansions(
     if ((utilisation.get(building.id) ?? 1) < EXPANSION_MIN_UTILISATION) continue;
     if (computeBuildingCapacity(world, definitions, building.id, capacityIndex).staffingRatio < EXPANSION_STAFFED_SHARE) continue;
     if (!physicallyExpandable(world, definitions, definition, building, province)) continue;
-    const costRUSD = expansionCostRUSD(definition, market);
+    const labourCostRUSD = definition.constructionCostRUSD * constructionLabourCostRatio(world, definitions, building.provinceId, wages);
+    const costRUSD = expansionCostRUSD(definition, market, labourCostRUSD / definition.constructionCostRUSD);
     if (costRUSD === null) continue;
+    if (mainOutputGlutted(definitions, definition, market, stockOf)) continue;
     // Expected return a year on the level's cost: the run's mean monthly net × 12, per level.
     const expectedReturn = ((run.netSumRUSD / run.months) * 12) / building.level / costRUSD;
     if (!(expectedReturn >= EXPANSION_REQUIRED_RETURN_PER_YEAR)) continue;
     candidates += 1;
     const list = byOwnerAccount.get(building.ownerAccountId);
-    const candidate: Candidate = { buildingId: building.id, definition, provinceId: building.provinceId, countryId, costRUSD, expectedReturn };
+    const candidate: Candidate = { buildingId: building.id, definition, provinceId: building.provinceId, countryId, costRUSD, labourCostRUSD, expectedReturn };
     if (list === undefined) byOwnerAccount.set(building.ownerAccountId, [candidate]);
     else list.push(candidate);
   }
@@ -311,7 +300,7 @@ export function orderExpansions(
       startedDay: null,
       completedDay: null,
       cancelledDay: null,
-      totalCostRUSD: candidate.definition.constructionCostRUSD,
+      totalCostRUSD: candidate.labourCostRUSD,
       workingCapitalRUSD: 0,
       workingCapitalPaidRUSD: 0,
       spentRUSD: 0,

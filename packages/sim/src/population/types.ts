@@ -161,6 +161,13 @@ export interface PopBlock {
   housingReferencePersonsPerDwelling: number;
   /** The block's smoothed income per person per day at world creation; fixed. */
   housingReferenceIncomeRUSDPerCapitaDay: number;
+  /**
+   * S1 §41 (item 7): the block's 1900 food intake ratio, today's kcal ÷ the requirement capped at
+   * 1, recorded on its first food update; −1 until then. Mortality and fertility read a shortfall
+   * from it, not from full sufficiency, because the sourced 1900 rates already include 1900
+   * nutrition. Fixed once recorded.
+   */
+  foodSufficiencyReference: number;
 }
 
 export interface NeedItemDef {

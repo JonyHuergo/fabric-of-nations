@@ -192,28 +192,34 @@ describe("P2 1900 province world and customs territories (D-119)", () => {
   test("every country has its own tariff authority unless the 1900 audit records a union", () => {
     const tagById = new Map(world.countries.map((country) => [country.id, country.tag]));
     const idByTag = new Map(world.countries.map((country) => [country.tag, country.id]));
-    expect(world.markets).toHaveLength(63);
+    // S1 §41 (D-119 amended, D-174): markets are price zones, so a country's provinces may lie
+    // in several markets (its home market and its dependencies' own); every one of them is under
+    // the country's customs administration, or its union administrator's.
+    expect(world.markets).toHaveLength(114);
     for (const country of world.countries) {
       const provinces = countryProvinceIds(world, country.id);
       const markets = new Set(provinces.map((id) => world.provinceEconomies.find((province) => province.id === id)?.marketId));
-      expect(markets.size).toBe(1);
-      const market = world.markets.find((candidate) => markets.has(candidate.id));
+      expect(markets.size).toBeGreaterThanOrEqual(1);
       const administrator = UNION_MEMBERS.get(country.tag);
-      expect(tagById.get(market?.customsCountryId ?? -1)).toBe(administrator ?? country.tag);
-      if (administrator !== undefined) expect(market?.customsCountryId).toBe(idByTag.get(administrator));
+      for (const marketId of markets) {
+        const market = world.markets.find((candidate) => candidate.id === marketId);
+        expect(tagById.get(market?.customsCountryId ?? -1)).toBe(administrator ?? country.tag);
+        if (administrator !== undefined) expect(market?.customsCountryId).toBe(idByTag.get(administrator));
+      }
     }
   });
 
-  test("dependent territories trade in their sovereign's customs territory", () => {
+  test("dependent territories trade under their sovereign's customs administration", () => {
+    // S1 §41 (D-174): a dependency may be its own price zone; its market is still administered by
+    // the sovereign (or the sovereign's union administrator).
+    const tagById = new Map(world.countries.map((country) => [country.id, country.tag]));
     for (const territory of scenario.territoryMeta ?? []) {
-      const sovereignMarkets = new Set(
-        countryProvinceIds(world, territory.sovereignCountryId).map(
-          (id) => world.provinceEconomies.find((province) => province.id === id)?.marketId,
-        ),
-      );
+      const sovereignTag = tagById.get(territory.sovereignCountryId) ?? "";
+      const administrator = UNION_MEMBERS.get(sovereignTag) ?? sovereignTag;
       for (const provinceId of territory.provinceIds) {
         const marketId = world.provinceEconomies.find((province) => province.id === provinceId)?.marketId;
-        expect(sovereignMarkets.has(marketId)).toBe(true);
+        const market = world.markets.find((candidate) => candidate.id === marketId);
+        expect(tagById.get(market?.customsCountryId ?? -1)).toBe(administrator);
       }
     }
   });

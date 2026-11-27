@@ -130,10 +130,15 @@ describe("D-140 mint window (D-149)", () => {
     // Just under the buy point: below it by less than any freight, so no trader exports it.
     market.priceRUSD[goldId] = mint * (1 - MINT_CHARGE) * (1 - 1e-6);
     const seller = world.buildings.find((building) => world.provinceEconomies.find((province) => province.id === building.provinceId)?.marketId === marketId && building.operational)!;
-    market.stockLots = lotListFromLots([
-      ...lotRecords(market.stockLots),
-      { goodId: goldId, ownerBuildingId: seller.id, quantity: 500 },
-    ]);
+    // S1 §41 (data v20): the opening holds stock of every storable good, so the seller may own a
+    // gold lot already; the 500 kg join it (a market holds one lot per good and owner).
+    const lots = lotRecords(market.stockLots);
+    const own = lots.find((lot) => lot.goodId === goldId && lot.ownerBuildingId === seller.id);
+    market.stockLots = lotListFromLots(
+      own === undefined
+        ? [...lots, { goodId: goldId, ownerBuildingId: seller.id, quantity: 500 }]
+        : lots.map((lot) => (lot === own ? { ...lot, quantity: lot.quantity + 500 } : lot)),
+    );
     const goldBefore = worldGold(world);
     const cashBefore = designatedCashTotal(world.finance);
     const kgBefore = usa.metalReserveKg;

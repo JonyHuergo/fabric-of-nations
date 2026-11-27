@@ -15,7 +15,7 @@
  * farms (P5a) is taken off its committed quantities first.
  */
 
-import { daysInYear, dayIndexToCivilDate } from "../calendar.js";
+import { daysInMonth, daysInYear, dayIndexToCivilDate } from "../calendar.js";
 import { scratchF64, scratchI32, scratchU8, type DayScratch } from "./dayScratch.js";
 import { MONEY_TOLERANCE_RUSD } from "../population/constants.js";
 import {
@@ -120,6 +120,10 @@ export function buildLesHouseholdDemand(
   scratch?: DayScratch,
 ): LesHouseholdDemand {
   const year = daysInYear(dayIndexToCivilDate(world.dayIndex).year);
+  // S1 §41 (the spread, plan §40.9): the days left in the month, today included; owners are paid
+  // at its close.
+  const today = dayIndexToCivilDate(world.dayIndex);
+  const daysLeftInMonth = daysInMonth(today.year, today.month) - today.day + 1;
   const goodCount = system.goodCount;
   const out = createDemandPlanOutput(system);
   const availabilityByMarket = new Map<Id, Map<number, Uint8Array>>();
@@ -290,13 +294,31 @@ export function buildLesHouseholdDemand(
     for (const array of desiredByTier) array.fill(0);
     const kept = ownConsumption.byBlock.get(block.id);
     const urban = block.urbanShare;
+    // S1 §41 (R14): kept food covers the committed food basket by calories, as a whole: the
+    // committed food is scaled by 1 − kept kcal ÷ committed food kcal (at least 0). Food bought
+    // beyond the committed basket (variety) is still bought.
+    let committedFoodScale = -1;
+    if (kept !== undefined && ownConsumption.kcalByGood.length > 0) {
+      let keptKcal = 0;
+      let committedKcal = 0;
+      for (let goodId = 0; goodId < goodCount; goodId += 1) {
+        const category = system.categoryOfGood[goodId] ?? -1;
+        if (category < 0 || (system.categoryAtSubsistenceTier[category] ?? 0) !== 1) continue;
+        const kcal = ownConsumption.kcalByGood[goodId] ?? 0;
+        keptKcal += (kept[goodId] ?? 0) * kcal;
+        committedKcal += (out.committed[goodId] ?? 0) * kcal;
+      }
+      committedFoodScale = committedKcal > 0 ? Math.max(0, 1 - keptKcal / committedKcal) : 1;
+    }
     for (let goodId = 0; goodId < goodCount; goodId += 1) {
       const category = system.categoryOfGood[goodId] ?? -1;
       if (category < 0) continue;
       let committedQuantity = out.committed[goodId] ?? 0;
       let superQuantity = out.supernumerary[goodId] ?? 0;
       const keptQuantity = kept?.[goodId] ?? 0;
-      if (keptQuantity > 0) {
+      if (committedFoodScale >= 0 && (system.categoryAtSubsistenceTier[category] ?? 0) === 1) {
+        committedQuantity *= committedFoodScale;
+      } else if (keptQuantity > 0) {
         const fromCommitted = Math.min(committedQuantity, keptQuantity);
         committedQuantity -= fromCommitted;
         superQuantity = Math.max(0, superQuantity - (keptQuantity - fromCommitted));
@@ -317,10 +339,24 @@ export function buildLesHouseholdDemand(
 
     // Fund tier by tier at today's prices.
     const blockStart = count;
-    let remainingCash = cash;
+    // S1 §41 (the spread): a household spends today at most its smoothed income a day plus its
+    // cash spread over the days left in the month, so a monthly payout is not gone, into dwellings
+    // and comfort, within days of its arrival while the household then cannot fund its food
+    // (owners with a smoothed income of 23 RUSD a person a day and no cash, plan §41.6).
+    let remainingCash = Math.min(cash, Math.max(0, block.incomeSmoothedRUSDPerCapitaDay * persons) + cash / daysLeftInMonth);
     let stopped = false;
+    // S1 §41 (H2, spending follows means): a household whose plan income is at or below its
+    // committed cost funds its basics, comfort and dwellings only from the plan's income left
+    // after the tiers already funded today, so as it gets poorer it spends less and less until it
+    // spends only on food. Food itself is funded from cash.
+    const withinMeans = out.income <= out.committedCost;
+    let spentToday = 0;
     for (let tierIndex = 0; tierIndex < 3 && !stopped; tierIndex += 1) {
       const target = desiredByTier[tierIndex] as Float64Array;
+      // A tier's goods and their commerce and transport margins are funded at one ratio: the
+      // retail margin is part of what a household pays for a good (S1 §41: R2, which funded the
+      // margins last, starved the shops once R3 had ended the shortage of retail services that it
+      // was for).
       let cost = 0;
       for (let goodId = 0; goodId < goodCount; goodId += 1) {
         const quantity = target[goodId] ?? 0;
@@ -339,7 +375,8 @@ export function buildLesHouseholdDemand(
         }
       }
       if (!(cost > 0) && !(dwellingDesired > 0)) continue;
-      const spendable = Math.max(0, remainingCash - MONEY_TOLERANCE_RUSD);
+      let spendable = Math.max(0, remainingCash - MONEY_TOLERANCE_RUSD);
+      if (withinMeans && tierIndex > 0) spendable = Math.min(spendable, Math.max(0, out.income - spentToday));
       const ratio = cost > 0 ? (spendable >= cost ? 1 : spendable / cost) : 1;
       let fundedCost = 0;
       let dwellingFunded = 0;
@@ -365,6 +402,7 @@ export function buildLesHouseholdDemand(
         throw new RangeError(`household funding exceeds available cash for popBlock ${String(block.id)}`);
       }
       remainingCash = Math.max(0, remainingCash - fundedCost);
+      spentToday += fundedCost;
       if (ratio < 1) stopped = true;
     }
     const blockEnd = count;

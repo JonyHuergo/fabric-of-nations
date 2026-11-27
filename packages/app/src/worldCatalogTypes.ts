@@ -47,7 +47,7 @@ export interface WorldCatalogMarket {
   readonly id: number;
   readonly key: string;
   readonly name: string;
-  readonly kind: "national" | "imperial" | "shared";
+  readonly kind: "national" | "imperial" | "shared" | "dependency";
   readonly customsTag: string;
   readonly description: string;
 }

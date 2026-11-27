@@ -30,7 +30,9 @@
  *     the US ratios to laborers (peasants provisional 0.5).
  *  4. Prices: 1900 NBER wholesale series (wheat, cattle, cotton, wool, flour, print cloth),
  *     in RUSD per sim unit; each market's opening prices = base x population-weighted PL of
- *     its territories, bounded to the validated 0.25..4 multiplier range.
+ *     its territories, bounded to the validated 0.1..4 multiplier range (S1 §41: the floor was
+ *     0.25, the M3 price band's, until D2 drew the band around each market's own 1900 price;
+ *     it raised the poorest markets' prices up to 20 % above their wages' price level).
  *  5. Needs (A4): subsistence and basic tiers keep their physical quantities; the comfort
  *     and luxury tiers are scaled so that a household with every tier active spends the
  *     BLS 1901 food and apparel budget per person at base prices.
@@ -439,12 +441,12 @@ function build() {
       sum += p.population * t.priceLevel.value;
     }
     const pl = weight > 0 ? sum / weight : 1;
-    const multiplier = round(Math.min(4, Math.max(0.25, pl)), 6);
+    const multiplier = round(Math.min(4, Math.max(0.1, pl)), 6);
     marketCalibration[market.key] = {
       key: market.key,
       territories: [...members].sort(),
       populationWeightedPriceLevel: pl,
-      initialPriceMultiplier: trace(multiplier, [...new Set([...members].flatMap((k) => territoryCalibration[k].priceLevel.rowIds))], "clamp(population-weighted PL of member territories, 0.25, 4)", { status: "derived", clamped: multiplier !== round(pl, 6) }),
+      initialPriceMultiplier: trace(multiplier, [...new Set([...members].flatMap((k) => territoryCalibration[k].priceLevel.rowIds))], "clamp(population-weighted PL of member territories, 0.1, 4)", { status: "derived", clamped: multiplier !== round(pl, 6) }),
     };
   }
   const priceIn = (marketKey, goodId) => basePrice(goodId) * marketCalibration[marketKey].initialPriceMultiplier.value;

@@ -3,20 +3,20 @@
  "decision": "D-143",
  "inputs": {
   "provinces": "65cf3bca7b91ec2673aec928aad23f0893a2cae27e6ef6993499b9cc531e69f1",
-  "buildings": "f1d97a7acc5105f0b97a41790a5d4c085101c26ed8581763016a10a6a1e26362",
-  "countries": "ee8b3fe36d5a0462a3e3cabdf7f0bc7e9d2365d261fd0093bd880c066b2e224a",
+  "buildings": "06f2f10a1d08c0b4c92ef8f003ea35e89ff97b240db881f1a7fa7f3ae3a87206",
+  "countries": "4a196077283e108939fcb4c841bb5cbc16260d1a803dfe96e429d0e78da6e53e",
   "buildingDefinitions": "9bd6710b7ef6b1aef0afc92b83cb33d9222af5bea20cc9dd9f595893f8702a71",
   "geography": "a1479e70fa3741c486d60202becf170aeb1c26e297cc1713deeb706c79aaa22a",
   "authoredDeposits": "987469f5ff2ad2bca301a20c5a5188fca10c1513a6004148306e165bf5a48137",
   "mrds": "2fe7b520aadfe6df78069461ad55793395d2f64d58f5641b0e2f4c41f5969e61",
   "forest": "1b6c7161a79e1aa2b148ff067b0c0ab5f789a50061227a4a0c4817f4057a557e",
-  "technology": "6c0e1a500fb32011627889b7b62aee3225e6b35a38fcbedc9b8cd9793a084b3f"
+  "technology": "573df8bb95a65f0f6f05ba5d3c64949d5bb287f57f0aeaab6d920d374e8225a6"
  },
  "outputs": {
-  "provinces_1900.json": "db0176b871850a97e6e6d2da22cbe7d4f617dc941a0b31610afe15cb42996d10",
+  "provinces_1900.json": "f484b139762940b2482a9ee7c751de558e0d782a0b4b3b9dd5983a54c89ae031",
   "buildings_definitions_1900.json": "5adea7bdb0fc58df19719f24894b0aad3099a7664e0244e74ea179832af38380",
   "deposits_1900.json": "1d67787cf174454614c4cc823f47114a89183d3f079713c89bb555fca8cab7bc",
-  "countries_1900.json": "1103f7cdd0541aeb488082813d79c8293c9a688620ebc446c9690417ea5c6542"
+  "countries_1900.json": "99c7cfd24f91d7dec27f247b50277f29321a8422c0a95393e4c24ab981b7ecdb"
  },
  "land": {
   "source": "HYDE 3.3 1900 cropland and grazing land, as allocated to provinces in P2 (docs/PROVINCE_GEOGRAPHY.md)",
@@ -28,19 +28,30 @@
    "ranch": "pasture"
   },
   "worldMedianHectaresPerFarmJob": {
-   "cropland": 9.9708,
-   "pasture": 2.737
+   "cropland": 9.6249,
+   "pasture": 2.7731
   },
-  "croplandHa": 902053401,
-  "pastureHa": 1571928318,
+  "croplandHa": 901858044,
+  "pastureHa": 1572394324,
   "imputations": [
+   {
+    "provinceId": 1051,
+    "key": "mlt-malta",
+    "country": "GBR",
+    "landUse": "pasture",
+    "farmJobs": 34000,
+    "hectaresPerJob": 2.5056,
+    "basis": "GBR median, bounded by land area",
+    "hectares": 712,
+    "confidence": "low"
+   },
    {
     "provinceId": 3070,
     "key": "fra-paris",
     "country": "FRA",
     "landUse": "pasture",
-    "farmJobs": 227000,
-    "hectaresPerJob": 2.429,
+    "farmJobs": 228000,
+    "hectaresPerJob": 2.4318,
     "basis": "FRA median, bounded by land area",
     "hectares": 11226,
     "confidence": "low"
@@ -50,10 +61,10 @@
     "key": "rus-arkhangelsk",
     "country": "RUS",
     "landUse": "cropland",
-    "farmJobs": 22000,
-    "hectaresPerJob": 27.1619,
+    "farmJobs": 23000,
+    "hectaresPerJob": 23.38,
     "basis": "RUS median",
-    "hectares": 597562,
+    "hectares": 537739,
     "confidence": "low"
    },
    {
@@ -62,9 +73,9 @@
     "country": "MCO",
     "landUse": "cropland",
     "farmJobs": 2000,
-    "hectaresPerJob": 9.9708,
+    "hectaresPerJob": 9.6249,
     "basis": "world median, bounded by half the authored land area (202 ha)",
-    "hectares": 89,
+    "hectares": 88,
     "confidence": "low"
    },
    {
@@ -73,9 +84,9 @@
     "country": "MCO",
     "landUse": "pasture",
     "farmJobs": 1000,
-    "hectaresPerJob": 2.737,
+    "hectaresPerJob": 2.7731,
     "basis": "world median, bounded by half the authored land area (202 ha)",
-    "hectares": 12,
+    "hectares": 13,
     "confidence": "low"
    },
    {
@@ -83,10 +94,21 @@
     "key": "as-rus-kamchatka",
     "country": "RUS",
     "landUse": "cropland",
-    "farmJobs": 11000,
-    "hectaresPerJob": 27.1619,
+    "farmJobs": 12000,
+    "hectaresPerJob": 23.38,
     "basis": "RUS median",
-    "hectares": 298781,
+    "hectares": 280559,
+    "confidence": "low"
+   },
+   {
+    "provinceId": 200049,
+    "key": "af-egy-gharbia-and-menufia",
+    "country": "OTT",
+    "landUse": "pasture",
+    "farmJobs": 925000,
+    "hectaresPerJob": 4.0106,
+    "basis": "OTT median, bounded by land area",
+    "hectares": 465293,
     "confidence": "low"
    },
    {
@@ -94,10 +116,10 @@
     "key": "am-bwi-jam-cornwall",
     "country": "GBR",
     "landUse": "cropland",
-    "farmJobs": 21000,
-    "hectaresPerJob": 7.3771,
+    "farmJobs": 16000,
+    "hectaresPerJob": 7.1301,
     "basis": "GBR median",
-    "hectares": 154920,
+    "hectares": 114082,
     "confidence": "low"
    },
    {
@@ -105,10 +127,10 @@
     "key": "am-bwi-jam-middlesex",
     "country": "GBR",
     "landUse": "cropland",
-    "farmJobs": 67000,
-    "hectaresPerJob": 7.3771,
-    "basis": "GBR median, bounded by land area",
-    "hectares": 420169,
+    "farmJobs": 52000,
+    "hectaresPerJob": 7.1301,
+    "basis": "GBR median",
+    "hectares": 370767,
     "confidence": "low"
    },
    {
@@ -116,10 +138,10 @@
     "key": "am-bwi-jam-surrey",
     "country": "GBR",
     "landUse": "cropland",
-    "farmJobs": 21000,
-    "hectaresPerJob": 7.3771,
+    "farmJobs": 16000,
+    "hectaresPerJob": 7.1301,
     "basis": "GBR median",
-    "hectares": 154920,
+    "hectares": 114082,
     "confidence": "low"
    },
    {
@@ -127,10 +149,10 @@
     "key": "am-bsa-falkland-islands",
     "country": "GBR",
     "landUse": "cropland",
-    "farmJobs": 2000,
-    "hectaresPerJob": 7.3771,
+    "farmJobs": 4000,
+    "hectaresPerJob": 7.1301,
     "basis": "GBR median",
-    "hectares": 14754,
+    "hectares": 28521,
     "confidence": "low"
    },
    {
@@ -149,8 +171,8 @@
     "key": "oc-gpn-caroline-pohnpei",
     "country": "DEU",
     "landUse": "cropland",
-    "farmJobs": 12000,
-    "hectaresPerJob": 8.0271,
+    "farmJobs": 13000,
+    "hectaresPerJob": 10.1023,
     "basis": "DEU median, bounded by half the authored land area (33400 ha)",
     "hectares": 16700,
     "confidence": "low"
@@ -161,7 +183,7 @@
     "country": "USA",
     "landUse": "cropland",
     "farmJobs": 3000,
-    "hectaresPerJob": 70.1083,
+    "hectaresPerJob": 69.4931,
     "basis": "USA median, bounded by half the authored land area (54400 ha)",
     "hectares": 27200,
     "confidence": "low"

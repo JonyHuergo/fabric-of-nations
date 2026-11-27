@@ -29,6 +29,7 @@
 import { daysInYear, dayIndexToCivilDate } from "../calendar.js";
 import type { DayIndex, Id } from "../types.js";
 import type { World } from "../world.js";
+import { populationTotal } from "../population/state.js";
 import { accountOwnerIdAt, accountPosition, ownerKindCode } from "./accountTable.js";
 import { buildProvinceOwnerMap } from "./country.js";
 import { labourEligibleWorkforce, professionHasRole } from "./labourMarket.js";
@@ -108,6 +109,84 @@ export function measureLandIncome(
   for (const [provinceId, value] of valueAdded) {
     const workers = (eligibleByProvince.get(provinceId) ?? 0) + (hired.get(provinceId) ?? 0);
     result.set(provinceId, workers > 0 ? Math.max(0, value) / workers : 0);
+  }
+  return result;
+}
+
+/**
+ * S1 §41 O1: the persons the family farms of each province can feed beyond their households,
+ *
+ *   room_p = max(0, F_p ÷ FOOD_REQUIREMENT_KCAL_PER_PERSON_PER_DAY − N_p),   persons,
+ *
+ * - F_p, kcal a day: for each family farm of the province (a building a subsistence block owns
+ *   and works, as `measureLandIncome` finds them): its capacity (`computeBuildingCapacity`) ×
+ *   Σ outputs × technology factor × kcal a unit (`kcalByGoodId`) × the family's share of its
+ *   workers (the owner block's assigned workers ÷ all assigned workers; the hired hands' share
+ *   pays their wages). At capacity: whoever joins shares the farm's work and its food (R14).
+ * - N_p: the persons of the province's subsistence blocks.
+ *
+ * Mobility and migration read it as room for arrivals into the subsistence profession, so the
+ * jobless can join the family farms that can feed them (Lewis: the land shares its average
+ * product). A province without family farms has no room (absent). Cadence: the labour month.
+ * Pure in the world it receives.
+ */
+export function measureFamilyFoodRoom(
+  world: World,
+  definitions: EconomyDefinitions,
+  kcalByGoodId: ArrayLike<number>,
+  foodRequirementKcal: number,
+): Map<Id, number> {
+  if (!(foodRequirementKcal > 0) || !Number.isFinite(foodRequirementKcal)) {
+    throw new RangeError("family food room: the food requirement must be positive and finite");
+  }
+  const professionById = new Map(definitions.professions.map((profession) => [profession.id, profession]));
+  const definitionById = new Map(definitions.buildings.map((definition) => [definition.id, definition]));
+  const subsistenceBlocks = new Set<Id>();
+  const personsByProvince = new Map<Id, number>();
+  for (const block of world.popBlocks) {
+    const profession = professionById.get(block.professionId);
+    if (profession === undefined || !professionHasRole(profession, "subsistence")) continue;
+    subsistenceBlocks.add(block.id);
+    personsByProvince.set(block.provinceId, (personsByProvince.get(block.provinceId) ?? 0) + populationTotal(block));
+  }
+  const result = new Map<Id, number>();
+  if (subsistenceBlocks.size === 0) return result;
+  const workersOn = new Map<Id, number>();
+  const blockWorkersOn = new Map<string, number>();
+  for (const assignment of world.employment) {
+    workersOn.set(assignment.buildingInstanceId, (workersOn.get(assignment.buildingInstanceId) ?? 0) + assignment.workers);
+    if (!subsistenceBlocks.has(assignment.popBlockId)) continue;
+    const key = `${String(assignment.buildingInstanceId)}:${String(assignment.popBlockId)}`;
+    blockWorkersOn.set(key, (blockWorkersOn.get(key) ?? 0) + assignment.workers);
+  }
+  const accounts = world.finance.accounts;
+  const owners = buildProvinceOwnerMap(world);
+  const countryById = new Map(world.countries.map((country) => [country.id, country]));
+  const capacityIndex = buildBuildingCapacityIndex(world, definitions);
+  const food = new Map<Id, number>();
+  for (const building of world.buildings) {
+    if (!building.operational) continue;
+    const definition = definitionById.get(building.definitionId);
+    if (definition === undefined || definition.outputs.length === 0 || definition.extracts !== undefined) continue;
+    const position = accountPosition(accounts, building.ownerAccountId);
+    if (position < 0 || accounts.ownerKind[position] !== POP_BLOCK_KIND) continue;
+    const ownerBlockId = accountOwnerIdAt(accounts, position);
+    if (ownerBlockId === null || !subsistenceBlocks.has(ownerBlockId)) continue;
+    const own = blockWorkersOn.get(`${String(building.id)}:${String(ownerBlockId)}`) ?? 0;
+    const all = workersOn.get(building.id) ?? 0;
+    if (!(own > 0) || !(all > 0)) continue; // owned, not worked by its owner: not a family farm
+    const countryId = owners.get(building.provinceId);
+    const country = countryId === undefined ? undefined : countryById.get(countryId);
+    const technology = country === undefined ? 1 : technologyProductivityFactor(country, definitions, definition.sector);
+    let kcalPerUnit = 0;
+    for (const output of definition.outputs) kcalPerUnit += output.quantityPerThroughputUnit * technology * (kcalByGoodId[output.goodId] ?? 0);
+    if (!(kcalPerUnit > 0)) continue;
+    const capacityTU = computeBuildingCapacity(world, definitions, building.id, capacityIndex).capacityTU;
+    food.set(building.provinceId, (food.get(building.provinceId) ?? 0) + capacityTU * kcalPerUnit * (own / all));
+  }
+  for (const [provinceId, kcal] of food) {
+    const room = kcal / foodRequirementKcal - (personsByProvince.get(provinceId) ?? 0);
+    if (room > 0) result.set(provinceId, room);
   }
   return result;
 }

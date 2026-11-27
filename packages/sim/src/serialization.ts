@@ -996,6 +996,8 @@ export type SerializedPopBlock = {
   readonly adultMortalityResidual: number;
   readonly childMortalityLagged: number;
   readonly foodSufficiency: number;
+  /** S1 §41 (item 7): the block's 1900 food reference; −1 until recorded. Absent means −1. */
+  readonly foodSufficiencyReference?: number;
   /** P6 (D-153): present on every block of a world with a demand system; absent means 0. */
   readonly incomeSmoothedRUSDPerCapitaDay?: number;
   readonly dwellings?: number;
@@ -1586,6 +1588,7 @@ export function encodeWorld(world: World): SerializedWorld {
       adultMortalityResidual: block.adultMortalityResidual,
       childMortalityLagged: block.childMortalityLagged,
       foodSufficiency: block.foodSufficiency,
+      foodSufficiencyReference: block.foodSufficiencyReference,
       ...(encodeDemand
         ? {
             incomeSmoothedRUSDPerCapitaDay: block.incomeSmoothedRUSDPerCapitaDay,
@@ -4014,6 +4017,7 @@ function decodePopBlock(value: unknown, path: string): PopBlockRecord {
     adultMortalityResidual: requireFiniteNumber(record.adultMortalityResidual, `${path}.adultMortalityResidual`),
     childMortalityLagged: requireFiniteNumber(record.childMortalityLagged, `${path}.childMortalityLagged`),
     foodSufficiency: requireFiniteNumber(record.foodSufficiency, `${path}.foodSufficiency`),
+    foodSufficiencyReference: decodeFoodReference(record.foodSufficiencyReference, `${path}.foodSufficiencyReference`),
     incomeSmoothedRUSDPerCapitaDay:
       record.incomeSmoothedRUSDPerCapitaDay === undefined ? 0 : requireNonNegativeFinite(record.incomeSmoothedRUSDPerCapitaDay, `${path}.incomeSmoothedRUSDPerCapitaDay`),
     dwellings:
@@ -4023,6 +4027,14 @@ function decodePopBlock(value: unknown, path: string): PopBlockRecord {
     housingReferenceIncomeRUSDPerCapitaDay:
       record.housingReferenceIncomeRUSDPerCapitaDay === undefined ? 0 : requireNonNegativeFinite(record.housingReferenceIncomeRUSDPerCapitaDay, `${path}.housingReferenceIncomeRUSDPerCapitaDay`),
   };
+}
+
+/** S1 §41 (item 7): −1 (not yet recorded) or a ratio in [0, 1]; absent means −1. */
+function decodeFoodReference(value: unknown, path: string): number {
+  if (value === undefined) return -1;
+  const number = requireFiniteNumber(value, path);
+  if (number !== -1 && (number < 0 || number > 1)) throw new RangeError(`${path} must be -1 or in [0, 1]`);
+  return number;
 }
 
 /** P6 (D-153): a finite, non-negative number. */

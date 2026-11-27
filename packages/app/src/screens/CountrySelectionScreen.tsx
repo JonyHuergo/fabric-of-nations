@@ -15,6 +15,7 @@ import { CountryFlag } from "../components/CountryFlag";
 import { EntryPanel, useEntryPanelWidth } from "../components/EntryPanel";
 import { Badge, Button, Chip, Disclosure, Divider, Panel } from "../components/ui";
 import { useMapView } from "../map/host/MapStage";
+import { marketKindLabel } from "../marketKind";
 
 const CONTINENTS = ["All", "Europe", "Asia", "Africa", "Americas", "Oceania"] as const;
 type Continent = (typeof CONTINENTS)[number];
@@ -287,11 +288,7 @@ export function CountrySelectionScreen({
               <Text style={styles.marketLabel}>Market membership</Text>
               <Text style={styles.marketBody}>{selectedMarket.description}</Text>
               <Text style={styles.marketMeta}>
-                {selectedMarket.kind === "imperial"
-                  ? "Imperial customs area"
-                  : selectedMarket.kind === "shared"
-                    ? "Shared multi-country market"
-                    : "National market"}{" "}
+                {marketKindLabel(selectedMarket.kind)}{" "}
                 · customs administration:{" "}
                 {catalog.entries.find((entry) => entry.tag === selectedMarket.customsTag)?.commonName ??
                   selectedMarket.customsTag}

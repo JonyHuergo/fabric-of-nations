@@ -20,6 +20,7 @@ import { TOUCH_TARGET, colors, fonts, radii, spacing, themedSheet, type } from "
 import { statusLabel } from "../components/WorldMap";
 import { useMoney } from "../format/useMoney";
 import { groupOf, goodsByGroup, matchesSearch } from "../format/goods";
+import { marketKindLabel } from "../marketKind";
 
 /** The resource a mined good comes from (P5b extraction buildings). */
 const RESOURCE_OF_GOOD: Readonly<Record<string, string>> = {
@@ -213,11 +214,7 @@ export function CountryScreen({
               <View style={styles.marketMain}>
                 <Text style={styles.marketName}>{market.name}</Text>
                 <Text style={styles.marketMeta}>
-                  {market.kind === "imperial"
-                    ? "Imperial customs area"
-                    : market.kind === "shared"
-                      ? "Shared multi-country market"
-                      : "National market"}{" "}
+                  {marketKindLabel(market.kind)}{" "}
                   · {market.memberCountryIds.length} member countries ·{" "}
                   {market.provinceIds.length} provinces
                 </Text>

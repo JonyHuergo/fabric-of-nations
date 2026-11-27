@@ -13,6 +13,7 @@ import {
   type TickContext,
   countryProvinceIds,
   marketProvinceIds,
+  type World,
 } from "@century/sim";
 import {
   M5_COUNTRY_A,
@@ -29,6 +30,21 @@ function context(scenario: ReturnType<typeof m5Scenario>): TickContext {
     population: { definitions: scenario.population.definitions },
     economy: { definitions: scenario.definitions },
   };
+}
+
+
+/**
+ * S1 §41: the wage curve (D4) and the removed F5 floor (R1) no longer make the M5 fixture's
+ * people move in its first month, so the movement these tests need is made explicit: every
+ * building offers twice its jobs (mobility and migration fill vacancies) and wage work pays three
+ * times its opening wage.
+ */
+function withMovement(world: World): World {
+  for (const building of world.buildings) building.level *= 2;
+  for (const territory of world.labourMarket.territories) {
+    territory.referenceWageRUSDPerYear = territory.referenceWageRUSDPerYear.map((wage) => wage * 3);
+  }
+  return world;
 }
 
 describe("M5 multi-province and multi-country world", () => {
@@ -92,7 +108,7 @@ describe("M5 multi-province and multi-country world", () => {
 
   test("runs a month including the first migration date without errors", () => {
     const scenario = m5Scenario();
-    const world = createEconomyWorld(scenario, { seed: 20_261_023 });
+    const world = withMovement(createEconomyWorld(scenario, { seed: 20_261_023 }));
     const start = hashWorld(world);
     runTicks(world, 31, context(scenario)); // reaches day 31 (February 1)
     const migration = tick(world, context(scenario)); // processes day 31
@@ -105,7 +121,7 @@ describe("M5 multi-province and multi-country world", () => {
 
   test("conserves population and cash across an actual migration tick", () => {
     const scenario = m5Scenario();
-    const world = createEconomyWorld(scenario, { seed: 20_261_023 });
+    const world = withMovement(createEconomyWorld(scenario, { seed: 20_261_023 }));
     runTicks(world, 31, context(scenario)); // day 31 is due for migration
     const populationBefore = world.popBlocks.reduce(
       (total, block) => total + populationTotal(block),

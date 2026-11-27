@@ -117,8 +117,11 @@ export const SIM_VERSION = "0.35.0";
  * or an owner's expansion) and their last day of progress; the construction state keeps the
  * private buildings' runs of profitable months and the expansions' history. Schema-37 saves
  * are rejected.
+ * Statecraft S1 §41 (schema 39): each labour territory carries its wage curve's anchors (the
+ * reference wage and unemployment rate by profession at the first monthly update, D4).
+ * Schema-38 saves are rejected.
  */
-export const WORLD_SCHEMA_VERSION = 38;
+export const WORLD_SCHEMA_VERSION = 39;
 
 /** Version of the save envelope itself. */
 export const SAVE_FORMAT_VERSION = 2;
@@ -152,10 +155,13 @@ export const SAVE_FORMAT_VERSION = 2;
  * bumps the content version to `m3-economy-v13` (D-146, D-148); P6 to `m3-economy-v14` (D-153);
  * P7 to `m3-economy-v15` (D-154); the P7 close (the fibre good, good 60) to `m3-economy-v16` (D-166);
  * Statecraft S1 to `m3-economy-v17` (F1: the whole upkeep bought as goods and services) and
- * `m3-economy-v18` (F7: the opening calibration, from F7a's textile chain on) and
- * `m3-economy-v19` (plan §40.10, C23: every block's opening savings from its P7 income).
+ * `m3-economy-v18` (F7: the opening calibration, from F7a's textile chain on),
+ * `m3-economy-v19` (plan §40.10, C23: every block's opening savings from its P7 income) and
+ * `m3-economy-v20` (plan §41: the opening stock at the cover target, storage, route capacity,
+ * physical maintenance, markets as price zones: a market for each large dependency, and the
+ * opening's jobless relabelled to vacant jobs and family farms, O1).
  */
-export const DEFAULT_DATA_VERSION = "m3-economy-v19";
+export const DEFAULT_DATA_VERSION = "m3-economy-v20";
 
 /** Scenario identifier used by a world created without an explicit scenario. */
 export const DEFAULT_SCENARIO_ID = "m3-empty";

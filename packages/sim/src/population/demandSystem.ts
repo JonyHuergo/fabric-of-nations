@@ -23,6 +23,7 @@
  * Pure: inputs are numbers and arrays; outputs are written into caller-owned arrays.
  */
 
+import { HOUSEHOLD_BUFFER_REBUILD_DAYS } from "./constants.js";
 import type { DemandSystemDef } from "./types.js";
 
 /** A demand system resolved to good ids for the daily loop. */
@@ -391,7 +392,11 @@ export function planHouseholdDemand(system: ResolvedDemandSystem, input: DemandP
   const committedCost = committedPerAe * ae;
   const reserve = input.cashReserveDays * committedCost;
   const drawdown = (input.wealthConsumptionRatePerYear / input.daysInYear) * Math.max(0, input.cash - reserve);
-  const income = input.incomePerCapitaDay * input.persons + drawdown;
+  // S1 §41 (H1, buffer stock): below its reserve a household cuts its plan by the gap ÷
+  // HOUSEHOLD_BUFFER_REBUILD_DAYS, so spending falls as its cash runs down instead of holding at
+  // the smoothed income until the cash is gone (the cliff of plan §40.26).
+  const rebuild = Math.max(0, reserve - input.cash) / HOUSEHOLD_BUFFER_REBUILD_DAYS;
+  const income = Math.max(0, input.incomePerCapitaDay * input.persons + drawdown - rebuild);
   out.committedCost = committedCost;
   out.reserve = reserve;
   out.income = income;

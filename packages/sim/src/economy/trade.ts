@@ -628,6 +628,13 @@ function dispatchTrade(
             if (quantity > 0) availableQuantity += quantity;
           }
         }
+        // S1 §41 (D1): the stock the origin market holds as normal inventory, its cover target
+        // (T × smoothed offtake), is not surplus: only what lies above it is shipped. Before, a
+        // market whose prices were low (a national price level of 0.25) shipped the inventory
+        // its own households lived on (China exported a fifth of its food, plan §41.6).
+        if (good.storable !== false && good.stockCoverTargetDays !== undefined && origin.offtakeSmoothed.length === definitions.goods.length) {
+          availableQuantity -= good.stockCoverTargetDays * (origin.offtakeSmoothed[goodId] ?? 0);
+        }
         if (!(availableQuantity > 0)) {
           if (destinationPrice > originPrice) {
             noteBlock(origin.id, destination.id, goodId, "stock");

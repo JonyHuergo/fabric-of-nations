@@ -233,6 +233,30 @@ export const CONSTRUCTION_MATERIAL_SHARE = 0.2;
 export const CONSTRUCTION_MATERIAL_MIX = { "construction-materials": 0.6, machinery: 0.4 };
 
 /**
+ * S1 §41 (M1): physical maintenance. A building maintains the capital goods it is built of:
+ * each year it replaces this share of each capital good among its construction materials
+ * (structures, plant, vessels), bought as that good. PROVISIONAL, not sourced for 1900: the order
+ * of the depreciation rates of national accounts (buildings and works 1 to 3 % a year, plant and
+ * machinery 4 to 8 %, ships about 4 %). Replaces F1's 3 % of the labour cost at United States
+ * wages in a mix of goods and services, which asked for 125 % of the world's machinery output on
+ * day 0 (plan §41.2 finding 9).
+ */
+export const CAPITAL_DEPRECIATION_PER_YEAR = {
+  "construction-materials": 0.02,
+  steel: 0.02,
+  timber: 0.03,
+  machinery: 0.06,
+  "electrical-equipment": 0.06,
+  ships: 0.04,
+};
+
+/**
+ * S1 §41 (M1): the family farms and workshops are kept up by their households' own labour and
+ * local materials, not by goods bought at market; they owe no maintenance.
+ */
+export const SELF_MAINTAINED_DEFINITIONS = new Set(["subsistence-farm", "commercial-farm-peasant", "workshop-peasant"]);
+
+/**
  * Raw silk as an optional input of the textile mill (D-148 additions, item 12): kg of silk
  * per kg of cotton the mill spins = the 1900 world ratio of raw silk (Lyons estimate,
  * 40,724,000 lb, USDA Yearbook 1905 pp. 731-732) to cotton lint (15,893,591 bales x 478 lb,

@@ -137,6 +137,16 @@ function main(): void {
   for (const good of defs.goods) basePrice[good.id] = good.basePrice1900RUSD;
   const marketIndexById = new Map(world.markets.map((market, index) => [market.id, index]));
   const boundRuns = createBoundRuns(world.markets.length, goodCount);
+  // S1 §41 D2: each market's band is drawn around its own 1900 prices (the world's base-period
+  // prices by market); the monetary metals keep the world base price (`priceRuleReference`).
+  const bandBase = new Float64Array(world.markets.length * goodCount);
+  const metalGoods = new Set(defs.goods.filter((good) => good.key === "gold" || good.key === "silver").map((good) => good.id));
+  for (let m = 0; m < world.markets.length; m += 1) {
+    const own = world.priceIndex.basePrices.find((entry) => entry.marketId === world.markets[m]?.id)?.prices;
+    for (let g = 0; g < goodCount; g += 1) {
+      bandBase[m * goodCount + g] = metalGoods.has(g) || own === undefined || own.length !== goodCount ? (basePrice[g] ?? 0) : (own[g] ?? basePrice[g] ?? 0);
+    }
+  }
 
   const log0 = `S1 long run: ${String(options.years)} years, seed ${String(options.seed)}, country AI ${options.ai ? "on" : "off"}`;
   log(log0);
@@ -431,7 +441,7 @@ function main(): void {
       const prices = world.markets[m]?.priceRUSD ?? [];
       for (let g = 0; g < goodCount; g += 1) {
         const price = prices[g] ?? 0;
-        const base = basePrice[g] ?? 0;
+        const base = bandBase[m * goodCount + g] ?? 0;
         const atBound =
           price <= base * M3_PRICE_MIN_RATIO * (1 + BOUND_TOLERANCE) ||
           price >= base * M3_PRICE_MAX_RATIO * (1 - BOUND_TOLERANCE);

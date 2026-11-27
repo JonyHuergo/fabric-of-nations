@@ -25,6 +25,7 @@ import {
   desiredDwellings,
   deserializeWorld,
   DWELLING_DEPRECIATION_RATE_PER_YEAR,
+  HOUSEHOLD_BUFFER_REBUILD_DAYS,
   encodeWorld,
   hashWorld,
   initialiseProvinceHousing,
@@ -202,11 +203,18 @@ describe("P6 demand system: the plan", () => {
     expect(rate(0.1, 0.6)).toBeLessThan(0);
   });
 
-  test("consumption out of wealth adds spending only above the reserve", () => {
+  test("consumption out of wealth adds spending only above the reserve, and below it the plan is cut to rebuild it (S1 §41 H1)", () => {
     const lean = plan({ wealthConsumptionRatePerYear: 0.04, cash: 0 });
+    const reserve = lean.reserve;
+    expect(reserve).toBeGreaterThan(0);
+    const atReserve = plan({ wealthConsumptionRatePerYear: 0.04, cash: reserve });
     const rich = plan({ wealthConsumptionRatePerYear: 0.04, cash: 1e6 });
-    expect(lean.income).toBeCloseTo(15, 12);
-    expect(rich.income).toBeGreaterThan(lean.income);
+    expect(atReserve.income).toBeCloseTo(15, 12);
+    expect(rich.income).toBeGreaterThan(atReserve.income);
+    // Below the reserve the plan's income falls by the gap ÷ HOUSEHOLD_BUFFER_REBUILD_DAYS.
+    expect(lean.income).toBeCloseTo(Math.max(0, 15 - reserve / HOUSEHOLD_BUFFER_REBUILD_DAYS), 12);
+    const half = plan({ wealthConsumptionRatePerYear: 0.04, cash: reserve / 2 });
+    expect(half.income).toBeCloseTo(15 - reserve / 2 / HOUSEHOLD_BUFFER_REBUILD_DAYS, 12);
   });
 
   test("a closed gate or a zero taste removes a good and its category share goes to the rest", () => {

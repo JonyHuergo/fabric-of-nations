@@ -18,7 +18,7 @@ import {
   MAX_RETAINED_TERMINATED_CONSTRUCTION_PROJECTS,
   CONSTRUCTION_WORKING_CAPITAL_DAYS,
 } from "./constants.js";
-import { labourEligibleWorkforce } from "./labourMarket.js";
+import { buildLabourWageTable, labourEligibleWorkforce, labourMarketEnabled, type LabourWageTable } from "./labourMarket.js";
 import type { BlockTotals } from "../population/blockTotals.js";
 import type {
   BuildingDef,
@@ -128,6 +128,58 @@ export function constructionWorkingCapital(
   goods: readonly { readonly id: number; readonly basePrice1900RUSD: number }[],
 ): number {
   return dailyMaintenanceRUSDAtLevelOne(definition, goods) * CONSTRUCTION_WORKING_CAPITAL_DAYS;
+}
+
+/**
+ * S1 §41 D3d: the profession whose wage indexes the cost of construction labour. A definition's
+ * `constructionCostRUSD` is one year of its wage bill at the 1900 United States reference wages
+ * (generator, D-135 A3); construction work is laborers' work.
+ */
+export const CONSTRUCTION_WAGE_PROFESSION_KEY = "laborers";
+
+/**
+ * S1 §41 D3d: the local cost of construction labour in a province ÷ its 1900 reference cost,
+ * dimensionless: the laborers' covered wage there (the labour market's wage paid, with the
+ * minimum wage at its compliance) ÷ their 1900 reference wage. A project's labour costs
+ * `constructionCostRUSD` × this ratio, so building in a province where labour is cheap costs what
+ * its own labour charges (the median province's ratio on 1 January 1900 is about 0.05). 1 without
+ * a labour market or the reference profession.
+ */
+export function constructionLabourCostRatio(
+  world: World,
+  definitions: EconomyDefinitions,
+  provinceId: Id,
+  wages?: LabourWageTable,
+): number {
+  if (!labourMarketEnabled(world)) return 1;
+  const profession = definitions.professions.find((entry) => entry.key === CONSTRUCTION_WAGE_PROFESSION_KEY);
+  if (profession === undefined || !(profession.baseWage1900RUSDPerYear > 0)) return 1;
+  const table = wages ?? buildLabourWageTable(world, definitions);
+  const ratio = table.paid(provinceId, profession.id, true) / profession.baseWage1900RUSDPerYear;
+  if (!Number.isFinite(ratio) || !(ratio > 0)) {
+    throw new RangeError(`province ${String(provinceId)} has an invalid construction labour cost ratio`);
+  }
+  return ratio;
+}
+
+/**
+ * S1 §41 D3d: each province's construction wages by profession, RUSD a year: under the labour
+ * market, the covered wage paid there; otherwise the province's own wage table (P2b, D-135).
+ */
+export function constructionWagesByProvince(
+  world: World,
+  definitions: EconomyDefinitions,
+): Map<Id, readonly number[]> {
+  const result = new Map<Id, readonly number[]>();
+  if (!labourMarketEnabled(world)) {
+    for (const province of world.provinceEconomies) result.set(province.id, province.wageRUSDPerYearByProfession);
+    return result;
+  }
+  const table = buildLabourWageTable(world, definitions);
+  for (const province of world.provinceEconomies) {
+    result.set(province.id, definitions.professions.map((profession) => table.paid(province.id, profession.id, true)));
+  }
+  return result;
 }
 
 /**

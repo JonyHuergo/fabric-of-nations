@@ -2346,17 +2346,17 @@ export interface CountryMetaDef {
 }
 
 /**
- * Static identity of one customs territory (D-119), which is one market. `kind` is
- * `national` (one country), `imperial` (a sovereign with its colonies and
- * protectorates) or `shared` (a customs union of several states). The member
- * countries are the owners of the market's provinces; `customsCountryId` is the
- * administrator whose tariff schedule applies.
+ * Static identity of one market (D-119; a price zone, S1 §41 P1). `kind` is `national` (one
+ * country), `imperial` (a sovereign with its smaller colonies and protectorates), `shared` (a
+ * customs union of several states) or `dependency` (a large dependency with its own market and
+ * prices under its sovereign's customs administration). The member countries are the owners of
+ * the market's provinces; `customsCountryId` is the administrator whose tariff schedule applies.
  */
 export interface MarketMetaDef {
   readonly marketId: Id;
   readonly key: string;
   readonly name: string;
-  readonly kind: "national" | "imperial" | "shared";
+  readonly kind: "national" | "imperial" | "shared" | "dependency";
   readonly description: string;
   readonly customsCountryId: Id | null;
   /** Simulation countries owning provinces in this territory, ascending. */
@@ -2448,6 +2448,13 @@ export interface LabourTerritoryState {
   previousReferenceWageRUSDPerYear: number[];
   /** The territory's consumer price index at the last update (1 at world creation). */
   priceIndexAtUpdate: number;
+  /**
+   * S1 §41 (D4): the wage curve's anchor, W⁰ by profession, RUSD a year: the reference wage at
+   * the first monthly update. Empty until then.
+   */
+  anchorWageRUSDPerYear: number[];
+  /** S1 §41 (D4): the unemployment rate u⁰ by profession at the same update. Empty until then. */
+  anchorUnemploymentRate: number[];
 }
 
 /** P7 (plan §4.1, §4.2): the wage state of one province. */

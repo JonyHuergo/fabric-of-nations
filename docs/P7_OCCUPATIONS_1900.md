@@ -330,6 +330,12 @@ to the provinces where farm people live would close most of the gap to the 2.6 %
 | Households employ servants (S17) | households as employers, paid from household income | simulation feature (housing stage) |
 | Farm placement follows farm people | land buildings allocated to provinces with farm workers within the territory's land | generator, next |
 
+**Later (Statecraft S1 §41 O1, D-174, 2026-11-27):** S16 is applied, extended and inside each
+province rather than each territory (`scripts/p7/labour-build.mjs` `matchOpeningLabour`): vacant
+laborer and attendant jobs are filled from the other profession's jobless beyond u* and from the
+peasants beyond every farm job, then the remaining jobless join peasant households where the
+family farms can feed them. Trace in `calibration_1900.json` `p7.placementSteps.openingLabour`.
+
 ## Appendix B. Rows for transcription (not applied)
 
 Webb rows keep `webb-1911`. New source ids: `us-census-1900-occupations` (PD-US),

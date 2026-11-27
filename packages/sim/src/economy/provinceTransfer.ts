@@ -53,18 +53,23 @@ export interface ProvinceCountryTransferResult {
   readonly releasedAssignmentIds: readonly Id[];
 }
 
-/** The market of the recipient's customs territory: the market of its other provinces. */
+/**
+ * The market of the recipient's customs territory: the market of its other provinces. S1 §41
+ * (P1): a country may hold several markets of one customs administration (its home market and
+ * its large dependencies' markets, price zones); a transferred province joins its home market,
+ * the lowest-id market among its provinces' (the generator numbers dependency markets after
+ * every home market).
+ */
 function recipientMarketId(world: World, toCountryId: Id, moving: ReadonlySet<Id>): Id | null {
   const owners = buildProvinceOwnerMap(world);
-  let marketId: Id | null | undefined;
+  let any = false;
+  let marketId: Id | null = null;
   for (const province of world.provinceEconomies) {
     if (moving.has(province.id) || owners.get(province.id) !== toCountryId) continue;
-    if (marketId === undefined) marketId = province.marketId;
-    else if (marketId !== province.marketId) {
-      throw new RangeError(`country ${String(toCountryId)} spans more than one customs territory`);
-    }
+    any = true;
+    if (province.marketId !== null && (marketId === null || province.marketId < marketId)) marketId = province.marketId;
   }
-  if (marketId === undefined) {
+  if (!any) {
     throw new RangeError(
       `country ${String(toCountryId)} owns no other province, so it has no customs territory to receive the transfer`,
     );

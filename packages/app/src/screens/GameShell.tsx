@@ -64,6 +64,7 @@ import { PopulationScreen } from "./PopulationScreen";
 import { TechnologyScreen } from "./TechnologyScreen";
 import { TradeScreen } from "./TradeScreen";
 import { WarScreen } from "./WarScreen";
+import { marketKindLabel } from "../marketKind";
 import { provinceEconomyRows, provinceOwnershipRows } from "@century/sim-worker";
 
 const DOMAIN_ICON: Readonly<Record<DomainId, IconName>> = {
@@ -1485,11 +1486,7 @@ function SelectedPolityPanel({
           <Text style={styles.marketName}>{market.name}</Text>
           <Text style={styles.marketBody}>{market.description}</Text>
           <Text style={styles.marketMeta}>
-            {market.kind === "imperial"
-              ? "Imperial customs area"
-              : market.kind === "shared"
-                ? "Shared multi-country market"
-                : "National market"}{" "}
+            {marketKindLabel(market.kind)}{" "}
             · {market.memberCountryIds?.length ?? 0} member countr
             {(market.memberCountryIds?.length ?? 0) === 1 ? "y" : "ies"}
           </Text>

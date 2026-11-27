@@ -50,6 +50,7 @@ import {
   convertToOwnerEstablishments,
   restoreFamilyFarmLabourShare,
   restoreLabourShare,
+  matchOpeningLabour,
   conservingSplit,
   institutionFunctionShares,
   institutionPostSlots,
@@ -232,7 +233,7 @@ export function buildP7Labour({ sources, politics, demographyDefinitions, oldPop
  * One round of the income fixed point: budgets from the placement's coverage (the P5b
  * rule) with the institution policy, owners, day-1 employment, incomes.
  */
-export function p7IncomeRound({ p7, pops, placement, goods, definitions, markets, provinces, countries, coverage, p2bRow, workingAgeShare, depositQuality }) {
+export function p7IncomeRound({ p7, pops, placement, goods, definitions, markets, provinces, countries, coverage, p2bRow, workingAgeShare, depositQuality, foodEnergy }) {
   if (typeof depositQuality !== "function") throw new Error("P7 income round: depositQuality is required");
   const money = (value) => Math.round(value * 100) / 100;
   /**
@@ -350,6 +351,19 @@ export function p7IncomeRound({ p7, pops, placement, goods, definitions, markets
   // province totals and census totals; the day-1 measurement and the outputs use them.
   const resplit = conservingSplit({ pops, buildingRows, definitions, professions: p7.professions, provinces, workingAgeShare, provinceTotals: p7.provinceTotals, extraSlots: postSeeds });
   pops.splice(0, pops.length, ...resplit);
+  // S1 §41 O1: the opening's jobless fill the province's vacant laborer and attendant jobs, then
+  // join its peasant households where the family farms can feed them (persons conserved).
+  {
+    const domesticShares = new Map(p7.domesticServiceShares.map((entry) => [entry.provinceId, entry.share]));
+    const firstPolicy = institutionPolicy({ countries: funded, pops, provinceWage: p7.provinceWage, professions: p7.professions, workingAgeShare, shares: functionShares });
+    const first = dayOneEmployment({ pops, buildings: buildingRows, definitions, professions: p7.professions, countries: firstPolicy.countries, provinceWage: p7.provinceWage, workingAgeShare, domesticShares });
+    const goodIdByKey = new Map(goods.map((good) => [good.key, good.id]));
+    const kcalByGoodId = new Map((foodEnergy ?? []).filter((entry) => goodIdByKey.has(entry.goodKey)).map((entry) => [goodIdByKey.get(entry.goodKey), entry.kcalPerUnit]));
+    if (kcalByGoodId.size === 0) throw new Error("P7 income round: food energy is required (S1 §41 O1)");
+    const matched = matchOpeningLabour({ pops, employment: first, buildingRows, definitions, professions: p7.professions, provinces, workingAgeShare, kcalByGoodId, capacityOf });
+    pops.splice(0, pops.length, ...matched.pops);
+    p7.placementSteps.openingLabour = matched.report;
+  }
   p7.urbanRows = blockUrbanShares({ pops, provinces });
   const policy = institutionPolicy({ countries: funded, pops, provinceWage: p7.provinceWage, professions: p7.professions, workingAgeShare, shares: functionShares });
   p7.institutionFunctionShares = functionShares;

@@ -33,6 +33,7 @@ import {
   isTerminalDayIndex,
 } from "../calendar.js";
 import { MONEY_TOLERANCE_RUSD } from "../population/constants.js";
+import type { PopulationDefinitions } from "../population/types.js";
 import type { Day, DayIndex, Id } from "../types.js";
 import {
   assertValidWorld,
@@ -41,6 +42,7 @@ import {
   type World,
 } from "../world.js";
 import { postJournalBatch, type JournalEntryInput } from "./accounting.js";
+import { createReserveMeasure } from "./ownerReserve.js";
 import {
   assertAccountingIdentity,
   buildFinanceIndex,
@@ -67,6 +69,8 @@ import {
   constructionProjectIsTerminal,
   constructionProjectRemaining,
   constructionWorkingCapital,
+  constructionLabourCostRatio,
+  constructionWagesByProvince,
 } from "./constructionModel.js";
 import { assertValidEconomyDefinitions } from "./definitions.js";
 import { constructionProgressFactor } from "./politics.js";
@@ -584,6 +588,12 @@ export function runConstructionPhase(
   options: PhaseValidationOptions & {
     /** D-158: the day's measured block totals (working-age persons; cells summed when absent). */
     readonly blockTotals?: BlockTotals;
+    /**
+     * S1 §41 (H3): the population definitions, for the owners' reserves. An expansion pays from
+     * its owner's cash above the reserve; without them (unit tests of the mechanics) it may pay
+     * from all of it.
+     */
+    readonly population?: PopulationDefinitions;
   } = {},
 ): ConstructionPhaseResult {
   assertValidDayIndex(dayIndex);
@@ -671,17 +681,37 @@ export function runConstructionPhase(
     professionById: new Map(definitions.professions.map((profession) => [profession.id, profession])),
     blocksByCountry,
     blocksByProvince,
-    wagesByProvince: new Map(stagedProvinces.map((province) => [province.id, province.wageRUSDPerYearByProfession])),
+    // S1 §41 D3d: construction pays the labour market's covered wage of the worker's province.
+    wagesByProvince: constructionWagesByProvince(staged, definitions),
   };
   // S1 F4: idle workers of every block, counted once for the day (was once per country with
   // a project, each recounting every block's eligible workers).
   let idle: Map<Id, number> | null = null;
+  const idleBlocksByCountry = new Map<Id, readonly World["popBlocks"][number][]>();
+  const idleBlocksByProvince = new Map<Id, readonly World["popBlocks"][number][]>();
   const claimed = new Map<Id, number>();
   const batches = new Map<Id, PayerInBatch>();
   const batchOf = (account: FinancialAccount): PayerInBatch => {
     let batch = batches.get(account.id);
     if (batch === undefined) {
       batch = { balance: account.balanceRUSD, delta: 0 };
+      batches.set(account.id, batch);
+    }
+    return batch;
+  };
+  // S1 §41 (H3): an expansion pays from its owner's cash above the owner's reserve
+  // (`CASH_RESERVE_DAYS` × its planned spending a day, the reserve F4 left it when it ordered
+  // the project), so a project never takes the money the household lives on. Each project paid
+  // whatever cash its owner had left after the day's market, so an owner building a factory
+  // started every day with nothing until its monthly payout (plan §41.7). The batch only gates
+  // what the phase may debit; the postings carry the amounts.
+  const reserveOf =
+    options.population === undefined ? null : createReserveMeasure(world, definitions, options.population, dayIndex);
+  const ownerBatchOf = (account: FinancialAccount, ownerBlockId: Id): PayerInBatch => {
+    let batch = batches.get(account.id);
+    if (batch === undefined) {
+      const reserve = reserveOf === null ? 0 : (reserveOf(ownerBlockId) ?? 0);
+      batch = { balance: account.balanceRUSD - reserve, delta: 0 };
       batches.set(account.id, batch);
     }
     return batch;
@@ -736,7 +766,7 @@ export function runConstructionPhase(
         kind: "expansion",
         cash,
         counter: index.get("popBlock", cash.ownerId, "owner-equity"),
-        batch: batchOf(cash),
+        batch: ownerBatchOf(cash, cash.ownerId),
         entityId: cash.ownerId,
         ownerBlockId: cash.ownerId,
       };
@@ -808,11 +838,26 @@ export function runConstructionPhase(
     }
     if (blockedToday === null) {
       if (idle === null) idle = constructionIdleWorkersAll(staged, definitions, options.blockTotals);
-      const countryBlocks = lookups.blocksByCountry.get(country.id) ?? [];
+      // S1 §41: each day's lists keep only the blocks with idle workers, in the same order, so a
+      // project no longer walks every block of its country when its labour is used up (with
+      // thousands of expansions live the scan cost most of the day).
+      const idleNow = idle;
+      const withIdle = (list: readonly World["popBlocks"][number][]): readonly World["popBlocks"][number][] =>
+        list.filter((block) => (idleNow.get(block.id) ?? 0) > 0);
+      let countryBlocks = idleBlocksByCountry.get(country.id);
+      if (countryBlocks === undefined) {
+        countryBlocks = withIdle(lookups.blocksByCountry.get(country.id) ?? []);
+        idleBlocksByCountry.set(country.id, countryBlocks);
+      }
+      let provinceBlocks = idleBlocksByProvince.get(project.provinceId);
+      if (provinceBlocks === undefined) {
+        provinceBlocks = withIdle(lookups.blocksByProvince.get(project.provinceId) ?? []);
+        idleBlocksByProvince.set(project.provinceId, provinceBlocks);
+      }
       // S1 F4 (Q109): an expansion hires in its own province first, then in the rest of the
       // country; a public project keeps E3's order (the whole country by block id).
       const blocks: readonly (readonly World["popBlocks"][number][])[] = expansion
-        ? [lookups.blocksByProvince.get(project.provinceId) ?? [], countryBlocks]
+        ? [provinceBlocks, countryBlocks]
         : [countryBlocks];
       // S1 F4 (Q106): an expansion's wages a day are at most its labour cost ÷ the build days,
       // with no crew cap, and (Q115) at most what brings its labour to its scarcest material's
@@ -1320,7 +1365,8 @@ export function validateConstructionStart(
   const index = buildFinanceIndex(world.finance);
   const treasury = index.get("country", country.id, "treasury-cash");
   const required =
-    definition.constructionCostRUSD + constructionWorkingCapital(definition, definitions.goods);
+    definition.constructionCostRUSD * constructionLabourCostRatio(world, definitions, province.id) +
+    constructionWorkingCapital(definition, definitions.goods);
   if (treasury.balanceRUSD + toleranceMoney(treasury.balanceRUSD, required) < required) {
     throw new RangeError(
       `treasury cash ${String(treasury.balanceRUSD)} does not cover the project cost and working capital ${String(required)}`,
@@ -1351,7 +1397,8 @@ export function startConstruction(
     startedDay: null,
     completedDay: null,
     cancelledDay: null,
-    totalCostRUSD: definition.constructionCostRUSD,
+    // S1 §41 D3d: the labour at the province's own construction wage.
+    totalCostRUSD: definition.constructionCostRUSD * constructionLabourCostRatio(world, definitions, input.provinceId),
     workingCapitalRUSD: constructionWorkingCapital(definition, definitions.goods),
     workingCapitalPaidRUSD: 0,
     spentRUSD: 0,

@@ -435,14 +435,16 @@ function countryByProvinceId(scenario: EconomyScenarioDef): Map<number, number> 
 }
 
 /**
- * M5 restriction: a country's provinces all belong to one market. The GDD's first
- * multi-market model permits one market per country; mixed membership would need
- * an explicit customs-zone rule that is not part of M5.
+ * A country's provinces belong to one customs territory (D-119). M5 permitted one market per
+ * country; S1 §41 (P1, markets as price zones) lets a country span several markets when all of
+ * them are under one customs administration (its home market and its large dependencies' own
+ * markets), the explicit customs-zone rule M5 lacked.
  */
 function assertCountryMarketCoherence(
   scenario: EconomyScenarioDef,
   provinceToMarket: ReadonlyMap<number, number>,
 ): void {
+  const customsOf = new Map(scenario.markets.map((market) => [market.id, market.customsCountryId ?? null]));
   for (const country of scenario.countries ?? []) {
     let marketId: number | undefined;
     for (const provinceId of country.provinceIds) {
@@ -450,9 +452,12 @@ function assertCountryMarketCoherence(
       if (candidate === undefined) continue;
       if (marketId === undefined) marketId = candidate;
       else if (marketId !== candidate) {
-        throw new RangeError(
-          `country ${String(country.id)} spans markets ${String(marketId)} and ${String(candidate)}; M5 permits one market per country`,
-        );
+        const customs = customsOf.get(marketId) ?? null;
+        if (customs === null || customs !== (customsOf.get(candidate) ?? null)) {
+          throw new RangeError(
+            `country ${String(country.id)} spans markets ${String(marketId)} and ${String(candidate)} of different customs administrations; a country belongs to one customs territory (D-119)`,
+          );
+        }
       }
     }
   }

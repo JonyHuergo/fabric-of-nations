@@ -660,6 +660,7 @@ export function createPopulationWorld(
       dwellings: 0,
       housingReferencePersonsPerDwelling: 0,
       housingReferenceIncomeRUSDPerCapitaDay: 0,
+      foodSufficiencyReference: -1,
     });
     const sourced = sourcedLevelsOf(initial.demography);
     assertRate(sourced.urbanShare, `popBlock ${String(initial.id)} demography.urbanShare`);

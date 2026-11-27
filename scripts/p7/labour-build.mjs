@@ -781,6 +781,143 @@ export function conservingSplit({ pops, buildingRows, definitions, professions, 
 }
 
 /**
+ * S1 §41 O1: the food a person needs a day, kcal (mirror of the simulation's
+ * FOOD_REQUIREMENT_KCAL_PER_PERSON_PER_DAY, packages/sim population/constants.ts).
+ */
+export const OPENING_FOOD_REQUIREMENT_KCAL = 1950;
+
+/**
+ * S1 §41 O1 (the designer's mandate of 2026-11-27; S16 of docs/P7_OCCUPATIONS_1900.md §10.3,
+ * extended): the opening's jobless workers. Runs after the re-split (R3) on its day-1 employment
+ * (`dayOneEmployment`, servants included). In each province, in the day-1 rule's worker
+ * equivalents (eligible = floor(persons × working-age share × participation)):
+ *  (a) Vacancies first. The vacant laborer and attendant jobs (offered − employed in firms and
+ *      posts) are filled by relabelling persons, from
+ *        1. the other profession's jobless beyond the frictional rate u* (attendants for laborer
+ *           jobs, laborers for attendant jobs: the census line between them is not sharp, §10.2
+ *           item 4; general labourers, carters and porters did either), then
+ *        2. the peasants beyond every peasant job of the province (the work-sharers of full
+ *           family farms: the farm's surplus labour, Lewis).
+ *  (b) Then the family farms. The attendants and laborers still jobless beyond u* join the
+ *      province's peasant households where the family farms can feed them:
+ *        room = family food ÷ OPENING_FOOD_REQUIREMENT_KCAL − peasants,   persons,
+ *      family food = Σ over the province's peasant-owned food buildings of their kcal a day at
+ *      capacity (`capacityOf` × Σ outputs × kcal a unit) × the family's share of the building's
+ *      jobs (its peasant jobs ÷ all its jobs; the hired hands' share pays their wages). Only where
+ *      the province has peasant households.
+ * Persons are conserved: whole persons move (floor), province totals are kept, profession totals
+ * change (reported). A destination block that did not exist takes the source's attributes;
+ * otherwise literacy, wealth, savings a person and militancy merge population-weighted.
+ * Deterministic: provinces in id order. Returns the blocks and the moves by territory.
+ */
+export function matchOpeningLabour({ pops, employment, buildingRows, definitions, professions, provinces, workingAgeShare, kcalByGoodId, capacityOf, frictional = FRICTIONAL_UNEMPLOYMENT }) {
+  const provinceById = new Map(provinces.map((province) => [province.id, province]));
+  const definitionByKey = new Map(definitions.map((definition) => [definition.key, definition]));
+  const professionByKey = new Map(professions.map((profession) => [profession.key, profession]));
+  const professionById = new Map(professions.map((profession) => [profession.id, profession]));
+  const perPerson = (key) => workingAgeShare * professionByKey.get(key).participationRate;
+  // Family food by province, kcal a day at capacity.
+  const familyFood = new Map();
+  for (const row of buildingRows) {
+    if (row.ownerProfessionKey !== "peasants") continue;
+    const definition = definitionByKey.get(row.definitionKey);
+    if (definition === undefined || definition.extracts !== undefined) continue;
+    const kcalPerUnit = sum(definition.outputs.map((output) => output.quantityPerThroughputUnit * (kcalByGoodId.get(output.goodId) ?? 0)));
+    if (!(kcalPerUnit > 0)) continue;
+    const jobs = row.jobMix ?? definition.jobs;
+    const all = sum(jobs.map((job) => job.workersPerThroughputUnit));
+    const family = sum(jobs.filter((job) => professionById.get(job.professionId)?.key === "peasants").map((job) => job.workersPerThroughputUnit));
+    if (!(all > 0) || !(family > 0)) continue;
+    familyFood.set(row.provinceId, (familyFood.get(row.provinceId) ?? 0) + kcalPerUnit * capacityOf(row, definition) * (family / all));
+  }
+  const blocks = pops.map((pop) => ({ ...pop }));
+  const byKey = new Map(blocks.map((pop) => [`${pop.provinceId}|${pop.professionKey}`, pop]));
+  const provinceIds = [...new Set(blocks.map((pop) => pop.provinceId))].sort((a, b) => a - b);
+  const report = new Map();
+  const tally = (provinceId, label, persons) => {
+    const t = provinceById.get(provinceId)?.territoryKey ?? "?";
+    const entry = report.get(t) ?? {};
+    entry[label] = (entry[label] ?? 0) + persons;
+    report.set(t, entry);
+  };
+  const merge = (to, from, persons, field, digits) => {
+    const total = to.population + persons;
+    to[field] = total > 0 ? Math.round(((to[field] * to.population + from[field] * persons) / total) * digits) / digits : from[field];
+  };
+  const move = (provinceId, fromKey, toKey, wanted) => {
+    const from = byKey.get(`${provinceId}|${fromKey}`);
+    const persons = Math.min(Math.floor(wanted), from?.population ?? 0);
+    if (!(persons > 0) || from === undefined) return 0;
+    let to = byKey.get(`${provinceId}|${toKey}`);
+    if (to === undefined) {
+      to = { ...from, professionKey: toKey, population: 0 };
+      delete to.incomeRUSDPerCapitaDay;
+      blocks.push(to);
+      byKey.set(`${provinceId}|${toKey}`, to);
+    }
+    merge(to, from, persons, "literacy", 1e6);
+    merge(to, from, persons, "wealthLevel", 100);
+    merge(to, from, persons, "savingsPerCapitaRUSD", 100);
+    merge(to, from, persons, "militancy", 1e4);
+    to.sourceIds = [...new Set([...(to.sourceIds ?? []), ...(from.sourceIds ?? []), "s1-opening-labour"])];
+    to.population += persons;
+    from.population -= persons;
+    tally(provinceId, `${fromKey}->${toKey}`, persons);
+    return persons;
+  };
+  for (const provinceId of provinceIds) {
+    const key = (profession) => `${provinceId}|${profession}`;
+    const eligibleOf = (profession) => {
+      const pop = byKey.get(key(profession));
+      return pop === undefined ? 0 : Math.floor(pop.population * perPerson(profession));
+    };
+    const jobless = (profession) => {
+      const eligible = eligibleOf(profession);
+      return Math.max(0, eligible - (employment.employed.get(key(profession)) ?? 0) - frictional * eligible);
+    };
+    // Persons beyond u* still jobless, by profession (decremented as they move).
+    const joblessPersons = new Map(["attendants", "laborers"].map((profession) => [profession, jobless(profession) / perPerson(profession)]));
+    const peasants = byKey.get(key("peasants"));
+    let peasantSurplus = peasants === undefined ? 0 : Math.max(0, eligibleOf("peasants") - (employment.offered.get(key("peasants")) ?? 0)) / perPerson("peasants");
+    // (a) vacancies.
+    for (const [to, other] of [["laborers", "attendants"], ["attendants", "laborers"]]) {
+      const firms = (employment.employed.get(key(to)) ?? 0) - (employment.domestic.get(key(to)) ?? 0);
+      let need = Math.max(0, (employment.offered.get(key(to)) ?? 0) - firms) / perPerson(to);
+      if (!(need >= 1)) continue;
+      const fromOther = move(provinceId, other, to, Math.min(joblessPersons.get(other), need));
+      joblessPersons.set(other, joblessPersons.get(other) - fromOther);
+      need -= fromOther;
+      const fromPeasants = move(provinceId, "peasants", to, Math.min(peasantSurplus, need));
+      peasantSurplus -= fromPeasants;
+    }
+    // (b) the family farms.
+    if (peasants === undefined || !(peasants.population > 0)) continue;
+    let room = Math.max(0, (familyFood.get(provinceId) ?? 0) / OPENING_FOOD_REQUIREMENT_KCAL - peasants.population);
+    for (const from of ["attendants", "laborers"]) {
+      if (!(room >= 1)) break;
+      room -= move(provinceId, from, "peasants", Math.min(joblessPersons.get(from), room));
+    }
+  }
+  // Persons are conserved in every province, and no block goes negative.
+  const personsByProvince = (list) => {
+    const totals = new Map();
+    for (const pop of list) totals.set(pop.provinceId, (totals.get(pop.provinceId) ?? 0) + pop.population);
+    return totals;
+  };
+  const before = personsByProvince(pops);
+  const after = personsByProvince(blocks);
+  for (const [provinceId, persons] of before) {
+    if (after.get(provinceId) !== persons) throw new Error(`S1 §41 O1: province ${provinceId} persons ${persons} → ${after.get(provinceId)}`);
+  }
+  if (blocks.some((pop) => !Number.isInteger(pop.population) || pop.population < 0)) throw new Error("S1 §41 O1: a block's persons are not a non-negative integer");
+  const out = blocks.filter((pop) => pop.population > 0).sort((a, b) => a.provinceId - b.provinceId || a.professionKey.localeCompare(b.professionKey));
+  const byTerritory = Object.fromEntries([...report].sort((a, b) => a[0].localeCompare(b[0])).map(([t, entry]) => [t, Object.fromEntries(Object.entries(entry).sort((a, b) => a[0].localeCompare(b[0])))]));
+  const totals = {};
+  for (const entry of Object.values(byTerritory)) for (const [label, persons] of Object.entries(entry)) totals[label] = (totals[label] ?? 0) + persons;
+  return { pops: out, report: { totals: Object.fromEntries(Object.entries(totals).sort((a, b) => a[0].localeCompare(b[0]))), byTerritory } };
+}
+
+/**
  * S11 (docs/P7_OCCUPATIONS_1900.md §10.4): movable buildings follow workers. Inside each
  * territory, the levels of every definition without land use or a deposit are spread over the
  * territory's provinces in proportion to the workers its jobs need that the land and deposit

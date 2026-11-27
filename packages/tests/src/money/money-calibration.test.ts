@@ -283,10 +283,12 @@ describe("P2b 1900 world", () => {
   // day 0 and which settlement pays through `LabourWageTable.paid` (covered at fixture scale
   // in `economy/labour-market.test.ts` and `economy/integration.test.ts`).
   //
-  // S1 F5 (Q62, designer's answer (a), 2026-11-18): the world now opens with the wage
-  // professions' floor, what a worker earns on the land (Q57), so where that floor is above the
-  // table the day-0 wage is the floor; everywhere else it is still the table's.
-  it("starts every province at the wage of its table, or at the floor where that is higher (the labour market's day-0 wage)", () => {
+  // S1 F5 (Q62, designer's answer (a), 2026-11-18): the world opened with the wage professions'
+  // floor, what a worker earns on the land (Q57). S1 §41 (R1, D-174): the floor is measured but no
+  // longer applied to wages (it priced every wage worker of a land-rich province at several times
+  // the territory's wage, Australia ×3.7), so the day-0 wage is the table's everywhere; the
+  // floor is still measured on day 0 (`floored` counts the provinces where it is above the table).
+  it("starts every province at the wage of its table; the land floor is measured, not applied (S1 §41 R1)", () => {
     const tables = readJson<{ id: number; wageRUSDPerYearByProfession: Record<string, number> }[]>("historical/p5b/provinces_1900.json");
     const wages = buildLabourWageTable(world, scenario.definitions);
     const marketOf = new Map(world.provinceEconomies.map((province) => [province.id, province.marketId]));
@@ -299,7 +301,7 @@ describe("P2b 1900 world", () => {
         const tabled = table.wageRUSDPerYearByProfession[profession.key];
         const tableWage = tabled !== undefined && tabled > 0 ? tabled : profession.baseWage1900RUSDPerYear;
         const floor = earnsAlternativeFloor(profession) ? (floorOf.get(table.id) ?? 0) : 0;
-        const expected = Math.max(tableWage, floor);
+        const expected = tableWage;
         if (floor > tableWage) floored += 1;
         close(wages.base(table.id, profession.id), expected, 6);
         // No 1900 country has a statutory floor above the market wage on day 0.
@@ -308,7 +310,8 @@ describe("P2b 1900 world", () => {
       }
     }
     expect(checked).toBeGreaterThan(10_000);
-    // The floor binds somewhere on day 0 (Q61), and not for most province-professions.
+    // The measured floor is above the table somewhere on day 0 (Q61), and not for most
+    // province-professions; since R1 it does not raise the wage there.
     expect(floored).toBeGreaterThan(0);
     expect(floored).toBeLessThan(checked / 2);
   });
@@ -367,7 +370,7 @@ describe("P2b 1900 world", () => {
     // The P7 close (D-169) raised it to 36 (the monthly labour report by country).
     // Statecraft S1 (F1) to 37; S1 (F4) to 38 (the private expansions and the buildings'
     // runs of profit).
-    expect(WORLD_SCHEMA_VERSION).toBe(38);
+    expect(WORLD_SCHEMA_VERSION).toBe(39);
     const restored = deserializeWorld(serializeWorld(world));
     expect(hashWorld(restored)).toBe(hashWorld(world));
     expect(restored.moneyCoefficients).toEqual(world.moneyCoefficients);

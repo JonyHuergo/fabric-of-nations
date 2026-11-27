@@ -66,10 +66,15 @@ export const DEFAULT_BUSINESS_PROFIT_TAX_RATE = 0;
 export const DEFAULT_RESERVE_TARGET_RUSD = 0;
 
 /**
- * M3d provisional bounded price-update coefficients, not calibrated.
- * imbalance = (funded demand - sellable supply) / max(demand, supply, epsilon).
+ * M3d provisional bounded price-update coefficients, not calibrated (`updateMarketPrices`).
+ * imbalance = (funded demand + target stock - sellable supply) / max(demand + target stock, supply, epsilon).
  * daily change = clamp(kappa * imbalance, -maxDailyChange, +maxDailyChange).
- * Price is clamped to [base*minRatio, base*maxRatio].
+ * Price is clamped to [reference*minRatio, reference*maxRatio].
+ *
+ * S1 §41 D1: the target stock is a storable good's cover target (`stockCoverTargetDays`) times
+ * the market's smoothed offtake, so normal inventory is not read as a glut. D2: the reference is
+ * the market's own 1900 (base-period) price, so a market that opens at a national price level of
+ * 0.25 × the world base can fall as well as rise; the monetary metals keep the world base price.
  */
 export const M3_PRICE_KAPPA = 0.1;
 export const M3_PRICE_MAX_DAILY_CHANGE = 0.05;
@@ -765,15 +770,25 @@ export const UNREST_CROWDING_WEIGHT = 0.1;
 export const WAGE_RISE_PER_GAP = 0.1;
 
 /**
- * κ↓, monthly log-wage fall per unit excess of unemployment over vacancies, 1/month. At
- * 10 % unemployment and no vacancies a wage falls 0.4 % a month, about 5 % a year: an
- * unemployment elasticity of about −0.1 per year once prices settle (the wage curve,
- * Blanchflower & Oswald 1994). PROVISIONAL.
+ * S1 §41 (D4): ε, the wage curve's unemployment elasticity, dimensionless: the target wage is
+ * W⁰ × (max(u, u_min) ÷ max(u⁰, u_min))^−ε, so a persistent unemployment rate gives a persistent
+ * wage (Blanchflower & Oswald 1994, the curve in levels: ln w = −0.1 ln u + …). PROVISIONAL.
+ * Replaces the rate rule's κ↓ (WAGE_FALL_PER_GAP 0.04, which lowered the wage every month while
+ * u exceeded v) and its cost-of-living term (WAGE_PRICE_PASS_THROUGH 0.5, §40.24).
  */
-export const WAGE_FALL_PER_GAP = 0.04;
+export const WAGE_CURVE_ELASTICITY = 0.1;
 
-/** π, share of the month's consumer-price change passed into wages, dimensionless. PROVISIONAL. */
-export const WAGE_PRICE_PASS_THROUGH = 0.5;
+/**
+ * S1 §41 (D4): u_min, the unemployment rate below which the curve is not extrapolated, a
+ * documented domain of the formula. Dimensionless. PROVISIONAL.
+ */
+export const WAGE_CURVE_UNEMPLOYMENT_FLOOR = 0.01;
+
+/**
+ * S1 §41 (D4): λ, the share of the gap between the wage and its target closed each month,
+ * 1/month: a change in unemployment reaches the wage over about a year. PROVISIONAL.
+ */
+export const WAGE_ADJUSTMENT_PER_MONTH = 1 / 12;
 
 /** κ_d, monthly log-differential change per unit of the province's relative gap, 1/month. PROVISIONAL. */
 export const WAGE_DIFFERENTIAL_PER_GAP = 0.05;
@@ -796,23 +811,25 @@ export const STAFFING_CEILING_RATE = 0.5;
 /**
  * S1 F4 (plan §30.4, Q105): the private investment rule. At each month-end an owner orders one
  * more level of a building that has been profitable (period net after business tax > 0) for
- * this many consecutive closed months: the brief's "profitable for a year". Months.
+ * this many consecutive closed months. Months. S1 §41 (D3b): 2, was 12 ("profitable for a
+ * year"): capacity answered a shortage only after a year and arrived a year after that (plan
+ * §40.26); two months tell a profit from a lucky month.
  */
-export const EXPANSION_PROFITABLE_MONTHS = 12;
+export const EXPANSION_PROFITABLE_MONTHS = 2;
 
 /**
  * S1 F4 (Q105): "staffed to its ceiling": the ceiling is 1 and the building's staffing ratio
  * (assigned ÷ required workers of its scarcest profession) is at least this share. Below 1
  * because the employment refresh assigns whole workers. Share; PROVISIONAL.
  */
-export const EXPANSION_STAFFED_SHARE = 0.98;
+export const EXPANSION_STAFFED_SHARE = 0.9; // S1 §41 (D3b): was 0.98, which the employment refresh's whole workers rarely reached
 
 /**
  * S1 F4 (Q105): the building made what it could in the month: its mean utilisation ū (F2's
  * margin and stock-cover rule) is at least this share, so its market buys what it makes and
  * one more level does not add to unsold stock. Share; PROVISIONAL.
  */
-export const EXPANSION_MIN_UTILISATION = 0.95;
+export const EXPANSION_MIN_UTILISATION = 0.8; // S1 §41 (D3b): was 0.95; with D1 a building at its cover target runs at its offtake
 
 /**
  * S1 F4 (Q105): the required return on the cost of one level, per year: the run's mean
@@ -833,7 +850,7 @@ export const EXPANSION_REQUIRED_RETURN_PER_YEAR = 0.05;
  * day without a material slows the building by a day; missed purchases are not made up.
  * Days; PROVISIONAL (a factory extension of 1900 took months to two years).
  */
-export const EXPANSION_BUILD_DAYS = 365;
+export const EXPANSION_BUILD_DAYS = 180; // S1 §41 (D3b): was 365; a factory extension of 1900 took months
 
 /**
  * S1 F4 (Q110): an expansion that buys nothing and pays nothing for this many days is
@@ -989,3 +1006,12 @@ export const OFFTAKE_SMOOTHING_DAYS = 30;
  * the cash requires. PROVISIONAL.
  */
 export const TREASURY_DRAWDOWN_YEARS = 1;
+
+/**
+ * S1 §41 (R3): a recipe input worth less than this share of the recipe's output value (both per
+ * throughput unit at the market's prices) is a supply, not a material: it is bought and used as
+ * far as it can be, but its shortage does not limit throughput (`production.ts`). Dimensionless,
+ * PROVISIONAL, no source: the order of 1900 office and shop supplies in their sellers' costs.
+ * Measured (§40.21 R3, the upper bound): purchases on day 89 88 % against 77 % with it.
+ */
+export const MINOR_INPUT_VALUE_SHARE = 0.05;

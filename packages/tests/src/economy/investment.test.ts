@@ -186,14 +186,14 @@ describe("S1 F4: the order (rule 2)", () => {
     expect(result.orderedCostRUSD).toBeCloseTo(expansionCostRUSD(definition, f.world.markets[0]!)!, 9);
   });
 
-  test("eleven months, a month below full output, a ceiling below 1, a low return or a live expansion: no order", () => {
+  test("a run a month short, a month well below full output, a ceiling below 1, a low return or a live expansion: no order", () => {
     const cases: ((f: Fixture) => void)[] = [
       (f) => giveRuns(f.world, [[WORKSHOP, EXPANSION_PROFITABLE_MONTHS - 1, 100]]),
       (f) => {
         giveRuns(f.world, [[WORKSHOP, 12, 100]]);
-        // ū = 1 − 3 ÷ 30 = 0.9: the stock cover held it back.
+        // ū = 1 − 9 ÷ 30 = 0.7, below EXPANSION_MIN_UTILISATION (0.8): the stock cover held it back.
         f.world.labourMarket.utilisationDays = 30;
-        f.world.labourMarket.utilisationShortfall = [{ buildingId: WORKSHOP, shortfall: 3 }];
+        f.world.labourMarket.utilisationShortfall = [{ buildingId: WORKSHOP, shortfall: 9 }];
       },
       (f) => {
         giveRuns(f.world, [[WORKSHOP, 12, 100]]);
@@ -355,6 +355,50 @@ describe("S1 F4: the expansion's money and its completion", () => {
     expect(phase(authorized + EXPANSION_ABANDON_DAYS - 1).projects.find((entry) => entry.projectId === projectId)?.status).toBe("waiting");
     expect(phase(authorized + EXPANSION_ABANDON_DAYS).projects.find((entry) => entry.projectId === projectId)?.status).toBe("cancelled");
     expect(writtenOff()).toBe(equityBefore);
+  });
+
+  test("S1 §41 (H3): an expansion pays only from its owner's cash above the owner's reserve", () => {
+    const f = fixture();
+    giveRuns(f.world, [[WORKSHOP, 12, 100]]);
+    order(f);
+    const projectId = expansions(f.world)[0]!.id;
+    // The owner keeps its reserve and nothing more: the rest leaves (a migration transfer to the
+    // clerks' block).
+    const accounts = listAccounts(f.world.finance.accounts);
+    const ownerCash = accounts.find((entry) => entry.ownerKind === "popBlock" && entry.ownerId === OWNER_BLOCK && entry.subtype === "household-cash")!;
+    const clerksCash = accounts.find((entry) => entry.ownerKind === "popBlock" && entry.ownerId === CLERKS && entry.subtype === "household-cash")!;
+    const reserve = reserveOfOwner(f);
+    const excess = ownerCash.balanceRUSD - reserve;
+    expect(reserve).toBeGreaterThan(0);
+    expect(excess).toBeGreaterThan(0);
+    postJournalBatch(f.world.finance, f.world.dayIndex, [
+      {
+        transactionKind: "migration-transfer",
+        lines: [
+          { accountId: clerksCash.id, side: "debit", amountRUSD: excess },
+          { accountId: ownerCash.id, side: "credit", amountRUSD: excess },
+        ],
+        sourceEntityId: OWNER_BLOCK,
+        targetEntityId: CLERKS,
+      },
+    ]);
+    const phase = (day: number, population: boolean) => {
+      f.world.dayIndex = day;
+      return runConstructionPhase(f.world, f.scenario.definitions, day, undefined, {
+        validateWorld: false,
+        ...(population ? { population: f.scenario.population.definitions } : {}),
+      });
+    };
+    const cash = () => balance(f.world, "popBlock", OWNER_BLOCK, "household-cash");
+    const kept = cash();
+    const authorized = expansions(f.world)[0]!.authorizedDay;
+    // With the owners' reserves (the integrated day): nothing is paid, the project waits for funds.
+    const waiting = phase(authorized + 1, true).projects.find((entry) => entry.projectId === projectId);
+    expect(waiting).toMatchObject({ status: "waiting", blockedReason: "funds" });
+    expect(cash()).toBe(kept);
+    // The mechanics alone (no population definitions): the same project pays from the reserve.
+    phase(authorized + 2, false);
+    expect(cash()).toBeLessThan(kept);
   });
 });
 
@@ -602,6 +646,22 @@ describe("S1 F4: who pays and whom the project hires", () => {
       (entry) => entry.ownerKind === "popBlock" && entry.ownerId === CLERKS && entry.subtype === "household-cash",
     )!;
     f.world.buildings.find((building) => building.id === WORKSHOP)!.ownerAccountId = clerksCash.id;
+    // S1 §41 (H3): an owner pays from its cash above its reserve, so the new owner takes over the
+    // old owner's savings too (the clerks' own cash is below their reserve).
+    const ownerCash = listAccounts(f.world.finance.accounts).find(
+      (entry) => entry.ownerKind === "popBlock" && entry.ownerId === OWNER_BLOCK && entry.subtype === "household-cash",
+    )!;
+    postJournalBatch(f.world.finance, f.world.dayIndex, [
+      {
+        transactionKind: "migration-transfer",
+        lines: [
+          { accountId: clerksCash.id, side: "debit", amountRUSD: ownerCash.balanceRUSD },
+          { accountId: ownerCash.id, side: "credit", amountRUSD: ownerCash.balanceRUSD },
+        ],
+        sourceEntityId: OWNER_BLOCK,
+        targetEntityId: CLERKS,
+      },
+    ]);
     const result = tick(f.world, f.context);
     const invested = result.economy?.construction.investedByBlock;
     expect(invested?.get(CLERKS) ?? 0).toBeGreaterThan(0);
@@ -742,7 +802,8 @@ describe("S1 F4: determinism and the save", () => {
   test("a world with a live expansion and profit runs round-trips to an equal hash, and two runs agree", () => {
     const build = () => {
       const f = fixture();
-      giveRuns(f.world, [[WORKSHOP, 12, 100], [MILL, 3, 50]]);
+      // The mill's run is a month short of the order (S1 §41 D3b: EXPANSION_PROFITABLE_MONTHS is 2).
+      giveRuns(f.world, [[WORKSHOP, 12, 100], [MILL, EXPANSION_PROFITABLE_MONTHS - 1, 50]]);
       order(f);
       for (let day = 0; day < 40; day += 1) tick(f.world, f.context);
       return f;

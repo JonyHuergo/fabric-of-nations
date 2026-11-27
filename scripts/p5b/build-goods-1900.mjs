@@ -57,8 +57,10 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   BUILDINGS,
+  CAPITAL_DEPRECIATION_PER_YEAR,
   CONSTRUCTION_MATERIAL_MIX,
   CONSTRUCTION_MATERIAL_SHARE,
+  SELF_MAINTAINED_DEFINITIONS,
   FERTILISER_OPTIONAL,
   GOODS,
   MAINTENANCE_MIX,
@@ -177,32 +179,35 @@ function openingSavingsAndWealth(pop, income, { subsistenceYearOfProvince }) {
 }
 
 /**
- * S1 F1 (plan §10.2): a definition whose whole upkeep, `constructionCostRUSD x
- * depreciation-rate / 365` per level and day, is bought as maintenance goods and services
- * by the split `upkeepSplit1900` of the P5b sources (every share provisional). A
- * producer of a non-storable good (services, electricity) produces in the first wave and
- * cannot buy services: it buys goods only, by its own catalogue mix or MAINTENANCE_MIX. A
- * good the building makes or uses is dropped and the rest renormalised. The money upkeep
- * field is removed. Throws when no maintenance good is left.
+ * The written definition's maintenance and construction materials (S1 F1, plan §10.2; S1 §41
+ * M1): what a level buys a day to keep up the capital goods it is built of. Placement above sizes
+ * the 1900 world on the D-146 A6 basis, so this changes the definitions only.
  */
-function f1UpkeepDefinition(definition, { goods, goodByKey, gid, priceRusd, depreciation, src }) {
+function f1UpkeepDefinition(definition, { goods, gid, priceRusd }) {
+  // S1 §41 (M1): physical maintenance. The P2b definitions (ids 0 to 11) list goods that are not
+  // capital (grain, cotton, textiles) as their construction materials; those that are not kept up
+  // by their households take the new buildings' template, CONSTRUCTION_MATERIAL_SHARE of the
+  // construction cost in CONSTRUCTION_MATERIAL_MIX. Then a level owes, a day, each capital good
+  // among its materials × its CAPITAL_DEPRECIATION_PER_YEAR ÷ 365, except a good it makes or uses
+  // (the validator forbids buying one's own output or an input twice). The money upkeep field is
+  // removed.
   const keyById = new Map(goods.map((good) => [good.id, good.key]));
-  const split = Object.fromEntries(src.upkeepSplit1900.rows.map((row) => [row.goodKey, row.share]));
-  const outputKeys = definition.outputs.map((output) => keyById.get(output.goodId));
-  const usedKeys = [...definition.inputs, ...(definition.optionalInputs ?? [])].map((input) => keyById.get(input.goodId));
-  const makesNonStorable = outputKeys.some((key) => goodByKey.get(key)?.storable === false);
-  const spec = BUILDINGS.find((entry) => entry.key === definition.key);
-  const base = spec?.maintenanceMix ?? (makesNonStorable ? MAINTENANCE_MIX : split);
-  const mix = maintenanceMixWithout(base, [...outputKeys, ...usedKeys]);
-  if (mix.length === 0) throw new Error(`${definition.key}: no maintenance good left for its upkeep`);
-  const upkeepDay = (definition.constructionCostRUSD * depreciation) / 365;
+  const isCapital = (key) => CAPITAL_DEPRECIATION_PER_YEAR[key] !== undefined;
+  let materials = definition.constructionMaterials ?? [];
+  if (!SELF_MAINTAINED_DEFINITIONS.has(definition.key) && !materials.some((material) => isCapital(keyById.get(material.goodId)))) {
+    materials = Object.entries(CONSTRUCTION_MATERIAL_MIX)
+      .map(([key, share]) => ({ goodId: gid(key), quantity: sig((definition.constructionCostRUSD * CONSTRUCTION_MATERIAL_SHARE * share) / priceRusd(key)) }))
+      .sort((left, right) => left.goodId - right.goodId);
+  }
+  const excluded = new Set([...definition.outputs, ...definition.inputs, ...(definition.optionalInputs ?? [])].map((item) => item.goodId));
+  const maintenanceInputs = SELF_MAINTAINED_DEFINITIONS.has(definition.key)
+    ? []
+    : materials
+        .filter((material) => isCapital(keyById.get(material.goodId)) && !excluded.has(material.goodId))
+        .map((material) => ({ goodId: material.goodId, quantityPerLevelPerDay: sig((material.quantity * CAPITAL_DEPRECIATION_PER_YEAR[keyById.get(material.goodId)]) / 365) }))
+        .sort((left, right) => left.goodId - right.goodId);
   const { dailyUpkeepRUSDAtLevelOne: _money, ...rest } = definition;
-  return {
-    ...rest,
-    maintenanceInputs: mix
-      .map(([key, share]) => ({ goodId: gid(key), quantityPerLevelPerDay: sig((upkeepDay * share) / priceRusd(key)) }))
-      .sort((left, right) => left.goodId - right.goodId),
-  };
+  return { ...rest, constructionMaterials: materials, maintenanceInputs };
 }
 
 /**
@@ -732,7 +737,7 @@ function build() {
   // cash) on the D-146 A6 basis (half the upkeep as goods, half money), so the opening
   // world is unchanged; its calibration is taken up in F7. Only the written definitions
   // carry the F1 upkeep.
-  const f1Definitions = definitions.map((definition) => f1UpkeepDefinition(definition, { goods, goodByKey, gid, priceRusd, depreciation, src }));
+  const f1Definitions = definitions.map((definition) => f1UpkeepDefinition(definition, { goods, gid, priceRusd }));
   return {
     "goods_1900.json": json(goods),
     "buildings_definitions_1900.json": json(f1Definitions),
@@ -825,7 +830,10 @@ function placeAndCalibrate({ goods, definitions, needs, oldNeeds, professions: p
   // A row that is one simulated country with its own gold or silver currency (P3) is
   // activated; aggregates, dependencies and paper currencies are reported, not split.
   const p3 = read(INPUTS.p3Currencies);
-  const marketOfCountryTag = new Map(markets.map((market) => [market.customsCountryTag, market]));
+  // S1 §41 (P1): a customs administration has its home market and its dependencies' markets; the
+  // home market is the first (lowest id) of its tag.
+  const marketOfCountryTag = new Map();
+  for (const market of markets) if (!marketOfCountryTag.has(market.customsCountryTag)) marketOfCountryTag.set(market.customsCountryTag, market);
   const mintRows = [];
   const mintNotActivated = [];
   for (const [key, name, , gold, silverFull, silverLimited, paper] of src.monetaryStocks1901.rows) {
@@ -927,7 +935,7 @@ function placeAndCalibrate({ goods, definitions, needs, oldNeeds, professions: p
     if (!(quality > 0)) throw new Error(`P7 income round: unknown deposit ${id}`);
     return quality;
   };
-  p7.finalRound = p7IncomeRound({ p7, pops, placement, goods, definitions, markets, provinces, countries: grantedCountries, coverage: (tag) => placement.coveredByCountry.get(tag) ?? 0, p2bRow, workingAgeShare: p2bCalibration.workingAgeShare, depositQuality });
+  p7.finalRound = p7IncomeRound({ p7, pops, placement, goods, definitions, markets, provinces, countries: grantedCountries, coverage: (tag) => placement.coveredByCountry.get(tag) ?? 0, p2bRow, workingAgeShare: p2bCalibration.workingAgeShare, depositQuality, foodEnergy: read(INPUTS.demographyDefinitions).foodEnergy });
   // The blocks' 1900 incomes (housing references, the simulation's opening smoothed
   // income) are the measured ones; the demand quantities used the estimate.
   const p6 = { ...p6Estimate, incomeOf: p7.finalRound.incomeOf };

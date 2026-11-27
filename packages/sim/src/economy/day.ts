@@ -20,7 +20,9 @@ import {
   applyAnnualAgeing,
 } from "../population/ageing.js";
 import {
+  FOOD_REQUIREMENT_KCAL_PER_PERSON_PER_DAY,
   MONEY_TOLERANCE_RUSD,
+  SUBSISTENCE_MET_KCAL_SHARE,
   NEED_TIER_ORDER,
   type NeedTier,
 } from "../population/constants.js";
@@ -673,6 +675,16 @@ function buildNeedsResult(
       }
     }
 
+    // S1 §41 (R16): subsistence is met when the day's calories, kept food and food bought at
+    // any tier, reach the requirement; a row of the tier left short (a retail margin, one good
+    // out of stock) does not make a fed household hungry.
+    let kcalToday = kcalConsumed;
+    for (let row = start; row < end; row += 1) {
+      kcalToday += (fulfilledByRecord[row] ?? 0) * (kcalByGoodId[household.goodId[row] ?? 0] ?? 0);
+    }
+    const kcalRequired = population * FOOD_REQUIREMENT_KCAL_PER_PERSON_PER_DAY * SUBSISTENCE_MET_KCAL_SHARE;
+    const caloriesMet = population > 0 && kcalToday + quantityTolerance(kcalRequired, kcalToday) >= kcalRequired;
+
     for (let tierIndex = 0; tierIndex < NEED_TIER_ORDER.length; tierIndex += 1) {
       const tier = NEED_TIER_ORDER[tierIndex] as NeedTier;
       const code = NEED_TIER_CODE[tier];
@@ -720,7 +732,7 @@ function buildNeedsResult(
           }
         }
       }
-      const fullyMet = active && allMet;
+      const fullyMet = active && (tier === "subsistence" ? caloriesMet : allMet);
       const cell = position * NEED_TIER_COUNT + tierIndex;
       columns.active[cell] = active ? 1 : 0;
       columns.fullyMet[cell] = fullyMet ? 1 : 0;
@@ -1007,6 +1019,27 @@ function inKindWageValues(
   return result;
 }
 
+/**
+ * S1 §41 (R6): a domestic servant's board a day in each market, RUSD: one adult equivalent's
+ * committed food (the demand system's committed quantities of its food categories, those of the
+ * subsistence tier) at the market's smoothed prices (posted prices before the first smoothing).
+ */
+function domesticBoardByMarket(world: World, system: ReturnType<typeof demandSystemOf>): Map<Id, number> {
+  const board = new Map<Id, number>();
+  for (const market of world.markets) {
+    const prices = market.priceSmoothedRUSD.length > 0 ? market.priceSmoothedRUSD : market.priceRUSD;
+    let cost = 0;
+    for (let goodId = 0; goodId < system.goodCount; goodId += 1) {
+      const category = system.categoryOfGood[goodId] ?? -1;
+      if (category < 0 || (system.categoryAtSubsistenceTier[category] ?? 0) !== 1) continue;
+      cost += (system.committed[goodId] ?? 0) * (prices[goodId] ?? 0);
+    }
+    if (!Number.isFinite(cost) || cost < 0) throw new RangeError(`market ${String(market.id)} has an invalid board cost`);
+    board.set(market.id, cost);
+  }
+  return board;
+}
+
 function runMarketAttempt(
   world: World,
   definitions: EconomyDefinitions,
@@ -1167,6 +1200,7 @@ function runMarketAttempt(
     atomic: false,
     detail,
     inKindWages: inKindWageValues(world, ownConsumption, results),
+    domesticBoardRUSDPerDay: domesticBoardByMarket(world, demandSystem),
     ...(scratch === undefined ? {} : { scratch }),
   });
   return {
@@ -1351,7 +1385,8 @@ export function runEconomicDay(
   // retirement; plan §5.1), after the initial labour allocation and before the day's
   // market phase. The staged day (or the rollback runner in phase mode) restores the
   // world on failure. D-155: the M5 migration it replaced was removed.
-  const labourMonth = runLabourMonthPhase(world, economyDefinitions, dayIndex);
+  // S1 §41 O1: food energy lets the family farms take in whom their food can feed.
+  const labourMonth = runLabourMonthPhase(world, economyDefinitions, dayIndex, kcalByGoodIdOf(economyDefinitions, populationDefinitions));
   if (labourMonth.ran) blockTotals = measureBlockTotals(world.popBlocks);
   const migration = labourMigrationResult(dayIndex, labourMonth);
   if (migration.employmentRefresh !== null) {
@@ -1503,7 +1538,8 @@ export function runEconomicDay(
     economyDefinitions,
     dayIndex,
     settlement,
-    { validateWorld: false, financeInPlace: true, blockTotals },
+    // S1 §41 (H3): the population definitions give the owners' reserves.
+    { validateWorld: false, financeInPlace: true, blockTotals, population: populationDefinitions },
   );
 
   // S1 F2 (plan §11.3): what left each market's stock today, after dispatch, procurement
@@ -1579,8 +1615,6 @@ export function runEconomicDay(
     dayIndex,
     cashBeforeMarket,
     attempt.settlement,
-    attempt.ownConsumption,
-    attempt.markets,
     dwellingsBought,
     blockTotals,
     savingSpentByBlock(construction.investedByBlock, refinance),

@@ -138,7 +138,7 @@ describe("M3d priority and household eligibility", () => {
     expect(demandFor(result, 1, 3, CLOTHING_ID).fulfilledQuantity).toBeCloseTo(2, 9);
   });
 
-  test("a household whose lower tier is unmet cannot buy its higher tiers", () => {
+  test("a household whose lower tier is short still buys its higher tiers (S1 §41 item 2: no tier gating in the market)", () => {
     const scenario = marketScenario({
       produce: false,
       lots: [
@@ -161,8 +161,8 @@ describe("M3d priority and household eligibility", () => {
     );
     expect(demandFor(result, 0, 1, GRAIN_ID).fulfilledQuantity).toBeCloseTo(5, 9);
     expect(demandFor(result, 0, 1, FOOD_ID).fulfilledQuantity).toBeCloseTo(10, 9);
-    expect(demandFor(result, 0, 3, CLOTHING_ID).fulfilledQuantity).toBe(0);
-    expect(demandFor(result, 0, 6, TEXTILES_ID).fulfilledQuantity).toBe(0);
+    expect(demandFor(result, 0, 3, CLOTHING_ID).fulfilledQuantity).toBeCloseTo(5, 9);
+    expect(demandFor(result, 0, 6, TEXTILES_ID).fulfilledQuantity).toBeCloseTo(5, 9);
   });
 
   test("Pass B unlocks a higher tier when same-day production fills a lower tier", () => {

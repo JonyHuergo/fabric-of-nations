@@ -40,8 +40,9 @@ import {
   STAFFING_MARGINAL_FLOOR,
   TREASURY_DRAWDOWN_YEARS,
   WAGE_DIFFERENTIAL_PER_GAP,
-  WAGE_FALL_PER_GAP,
-  WAGE_PRICE_PASS_THROUGH,
+  WAGE_ADJUSTMENT_PER_MONTH,
+  WAGE_CURVE_ELASTICITY,
+  WAGE_CURVE_UNEMPLOYMENT_FLOOR,
   WAGE_RISE_PER_GAP,
 } from "./constants.js";
 import { apportionLargestRemainder } from "./apportion.js";
@@ -268,12 +269,13 @@ export function buildLabourWageTable(
     const reference = territory?.referenceWageRUSDPerYear[professionId] ?? profession.baseWage1900RUSDPerYear;
     const province = provinceState.get(provinceId);
     const differential = province?.differential[professionId] ?? 1;
-    let wage = reference * differential;
-    if (earnsAlternativeFloor(profession)) {
-      const alternative = province?.peasantAlternativeIncomeRUSDPerYear ?? 0;
-      if (alternative > wage) wage = alternative;
-    }
-    return wage;
+    // S1 §41 (R1): the F5 floor (a wage profession earns at least the average product of labour
+    // on its province's family farms, plan §13.3 rule 3) is no longer applied. Where land is
+    // plentiful and peasants few it priced every wage worker of a province at several times the
+    // territory's wage (Australia ×3.7, plan §40.21) and made whole markets insolvent on day 0.
+    // The move between farm and wage work is left to mobility, which compares the two incomes.
+    // The land income is still measured monthly (`peasantAlternativeIncomeRUSDPerYear`).
+    return reference * differential;
   };
   const minimumWage = (provinceId: Id): number => {
     const owner = ownerOf(provinceId);
@@ -1478,8 +1480,15 @@ export function updateLabourMarketMonth(
   for (const territory of state.territories) {
     const counts = measured.byMarket.get(territory.marketId);
     const priceIndex = territoryPriceIndex(world, territory.marketId);
-    const priceChange = territory.priceIndexAtUpdate > 0 ? Math.log(priceIndex / territory.priceIndexAtUpdate) : 0;
     territory.previousReferenceWageRUSDPerYear = [...territory.referenceWageRUSDPerYear];
+    // S1 §41 (D4): the curve is anchored at the first monthly update, at the wages and
+    // unemployment rates the opening labour allocation gives.
+    if (territory.anchorWageRUSDPerYear.length === 0) {
+      territory.anchorWageRUSDPerYear = [...territory.referenceWageRUSDPerYear];
+      territory.anchorUnemploymentRate = territory.referenceWageRUSDPerYear.map((_, professionId) =>
+        counts === undefined ? 0 : Math.min(1, Math.max(0, unemploymentRate(counts, professionId))),
+      );
+    }
     for (let professionId = 0; professionId < size; professionId += 1) {
       const current = territory.referenceWageRUSDPerYear[professionId];
       if (current === undefined) continue;
@@ -1488,9 +1497,19 @@ export function updateLabourMarketMonth(
       if (!(eligible > 0) && !(offered > 0)) continue; // unpopulated: keeps its wage
       const u = counts === undefined ? 0 : unemploymentRate(counts, professionId);
       const v = counts === undefined ? 0 : vacancyRate(counts, professionId);
-      const change =
-        WAGE_RISE_PER_GAP * Math.max(0, v - u) - WAGE_FALL_PER_GAP * Math.max(0, u - v) + WAGE_PRICE_PASS_THROUGH * priceChange;
-      const next = current * Math.exp(change);
+      // S1 §41 (D4, plan §39.3): a wage curve in levels, with no cost-of-living term. The target
+      //   ln W* = ln W⁰ − ε ln(max(u, u_min) ÷ max(u⁰, u_min)) + κ↑ max(0, v − u)
+      // rests where unemployment rests, and the wage closes WAGE_ADJUSTMENT_PER_MONTH of the gap
+      // a month. A persistent unemployment rate gives a persistent wage (the rate rule as built
+      // fell every month whatever its level: the laborers' wage −80 % in 24 years, §39.2), and a
+      // rise of the price index, which in RUSD is scarcity, not inflation, raises no wage (§40.24).
+      const anchorWage = territory.anchorWageRUSDPerYear[professionId] ?? current;
+      const anchorRate = territory.anchorUnemploymentRate[professionId] ?? u;
+      const target =
+        Math.log(anchorWage) -
+        WAGE_CURVE_ELASTICITY * Math.log(Math.max(u, WAGE_CURVE_UNEMPLOYMENT_FLOOR) / Math.max(anchorRate, WAGE_CURVE_UNEMPLOYMENT_FLOOR)) +
+        WAGE_RISE_PER_GAP * Math.max(0, v - u);
+      const next = current * Math.exp(WAGE_ADJUSTMENT_PER_MONTH * (target - Math.log(current)));
       if (!Number.isFinite(next) || !(next > 0)) throw new RangeError("labour market: wage update produced an invalid wage");
       territory.referenceWageRUSDPerYear[professionId] = next;
       wagesUpdated += 1;

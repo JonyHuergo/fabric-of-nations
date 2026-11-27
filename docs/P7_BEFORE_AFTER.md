@@ -7,29 +7,29 @@ shares, day-1 employment and measured incomes). Day-1 employment is the generato
 (own province, full staffing, institution posts = budget ÷ wage); the simulation's first refresh
 applies the same rule.
 
-Blocks: 5,687 before, 20,740 after. Building owners changed: 6578. Incomes (plan Q18, designer's decision 2026-11-09, "one pass, measure once"): demand and placement use the P6 estimate (wage × participation × working-age share, here over the sixteen professions); the blocks' opening incomes are then measured once from day-1 employment and owner profits. The estimate column shows what placement assumed, the measured column what the blocks receive on day 1.
+Blocks: 5,687 before, 20,776 after. Building owners changed: 6823. Incomes (plan Q18, designer's decision 2026-11-09, "one pass, measure once"): demand and placement use the P6 estimate (wage × participation × working-age share, here over the sixteen professions); the blocks' opening incomes are then measured once from day-1 employment and owner profits. The estimate column shows what placement assumed, the measured column what the blocks receive on day 1.
 
 ## World population by profession (millions)
 
 | Profession | Before | After | Share after | Day-1 eligible | Day-1 offered | Day-1 employed | Unemployment |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| peasants | 885.43 | 564.25 | 35.6 % | 192.30 | 103.96 | 192.03 | 0.1 % |
-| laborers | 433.28 | 541.89 | 34.2 % | 123.12 | 139.32 | 120.23 | 2.3 % |
-| clerks | 165.30 | 26.44 | 1.7 % | 8.15 | 7.17 | 7.04 | 13.6 % |
-| capitalists | 73.81 | 11.65 | 0.7 % | 0.00 | 0.05 | 0.00 | – |
-| academics | 26.32 | 18.28 | 1.2 % | 6.14 | 0.47 | 6.11 | 0.6 % |
-| farmers | – | 162.24 | 10.2 % | 55.29 | 22.24 | 54.72 | 1.0 % |
-| attendants | – | 131.25 | 8.3 % | 29.82 | 15.69 | 26.99 | 9.5 % |
+| peasants | 885.43 | 509.34 | 32.2 % | 173.58 | 100.86 | 173.47 | 0.1 % |
+| laborers | 433.28 | 606.19 | 38.3 % | 137.73 | 133.65 | 136.01 | 1.2 % |
+| clerks | 165.30 | 26.44 | 1.7 % | 8.15 | 7.06 | 6.93 | 15.0 % |
+| capitalists | 73.81 | 11.65 | 0.7 % | 0.00 | 0.04 | 0.00 | – |
+| academics | 26.32 | 18.28 | 1.2 % | 6.14 | 0.46 | 6.13 | 0.1 % |
+| farmers | – | 162.24 | 10.2 % | 55.29 | 27.87 | 55.21 | 0.1 % |
+| attendants | – | 121.85 | 7.7 % | 27.68 | 14.53 | 26.36 | 4.8 % |
 | servicemen | – | – | 0.0 % | 0.00 | 0.00 | 0.00 | – |
 | officers | – | – | 0.0 % | 0.00 | 0.00 | 0.00 | – |
-| shopkeepers | – | 84.36 | 5.3 % | 26.35 | 5.35 | 26.32 | 0.1 % |
-| teachers | – | 13.99 | 0.9 % | 4.70 | 7.59 | 4.42 | 6.1 % |
-| medics | – | 4.12 | 0.3 % | 1.39 | 1.42 | 1.35 | 2.8 % |
+| shopkeepers | – | 84.36 | 5.3 % | 26.35 | 5.06 | 26.32 | 0.1 % |
+| teachers | – | 13.99 | 0.9 % | 4.70 | 7.38 | 4.40 | 6.4 % |
+| medics | – | 4.12 | 0.3 % | 1.39 | 1.41 | 1.35 | 2.5 % |
 | engineers | – | 5.91 | 0.4 % | 1.98 | 1.95 | 1.90 | 4.3 % |
-| bureaucrats | – | 14.66 | 0.9 % | 4.50 | 7.64 | 3.96 | 12.0 % |
+| bureaucrats | – | 14.66 | 0.9 % | 4.50 | 7.44 | 3.95 | 12.2 % |
 | clergy | – | – | 0.0 % | 0.00 | 0.00 | 0.00 | – |
 | aristocrats | – | 5.10 | 0.3 % | 0.00 | 0.00 | 0.00 | – |
-| **all** | 1584.13 | 1584.13 | 100 % | 453.74 | 312.86 | 445.06 | 1.9 % |
+| **all** | 1584.13 | 1584.13 | 100 % | 447.50 | 307.72 | 442.03 | 1.2 % |
 
 ## Countries
 
@@ -37,22 +37,22 @@ Income per person (RUSD a year): before = the P6 world's estimate (five professi
 
 | Territory | Source of shares | Peasants | Farmers | Laborers | Attendants | Shopkeepers | Clerks | Professionals* | Income before | Estimate | Measured | Unemployment |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| usa-home | census USA 1900 (Webb 1911) | 0.0 % | 28.6 % | 46.4 % | 7.6 % | 6.3 % | 4.9 % | 5.0 % | 1967 | 2140 | 2239 | 3.9 % |
-| gbr-home | census GBR 1901 (Webb 1911) | 1.5 % | 4.7 % | 56.3 % | 14.5 % | 9.2 % | 5.7 % | 6.5 % | 1835 | 1543 | 1673 | 10.9 % |
-| deu-home | census DEU 1907 (Webb 1911) | 13.9 % | 12.5 % | 44.3 % | 7.1 % | 12.8 % | 3.5 % | 4.7 % | 937 | 763 | 855 | 1.0 % |
-| fra-home | census FRA 1901 (Webb 1911) | 15.4 % | 11.2 % | 37.6 % | 9.1 % | 17.3 % | 2.6 % | 6.1 % | 880 | 729 | 739 | 3.2 % |
-| rus-home | census RUS 1897 (Webb 1911) | 38.6 % | 10.2 % | 29.9 % | 9.0 % | 5.1 % | 1.8 % | 4.3 % | 67 | 52 | 95 | 0.9 % |
-| ita-home | census ITA 1901 (Webb 1911) | 26.7 % | 4.2 % | 46.4 % | 10.3 % | 5.5 % | 1.8 % | 4.1 % | 457 | 348 | 415 | 3.5 % |
-| aut-home | census AUT+HUN 1900 (Webb 1911) | 19.2 % | 23.5 % | 36.9 % | 5.8 % | 5.1 % | 1.8 % | 6.5 % | 476 | 416 | 429 | 1.1 % |
-| jpn-home | proxy | 26.8 % | 13.3 % | 36.5 % | 9.7 % | 6.4 % | 2.1 % | 3.9 % | 203 | 163 | 184 | 0.2 % |
-| chn-home | proxy | 47.5 % | 8.2 % | 27.6 % | 8.6 % | 3.7 % | 0.8 % | 2.5 % | 53 | 41 | 54 | 1.1 % |
-| bin | census IND 1901 (Webb 1911) | 41.4 % | 6.9 % | 37.2 % | 4.8 % | 4.1 % | 1.3 % | 3.3 % | 32 | 42 | 43 | 0.3 % |
-| esp-home | proxy | 22.4 % | 3.5 % | 45.3 % | 12.8 % | 7.5 % | 2.4 % | 4.9 % | 326 | 258 | 291 | 3.9 % |
-| bra-home | proxy | 47.4 % | 6.6 % | 26.2 % | 11.8 % | 3.6 % | 0.5 % | 2.9 % | 28 | 34 | 122 | 1.6 % |
-| mex-home | census MEX 1900 (Censo 1900) | 33.2 % | 13.9 % | 33.4 % | 9.1 % | 5.0 % | 1.7 % | 2.2 % | 95 | 130 | 150 | 0.4 % |
-| ott-home | proxy | 36.0 % | 11.6 % | 32.5 % | 9.3 % | 5.1 % | 1.4 % | 3.3 % | 106 | 89 | 126 | 0.7 % |
-| dei | proxy | 42.9 % | 9.9 % | 29.7 % | 8.7 % | 4.3 % | 1.0 % | 2.8 % | 44 | 57 | 61 | 0.5 % |
-| egy | proxy | 34.9 % | 11.2 % | 32.4 % | 10.4 % | 5.2 % | 1.4 % | 3.5 % | 66 | 89 | 97 | 0.6 % |
+| usa-home | census USA 1900 (Webb 1911) | 0.0 % | 28.6 % | 46.4 % | 7.6 % | 6.3 % | 4.9 % | 5.0 % | 1967 | 2140 | 2216 | 4.4 % |
+| gbr-home | census GBR 1901 (Webb 1911) | 10.6 % | 4.7 % | 48.5 % | 13.2 % | 9.2 % | 5.7 % | 6.5 % | 1835 | 1520 | 1656 | 5.9 % |
+| deu-home | census DEU 1907 (Webb 1911) | 13.9 % | 12.5 % | 44.2 % | 7.1 % | 12.8 % | 3.5 % | 4.7 % | 937 | 763 | 855 | 1.0 % |
+| fra-home | census FRA 1901 (Webb 1911) | 14.3 % | 11.2 % | 38.5 % | 9.2 % | 17.3 % | 2.6 % | 6.1 % | 880 | 731 | 733 | 3.5 % |
+| rus-home | census RUS 1897 (Webb 1911) | 35.9 % | 10.2 % | 32.8 % | 8.8 % | 5.1 % | 1.8 % | 4.3 % | 67 | 52 | 94 | 0.7 % |
+| ita-home | census ITA 1901 (Webb 1911) | 28.4 % | 4.2 % | 45.8 % | 9.1 % | 5.5 % | 1.8 % | 4.1 % | 457 | 348 | 413 | 2.0 % |
+| aut-home | census AUT+HUN 1900 (Webb 1911) | 14.5 % | 23.5 % | 41.6 % | 5.9 % | 5.1 % | 1.8 % | 6.5 % | 476 | 420 | 449 | 1.1 % |
+| jpn-home | proxy | 23.9 % | 13.3 % | 39.5 % | 9.7 % | 6.4 % | 2.1 % | 3.9 % | 203 | 164 | 187 | 0.1 % |
+| chn-home | proxy | 41.3 % | 8.2 % | 35.0 % | 7.5 % | 3.7 % | 0.8 % | 2.5 % | 53 | 42 | 60 | 0.4 % |
+| bin | census IND 1901 (Webb 1911) | 38.7 % | 6.9 % | 40.1 % | 4.6 % | 4.1 % | 1.3 % | 3.3 % | 32 | 43 | 48 | 0.4 % |
+| esp-home | proxy | 23.4 % | 3.5 % | 45.6 % | 11.5 % | 7.5 % | 2.4 % | 4.9 % | 326 | 258 | 295 | 1.9 % |
+| bra-home | proxy | 47.9 % | 6.6 % | 26.9 % | 10.6 % | 3.6 % | 0.5 % | 2.9 % | 28 | 34 | 99 | 0.7 % |
+| mex-home | census MEX 1900 (Censo 1900) | 28.8 % | 13.9 % | 37.9 % | 9.1 % | 5.0 % | 1.7 % | 2.2 % | 95 | 132 | 156 | 0.5 % |
+| ott-home | proxy | 29.5 % | 11.6 % | 39.4 % | 8.8 % | 5.1 % | 1.4 % | 3.3 % | 106 | 90 | 123 | 0.6 % |
+| dei | proxy | 36.5 % | 9.9 % | 36.7 % | 8.1 % | 4.3 % | 1.0 % | 2.8 % | 44 | 58 | 77 | 0.4 % |
+| egy | proxy | 29.9 % | 11.2 % | 37.5 % | 10.4 % | 5.2 % | 1.4 % | 3.5 % | 66 | 90 | 137 | 0.2 % |
 
 \* teachers, medics, engineers, academics and bureaucrats.
 
@@ -62,15 +62,15 @@ Posts are funded by the sourced budgets (P2b/P5b shares of covered value added);
 
 | Country | Health share of administration | Research share of education | Training budget (RUSD a year) | Education budget left (RUSD a year) |
 |---|---:|---:|---:|---:|
-| USA | 10.6 % | 5.4 % | 102223031 | 1601494145 |
-| GBR | 10.6 % | 5.4 % | 53684507 | 841057272 |
-| DEU | 10.6 % | 5.4 % | 31386845 | 491727238 |
-| FRA | 10.6 % | 5.4 % | 20228103 | 316906946 |
-| RUS | 10.6 % | 5.4 % | 10255005 | 160661748 |
-| JPN | 10.6 % | 5.4 % | 5580794 | 87432444 |
-| ITA | 10.6 % | 5.4 % | 8097724 | 126864341 |
-| AUT | 10.6 % | 5.4 % | 15047285 | 235740792 |
-| CHN | 10.6 % | 5.4 % | 19660076 | 308007858 |
+| USA | 10.6 % | 5.4 % | 100304092 | 1571430777 |
+| GBR | 10.6 % | 5.4 % | 54330053 | 851170830 |
+| DEU | 10.6 % | 5.4 % | 31112506 | 487429261 |
+| FRA | 10.6 % | 5.4 % | 19616267 | 307321516 |
+| RUS | 10.6 % | 5.4 % | 9997880 | 156633447 |
+| JPN | 10.6 % | 5.4 % | 5537712 | 86757487 |
+| ITA | 10.6 % | 5.4 % | 8040997 | 125975624 |
+| AUT | 10.6 % | 5.4 % | 14861211 | 232825632 |
+| CHN | 10.6 % | 5.4 % | 18721650 | 293305849 |
 
 ## Interim placement (plan Q2a)
 

@@ -134,18 +134,17 @@ describe("P7 floors and the minimum wage (plan §4.2, §4.5)", () => {
     expect(jobIsCovered(workshop, laborer, coverage, wages.domesticServiceKeys)).toBe(true);
   });
 
-  test("the peasant alternative income floors wage professions and releases when it falls", () => {
+  test("the peasant alternative income no longer floors wage professions (S1 §41 R1)", () => {
+    // R1: the F5 floor priced every wage worker of a province at the family farms' average
+    // product (Australia ×3.7, plan §40.21); the land income is still measured, not applied.
     const scenario = p7Scenario();
     const world = createEconomyWorld(scenario);
     const province = world.labourMarket.provinces.find((entry) => entry.provinceId === M5_REGION_A1);
     if (province === undefined) throw new Error("no province state");
     province.peasantAlternativeIncomeRUSDPerYear = 400;
-    let wages = buildLabourWageTable(world, scenario.definitions);
-    expect(wages.base(M5_REGION_A1, M5_LABORERS)).toBe(400);
-    expect(wages.base(M5_REGION_A1, M5_PEASANTS)).toBeCloseTo(180, 9); // the floor is not their own
-    province.peasantAlternativeIncomeRUSDPerYear = 100;
-    wages = buildLabourWageTable(world, scenario.definitions);
-    expect(wages.base(M5_REGION_A1, M5_LABORERS)).toBeCloseTo(250, 9); // released, no ratchet
+    const wages = buildLabourWageTable(world, scenario.definitions);
+    expect(wages.base(M5_REGION_A1, M5_LABORERS)).toBeCloseTo(250, 9);
+    expect(wages.base(M5_REGION_A1, M5_PEASANTS)).toBeCloseTo(180, 9);
   });
 
   test("the preview counts covered workers, workers below the floor and jobs at risk (short-run estimate)", () => {
@@ -239,12 +238,15 @@ describe("P7 acceptance fixtures (plan §7)", () => {
     const scenario = p7Scenario();
     const world = createEconomyWorld(scenario);
     const context = economyTickContext(scenario);
+    // S1 §41 (D4): the wage curve is anchored at the opening (with the plant at work); demand
+    // then falls, unemployment rises above its anchor and the wage falls toward the curve.
+    updateLabourMarketMonth(world, scenario.definitions, world.dayIndex);
     const plant = world.buildings.find((building) => building.provinceId === M5_REGION_A1 && building.definitionId === 1);
     if (plant === undefined) throw new Error("no plant");
     plant.operational = false;
     refreshEmployment(world, scenario.definitions, world.dayIndex, { force: true });
     const wages: number[] = [];
-    // Prices held at reference so the price term of the wage rule is zero.
+    // Prices held at reference (the wage curve has no price term since S1 §41).
     const reference = scenario.definitions.goods.map((good) => good.basePrice1900RUSD);
     for (let day = 0; day < 4 * 31; day += 1) {
       for (const market of world.markets) reference.forEach((price, goodId) => (market.priceRUSD[goodId] = price));

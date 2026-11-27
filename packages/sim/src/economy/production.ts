@@ -37,7 +37,7 @@ import {
   landKey,
   landPerLevelByProvince,
 } from "./agriculture.js";
-import { FARM_LABOUR_ELASTICITY } from "./constants.js";
+import { FARM_LABOUR_ELASTICITY, MINOR_INPUT_VALUE_SHARE } from "./constants.js";
 import { depositRemaining } from "./resourceState.js";
 import { findDeposit, hydroCapacityPerDay } from "./resources.js";
 import type {
@@ -396,6 +396,32 @@ export interface BuildingCapacityIndex {
   readonly weatherByProvince: Map<number, number>;
 }
 
+/**
+ * S1 §41 (U1): a strike withdraws hired labour. A province's strike factor f cuts a building's
+ * capacity by its hired share h of the jobs: 1 − (1 − f) × h, so a family farm or workshop worked
+ * by its own household (self-employed professions: the subsistence and owner-operator roles) keeps
+ * working, and a factory of hired hands stops by the whole of the factor. Before, every building of
+ * a striking province lost half its output, the family farms too, and hunger fed itself through the
+ * strikes (plan §40.25, §41.6).
+ */
+function hiredStrikeFactor(
+  factor: number,
+  required: readonly { readonly professionId: number; readonly requiredWorkers: number }[],
+  index: BuildingCapacityIndex,
+): number {
+  if (!(factor < 1)) return factor;
+  let hired = 0;
+  let all = 0;
+  for (const job of required) {
+    all += job.requiredWorkers;
+    const profession = index.professionById.get(job.professionId);
+    const selfEmployed = profession?.roles?.includes("subsistence") === true || profession?.roles?.includes("owner-operator") === true;
+    if (!selfEmployed) hired += job.requiredWorkers;
+  }
+  const share = all > 0 ? hired / all : 1;
+  return 1 - (1 - factor) * share;
+}
+
 /** Build the capacity lookup tables for the current world state. */
 export function buildBuildingCapacityIndex(
   world: World,
@@ -610,7 +636,7 @@ export function computeBuildingCapacity(
     productivityFactor *
     e5LaborFactor *
     hoursFactor *
-    (owner === undefined ? 1 : productionStrikeFactor(world, owner.id, building.provinceId));
+    (owner === undefined ? 1 : hiredStrikeFactor(productionStrikeFactor(world, owner.id, building.provinceId), requiredWorkersByProfession, index));
   if (!Number.isFinite(capacityTU) || capacityTU < 0) {
     throw new RangeError(`building ${String(building.id)} has invalid capacity`);
   }
@@ -896,6 +922,13 @@ export interface ProductionCoreResult {
  * `runProductionPhase` and the M3d market day both run it. `opening` is the market's
  * opening lot table and is not changed.
  */
+/** S1 §41 (R3): a recipe's output value per throughput unit at the given prices, RUSD/TU. */
+function recipeOutputValue(definition: BuildingDef, prices: readonly number[]): number {
+  let value = 0;
+  for (const output of definition.outputs) value += output.quantityPerThroughputUnit * (prices[output.goodId] ?? 0);
+  return Number.isFinite(value) && value > 0 ? value : 0;
+}
+
 export function runProductionCore(
   world: World,
   definitions: EconomyDefinitions,
@@ -1150,7 +1183,14 @@ export function runProductionCore(
     // S1 F2: the day's supply response limits throughput before inputs, deposit and river.
     let executedTU = capacity.capacityTU * (lookups.utilisationOf?.(building.id) ?? 1);
     const sortedInputs = sortedByGood(definition.inputs);
+    // S1 §41 (R3): a supply, an input worth under MINOR_INPUT_VALUE_SHARE of the recipe's output
+    // at the market's prices, does not set the throughput: a shop does not close for want of a
+    // sheet of paper. It is used as far as it was bought.
+    const minorBelow = MINOR_INPUT_VALUE_SHARE * recipeOutputValue(definition, market.priceRUSD);
+    const isSupply = (input: { readonly goodId: number; readonly quantityPerThroughputUnit: number }): boolean =>
+      minorBelow > 0 && input.quantityPerThroughputUnit * (market.priceRUSD[input.goodId] ?? 0) < minorBelow;
     for (const input of sortedInputs) {
+      if (isSupply(input)) continue;
       const reserved = reservedByBuyerGood[buyerIndex * goodCount + input.goodId] ?? 0;
       const fromInput = reserved / input.quantityPerThroughputUnit;
       if (fromInput < executedTU) executedTU = fromInput;
@@ -1199,7 +1239,7 @@ export function runProductionCore(
       const group = buyerIndex * goodCount + input.goodId;
       const reserved = reservedByBuyerGood[group] ?? 0;
       let used = input.quantityPerThroughputUnit * executedTU;
-      if (used > reserved + tolerance(reserved, used)) {
+      if (used > reserved + tolerance(reserved, used) && !isSupply(input)) {
         throw new RangeError(`building ${String(building.id)} input use exceeds reservation`);
       }
       if (used > reserved) used = reserved;

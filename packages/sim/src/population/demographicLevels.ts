@@ -194,6 +194,19 @@ export function foodMortalityFactor(foodSufficiency: number, weight: number): nu
   return 1 + weight * (1 - foodSufficiency);
 }
 
+/**
+ * S1 §41 (item 7, plan §40.3): the food sufficiency that mortality and fertility read: the
+ * shortfall from the block's 1900 intake (`foodSufficiencyReference`), so a block that ate 0.8 of
+ * its requirement in 1900 has the sourced 1900 rates while it eats 0.8 and only a fall below that
+ * moves them: 1 − max(0, reference − sufficiency), at most 1. Before the reference is recorded
+ * (−1), the sufficiency itself.
+ */
+export function foodAgainstReference(block: PopBlock): number {
+  const reference = block.foodSufficiencyReference;
+  if (!(reference >= 0)) return block.foodSufficiency;
+  return Math.min(1, 1 - Math.max(0, reference - block.foodSufficiency));
+}
+
 function fertilityCausesOf(block: PopBlock, contraception: number): FertilityCauses {
   return {
     femaleLiteracy: reproductiveFemaleLiteracy(block),
@@ -201,7 +214,7 @@ function fertilityCausesOf(block: PopBlock, contraception: number): FertilityCau
     incomeRatio: incomeRatioFromWealth(block.wealthLevel),
     childMortalityLagged: block.childMortalityLagged,
     contraception,
-    foodSufficiency: block.foodSufficiency,
+    foodSufficiency: foodAgainstReference(block),
   };
 }
 
@@ -221,7 +234,7 @@ export function effectiveChildMortality(block: PopBlock, factors: DemographyCoun
     block.childMortalityResidual *
     urbanMortalityFactor(block.urbanShare, factors.sanitationCoverage, URBAN_MORTALITY_PENALTY_CHILD) *
     Math.pow(factors.healthFactor, MORTALITY_CHILD_HEALTH_ELASTICITY) *
-    foodMortalityFactor(block.foodSufficiency, FOOD_MORTALITY_WEIGHT_CHILD) *
+    foodMortalityFactor(foodAgainstReference(block), FOOD_MORTALITY_WEIGHT_CHILD) *
     crowdingMortalityFactor(blockCrowding(block, persons), CROWDING_MORTALITY_WEIGHT_CHILD)
   );
 }
@@ -232,7 +245,7 @@ export function effectiveAdultMortality(block: PopBlock, factors: DemographyCoun
     block.adultMortalityResidual *
     urbanMortalityFactor(block.urbanShare, factors.sanitationCoverage, URBAN_MORTALITY_PENALTY_ADULT) *
     factors.healthFactor *
-    foodMortalityFactor(block.foodSufficiency, FOOD_MORTALITY_WEIGHT_ADULT) *
+    foodMortalityFactor(foodAgainstReference(block), FOOD_MORTALITY_WEIGHT_ADULT) *
     crowdingMortalityFactor(blockCrowding(block, persons), CROWDING_MORTALITY_WEIGHT_ADULT)
   );
 }
@@ -356,6 +369,8 @@ export function updateBlockFoodSufficiency(
     throw new RangeError(`popBlock ${String(block.id)} consumed an invalid ${String(kcalConsumed)} kcal`);
   }
   const today = Math.min(1, kcalConsumed / population / FOOD_REQUIREMENT_KCAL_PER_PERSON_PER_DAY);
+  // S1 §41 (item 7): the first food update records the block's 1900 intake.
+  if (block.foodSufficiencyReference < 0) block.foodSufficiencyReference = roundDecimals(today, RATE_DECIMAL_PLACES);
   block.foodSufficiency = roundDecimals(
     block.foodSufficiency + (today - block.foodSufficiency) / FOOD_SUFFICIENCY_SMOOTHING_DAYS,
     RATE_DECIMAL_PLACES,

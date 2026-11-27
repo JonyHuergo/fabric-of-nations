@@ -53,6 +53,7 @@ export const POP_BLOCK_SCALAR_FIELDS = [
   "dwellings",
   "housingReferencePersonsPerDwelling",
   "housingReferenceIncomeRUSDPerCapitaDay",
+  "foodSufficiencyReference",
 ] as const;
 export type PopBlockScalarField = (typeof POP_BLOCK_SCALAR_FIELDS)[number];
 
@@ -82,6 +83,7 @@ export interface PopBlockRecord {
   readonly dwellings: number;
   readonly housingReferencePersonsPerDwelling: number;
   readonly housingReferenceIncomeRUSDPerCapitaDay: number;
+  readonly foodSufficiencyReference: number;
   readonly maleByAge: ArrayLike<number>;
   readonly femaleByAge: ArrayLike<number>;
   readonly literacyByAge: ArrayLike<number>;
@@ -119,6 +121,7 @@ export interface PopulationTable {
   dwellings: Float64Array;
   housingReferencePersonsPerDwelling: Float64Array;
   housingReferenceIncomeRUSDPerCapitaDay: Float64Array;
+  foodSufficiencyReference: Float64Array;
 }
 
 const AGE = SINGLE_AGE_COUNT;
@@ -157,6 +160,7 @@ export function createPopulationTable(capacity = 0): PopulationTable {
     dwellings: new Float64Array(size),
     housingReferencePersonsPerDwelling: new Float64Array(size),
     housingReferenceIncomeRUSDPerCapitaDay: new Float64Array(size),
+    foodSufficiencyReference: new Float64Array(size),
   };
   VIEWS.set(table, []);
   return table;
@@ -204,6 +208,7 @@ function grow(table: PopulationTable, needed: number): void {
   table.dwellings = grown(table.dwellings, size);
   table.housingReferencePersonsPerDwelling = grown(table.housingReferencePersonsPerDwelling, size);
   table.housingReferenceIncomeRUSDPerCapitaDay = grown(table.housingReferenceIncomeRUSDPerCapitaDay, size);
+  table.foodSufficiencyReference = grown(table.foodSufficiencyReference, size);
   // The views' cell arrays are subarrays of the replaced buffers: point them at the new ones.
   for (const view of popBlockViews(table)) view.rebind();
 }
@@ -252,6 +257,7 @@ export function appendPopBlock(table: PopulationTable, record: PopBlockRecord): 
   table.dwellings[position] = record.dwellings;
   table.housingReferencePersonsPerDwelling[position] = record.housingReferencePersonsPerDwelling;
   table.housingReferenceIncomeRUSDPerCapitaDay[position] = record.housingReferenceIncomeRUSDPerCapitaDay;
+  table.foodSufficiencyReference[position] = record.foodSufficiencyReference;
   const offset = position * AGE;
   copyCells(table.male, offset, record.maleByAge, "maleByAge", record.id);
   copyCells(table.female, offset, record.femaleByAge, "femaleByAge", record.id);
@@ -311,6 +317,7 @@ export function clonePopulationTable(table: PopulationTable): PopulationTable {
     dwellings: table.dwellings.slice(),
     housingReferencePersonsPerDwelling: table.housingReferencePersonsPerDwelling.slice(),
     housingReferenceIncomeRUSDPerCapitaDay: table.housingReferenceIncomeRUSDPerCapitaDay.slice(),
+    foodSufficiencyReference: table.foodSufficiencyReference.slice(),
   };
 }
 
@@ -348,6 +355,7 @@ export function restorePopulationTable(target: PopulationTable, source: Populati
   target.dwellings = source.dwellings.slice();
   target.housingReferencePersonsPerDwelling = source.housingReferencePersonsPerDwelling.slice();
   target.housingReferenceIncomeRUSDPerCapitaDay = source.housingReferenceIncomeRUSDPerCapitaDay.slice();
+  target.foodSufficiencyReference = source.foodSufficiencyReference.slice();
   target.count = source.count;
   for (let position = views.length - 1; position >= source.count; position -= 1) (views[position] as PopBlockView).retire();
   if (views.length > source.count) views.length = source.count;
@@ -394,6 +402,7 @@ export function removePopBlocks(table: PopulationTable, ids: ReadonlySet<Id>): n
       table.dwellings[write] = table.dwellings[read] ?? 0;
       table.housingReferencePersonsPerDwelling[write] = table.housingReferencePersonsPerDwelling[read] ?? 0;
       table.housingReferenceIncomeRUSDPerCapitaDay[write] = table.housingReferenceIncomeRUSDPerCapitaDay[read] ?? 0;
+      table.foodSufficiencyReference[write] = table.foodSufficiencyReference[read] ?? 0;
       table.male.copyWithin(write * AGE, read * AGE, (read + 1) * AGE);
       table.female.copyWithin(write * AGE, read * AGE, (read + 1) * AGE);
       table.literacyByAge.copyWithin(write * AGE, read * AGE, (read + 1) * AGE);
@@ -464,6 +473,7 @@ export function reorderPopBlocks(table: PopulationTable, order: readonly number[
     table.dwellings[target] = source.dwellings[from] ?? 0;
     table.housingReferencePersonsPerDwelling[target] = source.housingReferencePersonsPerDwelling[from] ?? 0;
     table.housingReferenceIncomeRUSDPerCapitaDay[target] = source.housingReferenceIncomeRUSDPerCapitaDay[from] ?? 0;
+    table.foodSufficiencyReference[target] = source.foodSufficiencyReference[from] ?? 0;
     table.male.set(source.male.subarray(from * AGE, (from + 1) * AGE), target * AGE);
     table.female.set(source.female.subarray(from * AGE, (from + 1) * AGE), target * AGE);
     table.literacyByAge.set(source.literacyByAge.subarray(from * AGE, (from + 1) * AGE), target * AGE);
@@ -504,6 +514,7 @@ export function popBlockRecordAt(table: PopulationTable, position: number): PopB
     dwellings: table.dwellings[position] ?? 0,
     housingReferencePersonsPerDwelling: table.housingReferencePersonsPerDwelling[position] ?? 0,
     housingReferenceIncomeRUSDPerCapitaDay: table.housingReferenceIncomeRUSDPerCapitaDay[position] ?? 0,
+    foodSufficiencyReference: table.foodSufficiencyReference[position] ?? 0,
     maleByAge: table.male.slice(offset, offset + AGE),
     femaleByAge: table.female.slice(offset, offset + AGE),
     literacyByAge: table.literacyByAge.slice(offset, offset + AGE),
@@ -752,6 +763,12 @@ export class PopBlockView implements PopBlock {
   }
   set housingReferenceIncomeRUSDPerCapitaDay(value: number) {
     this.table_.housingReferenceIncomeRUSDPerCapitaDay[this.live()] = value;
+  }
+  get foodSufficiencyReference(): number {
+    return this.table_.foodSufficiencyReference[this.position_] ?? this.dead();
+  }
+  set foodSufficiencyReference(value: number) {
+    this.table_.foodSufficiencyReference[this.live()] = value;
   }
 
   /** The block as plain data (`JSON.stringify`, test output). */

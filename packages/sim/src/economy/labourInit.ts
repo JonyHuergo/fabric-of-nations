@@ -74,6 +74,8 @@ export function initialiseLabourMarket(world: World, definitions: EconomyDefinit
         referenceWageRUSDPerYear: reference,
         previousReferenceWageRUSDPerYear: [...reference],
         priceIndexAtUpdate: 1,
+        anchorWageRUSDPerYear: [],
+        anchorUnemploymentRate: [],
       };
     });
   const territoryByMarket = new Map(territories.map((entry) => [entry.marketId, entry]));

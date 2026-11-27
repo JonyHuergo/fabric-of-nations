@@ -66,7 +66,8 @@ import {
   TRAINEES_PER_INSTRUCTOR,
 } from "./constants.js";
 import { refreshEmployment, type EmploymentRefreshResult } from "./employment.js";
-import { measureLandIncome } from "./landIncome.js";
+import { measureFamilyFoodRoom, measureLandIncome } from "./landIncome.js";
+import { FOOD_REQUIREMENT_KCAL_PER_PERSON_PER_DAY } from "../population/constants.js";
 import { peekMonthUtilisation } from "./utilisationRecord.js";
 import {
   buildingIsRural,
@@ -167,6 +168,14 @@ interface PhaseIndex {
    * arrivals this month, by mobility and then by migration, so the two share one room.
    */
   readonly roomUsed: Map<string, number>;
+  /**
+   * S1 §41 O1: room for arrivals into the subsistence profession from the family farms' food
+   * (`measureFamilyFoodRoom`), worker equivalents by province: persons × the province's
+   * subsistence workers a person. Empty without food energy.
+   */
+  readonly familyFoodRoom: ReadonlyMap<Id, number>;
+  /** S1 §41 O1: whether food energy was given (the food room replaces the frictional pool). */
+  readonly foodRoomActive: boolean;
 }
 
 function countsOf(index: PhaseIndex, provinceId: Id): LabourCounts | undefined {
@@ -272,10 +281,21 @@ export function arrivalRoomWorkers(eligible: number, employed: number, offered: 
 function roomOf(index: PhaseIndex, provinceId: Id, professionId: Id): number {
   const counts = countsOf(index, provinceId);
   if (counts === undefined) return 0;
-  return arrivalRoomWorkers(counts.eligible[professionId] ?? 0, counts.employed[professionId] ?? 0, counts.offered[professionId] ?? 0);
+  const eligible = counts.eligible[professionId] ?? 0;
+  const employed = counts.employed[professionId] ?? 0;
+  const offered = counts.offered[professionId] ?? 0;
+  // S1 §41 O1: the family farms take in whom their food can feed. Their work-sharers count as
+  // employed, so the frictional pool would admit u_f of the labour force every month whether or
+  // not the farms can feed them; with food energy known, the subsistence profession's room is its
+  // vacancies plus the food room instead.
+  const profession = index.professionById.get(professionId);
+  if (index.foodRoomActive && profession !== undefined && professionHasRole(profession, "subsistence")) {
+    return Math.max(0, offered - employed) + (index.familyFoodRoom.get(provinceId) ?? 0);
+  }
+  return arrivalRoomWorkers(eligible, employed, offered);
 }
 
-function buildPhaseIndex(world: World, definitions: EconomyDefinitions, dayIndex: DayIndex): PhaseIndex {
+function buildPhaseIndex(world: World, definitions: EconomyDefinitions, dayIndex: DayIndex, kcalByGoodId?: ArrayLike<number>): PhaseIndex {
   const wages = buildLabourWageTable(world, definitions);
   const plan = planInstitutionSlots(world, definitions, wages, dayIndex);
   const measured = measureLabourMarket(world, definitions, plan);
@@ -360,7 +380,29 @@ function buildPhaseIndex(world: World, definitions: EconomyDefinitions, dayIndex
     incomeByBlock: new Map(),
     incomeByPair: new Float64Array(0),
     roomUsed: new Map(),
+    familyFoodRoom: kcalByGoodId === undefined ? new Map() : familyFoodRoomWorkers(world, definitions, professionById, kcalByGoodId),
+    foodRoomActive: kcalByGoodId !== undefined,
   };
+}
+
+/** S1 §41 O1: `measureFamilyFoodRoom` in worker equivalents of the province's subsistence blocks. */
+function familyFoodRoomWorkers(world: World, definitions: EconomyDefinitions, professionById: ReadonlyMap<Id, ProfessionDef>, kcalByGoodId: ArrayLike<number>): Map<Id, number> {
+  const persons = measureFamilyFoodRoom(world, definitions, kcalByGoodId, FOOD_REQUIREMENT_KCAL_PER_PERSON_PER_DAY);
+  const perPerson = new Map<Id, [number, number]>();
+  for (const block of world.popBlocks) {
+    const profession = professionById.get(block.professionId);
+    if (profession === undefined || !professionHasRole(profession, "subsistence") || !persons.has(block.provinceId)) continue;
+    const entry = perPerson.get(block.provinceId) ?? [0, 0];
+    entry[0] += labourEligibleWorkforce(block, profession);
+    entry[1] += populationTotal(block);
+    perPerson.set(block.provinceId, entry);
+  }
+  const result = new Map<Id, number>();
+  for (const [provinceId, room] of persons) {
+    const [eligible, people] = perPerson.get(provinceId) ?? [0, 0];
+    if (people > 0 && eligible > 0) result.set(provinceId, (room * eligible) / people);
+  }
+  return result;
 }
 
 /**
@@ -652,7 +694,7 @@ function updateProvinceUrbanShares(world: World): void {
 }
 
 /** Run the monthly labour phase when due; otherwise return `ran: false` without mutation. */
-export function runLabourMonthPhase(world: World, definitions: EconomyDefinitions, dayIndex: DayIndex): LabourMonthPhaseResult {
+export function runLabourMonthPhase(world: World, definitions: EconomyDefinitions, dayIndex: DayIndex, kcalByGoodId?: ArrayLike<number>): LabourMonthPhaseResult {
   const none: LabourMonthPhaseResult = {
     ran: false,
     dayIndex,
@@ -666,7 +708,7 @@ export function runLabourMonthPhase(world: World, definitions: EconomyDefinition
   if (!labourMonthIsDue(world, dayIndex)) return none;
   // S1 F5 (Q57): the floor's measure reads the month's utilisation before the ceilings take it.
   updateLabourMarketMonth(world, definitions, dayIndex, measureLandIncome(world, definitions, dayIndex, peekMonthUtilisation(world)));
-  const index = buildPhaseIndex(world, definitions, dayIndex);
+  const index = buildPhaseIndex(world, definitions, dayIndex, kcalByGoodId);
   const context = createReclassifyContext(world, definitions, dayIndex);
   const size = index.measured.professionCount;
   // D-169: the month by country, by the owners of the provinces when the phase ran.

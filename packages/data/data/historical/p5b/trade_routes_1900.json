@@ -1,10 +1,49 @@
 [
  {
   "marketAKey": "customs-afg",
-  "marketBKey": "customs-omn",
+  "marketBKey": "customs-bin",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 101597.99,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-afg",
+  "marketBKey": "customs-buk",
   "kind": "sea",
-  "distanceUnits": 0.9,
-  "baseCapacityRUSDPerDay": 8405.99,
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 63733.28,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-alg",
+  "marketBKey": "customs-fwa",
+  "kind": "land",
+  "distanceUnits": 1.1,
+  "baseCapacityRUSDPerDay": 162505.99,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-alg",
+  "marketBKey": "customs-tun",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 67329.43,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -17,7 +56,7 @@
   "marketBKey": "customs-bra",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 340556.15,
+  "baseCapacityRUSDPerDay": 550498.5,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -30,7 +69,7 @@
   "marketBKey": "customs-pry",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 11350.66,
+  "baseCapacityRUSDPerDay": 22748.71,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -43,7 +82,20 @@
   "marketBKey": "customs-ury",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 45995.58,
+  "baseCapacityRUSDPerDay": 92272.17,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-aus",
+  "marketBKey": "customs-dei",
+  "kind": "sea",
+  "distanceUnits": 1.1,
+  "baseCapacityRUSDPerDay": 1131098.48,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -56,7 +108,7 @@
   "marketBKey": "customs-nzl",
   "kind": "sea",
   "distanceUnits": 0.7,
-  "baseCapacityRUSDPerDay": 142620.47,
+  "baseCapacityRUSDPerDay": 284891.06,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -65,11 +117,89 @@
   ]
  },
  {
-  "marketAKey": "customs-bgr",
-  "marketBKey": "customs-crt",
+  "marketAKey": "customs-aus",
+  "marketBKey": "customs-ptm",
   "kind": "sea",
-  "distanceUnits": 0.7,
-  "baseCapacityRUSDPerDay": 7649.91,
+  "distanceUnits": 1,
+  "baseCapacityRUSDPerDay": 3108.79,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-bea",
+  "marketBKey": "customs-bpo",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 20129.25,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-bea",
+  "marketBKey": "customs-cfs",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 89323.15,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-bea",
+  "marketBKey": "customs-gea",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 89323.15,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-bea",
+  "marketBKey": "customs-its",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 11005.14,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-bea",
+  "marketBKey": "customs-sud",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 48395.51,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-bel",
+  "marketBKey": "customs-cfs",
+  "kind": "sea",
+  "distanceUnits": 5.7,
+  "baseCapacityRUSDPerDay": 216007.18,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -82,7 +212,111 @@
   "marketBKey": "customs-ott",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 61292.17,
+  "baseCapacityRUSDPerDay": 122360.81,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-bhu",
+  "marketBKey": "customs-tib",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 6908.95,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-bin",
+  "marketBKey": "customs-bhu",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 6908.95,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-bin",
+  "marketBKey": "customs-bso",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 5790.24,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-bin",
+  "marketBKey": "customs-cey",
+  "kind": "sea",
+  "distanceUnits": 0.6,
+  "baseCapacityRUSDPerDay": 233969.27,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-bin",
+  "marketBKey": "customs-fic",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 293296.76,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-bin",
+  "marketBKey": "customs-goa",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 8062.26,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-bin",
+  "marketBKey": "customs-pai",
+  "kind": "land",
+  "distanceUnits": 9.5,
+  "baseCapacityRUSDPerDay": 23437.62,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-bin",
+  "marketBKey": "customs-tib",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 23882.29,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -95,7 +329,7 @@
   "marketBKey": "customs-arg",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 40795.54,
+  "baseCapacityRUSDPerDay": 77896.48,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -108,7 +342,7 @@
   "marketBKey": "customs-bra",
   "kind": "land",
   "distanceUnits": 0.7,
-  "baseCapacityRUSDPerDay": 40795.54,
+  "baseCapacityRUSDPerDay": 77896.48,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -121,7 +355,7 @@
   "marketBKey": "customs-chl",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 40795.54,
+  "baseCapacityRUSDPerDay": 77896.48,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -134,7 +368,293 @@
   "marketBKey": "customs-pry",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 11350.66,
+  "baseCapacityRUSDPerDay": 22748.71,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-bpo",
+  "marketBKey": "customs-dei",
+  "kind": "land",
+  "distanceUnits": 0.9,
+  "baseCapacityRUSDPerDay": 20129.25,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-bpo",
+  "marketBKey": "customs-fpo",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 4535.88,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-bpo",
+  "marketBKey": "customs-gea",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 20129.25,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-bpo",
+  "marketBKey": "customs-gng",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 11710.52,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-bpo",
+  "marketBKey": "customs-mad",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 20129.25,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-bra",
+  "marketBKey": "customs-bwi",
+  "kind": "land",
+  "distanceUnits": 1,
+  "baseCapacityRUSDPerDay": 64003.31,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-bso",
+  "marketBKey": "customs-its",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 5790.24,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-bwa",
+  "marketBKey": "customs-fea",
+  "kind": "land",
+  "distanceUnits": 0.6,
+  "baseCapacityRUSDPerDay": 70130.73,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-bwa",
+  "marketBKey": "customs-fwa",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 235349.57,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-bwa",
+  "marketBKey": "customs-kam",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 40617.84,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-bwa",
+  "marketBKey": "customs-pai",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 23437.62,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-bwa",
+  "marketBKey": "customs-tog",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 24110.39,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-bwi",
+  "marketBKey": "customs-fca",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 14932.74,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-bwi",
+  "marketBKey": "customs-pri",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 28727.19,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-can",
+  "marketBKey": "customs-fca",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 14932.74,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-can",
+  "marketBKey": "customs-nfd",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 36395.55,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-cap",
+  "marketBKey": "customs-gsw",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 4973,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-cap",
+  "marketBKey": "customs-nat",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 42279.88,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-cey",
+  "marketBKey": "customs-bpo",
+  "kind": "sea",
+  "distanceUnits": 0.8,
+  "baseCapacityRUSDPerDay": 20129.25,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-cey",
+  "marketBKey": "customs-fic",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 233969.27,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-cey",
+  "marketBKey": "customs-goa",
+  "kind": "sea",
+  "distanceUnits": 1.1,
+  "baseCapacityRUSDPerDay": 8062.26,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-cfs",
+  "marketBKey": "customs-ang",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 100395.12,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -147,7 +667,7 @@
   "marketBKey": "customs-aut",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 567944.27,
+  "baseCapacityRUSDPerDay": 1117533,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -160,7 +680,7 @@
   "marketBKey": "customs-arg",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 198603.99,
+  "baseCapacityRUSDPerDay": 387012.51,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -173,7 +693,59 @@
   "marketBKey": "customs-afg",
   "kind": "land",
   "distanceUnits": 3.8,
-  "baseCapacityRUSDPerDay": 53858.98,
+  "baseCapacityRUSDPerDay": 101597.99,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-chn",
+  "marketBKey": "customs-bhu",
+  "kind": "land",
+  "distanceUnits": 2.8,
+  "baseCapacityRUSDPerDay": 6908.95,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-chn",
+  "marketBKey": "customs-bin",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 5302516.99,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-chn",
+  "marketBKey": "customs-fic",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 293296.76,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-chn",
+  "marketBKey": "customs-hkg",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 17102.99,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -186,7 +758,7 @@
   "marketBKey": "customs-kor",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 166672.39,
+  "baseCapacityRUSDPerDay": 334107.32,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -198,8 +770,34 @@
   "marketAKey": "customs-chn",
   "marketBKey": "customs-npl",
   "kind": "land",
+  "distanceUnits": 3.2,
+  "baseCapacityRUSDPerDay": 108072.96,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-chn",
+  "marketBKey": "customs-tib",
+  "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 57565.53,
+  "baseCapacityRUSDPerDay": 23882.29,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-chn",
+  "marketBKey": "customs-twn",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 64063.48,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -212,7 +810,7 @@
   "marketBKey": "customs-bra",
   "kind": "land",
   "distanceUnits": 0.8,
-  "baseCapacityRUSDPerDay": 58571.94,
+  "baseCapacityRUSDPerDay": 115388.12,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -225,7 +823,7 @@
   "marketBKey": "customs-ecu",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 23294.39,
+  "baseCapacityRUSDPerDay": 45349.26,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -238,7 +836,7 @@
   "marketBKey": "customs-pru",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 58571.94,
+  "baseCapacityRUSDPerDay": 115388.12,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -251,7 +849,7 @@
   "marketBKey": "customs-ven",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 58571.94,
+  "baseCapacityRUSDPerDay": 115388.12,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -264,7 +862,189 @@
   "marketBKey": "customs-col",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 7395.86,
+  "baseCapacityRUSDPerDay": 13765.25,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-cra",
+  "marketBKey": "customs-ang",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 76034.27,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-cra",
+  "marketBKey": "customs-cfs",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 76034.27,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-cra",
+  "marketBKey": "customs-gea",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 76034.27,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-cra",
+  "marketBKey": "customs-gsw",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 4973,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-cra",
+  "marketBKey": "customs-hct",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 35179.61,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-cra",
+  "marketBKey": "customs-moz",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 74785.99,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-crt",
+  "marketBKey": "customs-cyp",
+  "kind": "sea",
+  "distanceUnits": 0.8,
+  "baseCapacityRUSDPerDay": 10524.33,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-crt",
+  "marketBKey": "customs-egy",
+  "kind": "sea",
+  "distanceUnits": 0.7,
+  "baseCapacityRUSDPerDay": 15348.4,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-cub",
+  "marketBKey": "customs-bwi",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 64003.31,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-cyp",
+  "marketBKey": "customs-egy",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 10524.33,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-dar",
+  "marketBKey": "customs-fea",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 13570.11,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-dar",
+  "marketBKey": "customs-sud",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 13570.11,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-dei",
+  "marketBKey": "customs-phl",
+  "kind": "sea",
+  "distanceUnits": 0.7,
+  "baseCapacityRUSDPerDay": 167364.02,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-dei",
+  "marketBKey": "customs-sar",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 10314.56,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -277,7 +1057,7 @@
   "marketBKey": "customs-aut",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 3311678.49,
+  "baseCapacityRUSDPerDay": 6541495.06,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -290,7 +1070,7 @@
   "marketBKey": "customs-bel",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 1238519.3,
+  "baseCapacityRUSDPerDay": 2267382.21,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -303,20 +1083,7 @@
   "marketBKey": "customs-dnk",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 245483.62,
-  "status": "provisional",
-  "sourceIds": [
-   "project-authored-p2",
-   "p2b-money-calibration",
-   "p5b-catalogue"
-  ]
- },
- {
-  "marketAKey": "customs-deu",
-  "marketBKey": "customs-esp",
-  "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 739816.86,
+  "baseCapacityRUSDPerDay": 491624.27,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -329,7 +1096,7 @@
   "marketBKey": "customs-fra",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 4456714.12,
+  "baseCapacityRUSDPerDay": 7696952.82,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -339,23 +1106,10 @@
  },
  {
   "marketAKey": "customs-deu",
-  "marketBKey": "customs-nld",
-  "kind": "land",
-  "distanceUnits": 0.7,
-  "baseCapacityRUSDPerDay": 1222035.78,
-  "status": "provisional",
-  "sourceIds": [
-   "project-authored-p2",
-   "p2b-money-calibration",
-   "p5b-catalogue"
-  ]
- },
- {
-  "marketAKey": "customs-deu",
-  "marketBKey": "customs-nzl",
+  "marketBKey": "customs-gea",
   "kind": "sea",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 142620.47,
+  "distanceUnits": 5.9,
+  "baseCapacityRUSDPerDay": 175793.39,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -365,10 +1119,36 @@
  },
  {
   "marketAKey": "customs-deu",
-  "marketBKey": "customs-prt",
-  "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 246047.1,
+  "marketBKey": "customs-gng",
+  "kind": "sea",
+  "distanceUnits": 12.2,
+  "baseCapacityRUSDPerDay": 11710.52,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-deu",
+  "marketBKey": "customs-gsw",
+  "kind": "sea",
+  "distanceUnits": 7.5,
+  "baseCapacityRUSDPerDay": 4973,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-deu",
+  "marketBKey": "customs-kam",
+  "kind": "sea",
+  "distanceUnits": 4.4,
+  "baseCapacityRUSDPerDay": 40617.84,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -381,7 +1161,7 @@
   "marketBKey": "customs-rus",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 2255867.01,
+  "baseCapacityRUSDPerDay": 4087088.94,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -391,10 +1171,10 @@
  },
  {
   "marketAKey": "customs-deu",
-  "marketBKey": "customs-sok",
-  "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 121315.39,
+  "marketBKey": "customs-tog",
+  "kind": "sea",
+  "distanceUnits": 4.3,
+  "baseCapacityRUSDPerDay": 24110.39,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -407,7 +1187,72 @@
   "marketBKey": "customs-ton",
   "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 228.27,
+  "baseCapacityRUSDPerDay": 458.5,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-dnk",
+  "marketBKey": "customs-bwi",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 64003.31,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-dnk",
+  "marketBKey": "customs-fca",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 14932.74,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-dnk",
+  "marketBKey": "customs-pri",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 28727.19,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-dom",
+  "marketBKey": "customs-bwi",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 17327.87,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-dom",
+  "marketBKey": "customs-pri",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 17327.87,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -420,7 +1265,20 @@
   "marketBKey": "customs-pru",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 23294.39,
+  "baseCapacityRUSDPerDay": 45349.26,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-esp",
+  "marketBKey": "customs-alg",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 162505.99,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -433,7 +1291,20 @@
   "marketBKey": "customs-and",
   "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 468.02,
+  "baseCapacityRUSDPerDay": 936.03,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-esp",
+  "marketBKey": "customs-fwa",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 235349.57,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -446,7 +1317,7 @@
   "marketBKey": "customs-mar",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 89850.01,
+  "baseCapacityRUSDPerDay": 180114.95,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -459,7 +1330,189 @@
   "marketBKey": "customs-prt",
   "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 246047.1,
+  "baseCapacityRUSDPerDay": 261091.67,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-esp",
+  "marketBKey": "customs-sgg",
+  "kind": "sea",
+  "distanceUnits": 3.7,
+  "baseCapacityRUSDPerDay": 3636.21,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-eth",
+  "marketBKey": "customs-bea",
+  "kind": "land",
+  "distanceUnits": 0.6,
+  "baseCapacityRUSDPerDay": 89323.15,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-eth",
+  "marketBKey": "customs-bso",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 5790.24,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-eth",
+  "marketBKey": "customs-eri",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 8051.56,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-eth",
+  "marketBKey": "customs-its",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 11005.14,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-eth",
+  "marketBKey": "customs-sud",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 48395.51,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-fea",
+  "marketBKey": "customs-ang",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 70130.73,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-fea",
+  "marketBKey": "customs-cfs",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 70130.73,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-fea",
+  "marketBKey": "customs-kam",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 40617.84,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-fea",
+  "marketBKey": "customs-sgg",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 3636.21,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-fic",
+  "marketBKey": "customs-goa",
+  "kind": "sea",
+  "distanceUnits": 0.7,
+  "baseCapacityRUSDPerDay": 8062.26,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-fji",
+  "marketBKey": "customs-bpo",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 4804.93,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-fji",
+  "marketBKey": "customs-fpo",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 4535.88,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-fra",
+  "marketBKey": "customs-alg",
+  "kind": "sea",
+  "distanceUnits": 0.7,
+  "baseCapacityRUSDPerDay": 162505.99,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -472,7 +1525,7 @@
   "marketBKey": "customs-and",
   "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 468.02,
+  "baseCapacityRUSDPerDay": 936.03,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -483,9 +1536,9 @@
  {
   "marketAKey": "customs-fra",
   "marketBKey": "customs-bel",
-  "kind": "land",
+  "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 1238519.3,
+  "baseCapacityRUSDPerDay": 2267382.21,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -498,7 +1551,7 @@
   "marketBKey": "customs-bra",
   "kind": "land",
   "distanceUnits": 0.6,
-  "baseCapacityRUSDPerDay": 340556.15,
+  "baseCapacityRUSDPerDay": 550498.5,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -508,10 +1561,10 @@
  },
  {
   "marketAKey": "customs-fra",
-  "marketBKey": "customs-can",
-  "kind": "sea",
+  "marketBKey": "customs-bso",
+  "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 536443.33,
+  "baseCapacityRUSDPerDay": 5790.24,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -524,7 +1577,7 @@
   "marketBKey": "customs-che",
   "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 567944.27,
+  "baseCapacityRUSDPerDay": 1117533,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -534,23 +1587,10 @@
  },
  {
   "marketAKey": "customs-fra",
-  "marketBKey": "customs-chn",
-  "kind": "land",
-  "distanceUnits": 2.4,
-  "baseCapacityRUSDPerDay": 4324767.87,
-  "status": "provisional",
-  "sourceIds": [
-   "project-authored-p2",
-   "p2b-money-calibration",
-   "p5b-catalogue"
-  ]
- },
- {
-  "marketAKey": "customs-fra",
-  "marketBKey": "customs-dar",
+  "marketBKey": "customs-eri",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 6770.52,
+  "baseCapacityRUSDPerDay": 8051.56,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -563,7 +1603,7 @@
   "marketBKey": "customs-esp",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 739816.86,
+  "baseCapacityRUSDPerDay": 1476358,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -576,7 +1616,72 @@
   "marketBKey": "customs-eth",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 143493.82,
+  "baseCapacityRUSDPerDay": 287595.66,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-fra",
+  "marketBKey": "customs-fca",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 14932.74,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-fra",
+  "marketBKey": "customs-fea",
+  "kind": "sea",
+  "distanceUnits": 2.4,
+  "baseCapacityRUSDPerDay": 70130.73,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-fra",
+  "marketBKey": "customs-fic",
+  "kind": "sea",
+  "distanceUnits": 7.5,
+  "baseCapacityRUSDPerDay": 293296.76,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-fra",
+  "marketBKey": "customs-fpo",
+  "kind": "sea",
+  "distanceUnits": 4,
+  "baseCapacityRUSDPerDay": 4535.88,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-fra",
+  "marketBKey": "customs-fwa",
+  "kind": "sea",
+  "distanceUnits": 2.8,
+  "baseCapacityRUSDPerDay": 235349.57,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -587,9 +1692,9 @@
  {
   "marketAKey": "customs-fra",
   "marketBKey": "customs-ita",
-  "kind": "land",
+  "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 1781636.19,
+  "baseCapacityRUSDPerDay": 3519255.88,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -599,23 +1704,10 @@
  },
  {
   "marketAKey": "customs-fra",
-  "marketBKey": "customs-lbr",
-  "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 11039.92,
-  "status": "provisional",
-  "sourceIds": [
-   "project-authored-p2",
-   "p2b-money-calibration",
-   "p5b-catalogue"
-  ]
- },
- {
-  "marketAKey": "customs-fra",
-  "marketBKey": "customs-mar",
-  "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 89850.01,
+  "marketBKey": "customs-mad",
+  "kind": "sea",
+  "distanceUnits": 6.9,
+  "baseCapacityRUSDPerDay": 88971.27,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -628,7 +1720,7 @@
   "marketBKey": "customs-nld",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 1222035.78,
+  "baseCapacityRUSDPerDay": 1277840.61,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -638,23 +1730,10 @@
  },
  {
   "marketAKey": "customs-fra",
-  "marketBKey": "customs-nzl",
+  "marketBKey": "customs-tun",
   "kind": "sea",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 142620.47,
-  "status": "provisional",
-  "sourceIds": [
-   "project-authored-p2",
-   "p2b-money-calibration",
-   "p5b-catalogue"
-  ]
- },
- {
-  "marketAKey": "customs-fra",
-  "marketBKey": "customs-ott",
-  "kind": "land",
   "distanceUnits": 0.6,
-  "baseCapacityRUSDPerDay": 677550.97,
+  "baseCapacityRUSDPerDay": 67329.43,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -663,11 +1742,24 @@
   ]
  },
  {
-  "marketAKey": "customs-fra",
-  "marketBKey": "customs-prt",
+  "marketAKey": "customs-fwa",
+  "marketBKey": "customs-fea",
+  "kind": "land",
+  "distanceUnits": 0.8,
+  "baseCapacityRUSDPerDay": 70130.73,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-fwa",
+  "marketBKey": "customs-pai",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 246047.1,
+  "baseCapacityRUSDPerDay": 23437.62,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -676,50 +1768,11 @@
   ]
  },
  {
-  "marketAKey": "customs-fra",
-  "marketBKey": "customs-sok",
+  "marketAKey": "customs-fwa",
+  "marketBKey": "customs-tog",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 121315.39,
-  "status": "provisional",
-  "sourceIds": [
-   "project-authored-p2",
-   "p2b-money-calibration",
-   "p5b-catalogue"
-  ]
- },
- {
-  "marketAKey": "customs-fra",
-  "marketBKey": "customs-tha",
-  "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 84118.57,
-  "status": "provisional",
-  "sourceIds": [
-   "project-authored-p2",
-   "p2b-money-calibration",
-   "p5b-catalogue"
-  ]
- },
- {
-  "marketAKey": "customs-fra",
-  "marketBKey": "customs-ton",
-  "kind": "sea",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 228.27,
-  "status": "provisional",
-  "sourceIds": [
-   "project-authored-p2",
-   "p2b-money-calibration",
-   "p5b-catalogue"
-  ]
- },
- {
-  "marketAKey": "customs-fra",
-  "marketBKey": "customs-wad",
-  "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 11848,
+  "baseCapacityRUSDPerDay": 24110.39,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -729,10 +1782,10 @@
  },
  {
   "marketAKey": "customs-gbr",
-  "marketBKey": "customs-afg",
-  "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 53858.98,
+  "marketBKey": "customs-bea",
+  "kind": "sea",
+  "distanceUnits": 6.3,
+  "baseCapacityRUSDPerDay": 89323.15,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -743,61 +1796,9 @@
  {
   "marketAKey": "customs-gbr",
   "marketBKey": "customs-bel",
-  "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 1238519.3,
-  "status": "provisional",
-  "sourceIds": [
-   "project-authored-p2",
-   "p2b-money-calibration",
-   "p5b-catalogue"
-  ]
- },
- {
-  "marketAKey": "customs-gbr",
-  "marketBKey": "customs-bra",
-  "kind": "land",
-  "distanceUnits": 1,
-  "baseCapacityRUSDPerDay": 340556.15,
-  "status": "provisional",
-  "sourceIds": [
-   "project-authored-p2",
-   "p2b-money-calibration",
-   "p5b-catalogue"
-  ]
- },
- {
-  "marketAKey": "customs-gbr",
-  "marketBKey": "customs-can",
-  "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 536443.33,
-  "status": "provisional",
-  "sourceIds": [
-   "project-authored-p2",
-   "p2b-money-calibration",
-   "p5b-catalogue"
-  ]
- },
- {
-  "marketAKey": "customs-gbr",
-  "marketBKey": "customs-chn",
-  "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 4324767.87,
-  "status": "provisional",
-  "sourceIds": [
-   "project-authored-p2",
-   "p2b-money-calibration",
-   "p5b-catalogue"
-  ]
- },
- {
-  "marketAKey": "customs-gbr",
-  "marketBKey": "customs-cub",
   "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 73210.74,
+  "baseCapacityRUSDPerDay": 2267382.21,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -807,36 +1808,10 @@
  },
  {
   "marketAKey": "customs-gbr",
-  "marketBKey": "customs-dar",
-  "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 6770.52,
-  "status": "provisional",
-  "sourceIds": [
-   "project-authored-p2",
-   "p2b-money-calibration",
-   "p5b-catalogue"
-  ]
- },
- {
-  "marketAKey": "customs-gbr",
-  "marketBKey": "customs-deu",
-  "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 6933355.38,
-  "status": "provisional",
-  "sourceIds": [
-   "project-authored-p2",
-   "p2b-money-calibration",
-   "p5b-catalogue"
-  ]
- },
- {
-  "marketAKey": "customs-gbr",
-  "marketBKey": "customs-dnk",
+  "marketBKey": "customs-bhu",
   "kind": "sea",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 245483.62,
+  "distanceUnits": 7.6,
+  "baseCapacityRUSDPerDay": 6908.95,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -846,10 +1821,10 @@
  },
  {
   "marketAKey": "customs-gbr",
-  "marketBKey": "customs-dom",
+  "marketBKey": "customs-bin",
   "kind": "sea",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 10120.78,
+  "distanceUnits": 5.8,
+  "baseCapacityRUSDPerDay": 5302516.99,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -859,10 +1834,114 @@
  },
  {
   "marketAKey": "customs-gbr",
-  "marketBKey": "customs-eth",
-  "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 143493.82,
+  "marketBKey": "customs-bpo",
+  "kind": "sea",
+  "distanceUnits": 7.4,
+  "baseCapacityRUSDPerDay": 20129.25,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-gbr",
+  "marketBKey": "customs-bso",
+  "kind": "sea",
+  "distanceUnits": 6.2,
+  "baseCapacityRUSDPerDay": 5790.24,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-gbr",
+  "marketBKey": "customs-bwa",
+  "kind": "sea",
+  "distanceUnits": 4.3,
+  "baseCapacityRUSDPerDay": 485805.75,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-gbr",
+  "marketBKey": "customs-bwi",
+  "kind": "sea",
+  "distanceUnits": 4.9,
+  "baseCapacityRUSDPerDay": 64003.31,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-gbr",
+  "marketBKey": "customs-cap",
+  "kind": "sea",
+  "distanceUnits": 8.4,
+  "baseCapacityRUSDPerDay": 93248.81,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-gbr",
+  "marketBKey": "customs-cey",
+  "kind": "sea",
+  "distanceUnits": 8.7,
+  "baseCapacityRUSDPerDay": 233969.27,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-gbr",
+  "marketBKey": "customs-cra",
+  "kind": "sea",
+  "distanceUnits": 7.6,
+  "baseCapacityRUSDPerDay": 76034.27,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-gbr",
+  "marketBKey": "customs-cyp",
+  "kind": "sea",
+  "distanceUnits": 3.2,
+  "baseCapacityRUSDPerDay": 10524.33,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-gbr",
+  "marketBKey": "customs-fji",
+  "kind": "sea",
+  "distanceUnits": 15,
+  "baseCapacityRUSDPerDay": 4804.93,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -873,35 +1952,9 @@
  {
   "marketAKey": "customs-gbr",
   "marketBKey": "customs-fra",
-  "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 4456714.12,
-  "status": "provisional",
-  "sourceIds": [
-   "project-authored-p2",
-   "p2b-money-calibration",
-   "p5b-catalogue"
-  ]
- },
- {
-  "marketAKey": "customs-gbr",
-  "marketBKey": "customs-gua",
-  "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 21856.13,
-  "status": "provisional",
-  "sourceIds": [
-   "project-authored-p2",
-   "p2b-money-calibration",
-   "p5b-catalogue"
-  ]
- },
- {
-  "marketAKey": "customs-gbr",
-  "marketBKey": "customs-hti",
   "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 22668.41,
+  "baseCapacityRUSDPerDay": 7696952.82,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -911,75 +1964,75 @@
  },
  {
   "marketAKey": "customs-gbr",
-  "marketBKey": "customs-ita",
-  "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 1781636.19,
-  "status": "provisional",
-  "sourceIds": [
-   "project-authored-p2",
-   "p2b-money-calibration",
-   "p5b-catalogue"
-  ]
- },
- {
-  "marketAKey": "customs-gbr",
-  "marketBKey": "customs-lbr",
-  "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 11039.92,
-  "status": "provisional",
-  "sourceIds": [
-   "project-authored-p2",
-   "p2b-money-calibration",
-   "p5b-catalogue"
-  ]
- },
- {
-  "marketAKey": "customs-gbr",
-  "marketBKey": "customs-mex",
-  "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 334815.54,
-  "status": "provisional",
-  "sourceIds": [
-   "project-authored-p2",
-   "p2b-money-calibration",
-   "p5b-catalogue"
-  ]
- },
- {
-  "marketAKey": "customs-gbr",
-  "marketBKey": "customs-nld",
-  "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 1222035.78,
-  "status": "provisional",
-  "sourceIds": [
-   "project-authored-p2",
-   "p2b-money-calibration",
-   "p5b-catalogue"
-  ]
- },
- {
-  "marketAKey": "customs-gbr",
-  "marketBKey": "customs-npl",
-  "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 57565.53,
-  "status": "provisional",
-  "sourceIds": [
-   "project-authored-p2",
-   "p2b-money-calibration",
-   "p5b-catalogue"
-  ]
- },
- {
-  "marketAKey": "customs-gbr",
-  "marketBKey": "customs-nzl",
+  "marketBKey": "customs-hct",
   "kind": "sea",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 142620.47,
+  "distanceUnits": 8.5,
+  "baseCapacityRUSDPerDay": 35179.61,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-gbr",
+  "marketBKey": "customs-hkg",
+  "kind": "sea",
+  "distanceUnits": 9.4,
+  "baseCapacityRUSDPerDay": 17102.99,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-gbr",
+  "marketBKey": "customs-mal",
+  "kind": "sea",
+  "distanceUnits": 10.4,
+  "baseCapacityRUSDPerDay": 69852.52,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-gbr",
+  "marketBKey": "customs-mlt",
+  "kind": "sea",
+  "distanceUnits": 2.1,
+  "baseCapacityRUSDPerDay": 21607.74,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-gbr",
+  "marketBKey": "customs-nat",
+  "kind": "sea",
+  "distanceUnits": 9.4,
+  "baseCapacityRUSDPerDay": 42279.88,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-gbr",
+  "marketBKey": "customs-nfd",
+  "kind": "sea",
+  "distanceUnits": 3.3,
+  "baseCapacityRUSDPerDay": 36395.55,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -992,20 +2045,7 @@
   "marketBKey": "customs-omn",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 8405.99,
-  "status": "provisional",
-  "sourceIds": [
-   "project-authored-p2",
-   "p2b-money-calibration",
-   "p5b-catalogue"
-  ]
- },
- {
-  "marketAKey": "customs-gbr",
-  "marketBKey": "customs-orf",
-  "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 5679.21,
+  "baseCapacityRUSDPerDay": 16851.13,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1018,7 +2058,7 @@
   "marketBKey": "customs-ott",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 677550.97,
+  "baseCapacityRUSDPerDay": 922117.55,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1031,7 +2071,7 @@
   "marketBKey": "customs-per",
   "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 169398.71,
+  "baseCapacityRUSDPerDay": 338401.73,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1041,10 +2081,10 @@
  },
  {
   "marketAKey": "customs-gbr",
-  "marketBKey": "customs-prt",
-  "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 246047.1,
+  "marketBKey": "customs-sar",
+  "kind": "sea",
+  "distanceUnits": 11.3,
+  "baseCapacityRUSDPerDay": 10314.56,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1057,7 +2097,7 @@
   "marketBKey": "customs-shm",
   "kind": "sea",
   "distanceUnits": 0.6,
-  "baseCapacityRUSDPerDay": 16350.1,
+  "baseCapacityRUSDPerDay": 32778.95,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1067,10 +2107,10 @@
  },
  {
   "marketAKey": "customs-gbr",
-  "marketBKey": "customs-sok",
-  "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 121315.39,
+  "marketBKey": "customs-sud",
+  "kind": "sea",
+  "distanceUnits": 4.6,
+  "baseCapacityRUSDPerDay": 48395.51,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1079,11 +2119,11 @@
   ]
  },
  {
-  "marketAKey": "customs-gbr",
-  "marketBKey": "customs-tha",
+  "marketAKey": "customs-gea",
+  "marketBKey": "customs-cfs",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 84118.57,
+  "baseCapacityRUSDPerDay": 175793.39,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1092,11 +2132,11 @@
   ]
  },
  {
-  "marketAKey": "customs-gbr",
-  "marketBKey": "customs-ton",
+  "marketAKey": "customs-gea",
+  "marketBKey": "customs-moz",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 228.27,
+  "baseCapacityRUSDPerDay": 74785.99,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1105,24 +2145,11 @@
   ]
  },
  {
-  "marketAKey": "customs-gbr",
-  "marketBKey": "customs-ven",
+  "marketAKey": "customs-gng",
+  "marketBKey": "customs-dei",
   "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 70602.48,
-  "status": "provisional",
-  "sourceIds": [
-   "project-authored-p2",
-   "p2b-money-calibration",
-   "p5b-catalogue"
-  ]
- },
- {
-  "marketAKey": "customs-gbr",
-  "marketBKey": "customs-zar",
-  "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 25603.7,
+  "distanceUnits": 0.7,
+  "baseCapacityRUSDPerDay": 11710.52,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1135,7 +2162,7 @@
   "marketBKey": "customs-bgr",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 61292.17,
+  "baseCapacityRUSDPerDay": 122360.81,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1148,7 +2175,7 @@
   "marketBKey": "customs-crt",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 7649.91,
+  "baseCapacityRUSDPerDay": 15348.4,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1161,7 +2188,33 @@
   "marketBKey": "customs-ott",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 63837.66,
+  "baseCapacityRUSDPerDay": 127052.15,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-gsw",
+  "marketBKey": "customs-ang",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 4973,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-gua",
+  "marketBKey": "customs-bwi",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 41789.75,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1174,7 +2227,7 @@
   "marketBKey": "customs-hon",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 6626.32,
+  "baseCapacityRUSDPerDay": 13276.25,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1187,7 +2240,72 @@
   "marketBKey": "customs-sal",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 14829.4,
+  "baseCapacityRUSDPerDay": 28362.27,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-hct",
+  "marketBKey": "customs-cap",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 35179.61,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-hct",
+  "marketBKey": "customs-gsw",
+  "kind": "land",
+  "distanceUnits": 0.6,
+  "baseCapacityRUSDPerDay": 4973,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-hct",
+  "marketBKey": "customs-moz",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 35179.61,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-hct",
+  "marketBKey": "customs-nat",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 35179.61,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-hkg",
+  "marketBKey": "customs-twn",
+  "kind": "sea",
+  "distanceUnits": 0.7,
+  "baseCapacityRUSDPerDay": 17102.99,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1200,7 +2318,7 @@
   "marketBKey": "customs-cos",
   "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 6626.32,
+  "baseCapacityRUSDPerDay": 13276.25,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1213,7 +2331,7 @@
   "marketBKey": "customs-nic",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 6168.05,
+  "baseCapacityRUSDPerDay": 11875.19,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1226,7 +2344,20 @@
   "marketBKey": "customs-sal",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 6626.32,
+  "baseCapacityRUSDPerDay": 13276.25,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-hti",
+  "marketBKey": "customs-bwi",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 39305.42,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1239,7 +2370,7 @@
   "marketBKey": "customs-cub",
   "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 22668.41,
+  "baseCapacityRUSDPerDay": 39305.42,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1252,7 +2383,7 @@
   "marketBKey": "customs-dom",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 10120.78,
+  "baseCapacityRUSDPerDay": 17327.87,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1265,7 +2396,7 @@
   "marketBKey": "customs-and",
   "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 468.02,
+  "baseCapacityRUSDPerDay": 936.03,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1278,7 +2409,7 @@
   "marketBKey": "customs-aut",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 1781636.19,
+  "baseCapacityRUSDPerDay": 3519255.88,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1291,7 +2422,7 @@
   "marketBKey": "customs-che",
   "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 567944.27,
+  "baseCapacityRUSDPerDay": 1117533,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1301,10 +2432,10 @@
  },
  {
   "marketAKey": "customs-ita",
-  "marketBKey": "customs-eth",
-  "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 143493.82,
+  "marketBKey": "customs-eri",
+  "kind": "sea",
+  "distanceUnits": 3.4,
+  "baseCapacityRUSDPerDay": 8051.56,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1313,11 +2444,37 @@
   ]
  },
  {
-  "marketAKey": "customs-jpn",
-  "marketBKey": "customs-chn",
+  "marketAKey": "customs-ita",
+  "marketBKey": "customs-its",
+  "kind": "sea",
+  "distanceUnits": 4.8,
+  "baseCapacityRUSDPerDay": 11005.14,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-ita",
+  "marketBKey": "customs-mlt",
   "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 1227647.33,
+  "baseCapacityRUSDPerDay": 21607.74,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-ita",
+  "marketBKey": "customs-tun",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 67329.43,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1330,7 +2487,176 @@
   "marketBKey": "customs-kor",
   "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 166672.39,
+  "baseCapacityRUSDPerDay": 334107.32,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-jpn",
+  "marketBKey": "customs-twn",
+  "kind": "sea",
+  "distanceUnits": 0.7,
+  "baseCapacityRUSDPerDay": 64063.48,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-kam",
+  "marketBKey": "customs-sgg",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 3636.21,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-khi",
+  "marketBKey": "customs-buk",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 23874.89,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-lbr",
+  "marketBKey": "customs-bwa",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 22124.15,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-lbr",
+  "marketBKey": "customs-fwa",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 22124.15,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-lbr",
+  "marketBKey": "customs-pai",
+  "kind": "sea",
+  "distanceUnits": 0.7,
+  "baseCapacityRUSDPerDay": 22124.15,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-mad",
+  "marketBKey": "customs-gea",
+  "kind": "sea",
+  "distanceUnits": 0.6,
+  "baseCapacityRUSDPerDay": 88971.27,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-mad",
+  "marketBKey": "customs-moz",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 74785.99,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-mal",
+  "marketBKey": "customs-dei",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 69852.52,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-mal",
+  "marketBKey": "customs-phl",
+  "kind": "sea",
+  "distanceUnits": 0.6,
+  "baseCapacityRUSDPerDay": 69852.52,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-mal",
+  "marketBKey": "customs-sar",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 10314.56,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-mar",
+  "marketBKey": "customs-alg",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 162505.99,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-mex",
+  "marketBKey": "customs-bwi",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 64003.31,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1343,7 +2669,7 @@
   "marketBKey": "customs-gua",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 21856.13,
+  "baseCapacityRUSDPerDay": 41789.75,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1356,7 +2682,20 @@
   "marketBKey": "customs-hon",
   "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 6626.32,
+  "baseCapacityRUSDPerDay": 13276.25,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-mlt",
+  "marketBKey": "customs-tun",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 21607.74,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1369,7 +2708,7 @@
   "marketBKey": "customs-aut",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 5168.8,
+  "baseCapacityRUSDPerDay": 10357.02,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1382,7 +2721,33 @@
   "marketBKey": "customs-ott",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 5168.8,
+  "baseCapacityRUSDPerDay": 10357.02,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-nat",
+  "marketBKey": "customs-moz",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 42279.88,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-nfd",
+  "marketBKey": "customs-fca",
+  "kind": "sea",
+  "distanceUnits": 1.1,
+  "baseCapacityRUSDPerDay": 14932.74,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1395,20 +2760,7 @@
   "marketBKey": "customs-cos",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 6168.05,
-  "status": "provisional",
-  "sourceIds": [
-   "project-authored-p2",
-   "p2b-money-calibration",
-   "p5b-catalogue"
-  ]
- },
- {
-  "marketAKey": "customs-nld",
-  "marketBKey": "customs-aus",
-  "kind": "sea",
-  "distanceUnits": 1.1,
-  "baseCapacityRUSDPerDay": 1214284.45,
+  "baseCapacityRUSDPerDay": 11875.19,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1421,7 +2773,7 @@
   "marketBKey": "customs-bel",
   "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 1222035.78,
+  "baseCapacityRUSDPerDay": 1277840.61,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1434,7 +2786,7 @@
   "marketBKey": "customs-bra",
   "kind": "land",
   "distanceUnits": 0.8,
-  "baseCapacityRUSDPerDay": 340556.15,
+  "baseCapacityRUSDPerDay": 550498.5,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1444,10 +2796,36 @@
  },
  {
   "marketAKey": "customs-nld",
-  "marketBKey": "customs-tha",
+  "marketBKey": "customs-bwi",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 64003.31,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-nld",
+  "marketBKey": "customs-dei",
+  "kind": "sea",
+  "distanceUnits": 9.7,
+  "baseCapacityRUSDPerDay": 1131098.48,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-nld",
+  "marketBKey": "customs-fca",
   "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 84118.57,
+  "baseCapacityRUSDPerDay": 14932.74,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1460,7 +2838,7 @@
   "marketBKey": "customs-ven",
   "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 70602.48,
+  "baseCapacityRUSDPerDay": 136788.87,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1473,7 +2851,150 @@
   "marketBKey": "customs-dnk",
   "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 124870.56,
+  "baseCapacityRUSDPerDay": 250401.31,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-nor",
+  "marketBKey": "customs-fin",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 223913.4,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-npl",
+  "marketBKey": "customs-bhu",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 6908.95,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-npl",
+  "marketBKey": "customs-bin",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 108072.96,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-npl",
+  "marketBKey": "customs-tib",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 23882.29,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-nzl",
+  "marketBKey": "customs-bpo",
+  "kind": "sea",
+  "distanceUnits": 0.7,
+  "baseCapacityRUSDPerDay": 20129.25,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-nzl",
+  "marketBKey": "customs-ton",
+  "kind": "sea",
+  "distanceUnits": 0.9,
+  "baseCapacityRUSDPerDay": 458.5,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-omn",
+  "marketBKey": "customs-bin",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 16851.13,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-orf",
+  "marketBKey": "customs-cap",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 11381.83,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-orf",
+  "marketBKey": "customs-hct",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 11381.83,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-orf",
+  "marketBKey": "customs-nat",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 11381.83,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-ott",
+  "marketBKey": "customs-alg",
+  "kind": "land",
+  "distanceUnits": 0.7,
+  "baseCapacityRUSDPerDay": 162505.99,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1486,7 +3007,20 @@
   "marketBKey": "customs-aut",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 677550.97,
+  "baseCapacityRUSDPerDay": 922117.55,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-ott",
+  "marketBKey": "customs-bin",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 922117.55,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1499,7 +3033,85 @@
   "marketBKey": "customs-crt",
   "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 7649.91,
+  "baseCapacityRUSDPerDay": 15348.4,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-ott",
+  "marketBKey": "customs-cyp",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 10524.33,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-ott",
+  "marketBKey": "customs-egy",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 405831.72,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-ott",
+  "marketBKey": "customs-eri",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 8051.56,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-ott",
+  "marketBKey": "customs-fea",
+  "kind": "land",
+  "distanceUnits": 0.6,
+  "baseCapacityRUSDPerDay": 70130.73,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-ott",
+  "marketBKey": "customs-fwa",
+  "kind": "land",
+  "distanceUnits": 1,
+  "baseCapacityRUSDPerDay": 235349.57,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-ott",
+  "marketBKey": "customs-mlt",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 21607.74,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1512,7 +3124,7 @@
   "marketBKey": "customs-omn",
   "kind": "land",
   "distanceUnits": 4.1,
-  "baseCapacityRUSDPerDay": 8405.99,
+  "baseCapacityRUSDPerDay": 16851.13,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1525,7 +3137,7 @@
   "marketBKey": "customs-per",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 169398.71,
+  "baseCapacityRUSDPerDay": 338401.73,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1538,7 +3150,33 @@
   "marketBKey": "customs-shm",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 16350.1,
+  "baseCapacityRUSDPerDay": 32778.95,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-ott",
+  "marketBKey": "customs-sud",
+  "kind": "land",
+  "distanceUnits": 1.2,
+  "baseCapacityRUSDPerDay": 48395.51,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-ott",
+  "marketBKey": "customs-tun",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 67329.43,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1551,7 +3189,33 @@
   "marketBKey": "customs-wad",
   "kind": "sea",
   "distanceUnits": 0.9,
-  "baseCapacityRUSDPerDay": 11848,
+  "baseCapacityRUSDPerDay": 23747.11,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-pai",
+  "marketBKey": "customs-goa",
+  "kind": "land",
+  "distanceUnits": 9.6,
+  "baseCapacityRUSDPerDay": 8062.26,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-pai",
+  "marketBKey": "customs-sgg",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 3636.21,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1563,8 +3227,21 @@
   "marketAKey": "customs-per",
   "marketBKey": "customs-afg",
   "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 53858.98,
+  "distanceUnits": 0.7,
+  "baseCapacityRUSDPerDay": 101597.99,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-per",
+  "marketBKey": "customs-khi",
+  "kind": "sea",
+  "distanceUnits": 0.7,
+  "baseCapacityRUSDPerDay": 23874.89,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1577,7 +3254,7 @@
   "marketBKey": "customs-omn",
   "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 8405.99,
+  "baseCapacityRUSDPerDay": 16851.13,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1586,11 +3263,24 @@
   ]
  },
  {
-  "marketAKey": "customs-per",
-  "marketBKey": "customs-shm",
+  "marketAKey": "customs-phl",
+  "marketBKey": "customs-sar",
   "kind": "sea",
-  "distanceUnits": 0.9,
-  "baseCapacityRUSDPerDay": 16350.1,
+  "distanceUnits": 1.1,
+  "baseCapacityRUSDPerDay": 10314.56,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-phl",
+  "marketBKey": "customs-twn",
+  "kind": "sea",
+  "distanceUnits": 0.7,
+  "baseCapacityRUSDPerDay": 64063.48,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1600,23 +3290,10 @@
  },
  {
   "marketAKey": "customs-prt",
-  "marketBKey": "customs-aus",
+  "marketBKey": "customs-ang",
   "kind": "sea",
-  "distanceUnits": 1,
-  "baseCapacityRUSDPerDay": 246047.1,
-  "status": "provisional",
-  "sourceIds": [
-   "project-authored-p2",
-   "p2b-money-calibration",
-   "p5b-catalogue"
-  ]
- },
- {
-  "marketAKey": "customs-prt",
-  "marketBKey": "customs-bel",
-  "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 246047.1,
+  "distanceUnits": 5.2,
+  "baseCapacityRUSDPerDay": 100395.12,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1629,7 +3306,7 @@
   "marketBKey": "customs-chn",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 246047.1,
+  "baseCapacityRUSDPerDay": 261091.67,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1639,10 +3316,23 @@
  },
  {
   "marketAKey": "customs-prt",
-  "marketBKey": "customs-lbr",
+  "marketBKey": "customs-goa",
   "kind": "sea",
-  "distanceUnits": 0.7,
-  "baseCapacityRUSDPerDay": 11039.92,
+  "distanceUnits": 8.1,
+  "baseCapacityRUSDPerDay": 8062.26,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-prt",
+  "marketBKey": "customs-hkg",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 17102.99,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1655,7 +3345,7 @@
   "marketBKey": "customs-mar",
   "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 89850.01,
+  "baseCapacityRUSDPerDay": 180114.95,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1665,10 +3355,10 @@
  },
  {
   "marketAKey": "customs-prt",
-  "marketBKey": "customs-orf",
+  "marketBKey": "customs-moz",
   "kind": "sea",
-  "distanceUnits": 0.6,
-  "baseCapacityRUSDPerDay": 5679.21,
+  "distanceUnits": 7.3,
+  "baseCapacityRUSDPerDay": 74785.99,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1678,10 +3368,23 @@
  },
  {
   "marketAKey": "customs-prt",
-  "marketBKey": "customs-zar",
-  "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 25603.7,
+  "marketBKey": "customs-pai",
+  "kind": "sea",
+  "distanceUnits": 1.9,
+  "baseCapacityRUSDPerDay": 23437.62,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-prt",
+  "marketBKey": "customs-ptm",
+  "kind": "sea",
+  "distanceUnits": 14.1,
+  "baseCapacityRUSDPerDay": 3108.79,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1694,7 +3397,7 @@
   "marketBKey": "customs-bol",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 40795.54,
+  "baseCapacityRUSDPerDay": 77896.48,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1707,7 +3410,7 @@
   "marketBKey": "customs-bra",
   "kind": "land",
   "distanceUnits": 1,
-  "baseCapacityRUSDPerDay": 62312.74,
+  "baseCapacityRUSDPerDay": 120087.36,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1720,7 +3423,7 @@
   "marketBKey": "customs-chl",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 62312.74,
+  "baseCapacityRUSDPerDay": 120087.36,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1733,7 +3436,33 @@
   "marketBKey": "customs-bra",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 11350.66,
+  "baseCapacityRUSDPerDay": 22748.71,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-ptm",
+  "marketBKey": "customs-dei",
+  "kind": "sea",
+  "distanceUnits": 0.7,
+  "baseCapacityRUSDPerDay": 3108.79,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-ptm",
+  "marketBKey": "customs-phl",
+  "kind": "sea",
+  "distanceUnits": 1.8,
+  "baseCapacityRUSDPerDay": 3108.79,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1746,7 +3475,7 @@
   "marketBKey": "customs-aut",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 94965.36,
+  "baseCapacityRUSDPerDay": 189951.65,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1759,7 +3488,7 @@
   "marketBKey": "customs-bgr",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 61292.17,
+  "baseCapacityRUSDPerDay": 122360.81,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1772,7 +3501,7 @@
   "marketBKey": "customs-afg",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 53858.98,
+  "baseCapacityRUSDPerDay": 101597.99,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1785,7 +3514,20 @@
   "marketBKey": "customs-aut",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 2255867.01,
+  "baseCapacityRUSDPerDay": 4087088.94,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-rus",
+  "marketBKey": "customs-buk",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 63733.28,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1798,7 +3540,20 @@
   "marketBKey": "customs-chn",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 2255867.01,
+  "baseCapacityRUSDPerDay": 4087088.94,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-rus",
+  "marketBKey": "customs-fin",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 223913.4,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1811,7 +3566,20 @@
   "marketBKey": "customs-jpn",
   "kind": "sea",
   "distanceUnits": 0.7,
-  "baseCapacityRUSDPerDay": 1227647.33,
+  "baseCapacityRUSDPerDay": 2372276.91,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-rus",
+  "marketBKey": "customs-khi",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 23874.89,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1824,7 +3592,7 @@
   "marketBKey": "customs-kor",
   "kind": "sea",
   "distanceUnits": 0.7,
-  "baseCapacityRUSDPerDay": 166672.39,
+  "baseCapacityRUSDPerDay": 334107.32,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1836,21 +3604,8 @@
   "marketAKey": "customs-rus",
   "marketBKey": "customs-nor",
   "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 124870.56,
-  "status": "provisional",
-  "sourceIds": [
-   "project-authored-p2",
-   "p2b-money-calibration",
-   "p5b-catalogue"
-  ]
- },
- {
-  "marketAKey": "customs-rus",
-  "marketBKey": "customs-npl",
-  "kind": "sea",
-  "distanceUnits": 1.3,
-  "baseCapacityRUSDPerDay": 57565.53,
+  "distanceUnits": 4.7,
+  "baseCapacityRUSDPerDay": 250401.31,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1863,7 +3618,7 @@
   "marketBKey": "customs-ott",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 677550.97,
+  "baseCapacityRUSDPerDay": 922117.55,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1876,7 +3631,7 @@
   "marketBKey": "customs-per",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 169398.71,
+  "baseCapacityRUSDPerDay": 338401.73,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1889,20 +3644,7 @@
   "marketBKey": "customs-rom",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 94965.36,
-  "status": "provisional",
-  "sourceIds": [
-   "project-authored-p2",
-   "p2b-money-calibration",
-   "p5b-catalogue"
-  ]
- },
- {
-  "marketAKey": "customs-rus",
-  "marketBKey": "customs-swe",
-  "kind": "land",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 297198.62,
+  "baseCapacityRUSDPerDay": 189951.65,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1915,7 +3657,72 @@
   "marketBKey": "customs-nic",
   "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 6168.05,
+  "baseCapacityRUSDPerDay": 11875.19,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-shm",
+  "marketBKey": "customs-egy",
+  "kind": "sea",
+  "distanceUnits": 0.7,
+  "baseCapacityRUSDPerDay": 32778.95,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-sok",
+  "marketBKey": "customs-bwa",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 243153.03,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-sok",
+  "marketBKey": "customs-fwa",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 235349.57,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-sok",
+  "marketBKey": "customs-kam",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 40617.84,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-sok",
+  "marketBKey": "customs-tog",
+  "kind": "sea",
+  "distanceUnits": 0.6,
+  "baseCapacityRUSDPerDay": 24110.39,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1928,7 +3735,7 @@
   "marketBKey": "customs-aut",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 37629.73,
+  "baseCapacityRUSDPerDay": 75206.22,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1941,7 +3748,7 @@
   "marketBKey": "customs-bgr",
   "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 37629.73,
+  "baseCapacityRUSDPerDay": 75206.22,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1954,7 +3761,7 @@
   "marketBKey": "customs-mnt",
   "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 5168.8,
+  "baseCapacityRUSDPerDay": 10357.02,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1967,7 +3774,7 @@
   "marketBKey": "customs-ott",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 37629.73,
+  "baseCapacityRUSDPerDay": 75206.22,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1980,7 +3787,59 @@
   "marketBKey": "customs-rom",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 37629.73,
+  "baseCapacityRUSDPerDay": 75206.22,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-sud",
+  "marketBKey": "customs-cfs",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 48395.51,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-sud",
+  "marketBKey": "customs-egy",
+  "kind": "land",
+  "distanceUnits": 0.7,
+  "baseCapacityRUSDPerDay": 48395.51,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-sud",
+  "marketBKey": "customs-eri",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 8051.56,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-sud",
+  "marketBKey": "customs-fea",
+  "kind": "land",
+  "distanceUnits": 0.6,
+  "baseCapacityRUSDPerDay": 48395.51,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -1993,7 +3852,20 @@
   "marketBKey": "customs-dnk",
   "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 245483.62,
+  "baseCapacityRUSDPerDay": 491624.27,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-swe",
+  "marketBKey": "customs-fin",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 223913.4,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -2006,7 +3878,98 @@
   "marketBKey": "customs-nor",
   "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 124870.56,
+  "baseCapacityRUSDPerDay": 250401.31,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-tha",
+  "marketBKey": "customs-bin",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 162715.32,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-tha",
+  "marketBKey": "customs-dei",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 162715.32,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-tha",
+  "marketBKey": "customs-fic",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 162715.32,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-tha",
+  "marketBKey": "customs-mal",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 69852.52,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-ton",
+  "marketBKey": "customs-bpo",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 458.5,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-ton",
+  "marketBKey": "customs-fji",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 458.5,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-ton",
+  "marketBKey": "customs-fpo",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 458.5,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -2019,7 +3982,7 @@
   "marketBKey": "customs-bra",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 45995.58,
+  "baseCapacityRUSDPerDay": 92272.17,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -2032,7 +3995,20 @@
   "marketBKey": "customs-pry",
   "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 11350.66,
+  "baseCapacityRUSDPerDay": 22748.71,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-usa",
+  "marketBKey": "customs-bwi",
+  "kind": "sea",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 64003.31,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -2045,7 +4021,7 @@
   "marketBKey": "customs-can",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 536443.33,
+  "baseCapacityRUSDPerDay": 1063527.9,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -2058,7 +4034,7 @@
   "marketBKey": "customs-cub",
   "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 73210.74,
+  "baseCapacityRUSDPerDay": 124673.65,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -2071,33 +4047,7 @@
   "marketBKey": "customs-deu",
   "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 6933355.38,
-  "status": "provisional",
-  "sourceIds": [
-   "project-authored-p2",
-   "p2b-money-calibration",
-   "p5b-catalogue"
-  ]
- },
- {
-  "marketAKey": "customs-usa",
-  "marketBKey": "customs-dnk",
-  "kind": "sea",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 245483.62,
-  "status": "provisional",
-  "sourceIds": [
-   "project-authored-p2",
-   "p2b-money-calibration",
-   "p5b-catalogue"
-  ]
- },
- {
-  "marketAKey": "customs-usa",
-  "marketBKey": "customs-dom",
-  "kind": "sea",
-  "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 10120.78,
+  "baseCapacityRUSDPerDay": 13485492.14,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -2110,7 +4060,7 @@
   "marketBKey": "customs-hti",
   "kind": "sea",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 22668.41,
+  "baseCapacityRUSDPerDay": 39305.42,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -2123,7 +4073,46 @@
   "marketBKey": "customs-mex",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 334815.54,
+  "baseCapacityRUSDPerDay": 658626.5,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-usa",
+  "marketBKey": "customs-nfd",
+  "kind": "sea",
+  "distanceUnits": 1.3,
+  "baseCapacityRUSDPerDay": 36395.55,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-usa",
+  "marketBKey": "customs-phl",
+  "kind": "sea",
+  "distanceUnits": 8,
+  "baseCapacityRUSDPerDay": 167364.02,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-usa",
+  "marketBKey": "customs-pri",
+  "kind": "sea",
+  "distanceUnits": 0.9,
+  "baseCapacityRUSDPerDay": 28727.19,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -2136,7 +4125,20 @@
   "marketBKey": "customs-bra",
   "kind": "land",
   "distanceUnits": 0.8,
-  "baseCapacityRUSDPerDay": 70602.48,
+  "baseCapacityRUSDPerDay": 136788.87,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-ven",
+  "marketBKey": "customs-bwi",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 64003.31,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -2149,7 +4151,7 @@
   "marketBKey": "customs-ecu",
   "kind": "sea",
   "distanceUnits": 1,
-  "baseCapacityRUSDPerDay": 23294.39,
+  "baseCapacityRUSDPerDay": 45349.26,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -2162,7 +4164,98 @@
   "marketBKey": "customs-dar",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 6770.52,
+  "baseCapacityRUSDPerDay": 13570.11,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-wad",
+  "marketBKey": "customs-fea",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 23747.11,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-wad",
+  "marketBKey": "customs-fwa",
+  "kind": "land",
+  "distanceUnits": 1.1,
+  "baseCapacityRUSDPerDay": 23747.11,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-zar",
+  "marketBKey": "customs-cap",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 50603.02,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-zar",
+  "marketBKey": "customs-cra",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 50603.02,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-zar",
+  "marketBKey": "customs-hct",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 35179.61,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-zar",
+  "marketBKey": "customs-moz",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 50603.02,
+  "status": "provisional",
+  "sourceIds": [
+   "project-authored-p2",
+   "p2b-money-calibration",
+   "p5b-catalogue"
+  ]
+ },
+ {
+  "marketAKey": "customs-zar",
+  "marketBKey": "customs-nat",
+  "kind": "land",
+  "distanceUnits": 0.5,
+  "baseCapacityRUSDPerDay": 42279.88,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",
@@ -2175,7 +4268,7 @@
   "marketBKey": "customs-orf",
   "kind": "land",
   "distanceUnits": 0.5,
-  "baseCapacityRUSDPerDay": 5679.21,
+  "baseCapacityRUSDPerDay": 11381.83,
   "status": "provisional",
   "sourceIds": [
    "project-authored-p2",

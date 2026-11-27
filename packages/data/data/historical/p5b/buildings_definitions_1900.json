@@ -35,28 +35,7 @@
    }
   ],
   "landUse": "cropland",
-  "maintenanceInputs": [
-   {
-    "goodId": 37,
-    "quantityPerLevelPerDay": 1.37714
-   },
-   {
-    "goodId": 38,
-    "quantityPerLevelPerDay": 0.0563112
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 33.8277
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 33.8277
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 16.9138
-   }
-  ]
+  "maintenanceInputs": []
  },
  {
   "id": 1,
@@ -89,12 +68,12 @@
   "sector": "agriculture",
   "constructionMaterials": [
    {
-    "goodId": 0,
-    "quantity": 50
+    "goodId": 37,
+    "quantity": 11489.3
    },
    {
-    "goodId": 3,
-    "quantity": 5
+    "goodId": 38,
+    "quantity": 313.198
    }
   ],
   "landUse": "cropland",
@@ -108,23 +87,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.75429
+    "quantityPerLevelPerDay": 0.629551
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.112623
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 33.8277
+    "quantityPerLevelPerDay": 0.0514846
    }
   ]
  },
@@ -141,7 +108,7 @@
    },
    {
     "goodId": 4,
-    "quantityPerThroughputUnit": 89.2369
+    "quantityPerThroughputUnit": 96.6422
    }
   ],
   "jobs": [
@@ -167,35 +134,23 @@
   "sector": "agriculture",
   "constructionMaterials": [
    {
-    "goodId": 1,
-    "quantity": 6.666667
+    "goodId": 37,
+    "quantity": 5744.65
    },
    {
-    "goodId": 0,
-    "quantity": 133.333333
+    "goodId": 38,
+    "quantity": 156.599
    }
   ],
   "landUse": "pasture",
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.37714
+    "quantityPerLevelPerDay": 0.314775
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0563112
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 33.8277
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 33.8277
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 16.9138
+    "quantityPerLevelPerDay": 0.0257423
    }
   ]
  },
@@ -234,30 +189,22 @@
   "sector": "agriculture",
   "constructionMaterials": [
    {
-    "goodId": 5,
-    "quantity": 8
+    "goodId": 37,
+    "quantity": 5744.65
+   },
+   {
+    "goodId": 38,
+    "quantity": 156.599
    }
   ],
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.37714
+    "quantityPerLevelPerDay": 0.314775
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0563112
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 33.8277
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 33.8277
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 16.9138
+    "quantityPerLevelPerDay": 0.0257423
    }
   ]
  },
@@ -297,34 +244,22 @@
   "sector": "food-processing",
   "constructionMaterials": [
    {
-    "goodId": 0,
-    "quantity": 250
+    "goodId": 37,
+    "quantity": 11489.3
    },
    {
-    "goodId": 5,
-    "quantity": 5
+    "goodId": 38,
+    "quantity": 313.198
    }
   ],
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.75429
+    "quantityPerLevelPerDay": 0.629551
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.112623
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 33.8277
+    "quantityPerLevelPerDay": 0.0514846
    }
   ]
  },
@@ -368,12 +303,12 @@
   "sector": "textiles",
   "constructionMaterials": [
    {
-    "goodId": 3,
-    "quantity": 100
+    "goodId": 37,
+    "quantity": 11489.3
    },
    {
-    "goodId": 4,
-    "quantity": 16.666667
+    "goodId": 38,
+    "quantity": 313.198
    }
   ],
   "optionalInputs": [
@@ -386,23 +321,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.75429
+    "quantityPerLevelPerDay": 0.629551
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.112623
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 33.8277
+    "quantityPerLevelPerDay": 0.0514846
    }
   ]
  },
@@ -446,30 +369,22 @@
   "sector": "manufacturing",
   "constructionMaterials": [
    {
-    "goodId": 5,
-    "quantity": 66.666667
+    "goodId": 37,
+    "quantity": 16579.9
+   },
+   {
+    "goodId": 38,
+    "quantity": 451.966
    }
   ],
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 3.97463
+    "quantityPerLevelPerDay": 0.908488
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.162522
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 97.6314
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 97.6314
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 48.8157
+    "quantityPerLevelPerDay": 0.0742958
    }
   ]
  },
@@ -518,43 +433,43 @@
    },
    {
     "goodId": 8,
-    "quantity": 7266010
+    "quantity": 238994000
    },
    {
     "goodId": 9,
-    "quantity": 8348110
+    "quantity": 79995000
    },
    {
     "goodId": 10,
-    "quantity": 6067150
+    "quantity": 49442000
    },
    {
     "goodId": 11,
-    "quantity": 4205630
+    "quantity": 10317800
    },
    {
     "goodId": 12,
-    "quantity": 337100
+    "quantity": 7187620
    },
    {
     "goodId": 13,
-    "quantity": 134109
+    "quantity": 184364
    },
    {
     "goodId": 14,
-    "quantity": 29430
+    "quantity": 1535510
    },
    {
     "goodId": 15,
-    "quantity": 324
+    "quantity": 12240
    },
    {
     "goodId": 16,
-    "quantity": 77445
+    "quantity": 2366110
    },
    {
     "goodId": 17,
-    "quantity": 5043
+    "quantity": 4884
    },
    {
     "goodId": 18,
@@ -562,19 +477,19 @@
    },
    {
     "goodId": 19,
-    "quantity": 1750
+    "quantity": 17077
    },
    {
     "goodId": 20,
-    "quantity": 100
+    "quantity": 538
    },
    {
     "goodId": 21,
-    "quantity": 81
+    "quantity": 358
    },
    {
     "goodId": 22,
-    "quantity": 620
+    "quantity": 885
    },
    {
     "goodId": 23,
@@ -582,47 +497,47 @@
    },
    {
     "goodId": 24,
-    "quantity": 79
+    "quantity": 971
    },
    {
     "goodId": 25,
-    "quantity": 10164
+    "quantity": 26362
    },
    {
     "goodId": 26,
-    "quantity": 1544430
+    "quantity": 1985700
    },
    {
     "goodId": 27,
-    "quantity": 2917
+    "quantity": 66820
    },
    {
     "goodId": 28,
-    "quantity": 654
+    "quantity": 634
    },
    {
     "goodId": 29,
-    "quantity": 1288
+    "quantity": 23456
    },
    {
     "goodId": 31,
-    "quantity": 1850
+    "quantity": 15259
    },
    {
     "goodId": 32,
-    "quantity": 103
+    "quantity": 2451
    },
    {
     "goodId": 33,
-    "quantity": 23
+    "quantity": 40
    },
    {
     "goodId": 34,
-    "quantity": 157
+    "quantity": 6062
    },
    {
     "goodId": 35,
-    "quantity": 12
+    "quantity": 2172
    },
    {
     "goodId": 36,
@@ -630,15 +545,15 @@
    },
    {
     "goodId": 37,
-    "quantity": 28545
+    "quantity": 821930
    },
    {
     "goodId": 38,
-    "quantity": 1517
+    "quantity": 47238
    },
    {
     "goodId": 39,
-    "quantity": 2
+    "quantity": 1667
    },
    {
     "goodId": 40,
@@ -654,7 +569,7 @@
    },
    {
     "goodId": 43,
-    "quantity": 157
+    "quantity": 13879
    },
    {
     "goodId": 44,
@@ -662,7 +577,7 @@
    },
    {
     "goodId": 45,
-    "quantity": 121393
+    "quantity": 1460190
    },
    {
     "goodId": 46,
@@ -686,23 +601,23 @@
    },
    {
     "goodId": 51,
-    "quantity": 5563740
+    "quantity": 177411000
    },
    {
     "goodId": 57,
-    "quantity": 100989
+    "quantity": 1168540
    },
    {
     "goodId": 58,
-    "quantity": 4422
+    "quantity": 103246
    },
    {
     "goodId": 59,
-    "quantity": 422
+    "quantity": 655
    },
    {
     "goodId": 60,
-    "quantity": 400157
+    "quantity": 15242800
    }
   ],
   "resourceRequirements": [],
@@ -713,27 +628,24 @@
   ],
   "isEssentialInfrastructure": true,
   "sector": "storage",
-  "constructionMaterials": [],
-  "maintenanceInputs": [
+  "constructionMaterials": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.75429
+    "quantity": 11489.3
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.112623
+    "quantity": 313.198
+   }
+  ],
+  "maintenanceInputs": [
+   {
+    "goodId": 37,
+    "quantityPerLevelPerDay": 0.629551
    },
    {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 33.8277
+    "goodId": 38,
+    "quantityPerLevelPerDay": 0.0514846
    }
   ]
  },
@@ -784,28 +696,7 @@
     "outputElasticity": 0.2
    }
   ],
-  "maintenanceInputs": [
-   {
-    "goodId": 37,
-    "quantityPerLevelPerDay": 1.37714
-   },
-   {
-    "goodId": 38,
-    "quantityPerLevelPerDay": 0.0563112
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 33.8277
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 33.8277
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 16.9138
-   }
-  ]
+  "maintenanceInputs": []
  },
  {
   "id": 9,
@@ -847,28 +738,7 @@
     "quantity": 66.666667
    }
   ],
-  "maintenanceInputs": [
-   {
-    "goodId": 37,
-    "quantityPerLevelPerDay": 3.05653
-   },
-   {
-    "goodId": 38,
-    "quantityPerLevelPerDay": 0.124981
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 75.0795
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 75.0795
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 37.5398
-   }
-  ]
+  "maintenanceInputs": []
  },
  {
   "id": 10,
@@ -901,12 +771,12 @@
   "sector": "agriculture",
   "constructionMaterials": [
    {
-    "goodId": 0,
-    "quantity": 400
+    "goodId": 37,
+    "quantity": 11489.3
    },
    {
-    "goodId": 3,
-    "quantity": 26.666667
+    "goodId": 38,
+    "quantity": 313.198
    }
   ],
   "landUse": "cropland",
@@ -920,23 +790,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.75429
+    "quantityPerLevelPerDay": 0.629551
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.112623
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 33.8277
+    "quantityPerLevelPerDay": 0.0514846
    }
   ]
  },
@@ -980,34 +838,22 @@
   "sector": "textiles",
   "constructionMaterials": [
    {
-    "goodId": 3,
-    "quantity": 150
+    "goodId": 37,
+    "quantity": 11489.3
    },
    {
-    "goodId": 4,
-    "quantity": 50
+    "goodId": 38,
+    "quantity": 313.198
    }
   ],
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.75429
+    "quantityPerLevelPerDay": 0.629551
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.112623
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 33.8277
+    "quantityPerLevelPerDay": 0.0514846
    }
   ]
  },
@@ -1062,23 +908,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.37714
+    "quantityPerLevelPerDay": 0.314775
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0563112
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 33.8277
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 33.8277
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 16.9138
+    "quantityPerLevelPerDay": 0.0257423
    }
   ],
   "landUse": "pasture"
@@ -1129,23 +963,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.37714
+    "quantityPerLevelPerDay": 0.314775
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0563112
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 33.8277
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 33.8277
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 16.9138
+    "quantityPerLevelPerDay": 0.0257423
    }
   ],
   "landUse": "cropland"
@@ -1192,23 +1014,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.65257
+    "quantityPerLevelPerDay": 0.377731
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0675735
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 40.5932
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 40.5932
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 20.2966
+    "quantityPerLevelPerDay": 0.0308908
    }
   ],
   "landUse": "cropland",
@@ -1261,23 +1071,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.06572
+    "quantityPerLevelPerDay": 0.472164
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0844669
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 50.7416
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 50.7416
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 25.3708
+    "quantityPerLevelPerDay": 0.0386135
    }
   ],
   "landUse": "cropland"
@@ -1324,23 +1122,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.37714
+    "quantityPerLevelPerDay": 0.314775
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0563112
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 33.8277
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 33.8277
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 16.9138
+    "quantityPerLevelPerDay": 0.0257423
    }
   ],
   "landUse": "cropland",
@@ -1392,23 +1178,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.37714
+    "quantityPerLevelPerDay": 0.314775
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0563112
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 33.8277
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 33.8277
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 16.9138
+    "quantityPerLevelPerDay": 0.0257423
    }
   ],
   "landUse": "cropland"
@@ -1459,23 +1233,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.37714
+    "quantityPerLevelPerDay": 0.314775
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0563112
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 33.8277
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 33.8277
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 16.9138
+    "quantityPerLevelPerDay": 0.0257423
    }
   ],
   "landUse": "cropland",
@@ -1544,23 +1306,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 3.48649
+    "quantityPerLevelPerDay": 0.796915
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.142562
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 85.641
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 85.641
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 42.8205
+    "quantityPerLevelPerDay": 0.0651713
    }
   ]
  },
@@ -1606,23 +1356,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.37714
+    "quantityPerLevelPerDay": 0.314775
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0563112
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 33.8277
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 33.8277
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 16.9138
+    "quantityPerLevelPerDay": 0.0257423
    }
   ],
   "maxAbsLatitudeDeg": 15
@@ -1686,23 +1424,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 3.48649
+    "quantityPerLevelPerDay": 0.796915
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.142562
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 85.641
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 85.641
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 42.8205
+    "quantityPerLevelPerDay": 0.0651713
    }
   ]
  },
@@ -1748,23 +1474,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.75429
+    "quantityPerLevelPerDay": 0.629551
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.112623
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 33.8277
+    "quantityPerLevelPerDay": 0.0514846
    }
   ],
   "extracts": "timber"
@@ -1828,23 +1542,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 3.12039
+    "quantityPerLevelPerDay": 0.713233
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.127592
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 76.6482
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 76.6482
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 38.3241
+    "quantityPerLevelPerDay": 0.0583281
    }
   ]
  },
@@ -1890,23 +1592,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.75429
+    "quantityPerLevelPerDay": 0.629551
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.112623
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 33.8277
+    "quantityPerLevelPerDay": 0.0514846
    }
   ],
   "extracts": "coal"
@@ -1953,23 +1643,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.75429
+    "quantityPerLevelPerDay": 0.629551
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.112623
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 33.8277
+    "quantityPerLevelPerDay": 0.0514846
    }
   ],
   "extracts": "oil"
@@ -2016,23 +1694,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.75429
+    "quantityPerLevelPerDay": 0.629551
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.112623
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 33.8277
+    "quantityPerLevelPerDay": 0.0514846
    }
   ],
   "extracts": "gas"
@@ -2079,23 +1745,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.75429
+    "quantityPerLevelPerDay": 0.629551
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.112623
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 33.8277
+    "quantityPerLevelPerDay": 0.0514846
    }
   ],
   "extracts": "iron"
@@ -2147,23 +1801,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.75429
+    "quantityPerLevelPerDay": 0.629551
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.112623
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 33.8277
+    "quantityPerLevelPerDay": 0.0514846
    }
   ],
   "extracts": "copper"
@@ -2210,23 +1852,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.75429
+    "quantityPerLevelPerDay": 0.629551
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.112623
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 33.8277
+    "quantityPerLevelPerDay": 0.0514846
    }
   ],
   "extracts": "bauxite"
@@ -2278,23 +1908,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.75429
+    "quantityPerLevelPerDay": 0.629551
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.112623
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 33.8277
+    "quantityPerLevelPerDay": 0.0514846
    }
   ],
   "extracts": "nitrate"
@@ -2341,23 +1959,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.75429
+    "quantityPerLevelPerDay": 0.629551
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.112623
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 33.8277
+    "quantityPerLevelPerDay": 0.0514846
    }
   ],
   "extracts": "uranium"
@@ -2409,23 +2015,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.75429
+    "quantityPerLevelPerDay": 0.629551
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.112623
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 33.8277
+    "quantityPerLevelPerDay": 0.0514846
    }
   ],
   "extracts": "tin"
@@ -2477,23 +2071,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.75429
+    "quantityPerLevelPerDay": 0.629551
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.112623
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 33.8277
+    "quantityPerLevelPerDay": 0.0514846
    }
   ],
   "extracts": "gold"
@@ -2545,23 +2127,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.75429
+    "quantityPerLevelPerDay": 0.629551
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.112623
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 33.8277
+    "quantityPerLevelPerDay": 0.0514846
    }
   ],
   "extracts": "silver"
@@ -2629,23 +2199,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 3.12039
+    "quantityPerLevelPerDay": 0.713233
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.127592
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 76.6482
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 76.6482
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 38.3241
+    "quantityPerLevelPerDay": 0.0583281
    }
   ]
  },
@@ -2704,15 +2262,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.49035
+    "quantityPerLevelPerDay": 0.796915
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.10183
-   },
-   {
-    "goodId": 39,
-    "quantityPerLevelPerDay": 0.0472966
+    "quantityPerLevelPerDay": 0.0651713
    }
   ]
  },
@@ -2771,15 +2325,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.49035
+    "quantityPerLevelPerDay": 0.796915
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.10183
-   },
-   {
-    "goodId": 39,
-    "quantityPerLevelPerDay": 0.0472966
+    "quantityPerLevelPerDay": 0.0651713
    }
   ]
  },
@@ -2838,15 +2388,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.49035
+    "quantityPerLevelPerDay": 0.796915
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.10183
-   },
-   {
-    "goodId": 39,
-    "quantityPerLevelPerDay": 0.0472966
+    "quantityPerLevelPerDay": 0.0651713
    }
   ]
  },
@@ -2900,15 +2446,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.49035
+    "quantityPerLevelPerDay": 0.796915
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.10183
-   },
-   {
-    "goodId": 39,
-    "quantityPerLevelPerDay": 0.0472966
+    "quantityPerLevelPerDay": 0.0651713
    }
   ],
   "usesHydroPotential": true
@@ -2968,15 +2510,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.38964
+    "quantityPerLevelPerDay": 0.764685
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0977122
-   },
-   {
-    "goodId": 39,
-    "quantityPerLevelPerDay": 0.045384
+    "quantityPerLevelPerDay": 0.0625358
    }
   ]
  },
@@ -3039,23 +2577,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.93734
+    "quantityPerLevelPerDay": 0.671392
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.120108
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 72.1518
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 72.1518
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 36.0759
+    "quantityPerLevelPerDay": 0.0549062
    }
   ]
  },
@@ -3118,23 +2644,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.93734
+    "quantityPerLevelPerDay": 0.671392
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.120108
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 72.1518
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 72.1518
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 36.0759
+    "quantityPerLevelPerDay": 0.0549062
    }
   ]
  },
@@ -3201,23 +2715,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 3.12039
+    "quantityPerLevelPerDay": 0.713233
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.127592
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 76.6482
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 76.6482
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 38.3241
+    "quantityPerLevelPerDay": 0.0583281
    }
   ]
  },
@@ -3276,23 +2778,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 3.08514
+    "quantityPerLevelPerDay": 0.705178
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.126151
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 75.7824
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 75.7824
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 37.8912
+    "quantityPerLevelPerDay": 0.057669
    }
   ],
   "optionalInputs": [
@@ -3358,23 +2848,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 3.04989
+    "quantityPerLevelPerDay": 0.697118
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.12471
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 74.9166
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 74.9166
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 37.4583
+    "quantityPerLevelPerDay": 0.0570102
    }
   ]
  },
@@ -3437,23 +2915,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 3.12039
+    "quantityPerLevelPerDay": 0.713233
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.127592
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 76.6482
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 76.6482
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 38.3241
+    "quantityPerLevelPerDay": 0.0583281
    }
   ]
  },
@@ -3516,23 +2982,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 3.04989
+    "quantityPerLevelPerDay": 0.697118
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.12471
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 74.9166
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 74.9166
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 37.4583
+    "quantityPerLevelPerDay": 0.0570102
    }
   ]
  },
@@ -3595,23 +3049,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 3.04989
+    "quantityPerLevelPerDay": 0.697118
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.12471
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 74.9166
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 74.9166
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 37.4583
+    "quantityPerLevelPerDay": 0.0570102
    }
   ]
  },
@@ -3662,19 +3104,7 @@
   "maintenanceInputs": [
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.173266
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 104.085
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 104.085
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 52.0426
+    "quantityPerLevelPerDay": 0.0514846
    }
   ]
  },
@@ -3733,23 +3163,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 3.04989
+    "quantityPerLevelPerDay": 0.697118
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.12471
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 74.9166
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 74.9166
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 37.4583
+    "quantityPerLevelPerDay": 0.0570102
    }
   ]
  },
@@ -3812,19 +3230,7 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 5.08222
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 124.838
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 124.838
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 62.4189
+    "quantityPerLevelPerDay": 0.755074
    }
   ],
   "optionalInputs": [
@@ -3899,23 +3305,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 3.26819
+    "quantityPerLevelPerDay": 0.747014
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.133636
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 80.2788
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 80.2788
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 40.1394
+    "quantityPerLevelPerDay": 0.0610908
    }
   ],
   "optionalInputs": [
@@ -3994,23 +3388,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 3.3455
+    "quantityPerLevelPerDay": 0.764685
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.136797
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 82.1777
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 82.1777
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 41.0888
+    "quantityPerLevelPerDay": 0.0625358
    }
   ]
  },
@@ -4082,20 +3464,7 @@
     "quantity": 375.644
    }
   ],
-  "maintenanceInputs": [
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 270.482
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 270.482
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 135.241
-   }
-  ]
+  "maintenanceInputs": []
  },
  {
   "id": 55,
@@ -4160,19 +3529,7 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 4.91953
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 120.842
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 120.842
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 60.4209
+    "quantityPerLevelPerDay": 0.730904
    }
   ]
  },
@@ -4239,19 +3596,7 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 4.8006
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 117.92
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 117.92
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 58.9602
+    "quantityPerLevelPerDay": 0.713233
    }
   ]
  },
@@ -4318,19 +3663,7 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 5.08222
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 124.838
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 124.838
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 62.4189
+    "quantityPerLevelPerDay": 0.755074
    }
   ]
  },
@@ -4389,23 +3722,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 3.12039
+    "quantityPerLevelPerDay": 0.713233
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.127592
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 76.6482
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 76.6482
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 38.3241
+    "quantityPerLevelPerDay": 0.0583281
    }
   ],
   "optionalInputs": [
@@ -4480,23 +3801,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 3.30344
+    "quantityPerLevelPerDay": 0.755074
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.135077
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 81.1446
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 81.1446
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 40.5723
+    "quantityPerLevelPerDay": 0.0617497
    }
   ]
  },
@@ -4555,23 +3864,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 3.48649
+    "quantityPerLevelPerDay": 0.796915
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.142562
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 85.641
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 85.641
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 42.8205
+    "quantityPerLevelPerDay": 0.0651713
    }
   ]
  },
@@ -4630,23 +3927,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 3.48649
+    "quantityPerLevelPerDay": 0.796915
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.142562
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 85.641
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 85.641
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 42.8205
+    "quantityPerLevelPerDay": 0.0651713
    }
   ]
  },
@@ -4709,23 +3994,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 3.3455
+    "quantityPerLevelPerDay": 0.764685
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.136797
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 82.1777
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 82.1777
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 41.0888
+    "quantityPerLevelPerDay": 0.0625358
    }
   ]
  },
@@ -4788,23 +4061,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 3.3455
+    "quantityPerLevelPerDay": 0.764685
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.136797
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 82.1777
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 82.1777
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 41.0888
+    "quantityPerLevelPerDay": 0.0625358
    }
   ]
  },
@@ -4863,23 +4124,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 3.48649
+    "quantityPerLevelPerDay": 0.796915
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.142562
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 85.641
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 85.641
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 42.8205
+    "quantityPerLevelPerDay": 0.0651713
    }
   ]
  },
@@ -4938,23 +4187,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 3.3455
+    "quantityPerLevelPerDay": 0.764685
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.136797
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 82.1777
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 82.1777
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 41.0888
+    "quantityPerLevelPerDay": 0.0625358
    }
   ]
  },
@@ -5009,11 +4246,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 7.07271
+    "quantityPerLevelPerDay": 1.13163
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.289202
+    "quantityPerLevelPerDay": 0.0925448
    }
   ]
  },
@@ -5068,15 +4305,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.99228
+    "quantityPerLevelPerDay": 0.796915
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.162928
-   },
-   {
-    "goodId": 43,
-    "quantityPerLevelPerDay": 0.467305
+    "quantityPerLevelPerDay": 0.0651713
    }
   ],
   "optionalInputs": [
@@ -5133,15 +4366,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 3.79786
+    "quantityPerLevelPerDay": 1.21532
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.155294
-   },
-   {
-    "goodId": 39,
-    "quantityPerLevelPerDay": 0.0721287
+    "quantityPerLevelPerDay": 0.0993881
    }
   ]
  },
@@ -5196,11 +4425,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 8.22915
+    "quantityPerLevelPerDay": 1.31666
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.336489
+    "quantityPerLevelPerDay": 0.107676
    }
   ]
  },
@@ -5250,11 +4479,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 5.5037
+    "quantityPerLevelPerDay": 0.880592
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.225046
+    "quantityPerLevelPerDay": 0.0720146
    }
   ]
  },
@@ -5304,23 +4533,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.37714
+    "quantityPerLevelPerDay": 0.314775
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0563112
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 33.8277
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 33.8277
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 16.9138
+    "quantityPerLevelPerDay": 0.0257423
    }
   ],
   "landUse": "cropland",
@@ -5389,19 +4606,7 @@
   "maintenanceInputs": [
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.196296
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 117.92
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 117.92
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 58.9602
+    "quantityPerLevelPerDay": 0.0583281
    }
   ]
  },
@@ -5456,11 +4661,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 7.07271
+    "quantityPerLevelPerDay": 1.13163
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.289202
+    "quantityPerLevelPerDay": 0.0925448
    }
   ]
  },
@@ -5527,11 +4732,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 3.86317
+    "quantityPerLevelPerDay": 0.61811
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.157965
+    "quantityPerLevelPerDay": 0.0505486
    }
   ]
  },
@@ -5581,11 +4786,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 3.12902
+    "quantityPerLevelPerDay": 0.500644
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.127945
+    "quantityPerLevelPerDay": 0.0409425
    }
   ]
  },
@@ -5635,23 +4840,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 1.37714
+    "quantityPerLevelPerDay": 0.314775
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.0563112
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 33.8277
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 33.8277
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 16.9138
+    "quantityPerLevelPerDay": 0.0257423
    }
   ],
   "landUse": "cropland"
@@ -5703,23 +4896,11 @@
   "maintenanceInputs": [
    {
     "goodId": 37,
-    "quantityPerLevelPerDay": 2.75429
+    "quantityPerLevelPerDay": 0.629551
    },
    {
     "goodId": 38,
-    "quantityPerLevelPerDay": 0.112623
-   },
-   {
-    "goodId": 52,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 53,
-    "quantityPerLevelPerDay": 67.6554
-   },
-   {
-    "goodId": 55,
-    "quantityPerLevelPerDay": 33.8277
+    "quantityPerLevelPerDay": 0.0514846
    }
   ]
  }

@@ -623,17 +623,18 @@ function readMarketMeta(value: unknown, errors: string[]): MarketMetaDef[] {
     const path = `meta.marketMeta[${String(index)}]`;
     const record = assertRecord(raw, path, errors);
     const kind = stringField(record, "kind", path, errors);
-    if (kind !== "national" && kind !== "imperial" && kind !== "shared") {
-      errors.push(`${path}.kind must be national, imperial or shared`);
+    if (kind !== "national" && kind !== "imperial" && kind !== "shared" && kind !== "dependency") {
+      errors.push(`${path}.kind must be national, imperial, shared or dependency`);
     }
     return {
       marketId: numberField(record, "marketId", path, errors),
       key: stringField(record, "key", path, errors),
       name: stringField(record, "name", path, errors),
-      kind: (kind === "national" || kind === "imperial" ? kind : "shared") as
+      kind: (kind === "national" || kind === "imperial" || kind === "dependency" ? kind : "shared") as
         | "national"
         | "imperial"
-        | "shared",
+        | "shared"
+        | "dependency",
       description: stringField(record, "description", path, errors),
       customsCountryId: numberField(record, "customsCountryId", path, errors),
       memberCountryIds: integerArrayField(record, "memberCountryIds", path, errors),
@@ -1682,8 +1683,10 @@ export function validateM5HistoricalData(
     if (marketKeys.has(market.key)) errors.push(`${path}.key ${JSON.stringify(market.key)} is duplicated`);
     marketKeys.add(market.key);
     if (market.provinceIds.length === 0) errors.push(`${path}.provinceIds must not be empty`);
-    if (!(market.initialPriceMultiplier >= 0.25 && market.initialPriceMultiplier <= 4)) {
-      errors.push(`${path}.initialPriceMultiplier must be in 0.25..4`);
+    // S1 §41: 0.1..4 (the floor was the M3 band's 0.25; D2 draws the band around each market's
+    // own 1900 price, so a poor market opens at its calibrated price level).
+    if (!(market.initialPriceMultiplier >= 0.1 && market.initialPriceMultiplier <= 4)) {
+      errors.push(`${path}.initialPriceMultiplier must be in 0.1..4`);
     }
     const seen = new Set<number>();
     for (const provinceId of market.provinceIds) {
@@ -1731,6 +1734,10 @@ export function validateM5HistoricalData(
       errors.push(`province ${String(province.id)} is not assigned to a market`);
     }
   }
+  // S1 §41 (P1, D-119 amended): a country may span several markets (its home market and its
+  // large dependencies' markets, which are price zones) when all of them are under one customs
+  // administration.
+  const customsOfMarket = new Map(data.markets.map((market) => [market.id, market.customsCountryTag]));
   for (const country of data.countries) {
     let countryMarket: number | undefined;
     for (const provinceId of country.provinceIds) {
@@ -1738,9 +1745,12 @@ export function validateM5HistoricalData(
       if (marketId === undefined) continue;
       if (countryMarket === undefined) countryMarket = marketId;
       else if (countryMarket !== marketId) {
-        errors.push(
-          `country ${JSON.stringify(country.tag)} spans markets ${String(countryMarket)} and ${String(marketId)}; a country belongs to one customs territory (D-119)`,
-        );
+        const customs = customsOfMarket.get(countryMarket);
+        if (customs === undefined || customs !== customsOfMarket.get(marketId)) {
+          errors.push(
+            `country ${JSON.stringify(country.tag)} spans markets ${String(countryMarket)} and ${String(marketId)} of different customs administrations; a country belongs to one customs territory (D-119)`,
+          );
+        }
       }
     }
     if (countryMarket === undefined) {

@@ -819,6 +819,8 @@ interface WageLookup {
   readonly assignmentsByBuilding: { get(id: Id): readonly EmploymentAssignment[] | undefined };
   readonly blockById: { get(id: Id): World["popBlocks"][number] | undefined };
   readonly ownerByProvince: ReadonlyMap<Id, World["countries"][number]>;
+  /** S1 §41 (R6): each province's market (for a servant's board). */
+  readonly marketOfProvince: ReadonlyMap<Id, Id>;
 }
 
 /**
@@ -875,7 +877,9 @@ function buildWageLookup(world: World): WageLookup {
     const country = countryById.get(countryId);
     if (country !== undefined) ownerByProvince.set(provinceId, country);
   }
-  return { assignmentsByBuilding, blockById, ownerByProvince };
+  const marketOfProvince = new Map<Id, Id>();
+  for (const province of world.provinceEconomies) if (province.marketId !== null) marketOfProvince.set(province.id, province.marketId);
+  return { assignmentsByBuilding, blockById, ownerByProvince, marketOfProvince };
 }
 
 function producerProfit(
@@ -934,6 +938,11 @@ export function settleMarketDays(
      */
     readonly inKindWages?: ReadonlyMap<Id, { readonly popBlockId: Id; readonly valueRUSD: number }>;
     /**
+     * S1 §41 (R6): a domestic servant's board a day, RUSD per servant, by market id: one adult's
+     * committed food at the market's smoothed prices. The employer pays it with the cash wage.
+     */
+    readonly domesticBoardRUSDPerDay?: ReadonlyMap<Id, number>;
+    /**
      * D-161: reusable buffers for the journal-line columns of the market, wage, domestic
      * and upkeep batches (their postings are materialised before this call returns).
      */
@@ -985,6 +994,7 @@ export function settleMarketDays(
     options.atomic !== false,
     options.inKindWages,
     options.scratch,
+    options.domesticBoardRUSDPerDay,
   );
   for (const marketDay of marketDays) marketDay.settled = true;
   return result;
@@ -1239,6 +1249,7 @@ function settleMarketDaysInternal(
   atomic: boolean,
   inKindWages?: ReadonlyMap<Id, { readonly popBlockId: Id; readonly valueRUSD: number }>,
   scratch?: DayScratch,
+  domesticBoardRUSDPerDay?: ReadonlyMap<Id, number>,
 ): MarketSettlementResult {
   const dayIndex = marketDays[0]?.dayIndex;
   if (dayIndex === undefined) throw new RangeError("settlement requires a market-day result");
@@ -1653,7 +1664,14 @@ function settleMarketDaysInternal(
         if (servant === undefined || employer === undefined) return;
         const covered = labourWages.coverage(servant.provinceId).domesticService;
         const annual = labourWages.paid(servant.provinceId, servant.professionId, covered) * DOMESTIC_WAGE_RATIO;
-        const obligation = (annual * assignment.workers) / yearDays;
+        // S1 §41 (R6): board comes on top of the cash wage (DOMESTIC_WAGE_RATIO's source is a
+        // cash wage with board and lodging in kind). It is paid as its value, one adult's
+        // committed food at the market's smoothed prices for each servant, which the servant's
+        // household buys with the rest of its food. Before, the board was in the documentation
+        // only, and servants (attendants), the largest hungry group, lived on the cash wage.
+        const servantMarket = wageLookup.marketOfProvince.get(servant.provinceId);
+        const board = servantMarket === undefined ? 0 : (domesticBoardRUSDPerDay?.get(servantMarket) ?? 0);
+        const obligation = ((annual / yearDays) + board) * assignment.workers;
         const employerCashId = householdCashId(index, householdCashTable, employer.id);
         const employerCash = { id: employerCashId, balanceRUSD: balanceOfId(employerCashId) };
         const prior = spent.get(employer.id) ?? 0;

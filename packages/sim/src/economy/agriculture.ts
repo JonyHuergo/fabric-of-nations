@@ -28,7 +28,7 @@
  */
 
 import { civilDateToDayIndex, dayIndexToCivilDate } from "../calendar.js";
-import { QUANTITY_TOLERANCE } from "../population/constants.js";
+import { FOOD_REQUIREMENT_KCAL_PER_PERSON_PER_DAY, QUANTITY_TOLERANCE } from "../population/constants.js";
 import { populationTotal } from "../population/state.js";
 import type { PopulationDefinitions } from "../population/types.js";
 import { drawUint32 } from "../rng.js";
@@ -122,6 +122,11 @@ export interface OwnConsumptionPlan {
    */
   readonly keptShare: ReadonlyMap<Id, number>;
   readonly entries: readonly OwnConsumptionEntry[];
+  /**
+   * S1 §41 (R14): kcal per unit of each kept good, by good id (0 for goods without food
+   * energy); household demand nets the kept food against its committed food by calories.
+   */
+  readonly kcalByGood: Float64Array;
 }
 
 export const EMPTY_OWN_CONSUMPTION: OwnConsumptionPlan = {
@@ -131,6 +136,7 @@ export const EMPTY_OWN_CONSUMPTION: OwnConsumptionPlan = {
   ownerBlockOf: new Map(),
   keptShare: new Map(),
   entries: [],
+  kcalByGood: new Float64Array(0),
 };
 
 /** Whether a definition is a primary food producer whose owner keeps its food. */
@@ -175,6 +181,12 @@ export function planOwnConsumption(
     }
   }
   if (subsistenceGoods.size === 0) return EMPTY_OWN_CONSUMPTION;
+  // S1 §41 (R14): kcal per unit of each subsistence good (`foodEnergy`); goods without food energy are not kept.
+  const kcalByGood = new Float64Array(goodCount);
+  for (const entry of populationDefinitions.foodEnergy) {
+    const goodId = goodIdByKey.get(entry.goodKey);
+    if (goodId !== undefined && subsistenceGoods.has(goodId)) kcalByGood[goodId] = entry.kcalPerUnit;
+  }
   const definitionById = lookups.definitionById ?? new Map(definitions.buildings.map((d) => [d.id, d]));
 
   // Owner block → its own food buildings (ascending id) with their expected output.
@@ -228,14 +240,24 @@ export function planOwnConsumption(
     if (population <= 0) continue;
     list.sort((left, right) => left.buildingId - right.buildingId);
     const kept = new Float64Array(goodCount);
+    // S1 §41 (R14, the designer's rule): the household covers its food requirement from its own
+    // farms by calories. It keeps the same share of every food good they make, enough for
+    // FOOD_REQUIREMENT_KCAL_PER_PERSON_PER_DAY a person (all of it when they make less), and
+    // sells the rest. Was: good by good up to the older needs table's subsistence quantities
+    // (grain 0.527 a person, 1,792 kcal), which left the committed meat, fish and processed food
+    // to be bought from cash.
+    let availableKcal = 0;
+    for (const entry of list) {
+      for (let goodId = 0; goodId < goodCount; goodId += 1) availableKcal += (entry.output[goodId] ?? 0) * (kcalByGood[goodId] ?? 0);
+    }
+    if (!(availableKcal > 0)) continue;
+    const requiredKcal = population * FOOD_REQUIREMENT_KCAL_PER_PERSON_PER_DAY;
+    const share = requiredKcal >= availableKcal ? 1 : requiredKcal / availableKcal;
     for (let goodId = 0; goodId < goodCount; goodId += 1) {
-      const need = (subsistence[goodId] ?? 0) * population;
-      if (!(need > 0)) continue;
+      if (!((kcalByGood[goodId] ?? 0) > 0)) continue;
       let available = 0;
       for (const entry of list) available += entry.output[goodId] ?? 0;
       if (!(available > 0)) continue;
-      // Share of each building's output kept: all of it when the need exceeds it.
-      const share = need >= available ? 1 : need / available;
       for (const entry of list) {
         const produced = entry.output[goodId] ?? 0;
         if (!(produced > 0)) continue;
@@ -266,7 +288,7 @@ export function planOwnConsumption(
       }
     }
   }
-  return { goodCount, byBuilding, byBlock, ownerBlockOf, keptShare, entries };
+  return { goodCount, byBuilding, byBlock, ownerBlockOf, keptShare, entries, kcalByGood };
 }
 
 /** Calendar year of a world day (harvest weather key). */

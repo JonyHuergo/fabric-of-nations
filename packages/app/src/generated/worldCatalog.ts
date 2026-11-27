@@ -102,18 +102,18 @@ export const WORLD_CATALOG = ({
     {
       "id": 4,
       "key": "customs-rus",
-      "name": "Russian Empire and dependencies",
-      "kind": "imperial",
+      "name": "Russian Empire",
+      "kind": "national",
       "customsTag": "RUS",
-      "description": "Russian Empire with its colonies and protectorates in one customs territory."
+      "description": "Russian Empire administers its own customs territory."
     },
     {
       "id": 5,
       "key": "customs-jpn",
-      "name": "Empire of Japan and dependencies",
-      "kind": "imperial",
+      "name": "Empire of Japan",
+      "kind": "national",
       "customsTag": "JPN",
-      "description": "Empire of Japan with its colonies and protectorates in one customs territory."
+      "description": "Empire of Japan administers its own customs territory."
     },
     {
       "id": 6,
@@ -150,10 +150,10 @@ export const WORLD_CATALOG = ({
     {
       "id": 10,
       "key": "customs-bel",
-      "name": "Kingdom of Belgium and dependencies",
-      "kind": "imperial",
+      "name": "Kingdom of Belgium",
+      "kind": "national",
       "customsTag": "BEL",
-      "description": "Kingdom of Belgium with its colonies and protectorates in one customs territory."
+      "description": "Kingdom of Belgium administers its own customs territory."
     },
     {
       "id": 11,
@@ -230,10 +230,10 @@ export const WORLD_CATALOG = ({
     {
       "id": 20,
       "key": "customs-ott",
-      "name": "Ottoman Empire and dependencies",
-      "kind": "imperial",
+      "name": "Ottoman Empire",
+      "kind": "national",
       "customsTag": "OTT",
-      "description": "Ottoman Empire with its colonies and protectorates in one customs territory."
+      "description": "Ottoman Empire administers its own customs territory."
     },
     {
       "id": 21,
@@ -246,10 +246,10 @@ export const WORLD_CATALOG = ({
     {
       "id": 22,
       "key": "customs-chn",
-      "name": "Qing Empire and dependencies",
-      "kind": "imperial",
+      "name": "Qing Empire",
+      "kind": "national",
       "customsTag": "CHN",
-      "description": "Qing Empire with its colonies and protectorates in one customs territory."
+      "description": "Qing Empire administers its own customs territory."
     },
     {
       "id": 23,
@@ -570,6 +570,414 @@ export const WORLD_CATALOG = ({
       "kind": "national",
       "customsTag": "CRT",
       "description": "Cretan State administers its own customs territory. Autonomous Cretan State from 1898 with its own customs revenue under the High Commissioner."
+    },
+    {
+      "id": 63,
+      "key": "customs-bin",
+      "name": "British India",
+      "kind": "dependency",
+      "customsTag": "GBR",
+      "description": "British India, a dependency of United Kingdom of Great Britain and Ireland with its own market and prices, under United Kingdom of Great Britain and Ireland's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 64,
+      "key": "customs-cey",
+      "name": "Ceylon",
+      "kind": "dependency",
+      "customsTag": "GBR",
+      "description": "Ceylon, a dependency of United Kingdom of Great Britain and Ireland with its own market and prices, under United Kingdom of Great Britain and Ireland's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 65,
+      "key": "customs-mal",
+      "name": "British Malaya and Singapore",
+      "kind": "dependency",
+      "customsTag": "GBR",
+      "description": "British Malaya and Singapore, a dependency of United Kingdom of Great Britain and Ireland with its own market and prices, under United Kingdom of Great Britain and Ireland's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 66,
+      "key": "customs-hkg",
+      "name": "Hong Kong",
+      "kind": "dependency",
+      "customsTag": "GBR",
+      "description": "Hong Kong, a dependency of United Kingdom of Great Britain and Ireland with its own market and prices, under United Kingdom of Great Britain and Ireland's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 67,
+      "key": "customs-cyp",
+      "name": "Cyprus",
+      "kind": "dependency",
+      "customsTag": "GBR",
+      "description": "Cyprus, a dependency of United Kingdom of Great Britain and Ireland with its own market and prices, under United Kingdom of Great Britain and Ireland's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 68,
+      "key": "customs-mlt",
+      "name": "Malta",
+      "kind": "dependency",
+      "customsTag": "GBR",
+      "description": "Malta, a dependency of United Kingdom of Great Britain and Ireland with its own market and prices, under United Kingdom of Great Britain and Ireland's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 69,
+      "key": "customs-bwi",
+      "name": "British West Indies",
+      "kind": "dependency",
+      "customsTag": "GBR",
+      "description": "British West Indies, a dependency of United Kingdom of Great Britain and Ireland with its own market and prices, under United Kingdom of Great Britain and Ireland's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 70,
+      "key": "customs-bwa",
+      "name": "British West Africa",
+      "kind": "dependency",
+      "customsTag": "GBR",
+      "description": "British West Africa, a dependency of United Kingdom of Great Britain and Ireland with its own market and prices, under United Kingdom of Great Britain and Ireland's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 71,
+      "key": "customs-bea",
+      "name": "British East Africa",
+      "kind": "dependency",
+      "customsTag": "GBR",
+      "description": "British East Africa, a dependency of United Kingdom of Great Britain and Ireland with its own market and prices, under United Kingdom of Great Britain and Ireland's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 72,
+      "key": "customs-sud",
+      "name": "Anglo-Egyptian Sudan",
+      "kind": "dependency",
+      "customsTag": "GBR",
+      "description": "Anglo-Egyptian Sudan, a dependency of United Kingdom of Great Britain and Ireland with its own market and prices, under United Kingdom of Great Britain and Ireland's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 73,
+      "key": "customs-bso",
+      "name": "British Somaliland",
+      "kind": "dependency",
+      "customsTag": "GBR",
+      "description": "British Somaliland, a dependency of United Kingdom of Great Britain and Ireland with its own market and prices, under United Kingdom of Great Britain and Ireland's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 74,
+      "key": "customs-cra",
+      "name": "British Central Africa",
+      "kind": "dependency",
+      "customsTag": "GBR",
+      "description": "British Central Africa, a dependency of United Kingdom of Great Britain and Ireland with its own market and prices, under United Kingdom of Great Britain and Ireland's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 75,
+      "key": "customs-hct",
+      "name": "High Commission Territories",
+      "kind": "dependency",
+      "customsTag": "GBR",
+      "description": "High Commission Territories, a dependency of United Kingdom of Great Britain and Ireland with its own market and prices, under United Kingdom of Great Britain and Ireland's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 76,
+      "key": "customs-fji",
+      "name": "Fiji",
+      "kind": "dependency",
+      "customsTag": "GBR",
+      "description": "Fiji, a dependency of United Kingdom of Great Britain and Ireland with its own market and prices, under United Kingdom of Great Britain and Ireland's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 77,
+      "key": "customs-bpo",
+      "name": "British Pacific and Indian Ocean islands",
+      "kind": "dependency",
+      "customsTag": "GBR",
+      "description": "British Pacific and Indian Ocean islands, a dependency of United Kingdom of Great Britain and Ireland with its own market and prices, under United Kingdom of Great Britain and Ireland's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 78,
+      "key": "customs-cap",
+      "name": "Cape Colony",
+      "kind": "dependency",
+      "customsTag": "GBR",
+      "description": "Cape Colony, a dependency of United Kingdom of Great Britain and Ireland with its own market and prices, under United Kingdom of Great Britain and Ireland's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 79,
+      "key": "customs-nat",
+      "name": "Natal",
+      "kind": "dependency",
+      "customsTag": "GBR",
+      "description": "Natal, a dependency of United Kingdom of Great Britain and Ireland with its own market and prices, under United Kingdom of Great Britain and Ireland's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 80,
+      "key": "customs-nfd",
+      "name": "Newfoundland",
+      "kind": "dependency",
+      "customsTag": "GBR",
+      "description": "Newfoundland, a dependency of United Kingdom of Great Britain and Ireland with its own market and prices, under United Kingdom of Great Britain and Ireland's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 81,
+      "key": "customs-alg",
+      "name": "Algeria",
+      "kind": "dependency",
+      "customsTag": "FRA",
+      "description": "Algeria, a dependency of French Republic with its own market and prices, under French Republic's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 82,
+      "key": "customs-tun",
+      "name": "Tunisia",
+      "kind": "dependency",
+      "customsTag": "FRA",
+      "description": "Tunisia, a dependency of French Republic with its own market and prices, under French Republic's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 83,
+      "key": "customs-fwa",
+      "name": "French West Africa",
+      "kind": "dependency",
+      "customsTag": "FRA",
+      "description": "French West Africa, a dependency of French Republic with its own market and prices, under French Republic's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 84,
+      "key": "customs-fea",
+      "name": "French Equatorial Africa",
+      "kind": "dependency",
+      "customsTag": "FRA",
+      "description": "French Equatorial Africa, a dependency of French Republic with its own market and prices, under French Republic's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 85,
+      "key": "customs-fic",
+      "name": "French Indochina",
+      "kind": "dependency",
+      "customsTag": "FRA",
+      "description": "French Indochina, a dependency of French Republic with its own market and prices, under French Republic's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 86,
+      "key": "customs-mad",
+      "name": "French Madagascar",
+      "kind": "dependency",
+      "customsTag": "FRA",
+      "description": "French Madagascar, a dependency of French Republic with its own market and prices, under French Republic's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 87,
+      "key": "customs-fca",
+      "name": "French Caribbean",
+      "kind": "dependency",
+      "customsTag": "FRA",
+      "description": "French Caribbean, a dependency of French Republic with its own market and prices, under French Republic's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 88,
+      "key": "customs-fpo",
+      "name": "French Pacific",
+      "kind": "dependency",
+      "customsTag": "FRA",
+      "description": "French Pacific, a dependency of French Republic with its own market and prices, under French Republic's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 89,
+      "key": "customs-gea",
+      "name": "German East Africa",
+      "kind": "dependency",
+      "customsTag": "DEU",
+      "description": "German East Africa, a dependency of German Empire with its own market and prices, under German Empire's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 90,
+      "key": "customs-gsw",
+      "name": "German South West Africa",
+      "kind": "dependency",
+      "customsTag": "DEU",
+      "description": "German South West Africa, a dependency of German Empire with its own market and prices, under German Empire's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 91,
+      "key": "customs-kam",
+      "name": "Kamerun",
+      "kind": "dependency",
+      "customsTag": "DEU",
+      "description": "Kamerun, a dependency of German Empire with its own market and prices, under German Empire's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 92,
+      "key": "customs-tog",
+      "name": "Togo",
+      "kind": "dependency",
+      "customsTag": "DEU",
+      "description": "Togo, a dependency of German Empire with its own market and prices, under German Empire's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 93,
+      "key": "customs-gng",
+      "name": "German New Guinea",
+      "kind": "dependency",
+      "customsTag": "DEU",
+      "description": "German New Guinea, a dependency of German Empire with its own market and prices, under German Empire's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 94,
+      "key": "customs-cfs",
+      "name": "Congo Free State",
+      "kind": "dependency",
+      "customsTag": "BEL",
+      "description": "Congo Free State, a dependency of Kingdom of Belgium with its own market and prices, under Kingdom of Belgium's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 95,
+      "key": "customs-ang",
+      "name": "Portuguese Angola",
+      "kind": "dependency",
+      "customsTag": "PRT",
+      "description": "Portuguese Angola, a dependency of Kingdom of Portugal with its own market and prices, under Kingdom of Portugal's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 96,
+      "key": "customs-moz",
+      "name": "Portuguese Mozambique",
+      "kind": "dependency",
+      "customsTag": "PRT",
+      "description": "Portuguese Mozambique, a dependency of Kingdom of Portugal with its own market and prices, under Kingdom of Portugal's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 97,
+      "key": "customs-pai",
+      "name": "Portuguese Atlantic islands",
+      "kind": "dependency",
+      "customsTag": "PRT",
+      "description": "Portuguese Atlantic islands, a dependency of Kingdom of Portugal with its own market and prices, under Kingdom of Portugal's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 98,
+      "key": "customs-ptm",
+      "name": "Portuguese Timor",
+      "kind": "dependency",
+      "customsTag": "PRT",
+      "description": "Portuguese Timor, a dependency of Kingdom of Portugal with its own market and prices, under Kingdom of Portugal's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 99,
+      "key": "customs-eri",
+      "name": "Italian Eritrea",
+      "kind": "dependency",
+      "customsTag": "ITA",
+      "description": "Italian Eritrea, a dependency of Kingdom of Italy with its own market and prices, under Kingdom of Italy's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 100,
+      "key": "customs-its",
+      "name": "Italian Somaliland",
+      "kind": "dependency",
+      "customsTag": "ITA",
+      "description": "Italian Somaliland, a dependency of Kingdom of Italy with its own market and prices, under Kingdom of Italy's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 101,
+      "key": "customs-dei",
+      "name": "Dutch East Indies",
+      "kind": "dependency",
+      "customsTag": "NLD",
+      "description": "Dutch East Indies, a dependency of Kingdom of the Netherlands with its own market and prices, under Kingdom of the Netherlands's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 102,
+      "key": "customs-sgg",
+      "name": "Spanish Guinea",
+      "kind": "dependency",
+      "customsTag": "ESP",
+      "description": "Spanish Guinea, a dependency of Kingdom of Spain with its own market and prices, under Kingdom of Spain's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 103,
+      "key": "customs-phl",
+      "name": "Philippine Islands",
+      "kind": "dependency",
+      "customsTag": "USA",
+      "description": "Philippine Islands, a dependency of United States of America with its own market and prices, under United States of America's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 104,
+      "key": "customs-pri",
+      "name": "Puerto Rico",
+      "kind": "dependency",
+      "customsTag": "USA",
+      "description": "Puerto Rico, a dependency of United States of America with its own market and prices, under United States of America's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 105,
+      "key": "customs-egy",
+      "name": "Egypt",
+      "kind": "dependency",
+      "customsTag": "OTT",
+      "description": "Egypt, a dependency of Ottoman Empire with its own market and prices, under Ottoman Empire's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 106,
+      "key": "customs-bhu",
+      "name": "Bhutan",
+      "kind": "dependency",
+      "customsTag": "GBR",
+      "description": "Bhutan, a dependency of United Kingdom of Great Britain and Ireland with its own market and prices, under United Kingdom of Great Britain and Ireland's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 107,
+      "key": "customs-fin",
+      "name": "Grand Duchy of Finland",
+      "kind": "dependency",
+      "customsTag": "RUS",
+      "description": "Grand Duchy of Finland, a dependency of Russian Empire with its own market and prices, under Russian Empire's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 108,
+      "key": "customs-twn",
+      "name": "Taiwan (Formosa)",
+      "kind": "dependency",
+      "customsTag": "JPN",
+      "description": "Taiwan (Formosa), a dependency of Empire of Japan with its own market and prices, under Empire of Japan's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 109,
+      "key": "customs-tib",
+      "name": "Tibet",
+      "kind": "dependency",
+      "customsTag": "CHN",
+      "description": "Tibet, a dependency of Qing Empire with its own market and prices, under Qing Empire's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 110,
+      "key": "customs-khi",
+      "name": "Khanate of Khiva",
+      "kind": "dependency",
+      "customsTag": "RUS",
+      "description": "Khanate of Khiva, a dependency of Russian Empire with its own market and prices, under Russian Empire's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 111,
+      "key": "customs-buk",
+      "name": "Emirate of Bukhara",
+      "kind": "dependency",
+      "customsTag": "RUS",
+      "description": "Emirate of Bukhara, a dependency of Russian Empire with its own market and prices, under Russian Empire's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 112,
+      "key": "customs-sar",
+      "name": "Raj of Sarawak",
+      "kind": "dependency",
+      "customsTag": "GBR",
+      "description": "Raj of Sarawak, a dependency of United Kingdom of Great Britain and Ireland with its own market and prices, under United Kingdom of Great Britain and Ireland's customs administration (duty-free with its other markets)."
+    },
+    {
+      "id": 113,
+      "key": "customs-goa",
+      "name": "Portuguese India",
+      "kind": "dependency",
+      "customsTag": "PRT",
+      "description": "Portuguese India, a dependency of Kingdom of Portugal with its own market and prices, under Kingdom of Portugal's customs administration (duty-free with its other markets)."
     }
   ],
   "entries": [

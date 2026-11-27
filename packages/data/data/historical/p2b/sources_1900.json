@@ -1376,9 +1376,9 @@
    "subject": "coefficient",
    "measure": "days of producers' input demand held as opening stock",
    "unit": "ratio",
-   "value": 1,
+   "value": 60,
    "status": "provisional",
-   "note": "Producers buy inputs only from the opening stock, households can buy the day's output (M3d Pass B), so a market opens with one day of its input demand (D-136); replaces the M11 authored stock lots."
+   "note": "S1 §41 D1: a market opens at its producers' stock-cover target (stockCoverTargetDays, 60 days of offtake for the storable goods), the stock the price rule treats as normal inventory, instead of one day of its input demand (D-136). 1900 manufacturing and wholesale inventories ran at months of sales; not sourced."
   },
   {
    "id": "household-cash-months",
@@ -1420,9 +1420,9 @@
    "subject": "coefficient",
    "measure": "daily route capacity as a share of the smaller market's covered value added per day",
    "unit": "ratio",
-   "value": 0.05,
+   "value": 0.1,
    "status": "provisional",
-   "note": "Until bilateral 1900 trade (RICardo, Federico-Tena) is sourced."
+   "note": "Until bilateral 1900 trade (RICardo, Federico-Tena) is sourced. S1 §41: 0.10, was 0.05. World exports ran at 8 to 9 % of world output before 1914 (Federico and Tena-Junguito); at 0.05 every route together carried 64 M RUSD a day against the 124 M of imports the opening assumes (plan §40.16)."
   },
   {
    "id": "textile-fibre-per-cloth",
@@ -1563,9 +1563,9 @@
    "subject": "coefficient",
    "measure": "market storage in days of its largest good's daily output",
    "unit": "ratio",
-   "value": 5,
+   "value": 180,
    "status": "provisional",
-   "note": "Room for five days of unsold output before overflow."
+   "note": "S1 §41 D1: room for three times the 60-day stock-cover target, so storage binds only beyond the 120 days at which producers stop (STOCK_COVER_STOP_MULTIPLE 2) and goods are not made to be destroyed. Was 5 days."
   },
   {
    "id": "fish-price-to-livestock",

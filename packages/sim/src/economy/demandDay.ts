@@ -21,8 +21,6 @@ import type { PopulationDefinitions } from "../population/types.js";
 import type { DayIndex, Id } from "../types.js";
 import type { World } from "../world.js";
 import { buildFinanceIndex } from "./accounts.js";
-import type { OwnConsumptionPlan } from "./agriculture.js";
-import type { MarketDayResult } from "./market.js";
 import { settledHouseholds, type MarketSettlementResult } from "./settlement.js";
 import type { EconomyDefinitions } from "./types.js";
 
@@ -79,8 +77,6 @@ export function updateHouseholdIncomeAndHousing(
   dayIndex: DayIndex,
   cashBeforeMarket: readonly number[],
   settlement: MarketSettlementResult,
-  ownConsumption: OwnConsumptionPlan,
-  markets: readonly MarketDayResult[],
   dwellingsBought: number,
   /** D-158: the day's measured block totals (cells summed when absent). */
   totals?: BlockTotals,
@@ -94,20 +90,6 @@ export function updateHouseholdIncomeAndHousing(
   const index = buildFinanceIndex(world.finance);
   const householdIds = index.ownerAccountIds("popBlock", "household-cash");
   const settled = settledHouseholds(settlement);
-  // Kept food at the market's opening prices.
-  const keptValue = new Map<number, number>();
-  if (ownConsumption.entries.length > 0) {
-    const pricesByMarket = new Map(markets.map((market) => [market.marketId, market.openingPrices]));
-    const marketOfProvince = new Map(world.provinceEconomies.map((province) => [province.id, province.marketId]));
-    const provinceOfBuilding = new Map(world.buildings.map((building) => [building.id, building.provinceId]));
-    for (const entry of ownConsumption.entries) {
-      const provinceId = provinceOfBuilding.get(entry.buildingId);
-      const marketId = provinceId === undefined ? null : (marketOfProvince.get(provinceId) ?? null);
-      const prices = marketId === null ? undefined : pricesByMarket.get(marketId);
-      const value = entry.quantity * (prices?.[entry.goodId] ?? 0);
-      keptValue.set(entry.popBlockId, (keptValue.get(entry.popBlockId) ?? 0) + value);
-    }
-  }
   let depreciated = 0;
   let dwellingsEnd = 0;
   world.popBlocks.forEach((block, position) => {
@@ -115,11 +97,12 @@ export function updateHouseholdIncomeAndHousing(
     if (persons > 0) {
       const accountId = householdIds[block.id] ?? -1;
       const cashAfter = accountId >= 0 ? (index.account(accountId)?.balanceRUSD ?? 0) : 0;
+      // S1 §41 (R14): the food a household keeps from its own farms feeds it; it is not
+      // spendable income (it was counted at market value, so the plan spent μ of it in cash).
       const income =
         cashAfter -
         (cashBeforeMarket[position] ?? 0) +
         settled.marketPurchasesRUSD(block.id) +
-        (keptValue.get(block.id) ?? 0) +
         (investedByBlock?.get(block.id) ?? 0);
       const perCapita = income / persons;
       block.incomeSmoothedRUSDPerCapitaDay = Math.max(

@@ -189,13 +189,15 @@ describe("M11 world initialization", () => {
 
   test("every selectable country exists as a playable simulation entity", () => {
     expect(scenario.countries?.length).toBe(67);
-    // P2 (D-118, D-119, D-132): one economic record per province, one market per
-    // customs territory (67 states, four recorded unions), and the 66 M11 dependent
-    // territories plus Portuguese India.
+    // P2 (D-118, D-119, D-132): one economic record per province, and the 66 M11 dependent
+    // territories plus Portuguese India. S1 §41 (D-119 amended, D-174): markets are price
+    // zones, 63 customs markets (67 states, four recorded unions) and 51 dependencies of at
+    // least 0.1 M people with their own market under their sovereign's customs administration.
     expect(scenario.population.provinceEconomies.length).toBe(1687);
-    expect(scenario.markets.length).toBe(63);
+    expect(scenario.markets.length).toBe(114);
     expect(scenario.countryMeta?.length).toBe(67);
-    expect(scenario.marketMeta?.length).toBe(63);
+    expect(scenario.marketMeta?.length).toBe(114);
+    expect((scenario.marketMeta ?? []).filter((market) => market.kind === "dependency").length).toBe(51);
     expect(scenario.territoryMeta?.length).toBe(67);
     const byTag = tagsOfScenario(scenario);
     expect(byTag.size).toBe(67);

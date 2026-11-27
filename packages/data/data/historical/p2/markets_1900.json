@@ -4,11 +4,6 @@
     "key": "customs-usa",
     "name": "United States of America and dependencies",
     "provinceIds": [
-      100233,
-      100234,
-      100235,
-      100236,
-      100237,
       300001,
       300002,
       300003,
@@ -60,12 +55,10 @@
       300049,
       300050,
       300051,
-      300469,
       400092,
       400103,
       400121,
-      400122,
-      400144
+      400122
     ],
     "customsCountryTag": "USA",
     "priceBasis": "base-1900",
@@ -1382,420 +1375,22 @@
       1047,
       1048,
       1049,
-      1050,
-      1051,
       100037,
       100038,
       100039,
-      100059,
-      100060,
-      100169,
-      100170,
-      100171,
-      100172,
-      100173,
-      100174,
-      100175,
-      100176,
-      100177,
-      100178,
-      100179,
-      100180,
-      100181,
-      100182,
-      100183,
-      100184,
-      100185,
-      100186,
-      100187,
-      100188,
-      100189,
-      100190,
-      100191,
-      100192,
-      100193,
-      100194,
-      100195,
-      100197,
-      100198,
-      100199,
-      100200,
-      100201,
-      100202,
-      100203,
-      100204,
-      100205,
-      100206,
-      100207,
-      100239,
-      200003,
-      200004,
-      200005,
-      200006,
-      200007,
       200017,
       200018,
-      200030,
-      200059,
-      200060,
-      200061,
-      200062,
-      200063,
-      200064,
-      200065,
-      200066,
-      200133,
-      200134,
-      200135,
-      200136,
-      200137,
-      200138,
-      200139,
-      200140,
-      200141,
-      200142,
-      200143,
-      200144,
-      200145,
-      200146,
-      200147,
-      200148,
-      200149,
-      200150,
-      200151,
-      200152,
-      200158,
-      200159,
-      200160,
-      200161,
-      200162,
-      200163,
-      200164,
-      200165,
-      200166,
-      200167,
-      200168,
-      200169,
-      200170,
-      200171,
-      200172,
-      200173,
-      200174,
-      200175,
-      200176,
-      200177,
-      200178,
-      200179,
-      300063,
-      300173,
-      300174,
-      300175,
-      300176,
-      300177,
-      300178,
-      300397,
-      300398,
-      300399,
-      300427,
-      300428,
-      300429,
-      300430,
-      300431,
-      300432,
-      300433,
-      300434,
-      300435,
-      300436,
-      300437,
-      300438,
-      300439,
-      300440,
-      300441,
-      300442,
-      300443,
-      300444,
-      300445,
-      300446,
-      300447,
-      300448,
-      300449,
-      300450,
       300465,
       300466,
-      400011,
-      400036,
-      400051,
-      400052,
-      400053,
-      400054,
-      400055,
-      400056,
-      400057,
-      400058,
-      400059,
-      400060,
-      400061,
-      400062,
-      400063,
-      400064,
-      400065,
-      400066,
-      400067,
-      400068,
-      400069,
-      400070,
-      400071,
-      400072,
-      400073,
-      400074,
-      400075,
-      400076,
-      400093,
-      400094,
-      400095,
-      400096,
-      400104,
-      400105,
-      400106,
       400115,
       400116,
-      400117,
       400123,
-      400133,
-      400139,
-      400145,
-      400146,
-      400150
+      400133
     ],
     "customsCountryTag": "GBR",
     "priceBasis": "base-1900",
     "initialPriceMultiplier": 0.25,
     "stockLots": [
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-bin-aden-subsistence-farm",
-        "quantity": 111381
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "as-bin-assam-commercial-farm-peasant",
-        "quantity": 1698
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-bin-assam-subsistence-farm",
-        "quantity": 891045
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-bin-azad-kashmir-subsistence-farm",
-        "quantity": 55690
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-bin-baluchistan-subsistence-farm",
-        "quantity": 111381
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "as-bin-bengal-commercial-farm-peasant",
-        "quantity": 5942
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-bin-bengal-subsistence-farm",
-        "quantity": 3062969
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "as-bin-bihar-commercial-farm-peasant",
-        "quantity": 11036
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-bin-bihar-subsistence-farm",
-        "quantity": 5847486
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "as-bin-bombay-commercial-farm-peasant",
-        "quantity": 9338
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-bin-bombay-subsistence-farm",
-        "quantity": 5067821
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "as-bin-burma-commercial-farm-peasant",
-        "quantity": 2547
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-bin-burma-subsistence-farm",
-        "quantity": 1392259
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "as-bin-central-provinces-commercial-farm-peasant",
-        "quantity": 6791
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-bin-central-provinces-subsistence-farm",
-        "quantity": 3731253
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "as-bin-eastern-bengal-commercial-farm-peasant",
-        "quantity": 9338
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-bin-eastern-bengal-subsistence-farm",
-        "quantity": 4900750
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "as-bin-frontier-divisions-commercial-farm-peasant",
-        "quantity": 849
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-bin-frontier-divisions-subsistence-farm",
-        "quantity": 334142
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "as-bin-hyderabad-commercial-farm-peasant",
-        "quantity": 2547
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-bin-hyderabad-subsistence-farm",
-        "quantity": 1447949
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "as-bin-kashmir-commercial-farm-peasant",
-        "quantity": 849
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-bin-kashmir-subsistence-farm",
-        "quantity": 389832
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "as-bin-madras-commercial-farm-peasant",
-        "quantity": 11036
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-bin-madras-subsistence-farm",
-        "quantity": 5569034
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "as-bin-mysore-commercial-farm-peasant",
-        "quantity": 4244
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-bin-mysore-subsistence-farm",
-        "quantity": 2227614
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "as-bin-north-west-frontier-commercial-farm-peasant",
-        "quantity": 849
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-bin-north-west-frontier-subsistence-farm",
-        "quantity": 445523
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "as-bin-orissa-commercial-farm-peasant",
-        "quantity": 3396
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-bin-orissa-subsistence-farm",
-        "quantity": 1949162
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "as-bin-punjab-commercial-farm-peasant",
-        "quantity": 4244
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-bin-punjab-subsistence-farm",
-        "quantity": 2171923
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "as-bin-rajputana-commercial-farm-peasant",
-        "quantity": 3396
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-bin-rajputana-subsistence-farm",
-        "quantity": 1782091
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "as-bin-shan-states-commercial-farm-peasant",
-        "quantity": 849
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-bin-shan-states-subsistence-farm",
-        "quantity": 167071
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "as-bin-sind-commercial-farm-peasant",
-        "quantity": 849
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-bin-sind-subsistence-farm",
-        "quantity": 556903
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "as-bin-travancore-and-cochin-commercial-farm-peasant",
-        "quantity": 2547
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-bin-travancore-and-cochin-subsistence-farm",
-        "quantity": 1169497
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "as-bin-united-provinces-commercial-farm-peasant",
-        "quantity": 16129
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-bin-united-provinces-subsistence-farm",
-        "quantity": 8409242
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "as-bin-west-punjab-commercial-farm-peasant",
-        "quantity": 3396
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-bin-west-punjab-subsistence-farm",
-        "quantity": 1893472
-      },
       {
         "goodKey": "fish",
         "ownerBuildingKey": "gbr-derbyshire-and-nottinghamshire-fishery",
@@ -2321,47 +1916,6 @@
       21002,
       21003,
       60013,
-      200075,
-      200076,
-      200077,
-      200078,
-      200079,
-      200080,
-      200081,
-      200082,
-      200083,
-      200084,
-      200085,
-      200086,
-      200087,
-      200088,
-      200089,
-      200090,
-      200091,
-      200092,
-      200093,
-      200094,
-      200095,
-      200096,
-      200097,
-      200098,
-      200099,
-      200100,
-      200101,
-      400037,
-      400038,
-      400039,
-      400040,
-      400041,
-      400042,
-      400043,
-      400044,
-      400045,
-      400046,
-      400047,
-      400048,
-      400049,
-      400050,
       400080,
       400081,
       400082,
@@ -3327,106 +2881,13 @@
       3092,
       3093,
       22001,
-      100209,
-      100210,
-      100211,
-      100212,
-      100213,
-      100214,
-      200019,
-      200020,
-      200021,
-      200022,
-      200023,
-      200024,
-      200025,
-      200026,
-      200027,
-      200028,
-      200029,
-      200180,
-      200181,
-      200182,
-      200183,
-      200184,
-      200185,
-      200186,
-      200187,
-      200188,
-      200189,
-      200190,
-      200191,
-      200192,
-      200193,
-      200194,
-      200195,
-      200196,
-      200197,
-      200198,
-      200199,
-      200200,
-      200201,
-      200202,
-      200203,
-      200204,
-      200205,
-      200206,
-      200207,
-      200208,
-      200209,
-      200210,
-      200211,
-      200212,
-      200213,
-      200214,
-      200215,
-      200216,
-      200217,
-      200218,
-      200219,
-      200220,
-      200221,
-      200222,
-      200223,
-      200224,
-      200225,
-      200226,
-      200227,
-      200228,
-      200229,
-      200230,
-      200231,
-      200232,
-      200233,
-      200234,
-      200235,
-      200236,
-      200237,
       200246,
       300404,
-      300451,
-      300452,
-      300453,
-      300454,
       300455,
       300456,
       300457,
       300458,
-      400077,
-      400078,
-      400079,
-      400107,
-      400108,
-      400109,
-      400110,
-      400111,
-      400112,
-      400113,
-      400114,
-      400127,
-      400129,
-      400137,
-      400147
+      400127
     ],
     "customsCountryTag": "FRA",
     "priceBasis": "base-1900",
@@ -4552,18 +4013,8 @@
   {
     "id": 4,
     "key": "customs-rus",
-    "name": "Russian Empire and dependencies",
+    "name": "Russian Empire",
     "provinceIds": [
-      4001,
-      4002,
-      4003,
-      4004,
-      4005,
-      4006,
-      4007,
-      4008,
-      4009,
-      4010,
       4011,
       4012,
       4013,
@@ -4703,11 +4154,6 @@
       100161,
       100162,
       100163,
-      100164,
-      100165,
-      100166,
-      100167,
-      100168,
       400134
     ],
     "customsCountryTag": "RUS",
@@ -7219,7 +6665,7 @@
   {
     "id": 5,
     "key": "customs-jpn",
-    "name": "Empire of Japan and dependencies",
+    "name": "Empire of Japan",
     "provinceIds": [
       100112,
       100113,
@@ -7229,10 +6675,7 @@
       100117,
       100118,
       100119,
-      100120,
-      100121,
-      100122,
-      100123
+      100120
     ],
     "customsCountryTag": "JPN",
     "priceBasis": "base-1900",
@@ -7594,15 +7037,7 @@
       6017,
       6018,
       6019,
-      23001,
-      200031,
-      200032,
-      200033,
-      200034,
-      200035,
-      200036,
-      200037,
-      400140
+      23001
     ],
     "customsCountryTag": "ITA",
     "priceBasis": "base-1900",
@@ -8191,9 +7626,7 @@
       7049,
       7050,
       200001,
-      200002,
-      200015,
-      200016
+      200002
     ],
     "customsCountryTag": "ESP",
     "priceBasis": "base-1900",
@@ -8811,39 +8244,7 @@
       8018,
       8019,
       8020,
-      100196,
-      100208,
-      100238,
-      200008,
-      200009,
-      200010,
-      200011,
-      200012,
-      200013,
-      200014,
-      200111,
-      200112,
-      200113,
-      200114,
-      200115,
-      200116,
-      200117,
-      200118,
-      200119,
-      200120,
-      200121,
-      200122,
-      200123,
-      200124,
-      200125,
-      200126,
-      200127,
-      200128,
-      200129,
-      200130,
-      200131,
-      200132,
-      400141
+      100208
     ],
     "customsCountryTag": "PRT",
     "priceBasis": "base-1900",
@@ -8872,24 +8273,6 @@
       9010,
       9011,
       9012,
-      100215,
-      100216,
-      100217,
-      100218,
-      100219,
-      100220,
-      100221,
-      100222,
-      100223,
-      100224,
-      100225,
-      100226,
-      100227,
-      100228,
-      100229,
-      100230,
-      100231,
-      100232,
       300400,
       300401,
       300402,
@@ -8902,136 +8285,6 @@
     "priceBasis": "base-1900",
     "initialPriceMultiplier": 0.25,
     "stockLots": [
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-dei-aceh-subsistence-farm",
-        "quantity": 77904
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "as-dei-bali-and-lombok-commercial-farm-peasant",
-        "quantity": 600
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-dei-bali-and-lombok-subsistence-farm",
-        "quantity": 194761
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-dei-central-borneo-subsistence-farm",
-        "quantity": 38952
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "as-dei-central-java-commercial-farm-peasant",
-        "quantity": 2400
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-dei-central-java-subsistence-farm",
-        "quantity": 1090661
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-dei-central-sulawesi-subsistence-farm",
-        "quantity": 77904
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "as-dei-east-java-commercial-farm-peasant",
-        "quantity": 2400
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-dei-east-java-subsistence-farm",
-        "quantity": 1168565
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-dei-moluccas-subsistence-farm",
-        "quantity": 77904
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-dei-new-guinea-subsistence-farm",
-        "quantity": 77904
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-dei-north-sulawesi-subsistence-farm",
-        "quantity": 77904
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "as-dei-north-sumatra-commercial-farm-peasant",
-        "quantity": 600
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-dei-north-sumatra-subsistence-farm",
-        "quantity": 272665
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "as-dei-riau-and-jambi-commercial-farm-peasant",
-        "quantity": 600
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-dei-riau-and-jambi-subsistence-farm",
-        "quantity": 155809
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-dei-south-and-east-borneo-subsistence-farm",
-        "quantity": 116857
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "as-dei-south-sulawesi-commercial-farm-peasant",
-        "quantity": 600
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-dei-south-sulawesi-subsistence-farm",
-        "quantity": 233713
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "as-dei-south-sumatra-commercial-farm-peasant",
-        "quantity": 600
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-dei-south-sumatra-subsistence-farm",
-        "quantity": 311618
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-dei-timor-and-flores-subsistence-farm",
-        "quantity": 116857
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-dei-west-borneo-subsistence-farm",
-        "quantity": 77904
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "as-dei-west-java-commercial-farm-peasant",
-        "quantity": 2400
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-dei-west-java-subsistence-farm",
-        "quantity": 1090661
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "as-dei-west-sumatra-subsistence-farm",
-        "quantity": 116857
-      },
       {
         "goodKey": "clothing",
         "ownerBuildingKey": "nld-gelderland-workshop",
@@ -9132,7 +8385,7 @@
   {
     "id": 10,
     "key": "customs-bel",
-    "name": "Kingdom of Belgium and dependencies",
+    "name": "Kingdom of Belgium",
     "provinceIds": [
       10001,
       10002,
@@ -9144,86 +8397,12 @@
       10008,
       10009,
       10010,
-      10011,
-      200102,
-      200103,
-      200104,
-      200105,
-      200106,
-      200107,
-      200108,
-      200109,
-      200110
+      10011
     ],
     "customsCountryTag": "BEL",
     "priceBasis": "base-1900",
     "initialPriceMultiplier": 0.25,
     "stockLots": [
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "af-cfs-equateur-commercial-farm-peasant",
-        "quantity": 3350
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "af-cfs-equateur-subsistence-farm",
-        "quantity": 509333
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "af-cfs-kasai-commercial-farm-peasant",
-        "quantity": 3350
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "af-cfs-kasai-subsistence-farm",
-        "quantity": 764000
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "af-cfs-katanga-commercial-farm-peasant",
-        "quantity": 3350
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "af-cfs-katanga-subsistence-farm",
-        "quantity": 509333
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "af-cfs-kwango-and-bandundu-subsistence-farm",
-        "quantity": 127334
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "af-cfs-leopoldville-and-bas-congo-subsistence-farm",
-        "quantity": 382000
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "af-cfs-maniema-subsistence-farm",
-        "quantity": 127333
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "af-cfs-north-kivu-subsistence-farm",
-        "quantity": 382000
-      },
-      {
-        "goodKey": "cotton",
-        "ownerBuildingKey": "af-cfs-orientale-commercial-farm-peasant",
-        "quantity": 3350
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "af-cfs-orientale-subsistence-farm",
-        "quantity": 764000
-      },
-      {
-        "goodKey": "grain",
-        "ownerBuildingKey": "af-cfs-south-kivu-subsistence-farm",
-        "quantity": 254667
-      },
       {
         "goodKey": "textiles",
         "ownerBuildingKey": "bel-antwerp-textile-mill",
@@ -9875,7 +9054,7 @@
   {
     "id": 20,
     "key": "customs-ott",
-    "name": "Ottoman Empire and dependencies",
+    "name": "Ottoman Empire",
     "provinceIds": [
       20001,
       20002,
@@ -9914,17 +9093,6 @@
       100028,
       100029,
       100030,
-      200048,
-      200049,
-      200050,
-      200051,
-      200052,
-      200053,
-      200054,
-      200055,
-      200056,
-      200057,
-      200058,
       200253,
       200254,
       200255,
@@ -10521,7 +9689,7 @@
   {
     "id": 22,
     "key": "customs-chn",
-    "name": "Qing Empire and dependencies",
+    "name": "Qing Empire",
     "provinceIds": [
       100072,
       100073,
@@ -10552,8 +9720,6 @@
       100098,
       100099,
       100100,
-      100101,
-      100102,
       400138
     ],
     "customsCountryTag": "CHN",
@@ -14309,6 +13475,1710 @@
     "sourceIds": [
       "customs-territories-1900",
       "project-authored-p2"
+    ]
+  },
+  {
+    "id": 63,
+    "key": "customs-bin",
+    "name": "British India",
+    "provinceIds": [
+      100169,
+      100170,
+      100171,
+      100172,
+      100173,
+      100174,
+      100175,
+      100176,
+      100177,
+      100178,
+      100179,
+      100180,
+      100181,
+      100182,
+      100183,
+      100184,
+      100185,
+      100186,
+      100187,
+      100188,
+      100189,
+      100190,
+      100191,
+      100192,
+      100193,
+      100194,
+      100195
+    ],
+    "customsCountryTag": "GBR",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-bin-aden-subsistence-farm",
+        "quantity": 111381
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "as-bin-assam-commercial-farm-peasant",
+        "quantity": 1698
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-bin-assam-subsistence-farm",
+        "quantity": 891045
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-bin-azad-kashmir-subsistence-farm",
+        "quantity": 55690
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-bin-baluchistan-subsistence-farm",
+        "quantity": 111381
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "as-bin-bengal-commercial-farm-peasant",
+        "quantity": 5942
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-bin-bengal-subsistence-farm",
+        "quantity": 3062969
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "as-bin-bihar-commercial-farm-peasant",
+        "quantity": 11036
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-bin-bihar-subsistence-farm",
+        "quantity": 5847486
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "as-bin-bombay-commercial-farm-peasant",
+        "quantity": 9338
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-bin-bombay-subsistence-farm",
+        "quantity": 5067821
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "as-bin-burma-commercial-farm-peasant",
+        "quantity": 2547
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-bin-burma-subsistence-farm",
+        "quantity": 1392259
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "as-bin-central-provinces-commercial-farm-peasant",
+        "quantity": 6791
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-bin-central-provinces-subsistence-farm",
+        "quantity": 3731253
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "as-bin-eastern-bengal-commercial-farm-peasant",
+        "quantity": 9338
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-bin-eastern-bengal-subsistence-farm",
+        "quantity": 4900750
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "as-bin-frontier-divisions-commercial-farm-peasant",
+        "quantity": 849
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-bin-frontier-divisions-subsistence-farm",
+        "quantity": 334142
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "as-bin-hyderabad-commercial-farm-peasant",
+        "quantity": 2547
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-bin-hyderabad-subsistence-farm",
+        "quantity": 1447949
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "as-bin-kashmir-commercial-farm-peasant",
+        "quantity": 849
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-bin-kashmir-subsistence-farm",
+        "quantity": 389832
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "as-bin-madras-commercial-farm-peasant",
+        "quantity": 11036
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-bin-madras-subsistence-farm",
+        "quantity": 5569034
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "as-bin-mysore-commercial-farm-peasant",
+        "quantity": 4244
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-bin-mysore-subsistence-farm",
+        "quantity": 2227614
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "as-bin-north-west-frontier-commercial-farm-peasant",
+        "quantity": 849
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-bin-north-west-frontier-subsistence-farm",
+        "quantity": 445523
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "as-bin-orissa-commercial-farm-peasant",
+        "quantity": 3396
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-bin-orissa-subsistence-farm",
+        "quantity": 1949162
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "as-bin-punjab-commercial-farm-peasant",
+        "quantity": 4244
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-bin-punjab-subsistence-farm",
+        "quantity": 2171923
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "as-bin-rajputana-commercial-farm-peasant",
+        "quantity": 3396
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-bin-rajputana-subsistence-farm",
+        "quantity": 1782091
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "as-bin-shan-states-commercial-farm-peasant",
+        "quantity": 849
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-bin-shan-states-subsistence-farm",
+        "quantity": 167071
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "as-bin-sind-commercial-farm-peasant",
+        "quantity": 849
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-bin-sind-subsistence-farm",
+        "quantity": 556903
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "as-bin-travancore-and-cochin-commercial-farm-peasant",
+        "quantity": 2547
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-bin-travancore-and-cochin-subsistence-farm",
+        "quantity": 1169497
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "as-bin-united-provinces-commercial-farm-peasant",
+        "quantity": 16129
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-bin-united-provinces-subsistence-farm",
+        "quantity": 8409242
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "as-bin-west-punjab-commercial-farm-peasant",
+        "quantity": 3396
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-bin-west-punjab-subsistence-farm",
+        "quantity": 1893472
+      }
+    ],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 64,
+    "key": "customs-cey",
+    "name": "Ceylon",
+    "provinceIds": [
+      100197,
+      100198,
+      100199,
+      100200
+    ],
+    "customsCountryTag": "GBR",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 65,
+    "key": "customs-mal",
+    "name": "British Malaya and Singapore",
+    "provinceIds": [
+      100201,
+      100202,
+      100203,
+      100204,
+      100205
+    ],
+    "customsCountryTag": "GBR",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 66,
+    "key": "customs-hkg",
+    "name": "Hong Kong",
+    "provinceIds": [
+      100207
+    ],
+    "customsCountryTag": "GBR",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 67,
+    "key": "customs-cyp",
+    "name": "Cyprus",
+    "provinceIds": [
+      1050
+    ],
+    "customsCountryTag": "GBR",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 68,
+    "key": "customs-mlt",
+    "name": "Malta",
+    "provinceIds": [
+      1051
+    ],
+    "customsCountryTag": "GBR",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 69,
+    "key": "customs-bwi",
+    "name": "British West Indies",
+    "provinceIds": [
+      300173,
+      300174,
+      300175,
+      300176,
+      300177,
+      300178,
+      300397,
+      300398,
+      300399,
+      300427,
+      300428,
+      300429,
+      300430,
+      300431,
+      300432,
+      300433,
+      300434,
+      300435,
+      300436,
+      300437,
+      300438,
+      300439,
+      300440,
+      300441,
+      300442,
+      300443,
+      300444,
+      300445,
+      300446,
+      300447,
+      300448,
+      300449,
+      300450
+    ],
+    "customsCountryTag": "GBR",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 70,
+    "key": "customs-bwa",
+    "name": "British West Africa",
+    "provinceIds": [
+      200168,
+      200169,
+      200170,
+      200171,
+      200172,
+      200173,
+      200174,
+      200175,
+      200176,
+      200177,
+      200178,
+      200179
+    ],
+    "customsCountryTag": "GBR",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 71,
+    "key": "customs-bea",
+    "name": "British East Africa",
+    "provinceIds": [
+      200158,
+      200159,
+      200160,
+      200161,
+      200162,
+      200163,
+      200164,
+      200165,
+      200166,
+      200167,
+      400139
+    ],
+    "customsCountryTag": "GBR",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 72,
+    "key": "customs-sud",
+    "name": "Anglo-Egyptian Sudan",
+    "provinceIds": [
+      200059,
+      200060,
+      200061,
+      200062,
+      200063,
+      200064,
+      200065,
+      200066
+    ],
+    "customsCountryTag": "GBR",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 73,
+    "key": "customs-bso",
+    "name": "British Somaliland",
+    "provinceIds": [
+      200030
+    ],
+    "customsCountryTag": "GBR",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 74,
+    "key": "customs-cra",
+    "name": "British Central Africa",
+    "provinceIds": [
+      200133,
+      200134,
+      200135,
+      200136,
+      200137,
+      200138,
+      200139,
+      200140,
+      200141,
+      200142
+    ],
+    "customsCountryTag": "GBR",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 75,
+    "key": "customs-hct",
+    "name": "High Commission Territories",
+    "provinceIds": [
+      200143,
+      200144,
+      200145,
+      200146,
+      200147,
+      200148
+    ],
+    "customsCountryTag": "GBR",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 76,
+    "key": "customs-fji",
+    "name": "Fiji",
+    "provinceIds": [
+      400057,
+      400058,
+      400059,
+      400060,
+      400061,
+      400150
+    ],
+    "customsCountryTag": "GBR",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 77,
+    "key": "customs-bpo",
+    "name": "British Pacific and Indian Ocean islands",
+    "provinceIds": [
+      100239,
+      200004,
+      200005,
+      200006,
+      200007,
+      400011,
+      400036,
+      400051,
+      400052,
+      400053,
+      400054,
+      400055,
+      400056,
+      400062,
+      400063,
+      400064,
+      400065,
+      400066,
+      400067,
+      400068,
+      400069,
+      400070,
+      400071,
+      400072,
+      400073,
+      400074,
+      400075,
+      400076,
+      400093,
+      400094,
+      400095,
+      400096,
+      400104,
+      400105,
+      400106,
+      400117,
+      400145,
+      400146
+    ],
+    "customsCountryTag": "GBR",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 78,
+    "key": "customs-cap",
+    "name": "Cape Colony",
+    "provinceIds": [
+      200003,
+      200149,
+      200150,
+      200151
+    ],
+    "customsCountryTag": "GBR",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 79,
+    "key": "customs-nat",
+    "name": "Natal",
+    "provinceIds": [
+      200152
+    ],
+    "customsCountryTag": "GBR",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 80,
+    "key": "customs-nfd",
+    "name": "Newfoundland",
+    "provinceIds": [
+      300063
+    ],
+    "customsCountryTag": "GBR",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 81,
+    "key": "customs-alg",
+    "name": "Algeria",
+    "provinceIds": [
+      200227,
+      200228,
+      200229,
+      200230,
+      200231,
+      200232,
+      200233,
+      400137
+    ],
+    "customsCountryTag": "FRA",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 82,
+    "key": "customs-tun",
+    "name": "Tunisia",
+    "provinceIds": [
+      200234,
+      200235,
+      200236,
+      200237
+    ],
+    "customsCountryTag": "FRA",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 83,
+    "key": "customs-fwa",
+    "name": "French West Africa",
+    "provinceIds": [
+      200180,
+      200181,
+      200182,
+      200183,
+      200184,
+      200185,
+      200186,
+      200187,
+      200188,
+      200189,
+      200190,
+      200191,
+      200192,
+      200193,
+      200194,
+      200195,
+      200196,
+      200197,
+      200198,
+      200199,
+      200200,
+      200201,
+      200202,
+      200203,
+      200204,
+      200205,
+      200206,
+      200207,
+      200208,
+      200209,
+      200210,
+      200211,
+      200212,
+      200213,
+      200214,
+      200215
+    ],
+    "customsCountryTag": "FRA",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 84,
+    "key": "customs-fea",
+    "name": "French Equatorial Africa",
+    "provinceIds": [
+      200216,
+      200217,
+      200218,
+      200219,
+      200220,
+      200221,
+      200222,
+      200223,
+      200224,
+      200225,
+      200226,
+      400129
+    ],
+    "customsCountryTag": "FRA",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 85,
+    "key": "customs-fic",
+    "name": "French Indochina",
+    "provinceIds": [
+      100209,
+      100210,
+      100211,
+      100212,
+      100213,
+      100214
+    ],
+    "customsCountryTag": "FRA",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 86,
+    "key": "customs-mad",
+    "name": "French Madagascar",
+    "provinceIds": [
+      200019,
+      200020,
+      200021,
+      200022,
+      200023,
+      200024,
+      200025,
+      200026,
+      200027,
+      200028,
+      200029
+    ],
+    "customsCountryTag": "FRA",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 87,
+    "key": "customs-fca",
+    "name": "French Caribbean",
+    "provinceIds": [
+      300451,
+      300452,
+      300453,
+      300454
+    ],
+    "customsCountryTag": "FRA",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 88,
+    "key": "customs-fpo",
+    "name": "French Pacific",
+    "provinceIds": [
+      400077,
+      400078,
+      400079,
+      400107,
+      400108,
+      400109,
+      400110,
+      400111,
+      400112,
+      400113,
+      400114,
+      400147
+    ],
+    "customsCountryTag": "FRA",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 89,
+    "key": "customs-gea",
+    "name": "German East Africa",
+    "provinceIds": [
+      200075,
+      200076,
+      200077,
+      200078,
+      200079,
+      200080,
+      200081,
+      200082,
+      200083,
+      200084,
+      200085,
+      200086
+    ],
+    "customsCountryTag": "DEU",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 90,
+    "key": "customs-gsw",
+    "name": "German South West Africa",
+    "provinceIds": [
+      200095,
+      200096,
+      200097,
+      200098,
+      200099,
+      200100,
+      200101
+    ],
+    "customsCountryTag": "DEU",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 91,
+    "key": "customs-kam",
+    "name": "Kamerun",
+    "provinceIds": [
+      200087,
+      200088,
+      200089,
+      200090
+    ],
+    "customsCountryTag": "DEU",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 92,
+    "key": "customs-tog",
+    "name": "Togo",
+    "provinceIds": [
+      200091,
+      200092,
+      200093,
+      200094
+    ],
+    "customsCountryTag": "DEU",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 93,
+    "key": "customs-gng",
+    "name": "German New Guinea",
+    "provinceIds": [
+      400037,
+      400038,
+      400039,
+      400040,
+      400041,
+      400042,
+      400043,
+      400044,
+      400045,
+      400046,
+      400047,
+      400048,
+      400049,
+      400050
+    ],
+    "customsCountryTag": "DEU",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 94,
+    "key": "customs-cfs",
+    "name": "Congo Free State",
+    "provinceIds": [
+      200102,
+      200103,
+      200104,
+      200105,
+      200106,
+      200107,
+      200108,
+      200109,
+      200110
+    ],
+    "customsCountryTag": "BEL",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "af-cfs-equateur-commercial-farm-peasant",
+        "quantity": 3350
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "af-cfs-equateur-subsistence-farm",
+        "quantity": 509333
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "af-cfs-kasai-commercial-farm-peasant",
+        "quantity": 3350
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "af-cfs-kasai-subsistence-farm",
+        "quantity": 764000
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "af-cfs-katanga-commercial-farm-peasant",
+        "quantity": 3350
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "af-cfs-katanga-subsistence-farm",
+        "quantity": 509333
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "af-cfs-kwango-and-bandundu-subsistence-farm",
+        "quantity": 127334
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "af-cfs-leopoldville-and-bas-congo-subsistence-farm",
+        "quantity": 382000
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "af-cfs-maniema-subsistence-farm",
+        "quantity": 127333
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "af-cfs-north-kivu-subsistence-farm",
+        "quantity": 382000
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "af-cfs-orientale-commercial-farm-peasant",
+        "quantity": 3350
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "af-cfs-orientale-subsistence-farm",
+        "quantity": 764000
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "af-cfs-south-kivu-subsistence-farm",
+        "quantity": 254667
+      }
+    ],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 95,
+    "key": "customs-ang",
+    "name": "Portuguese Angola",
+    "provinceIds": [
+      200111,
+      200112,
+      200113,
+      200114,
+      200115,
+      200116,
+      200117,
+      200118,
+      200119,
+      200120,
+      200121,
+      200122,
+      200123
+    ],
+    "customsCountryTag": "PRT",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 96,
+    "key": "customs-moz",
+    "name": "Portuguese Mozambique",
+    "provinceIds": [
+      200124,
+      200125,
+      200126,
+      200127,
+      200128,
+      200129,
+      200130,
+      200131,
+      200132
+    ],
+    "customsCountryTag": "PRT",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 97,
+    "key": "customs-pai",
+    "name": "Portuguese Atlantic islands",
+    "provinceIds": [
+      200008,
+      200009,
+      200010,
+      200011,
+      200012,
+      200013,
+      200014,
+      400141
+    ],
+    "customsCountryTag": "PRT",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 98,
+    "key": "customs-ptm",
+    "name": "Portuguese Timor",
+    "provinceIds": [
+      100238
+    ],
+    "customsCountryTag": "PRT",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 99,
+    "key": "customs-eri",
+    "name": "Italian Eritrea",
+    "provinceIds": [
+      200034,
+      200035,
+      200036,
+      200037
+    ],
+    "customsCountryTag": "ITA",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 100,
+    "key": "customs-its",
+    "name": "Italian Somaliland",
+    "provinceIds": [
+      200031,
+      200032,
+      200033,
+      400140
+    ],
+    "customsCountryTag": "ITA",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 101,
+    "key": "customs-dei",
+    "name": "Dutch East Indies",
+    "provinceIds": [
+      100215,
+      100216,
+      100217,
+      100218,
+      100219,
+      100220,
+      100221,
+      100222,
+      100223,
+      100224,
+      100225,
+      100226,
+      100227,
+      100228,
+      100229,
+      100230,
+      100231,
+      100232
+    ],
+    "customsCountryTag": "NLD",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-dei-aceh-subsistence-farm",
+        "quantity": 77904
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "as-dei-bali-and-lombok-commercial-farm-peasant",
+        "quantity": 600
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-dei-bali-and-lombok-subsistence-farm",
+        "quantity": 194761
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-dei-central-borneo-subsistence-farm",
+        "quantity": 38952
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "as-dei-central-java-commercial-farm-peasant",
+        "quantity": 2400
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-dei-central-java-subsistence-farm",
+        "quantity": 1090661
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-dei-central-sulawesi-subsistence-farm",
+        "quantity": 77904
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "as-dei-east-java-commercial-farm-peasant",
+        "quantity": 2400
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-dei-east-java-subsistence-farm",
+        "quantity": 1168565
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-dei-moluccas-subsistence-farm",
+        "quantity": 77904
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-dei-new-guinea-subsistence-farm",
+        "quantity": 77904
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-dei-north-sulawesi-subsistence-farm",
+        "quantity": 77904
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "as-dei-north-sumatra-commercial-farm-peasant",
+        "quantity": 600
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-dei-north-sumatra-subsistence-farm",
+        "quantity": 272665
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "as-dei-riau-and-jambi-commercial-farm-peasant",
+        "quantity": 600
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-dei-riau-and-jambi-subsistence-farm",
+        "quantity": 155809
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-dei-south-and-east-borneo-subsistence-farm",
+        "quantity": 116857
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "as-dei-south-sulawesi-commercial-farm-peasant",
+        "quantity": 600
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-dei-south-sulawesi-subsistence-farm",
+        "quantity": 233713
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "as-dei-south-sumatra-commercial-farm-peasant",
+        "quantity": 600
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-dei-south-sumatra-subsistence-farm",
+        "quantity": 311618
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-dei-timor-and-flores-subsistence-farm",
+        "quantity": 116857
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-dei-west-borneo-subsistence-farm",
+        "quantity": 77904
+      },
+      {
+        "goodKey": "cotton",
+        "ownerBuildingKey": "as-dei-west-java-commercial-farm-peasant",
+        "quantity": 2400
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-dei-west-java-subsistence-farm",
+        "quantity": 1090661
+      },
+      {
+        "goodKey": "grain",
+        "ownerBuildingKey": "as-dei-west-sumatra-subsistence-farm",
+        "quantity": 116857
+      }
+    ],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 102,
+    "key": "customs-sgg",
+    "name": "Spanish Guinea",
+    "provinceIds": [
+      200015,
+      200016
+    ],
+    "customsCountryTag": "ESP",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 103,
+    "key": "customs-phl",
+    "name": "Philippine Islands",
+    "provinceIds": [
+      100233,
+      100234,
+      100235,
+      100236,
+      100237,
+      400144
+    ],
+    "customsCountryTag": "USA",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 104,
+    "key": "customs-pri",
+    "name": "Puerto Rico",
+    "provinceIds": [
+      300469
+    ],
+    "customsCountryTag": "USA",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 105,
+    "key": "customs-egy",
+    "name": "Egypt",
+    "provinceIds": [
+      200048,
+      200049,
+      200050,
+      200051,
+      200052,
+      200053,
+      200054,
+      200055,
+      200056,
+      200057,
+      200058
+    ],
+    "customsCountryTag": "OTT",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 106,
+    "key": "customs-bhu",
+    "name": "Bhutan",
+    "provinceIds": [
+      100059,
+      100060
+    ],
+    "customsCountryTag": "GBR",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 107,
+    "key": "customs-fin",
+    "name": "Grand Duchy of Finland",
+    "provinceIds": [
+      4001,
+      4002,
+      4003,
+      4004,
+      4005,
+      4006,
+      4007,
+      4008,
+      4009,
+      4010
+    ],
+    "customsCountryTag": "RUS",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 108,
+    "key": "customs-twn",
+    "name": "Taiwan (Formosa)",
+    "provinceIds": [
+      100121,
+      100122,
+      100123
+    ],
+    "customsCountryTag": "JPN",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 109,
+    "key": "customs-tib",
+    "name": "Tibet",
+    "provinceIds": [
+      100101,
+      100102
+    ],
+    "customsCountryTag": "CHN",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 110,
+    "key": "customs-khi",
+    "name": "Khanate of Khiva",
+    "provinceIds": [
+      100164,
+      100165,
+      100166
+    ],
+    "customsCountryTag": "RUS",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 111,
+    "key": "customs-buk",
+    "name": "Emirate of Bukhara",
+    "provinceIds": [
+      100167,
+      100168
+    ],
+    "customsCountryTag": "RUS",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 112,
+    "key": "customs-sar",
+    "name": "Raj of Sarawak",
+    "provinceIds": [
+      100206
+    ],
+    "customsCountryTag": "GBR",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
+    ]
+  },
+  {
+    "id": 113,
+    "key": "customs-goa",
+    "name": "Portuguese India",
+    "provinceIds": [
+      100196
+    ],
+    "customsCountryTag": "PRT",
+    "priceBasis": "base-1900",
+    "initialPriceMultiplier": 0.25,
+    "stockLots": [],
+    "status": "provisional",
+    "sourceIds": [
+      "customs-territories-1900",
+      "project-authored-p2",
+      "s1-price-zones"
     ]
   }
 ]

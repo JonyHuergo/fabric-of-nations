@@ -204,6 +204,7 @@ function createBlock(context: ReclassifyContext, source: PopBlock, provinceId: I
     dwellings: 0,
     housingReferencePersonsPerDwelling: source.housingReferencePersonsPerDwelling,
     housingReferenceIncomeRUSDPerCapitaDay: source.housingReferenceIncomeRUSDPerCapitaDay,
+    foodSufficiencyReference: source.foodSufficiencyReference,
   });
   world.labourMarket.nextPopBlockId = id + 1;
   province.popBlockIds.push(id);
@@ -294,6 +295,11 @@ export function moveBlockPeople(
     destination.incomeSmoothedRUSDPerCapitaDay = Math.max(0, weight(destination.incomeSmoothedRUSDPerCapitaDay, source.incomeSmoothedRUSDPerCapitaDay));
     destination.foodSufficiency = Math.max(0, Math.min(1, weight(destination.foodSufficiency, source.foodSufficiency)));
     destination.childMortalityLagged = Math.max(0, weight(destination.childMortalityLagged, source.childMortalityLagged));
+    // S1 §41 (item 7): the 1900 food reference merges by persons once both are recorded.
+    if (destination.foodSufficiencyReference < 0) destination.foodSufficiencyReference = source.foodSufficiencyReference;
+    else if (source.foodSufficiencyReference >= 0) {
+      destination.foodSufficiencyReference = Math.max(0, Math.min(1, weight(destination.foodSufficiencyReference, source.foodSufficiencyReference)));
+    }
   }
 
   for (let age = 0; age < ages; age += 1) {

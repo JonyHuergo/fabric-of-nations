@@ -30,6 +30,7 @@ import {
 } from "./accounts.js";
 import { postJournalBatch, type JournalEntryInput } from "./accounting.js";
 import {
+  WORKING_CAPITAL_DAYS,
   DEFAULT_PRIVATE_PAYOUT_RATE,
   DEFAULT_PROFIT_DISTRIBUTION_ENABLED,
   DEFAULT_STATE_REMITTANCE_RATE,
@@ -324,7 +325,20 @@ export function runProfitDistributionPhase(
     if (!Number.isFinite(availableCash) || availableCash < 0) {
       throw new RangeError(`building ${String(building.id)} has invalid operating cash`);
     }
-    const distributed = Math.min(target, availableCash);
+    // S1 §41 (D3a): a private building keeps WORKING_CAPITAL_DAYS of the month's costs as
+    // working capital and pays its owner the rest of its cash, whatever its accounting profit. A
+    // payout tied to positive retained profit let a building that was still covering past losses
+    // keep every unit of cash it earned (building cash ×2.03 in a year with every positive
+    // profit paid out, plan §41.4), so saved money left circulation in the buildings.
+    let payout = target;
+    if (building.ownerKind === "private") {
+      const periodDays = Math.max(1, close.summary.periodEndDay - close.summary.periodStartDay + 1);
+      const costPerDay =
+        (summaryBalance(close, inputExpense.id) + summaryBalance(close, wageExpense.id) + summaryBalance(close, upkeepExpense.id)) /
+        periodDays;
+      payout = Math.max(payout, availableCash - WORKING_CAPITAL_DAYS * Math.max(0, costPerDay));
+    }
+    const distributed = Math.min(payout, availableCash);
     if (!Number.isFinite(distributed) || distributed < 0) {
       throw new RangeError(`building ${String(building.id)} profit distribution is invalid`);
     }

@@ -12,6 +12,10 @@
  * Rule 3 (Q57 (b)): the wage professions' floor is what a worker earns on the land, the value
  * added of the province's family farms ÷ (the subsistence blocks' eligible workers + the hired
  * workers on those farms), opened on day 0 and smoothed at each labour month.
+ *
+ * S1 §41 O1: the family farms take in whom their food can feed. Room for arrivals into the
+ * subsistence profession adds max(0, family food ÷ 1,950 kcal − the subsistence persons), the
+ * family food being the family farms' kcal a day at capacity × the family's share of their workers.
  */
 
 import {
@@ -21,6 +25,7 @@ import {
   FRICTIONAL_UNEMPLOYMENT_RATE,
   hashWorld,
   labourEligibleWorkforce,
+  measureFamilyFoodRoom,
   measureLandIncome,
   MOBILITY_THRESHOLD,
   movePressure,
@@ -279,5 +284,87 @@ describe("S1 F5 rule 3: the floor is what a worker earns on the land (Q57 b)", (
       return world;
     };
     expect(hashWorld(one())).toBe(hashWorld(one()));
+  });
+});
+
+describe("S1 §41 O1: family farms take in whom their food can feed", () => {
+  // The fixture's farms: 1 throughput unit a day, 10,000 kg of grain a unit.
+  const KCAL = 1950;
+  const grainKcal = (kcal: number): Float64Array => {
+    const table = new Float64Array(3);
+    table[M5_GRAIN] = kcal;
+    return table;
+  };
+  const farmIn = (world: World, provinceId: number): number => {
+    const farm = world.buildings.find((building) => building.provinceId === provinceId && building.definitionId === M5_FARM);
+    if (farm === undefined) throw new Error("no farm");
+    return farm.id;
+  };
+  const personsIn = (world: World, provinceId: number, professionId: number): number =>
+    world.popBlocks.filter((block) => block.provinceId === provinceId && block.professionId === professionId).reduce((sum, block) => sum + populationTotal(block), 0);
+
+  test("room = the family farms' kcal at capacity ÷ the requirement − the subsistence persons; hired hands take their share", () => {
+    const scenario = m5Scenario();
+    const world = createEconomyWorld(scenario);
+    expect(computeBuildingCapacity(world, scenario.definitions, farmIn(world, M5_REGION_B1)).capacityTU).toBeCloseTo(1, 12);
+    const room = measureFamilyFoodRoom(world, scenario.definitions, grainKcal(3_400), KCAL);
+    // B1: 34,000,000 kcal a day ÷ 1,950 − its peasants.
+    expect(room.get(M5_REGION_B1)).toBeCloseTo(34_000_000 / KCAL - personsIn(world, M5_REGION_B1, M5_PEASANTS), 6);
+    // 500 laborers hired on the B1 farm (the one cause changed): the family keeps its share.
+    const farm = farmIn(world, M5_REGION_B1);
+    const own = world.employment.filter((assignment) => assignment.buildingInstanceId === farm).reduce((sum, assignment) => sum + assignment.workers, 0);
+    expect(own).toBeGreaterThan(0);
+    world.employment.push({ id: 9_999, popBlockId: 3, buildingInstanceId: farm, professionId: M5_LABORERS, workers: 500 });
+    const hired = measureFamilyFoodRoom(world, scenario.definitions, grainKcal(3_400), KCAL);
+    expect(hired.get(M5_REGION_B1)).toBeCloseTo((34_000_000 * own) / (own + 500) / KCAL - personsIn(world, M5_REGION_B1, M5_PEASANTS), 6);
+    // Farms that cannot feed more than their households give no room.
+    expect(measureFamilyFoodRoom(world, scenario.definitions, grainKcal(100), KCAL).size).toBe(0);
+    expect(() => measureFamilyFoodRoom(world, scenario.definitions, grainKcal(3_400), 0)).toThrow(RangeError);
+  });
+
+  test("a building its owner block does not work is not a family farm", () => {
+    const scenario = m5Scenario();
+    const world = createEconomyWorld(scenario);
+    const farm = farmIn(world, M5_REGION_B1);
+    world.employment = world.employment.filter((assignment) => assignment.buildingInstanceId !== farm);
+    expect(measureFamilyFoodRoom(world, scenario.definitions, grainKcal(3_400), KCAL).has(M5_REGION_B1)).toBe(false);
+  });
+
+  test("A2's jobless laborers join its peasant households only where the farm can feed them; people and money are conserved", () => {
+    const run = (kcal: number | undefined): { world: World; peasants0: number; laborers0: number } => {
+      // 100 peasant jobs a unit on the farms: the peasants' unemployment is far above the
+      // frictional rate, so without the family food room nobody may join them.
+      const scenario = m5Scenario();
+      scenario.definitions = {
+        ...scenario.definitions,
+        buildings: scenario.definitions.buildings.map((building) =>
+          building.id === M5_FARM ? { ...building, jobs: building.jobs.map((job) => ({ ...job, workersPerThroughputUnit: 100 })) } : building,
+        ),
+      };
+      const world = createEconomyWorld(scenario);
+      world.dayIndex = FIRST_OF_FEBRUARY;
+      const total = people(world);
+      const cash = totalCash(world);
+      const peasants0 = personsIn(world, M5_REGION_A2, M5_PEASANTS);
+      const laborers0 = personsIn(world, M5_REGION_A2, M5_LABORERS);
+      runLabourMonthPhase(world, scenario.definitions, FIRST_OF_FEBRUARY, kcal === undefined ? undefined : grainKcal(kcal));
+      expect(people(world)).toBe(total);
+      expect(totalCash(world)).toBeCloseTo(cash, 4);
+      return { world, peasants0, laborers0 };
+    };
+    const gain = (r: { world: World; peasants0: number }): number => personsIn(r.world, M5_REGION_A2, M5_PEASANTS) - r.peasants0;
+    // Without food energy the work-sharers count as employed, so the frictional pool admits
+    // movers whatever the farm can feed (the rule before O1, kept for worlds without food energy).
+    const none = run(undefined);
+    expect(gain(none)).toBeGreaterThan(0);
+    // With it the farm feeds 17,436 persons against its 8,000: the jobless laborers join.
+    const fed = run(3_400);
+    expect(gain(fed)).toBeGreaterThan(0);
+    expect(personsIn(fed.world, M5_REGION_A2, M5_LABORERS)).toBeLessThan(fed.laborers0);
+    // A farm that feeds fewer than its household (100 kcal a kg; the one cause changed) takes nobody:
+    // its jobs are filled and its food has no room.
+    expect(gain(run(100))).toBe(0);
+    // Deterministic.
+    expect(hashWorld(run(3_400).world)).toBe(hashWorld(fed.world));
   });
 });

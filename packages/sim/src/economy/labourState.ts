@@ -62,6 +62,8 @@ export function cloneLabourMarketState(state: LabourMarketState): LabourMarketSt
       referenceWageRUSDPerYear: [...entry.referenceWageRUSDPerYear],
       previousReferenceWageRUSDPerYear: [...entry.previousReferenceWageRUSDPerYear],
       priceIndexAtUpdate: entry.priceIndexAtUpdate,
+      anchorWageRUSDPerYear: [...entry.anchorWageRUSDPerYear],
+      anchorUnemploymentRate: [...entry.anchorUnemploymentRate],
     })),
     provinces: state.provinces.map((entry) => ({
       provinceId: entry.provinceId,
@@ -133,6 +135,14 @@ export function assertValidLabourMarketState(state: LabourMarketState, context: 
       positiveFinite(wage, `${path}.previousReferenceWageRUSDPerYear[${String(professionId)}]`),
     );
     positiveFinite(territory.priceIndexAtUpdate, `${path}.priceIndexAtUpdate`);
+    const anchored = territory.anchorWageRUSDPerYear.length;
+    if ((anchored !== 0 && anchored !== width) || territory.anchorUnemploymentRate.length !== anchored) {
+      throw new RangeError(`${path} wage-curve anchors must be empty or hold one entry per profession`);
+    }
+    territory.anchorWageRUSDPerYear.forEach((wage, professionId) => positiveFinite(wage, `${path}.anchorWageRUSDPerYear[${String(professionId)}]`));
+    territory.anchorUnemploymentRate.forEach((rate, professionId) => {
+      if (!Number.isFinite(rate) || rate < 0 || rate > 1) throw new RangeError(`${path}.anchorUnemploymentRate[${String(professionId)}] must be in [0, 1]`);
+    });
   });
   let previousProvince = -1;
   for (const [index, province] of state.provinces.entries()) {
@@ -228,7 +238,7 @@ export function assertValidLabourMarketState(state: LabourMarketState, context: 
 // ---------------------------------------------------------------------------
 
 export interface SerializedLabourMarket {
-  readonly territories: { readonly marketId: number; readonly referenceWage: readonly number[]; readonly previousReferenceWage: readonly number[]; readonly priceIndexAtUpdate: number }[];
+  readonly territories: { readonly marketId: number; readonly referenceWage: readonly number[]; readonly previousReferenceWage: readonly number[]; readonly priceIndexAtUpdate: number; readonly anchorWage: readonly number[]; readonly anchorUnemployment: readonly number[] }[];
   readonly provinceIds: readonly number[];
   readonly differentials: readonly (readonly number[])[];
   readonly peasantAlternative: readonly number[];
@@ -253,6 +263,8 @@ export function encodeLabourMarket(state: LabourMarketState): SerializedLabourMa
       referenceWage: [...entry.referenceWageRUSDPerYear],
       previousReferenceWage: [...entry.previousReferenceWageRUSDPerYear],
       priceIndexAtUpdate: entry.priceIndexAtUpdate,
+      anchorWage: [...entry.anchorWageRUSDPerYear],
+      anchorUnemployment: [...entry.anchorUnemploymentRate],
     })),
     provinceIds: state.provinces.map((entry) => entry.provinceId),
     differentials: state.provinces.map((entry) => [...entry.differential]),
@@ -288,6 +300,8 @@ export function decodeLabourMarket(value: unknown, path: string): LabourMarketSt
       referenceWageRUSDPerYear: numberArray(entry.referenceWage, `${path}.territories[${String(index)}].referenceWage`),
       previousReferenceWageRUSDPerYear: numberArray(entry.previousReferenceWage, `${path}.territories[${String(index)}].previousReferenceWage`),
       priceIndexAtUpdate: requireFiniteNumber(entry.priceIndexAtUpdate, `${path}.territories[${String(index)}].priceIndexAtUpdate`),
+      anchorWageRUSDPerYear: numberArray(entry.anchorWage, `${path}.territories[${String(index)}].anchorWage`),
+      anchorUnemploymentRate: numberArray(entry.anchorUnemployment, `${path}.territories[${String(index)}].anchorUnemployment`),
     };
   });
   const provinceIds = numberArray(record.provinceIds, `${path}.provinceIds`);

@@ -39,7 +39,10 @@ function account(
 }
 
 describe("M5a profit distribution and state-enterprise remittance", () => {
-  test("reclassifies private profit, distributes half, and retains the rest", () => {
+  // S1 §41 (D3a, D-174): a private building pays its owner half its profit, or the cash above
+  // WORKING_CAPITAL_DAYS of its costs where that is more (was: half its profit). In this fixture
+  // the cash above the working capital is the larger, so more than half is paid.
+  test("reclassifies private profit, pays out more than half (the cash above its working capital), and retains the rest", () => {
     const scenario = m5aScenario();
     const { world, last } = runM5aMonth(scenario);
     const allocation = last.economy?.profitDistribution;
@@ -50,7 +53,8 @@ describe("M5a profit distribution and state-enterprise remittance", () => {
     expect(building).toBeDefined();
     if (building === undefined) return;
     expect(building.periodNetRUSD).toBeGreaterThan(0);
-    expect(building.distributedRUSD).toBeCloseTo(building.periodNetRUSD * 0.5, 6);
+    expect(building.distributedRUSD).toBeGreaterThan(building.periodNetRUSD * 0.5);
+    expect(account(world, "building", 0, "operating-cash")?.balanceRUSD ?? -1).toBeGreaterThanOrEqual(0);
     expect(building.retainedProfitAfterRUSD).toBeCloseTo(
       building.periodNetRUSD - building.distributedRUSD,
       6,

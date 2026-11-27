@@ -332,6 +332,11 @@ describe("M6 country AI and action validation", () => {
   test("the sample campaign has zero invalid AI actions", () => {
     const scenario = aiScenario();
     const world = aiWorld(scenario);
+    // S1 §41 (R14, R16, D-174): the fixture's households now cover their food by calories, so no
+    // block reaches the AI's hardship threshold and the AI had nothing to do. A welfare budget the
+    // first country's revenue cannot carry makes it act (restore solvency), so the checks below
+    // still see proposed and applied actions.
+    world.countries[0]!.fiscal.welfareBudgetRUSDPerYear = 10_000_000;
     const context = contextFor(scenario);
     let proposed = 0;
     let applied = 0;

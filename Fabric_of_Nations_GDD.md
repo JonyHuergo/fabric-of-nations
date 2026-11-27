@@ -1051,6 +1051,11 @@ dependent territories; 66 states are selectable (M11, D-086 to D-100; B13.3). Pr
 only unit beneath a country (P2, D-118): 1,687 provinces in 63 customs territories, with HYDE 3.3
 population and land and USGS deposits (D-121). The 1900 map is offline and rendered with WebGL; its
 pipeline reproduces the committed map (D-171).
+**Statecraft S1 (plan §41, D-174):** a customs territory may hold several markets, its price zones.
+A dependency of at least 0.1 M people is its own market under its sovereign's customs
+administration, joined to the home territory's coast by an imperial sea line: 114 markets, of
+which 51 are dependencies (was 63, one per customs territory). A province whose map label lies
+outside it is placed at the centre of its bounding box when routes are measured.
 **Next.** S9 infrastructure and market access; S13 heritage and faith data; S15 new polities.
 **Specification.** Archive §17I, §5.4.4; `docs/MAP_DATA.md`, `docs/MAP_RENDERING.md`,
 `docs/HISTORICAL_DATA_PROVENANCE.md`; data in `packages/data/data/historical/`, map in
@@ -1061,9 +1066,20 @@ pipeline reproduces the committed map (D-171).
 **Today.** 20,741 population blocks (province, profession, settlement) with single-year male and
 female ages; sixteen professions (P7). Demography is caused by simulated conditions, from sourced
 1900 levels (P4, D-142, D-144); needs, wealth and housing (P6, D-153); mobility and migration by
-expected income (P7, D-154, D-169). **Known fault:** in a ten-year run without the player the
-lower stratum falls below subsistence within five years and population falls 8.4 % (P7 report
-§4.2).
+expected income (P7, D-154, D-169). **Statecraft S1 (plan §41):** households plan on a 90-day
+income average, cut their plan below their cash reserve to rebuild it, and spread their cash over
+the month; a household at or below its basket buys only food from what its income leaves. Family
+farms cover the food requirement from their own output by calories, and kept food is not spendable
+income. Subsistence is met by calories, not row by row. Domestic servants receive their board with
+their wage. Mortality and fertility read a food shortfall against each block's 1900 intake.
+The opening's jobless (O1): inside each province, the jobless and the peasants beyond every farm
+job fill the vacant laborer and attendant jobs, then the jobless join peasant households where
+the family farms can feed them (persons conserved). Over time the family farms take in whom their
+food can feed: a subsistence profession's room for arrivals is its vacancies plus
+max(0, family food ÷ 1,950 kcal − its persons), in place of the frictional pool.
+**Known fault:** in a ten-year run without the player the lower stratum falls below subsistence
+within five years and population falls 8.4 % (P7 report §4.2); S1 §41 is being measured against
+it.
 **Next.** S1 a stable economy; S2a and S2b monthly demography and cohorts; S13 heritage and faith.
 Calibration targets of v2.13 §15.3 are provisional; S3's Observatory measures against envelopes.
 **Specification.** Archive §6, §5.4; `docs/PROSPERITY_PROGRAM.md` (P4, P7); code
@@ -1074,10 +1090,28 @@ Calibration targets of v2.13 §15.3 are provisional; S3's Observatory measures a
 **Today.** 61 goods (P5b, D-147 to D-152; the fibre good D-166). Buildings placed from sourced
 1900 output. Land, harvests, own consumption and deposits (P5a, D-143). Engel demand with saving
 and owner-occupied housing (P6, D-153). A labour market with wages, staffing ceilings and
-vacancies (P7, D-154). Each customs territory is a market cleared daily with bounded price steps
+vacancies (P7, D-154). Each market (a customs territory, or one of its price zones since S1 §41, C1) is cleared daily with bounded price steps
 and allocation by provisional priority tiers (B6.3). Trade between markets on routes with transit and tariffs (E6a, D-079; routes
-generated in P2). Public construction and industrial policy (E3, E4, D-074, D-075); no private
-investment. **Known fault:** the economy does not hold over ten years (C2; P7 report §4.2).
+generated in P2). Public construction and industrial policy (E3, E4, D-074, D-075).
+**Statecraft S1 (plan §41), the consistency rules:**
+- One inventory model: a storable good's price rests when its market holds its producers' cover
+  target (60 days of offtake), the opening holds that stock, storage does not destroy it, and trade
+  ships only what lies above it.
+- Each market's price band is drawn around its own 1900 price, not the world base.
+- Owners invest their savings in expansions after two profitable months, where the good is not
+  held above its target, at the province's own construction wages; a building pays its owner the
+  cash above 30 days of its costs.
+- Wages follow a curve in levels of unemployment, with no cost-of-living term.
+- A building maintains the capital goods it is built of; family farms and workshops maintain
+  themselves.
+- A supply worth under 5 % of a recipe's output does not stop it.
+- Markets are price zones (C1): a colony no longer pays its empire's prices, and the opening
+  price level of a market may lie between 0.1 and 4 times the world base (was 0.25).
+- An owner pays its expansions from cash above its own reserve, so building does not starve the
+  owner's household.
+
+**Known fault:** the economy does not hold over ten years (C2; P7 report §4.2); S1 §41 is being
+measured against it.
 **Next.** S1 (diagnosis and structural fixes), S2a and S2b (weekly market rounds), S9 transport,
 S10 firms and investment, S12 production methods.
 **Specification.** Archive §7, §17A.6 to §17A.8, §17A.20, §17F; `docs/PROSPERITY_PROGRAM.md`; code

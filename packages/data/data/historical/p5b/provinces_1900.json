@@ -2056,7 +2056,7 @@
   "territoryKey": "mlt",
   "infrastructure": 0.48,
   "arableLandHa": 26410,
-  "pastureHa": 0,
+  "pastureHa": 712,
   "urbanShare": 0.6628,
   "sourceIds": [
    "hyde-3.3",
@@ -2084,7 +2084,7 @@
   },
   "landSource": {
    "cropland": "hyde-3.3",
-   "pasture": "hyde-3.3"
+   "pasture": "imputed"
   },
   "absLatitudeDeg": 35.884,
   "hydroPotentialMWhPerYear": 1482,
@@ -11157,7 +11157,7 @@
   "name": "Arkhangelsk",
   "territoryKey": "rus-home",
   "infrastructure": 0.48,
-  "arableLandHa": 597562,
+  "arableLandHa": 537739,
   "pastureHa": 3657851,
   "urbanShare": 0.1446,
   "sourceIds": [
@@ -20955,8 +20955,8 @@
   "name": "Monaco",
   "territoryKey": "mco-home",
   "infrastructure": 0.48,
-  "arableLandHa": 89,
-  "pastureHa": 12,
+  "arableLandHa": 88,
+  "pastureHa": 13,
   "urbanShare": 0,
   "sourceIds": [
    "hyde-3.3",
@@ -29933,7 +29933,7 @@
   "name": "Kamchatka",
   "territoryKey": "rus-home",
   "infrastructure": 0.48,
-  "arableLandHa": 298781,
+  "arableLandHa": 280559,
   "pastureHa": 0,
   "urbanShare": 0.1361,
   "sourceIds": [
@@ -35092,7 +35092,7 @@
   "territoryKey": "egy",
   "infrastructure": 0.25,
   "arableLandHa": 209410,
-  "pastureHa": 0,
+  "pastureHa": 465293,
   "urbanShare": 0.1992,
   "sourceIds": [
    "hyde-3.3",
@@ -35120,7 +35120,7 @@
   },
   "landSource": {
    "cropland": "hyde-3.3",
-   "pasture": "hyde-3.3"
+   "pasture": "imputed"
   },
   "absLatitudeDeg": 30.923,
   "hydroPotentialMWhPerYear": 332803,
@@ -61248,7 +61248,7 @@
   "name": "Cornwall County",
   "territoryKey": "bwi",
   "infrastructure": 0.25,
-  "arableLandHa": 154920,
+  "arableLandHa": 114082,
   "pastureHa": 27453,
   "urbanShare": 0.134,
   "sourceIds": [
@@ -61289,7 +61289,7 @@
   "name": "Middlesex County",
   "territoryKey": "bwi",
   "infrastructure": 0.25,
-  "arableLandHa": 420169,
+  "arableLandHa": 370767,
   "pastureHa": 78912,
   "urbanShare": 0.1378,
   "sourceIds": [
@@ -61330,7 +61330,7 @@
   "name": "Surrey County",
   "territoryKey": "bwi",
   "infrastructure": 0.25,
-  "arableLandHa": 154920,
+  "arableLandHa": 114082,
   "pastureHa": 3723,
   "urbanShare": 0.1249,
   "sourceIds": [
@@ -62798,7 +62798,7 @@
   "name": "Falkland Islands",
   "territoryKey": "bsa",
   "infrastructure": 0.25,
-  "arableLandHa": 14754,
+  "arableLandHa": 28521,
   "pastureHa": 0,
   "urbanShare": 0.1213,
   "sourceIds": [

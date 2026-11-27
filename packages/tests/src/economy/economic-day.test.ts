@@ -169,6 +169,11 @@ describe("M3f integrated economic day", () => {
       (assignment) => assignment.buildingInstanceId !== 4,
     );
     const world = worldFor(scenario, [0, 5, 7]);
+    // S1 §41 (H2): a household at or below its basket buys only food from what its income leaves;
+    // block 1 is made well-off so that it still buys the mill's textiles from its cash.
+    const buyer = world.popBlocks.find((candidate) => candidate.id === 1);
+    if (buyer === undefined) throw new Error("missing household block");
+    buyer.incomeSmoothedRUSDPerCapitaDay = 100;
     const millId = buildingAccountId(world, 5);
     setCashBalance(world, millId, 0);
     const grainFlowBefore = marketLots(world.markets[0])

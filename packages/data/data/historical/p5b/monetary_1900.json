@@ -9,14 +9,14 @@
    "goldUSD": 1110800000,
    "silverUSD": 655800000,
    "uncoveredPaperUSD": 428460000,
-   "reserveFundingRUSD": 659384246.62,
+   "reserveFundingRUSD": 707037553.11,
    "trace": {
     "metalReserveKg": 1671345.2256,
     "ownOutputKg1900": 117610.6,
     "ownOutputValueRUSD": 1227513593.26,
-    "treasuryCapRUSD": 659384246.6175,
+    "treasuryCapRUSD": 707037553.1125,
     "capped": true,
-    "mintDemandKgPerDay": 173.43442982203283
+    "mintDemandKgPerDay": 185.96843269303358
    }
   },
   {
@@ -46,7 +46,7 @@
     "metalReserveKg": 26782.4496,
     "ownOutputKg1900": 0,
     "ownOutputValueRUSD": 0,
-    "treasuryCapRUSD": 35744076.2175,
+    "treasuryCapRUSD": 40996012.0425,
     "capped": false,
     "mintDemandKgPerDay": 0
    }
@@ -78,7 +78,7 @@
     "metalReserveKg": 768866.952,
     "ownOutputKg1900": 22359.899999999998,
     "ownOutputValueRUSD": 233372512.29,
-    "treasuryCapRUSD": 251296698.685,
+    "treasuryCapRUSD": 358571733.55,
     "capped": false,
     "mintDemandKgPerDay": 61.38276553106212
    }
@@ -158,7 +158,7 @@
     "metalReserveKg": 1219654.6992000001,
     "ownOutputKg1900": 2470,
     "ownOutputValueRUSD": 25779637,
-    "treasuryCapRUSD": 147871661.575,
+    "treasuryCapRUSD": 199239067.955,
     "capped": false,
     "mintDemandKgPerDay": 6.780684656985203
    }
@@ -174,7 +174,7 @@
     "metalReserveKg": 1084990.1352000001,
     "ownOutputKg1900": 111.6,
     "ownOutputValueRUSD": 1164780.3599999999,
-    "treasuryCapRUSD": 258237526.475,
+    "treasuryCapRUSD": 282949815.5625,
     "capped": false,
     "mintDemandKgPerDay": 0.30636615697147723
    }
@@ -190,7 +190,7 @@
     "metalReserveKg": 147453.93600000002,
     "ownOutputKg1900": 113.3,
     "ownOutputValueRUSD": 1182523.43,
-    "treasuryCapRUSD": 110736555.8775,
+    "treasuryCapRUSD": 111953259.9825,
     "capped": false,
     "mintDemandKgPerDay": 0.31103302495401763
    }
@@ -206,7 +206,7 @@
     "metalReserveKg": 62743.1544,
     "ownOutputKg1900": 1956,
     "ownOutputValueRUSD": 20414967.6,
-    "treasuryCapRUSD": 86487665.8375,
+    "treasuryCapRUSD": 87974684.605,
     "capped": false,
     "mintDemandKgPerDay": 5.369643396381805
    }
@@ -222,7 +222,7 @@
     "metalReserveKg": 49502.3928,
     "ownOutputKg1900": 1612.3,
     "ownOutputValueRUSD": 16827736.330000002,
-    "treasuryCapRUSD": 30632098.6125,
+    "treasuryCapRUSD": 37787992.8975,
     "capped": false,
     "mintDemandKgPerDay": 4.426112498970544
    }
@@ -265,14 +265,14 @@
    "goldUSD": 724300000,
    "silverUSD": 102500000,
    "uncoveredPaperUSD": 0,
-   "reserveFundingRUSD": 77202632.44,
+   "reserveFundingRUSD": 79064476.3,
    "trace": {
     "metalReserveKg": 1089804.9576,
     "ownOutputKg1900": 34744,
     "ownOutputValueRUSD": 362626602.40000004,
-    "treasuryCapRUSD": 77202632.4425,
+    "treasuryCapRUSD": 79064476.2975,
     "capped": true,
-    "mintDemandKgPerDay": 20.306209325785932
+    "mintDemandKgPerDay": 20.795920491819967
    }
   },
   {
@@ -318,7 +318,7 @@
     "metalReserveKg": 75231.6,
     "ownOutputKg1900": 11.6,
     "ownOutputValueRUSD": 121070.36,
-    "treasuryCapRUSD": 28406883.6975,
+    "treasuryCapRUSD": 28361970.22,
     "capped": false,
     "mintDemandKgPerDay": 0.03184451093968759
    }
@@ -334,7 +334,7 @@
     "metalReserveKg": 36010019.64636542,
     "ownOutputKg1900": 0,
     "ownOutputValueRUSD": 0,
-    "treasuryCapRUSD": 193468429.0525,
+    "treasuryCapRUSD": 181636947.91,
     "capped": false,
     "mintDemandKgPerDay": 0
    }
@@ -366,7 +366,7 @@
     "metalReserveKg": 9266578.388998035,
     "ownOutputKg1900": 0,
     "ownOutputValueRUSD": 0,
-    "treasuryCapRUSD": 1793433.0375,
+    "treasuryCapRUSD": 1715197.435,
     "capped": false,
     "mintDemandKgPerDay": 0
    }

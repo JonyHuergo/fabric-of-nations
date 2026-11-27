@@ -32,7 +32,9 @@ import {
   tick,
   unemploymentRate,
   updateLabourMarketMonth,
-  WAGE_FALL_PER_GAP,
+  WAGE_ADJUSTMENT_PER_MONTH,
+  WAGE_CURVE_ELASTICITY,
+  WAGE_CURVE_UNEMPLOYMENT_FLOOR,
   type World,
   listAccounts,
 } from "@century/sim";
@@ -87,26 +89,37 @@ describe("P7 world creation", () => {
 });
 
 describe("P7 wage rule", () => {
-  test("unemployment lowers wages and the differentials keep a weighted mean of 1 (acceptance)", () => {
+  test("unemployment above its anchor lowers wages toward the curve, and the differentials keep a weighted mean of 1 (acceptance)", () => {
     const scenario = p7Scenario();
     const world = createEconomyWorld(scenario);
+    // S1 §41 (D4): the first monthly update anchors the wage curve at the opening wages and
+    // unemployment rates.
+    updateLabourMarketMonth(world, scenario.definitions, world.dayIndex);
+    const territory = world.labourMarket.territories[0];
+    if (territory === undefined) throw new Error("no territory");
+    expect(territory.anchorWageRUSDPerYear.length).toBe(territory.referenceWageRUSDPerYear.length);
+    const anchorWage = territory.anchorWageRUSDPerYear[M5_LABORERS] ?? 0;
+    const anchorRate = territory.anchorUnemploymentRate[M5_LABORERS] ?? 0;
     // Fixed labour demand, growing labour force: shut the A1 food plant's capacity.
     const plant = world.buildings.find((building) => building.provinceId === M5_REGION_A1 && building.definitionId === 1);
     if (plant === undefined) throw new Error("no plant");
     plant.condition = 0.2;
     refreshEmployment(world, scenario.definitions, world.dayIndex, { force: true });
-    const before = world.labourMarket.territories[0]?.referenceWageRUSDPerYear[M5_LABORERS] ?? 0;
+    const before = territory.referenceWageRUSDPerYear[M5_LABORERS] ?? 0;
     const wages = buildLabourWageTable(world, scenario.definitions);
     const plan = planInstitutionSlots(world, scenario.definitions, wages, world.dayIndex);
     const counts = measureLabourMarket(world, scenario.definitions, plan).byMarket.get(0);
     if (counts === undefined) throw new Error("no market counts");
     const u = unemploymentRate(counts, M5_LABORERS);
-    expect(u).toBeGreaterThan(0);
+    expect(u).toBeGreaterThan(anchorRate);
     updateLabourMarketMonth(world, scenario.definitions, world.dayIndex);
-    const after = world.labourMarket.territories[0]?.referenceWageRUSDPerYear[M5_LABORERS] ?? 0;
+    const after = territory.referenceWageRUSDPerYear[M5_LABORERS] ?? 0;
     expect(after).toBeLessThan(before);
-    // No vacancies: the fall is κ↓·u (the price index has not moved on day 0).
-    expect(Math.log(after / before)).toBeCloseTo(-WAGE_FALL_PER_GAP * u, 9);
+    // No vacancies: the wage closes λ of its gap to ln W⁰ − ε ln(u ÷ u⁰).
+    const target =
+      Math.log(anchorWage) -
+      WAGE_CURVE_ELASTICITY * Math.log(Math.max(u, WAGE_CURVE_UNEMPLOYMENT_FLOOR) / Math.max(anchorRate, WAGE_CURVE_UNEMPLOYMENT_FLOOR));
+    expect(Math.log(after / before)).toBeCloseTo(WAGE_ADJUSTMENT_PER_MONTH * (target - Math.log(before)), 9);
     // Population-weighted mean of the differentials in market 0 stays 1.
     const people = new Map<number, number>();
     for (const block of world.popBlocks) people.set(block.provinceId, (people.get(block.provinceId) ?? 0) + populationTotal(block));
@@ -119,6 +132,30 @@ describe("P7 wage rule", () => {
       weight += people.get(province.provinceId) ?? 0;
     }
     expect(weighted / weight).toBeCloseTo(1, 9);
+  });
+
+  test("a persistent unemployment rate gives a persistent wage, not one that falls every month (S1 §41 D4)", () => {
+    const scenario = p7Scenario();
+    const world = createEconomyWorld(scenario);
+    updateLabourMarketMonth(world, scenario.definitions, world.dayIndex);
+    const plant = world.buildings.find((building) => building.provinceId === M5_REGION_A1 && building.definitionId === 1);
+    if (plant === undefined) throw new Error("no plant");
+    plant.condition = 0.2;
+    refreshEmployment(world, scenario.definitions, world.dayIndex, { force: true });
+    const territory = world.labourMarket.territories[0];
+    if (territory === undefined) throw new Error("no territory");
+    const path: number[] = [];
+    for (let month = 0; month < 120; month += 1) {
+      updateLabourMarketMonth(world, scenario.definitions, world.dayIndex);
+      path.push(territory.referenceWageRUSDPerYear[M5_LABORERS] ?? 0);
+    }
+    // The wage settles: the last year's change is a sliver of the first year's, and it stays
+    // within the curve's reach of its anchor (ε ln(1 ÷ u_min) at most).
+    const first = Math.abs(Math.log((path[11] ?? 1) / (path[0] ?? 1)));
+    const last = Math.abs(Math.log((path[119] ?? 1) / (path[108] ?? 1)));
+    expect(last).toBeLessThan(0.05 * first + 1e-12);
+    const anchorWage = territory.anchorWageRUSDPerYear[M5_LABORERS] ?? 0;
+    expect(Math.abs(Math.log((path[119] ?? 1) / anchorWage))).toBeLessThan(WAGE_CURVE_ELASTICITY * Math.log(1 / WAGE_CURVE_UNEMPLOYMENT_FLOOR) + 0.05);
   });
 });
 
@@ -205,6 +242,16 @@ describe("D-169 the monthly labour report by country", () => {
     const scenario = p7Scenario();
     const context = economyTickContext(scenario);
     const world = createEconomyWorld(scenario);
+    // S1 §41: the wage curve (D4) no longer lowers the fixture's wages month by month, so the
+    // movement the report must add up is made explicit: the A1 food plant offers four times its
+    // jobs (mobility fills vacancies, plan §13.3 rule 1) and wage work pays three times its
+    // opening wage, so peasants move to it.
+    const plant = world.buildings.find((building) => building.provinceId === M5_REGION_A1 && building.definitionId === 1);
+    if (plant === undefined) throw new Error("no plant");
+    plant.level *= 4;
+    for (const territory of world.labourMarket.territories) {
+      territory.referenceWageRUSDPerYear[M5_LABORERS] = (territory.referenceWageRUSDPerYear[M5_LABORERS] ?? 0) * 3;
+    }
     for (let day = 0; day < 95; day += 1) tick(world, context);
     expect(world.labourMarket.history.length).toBe(3);
     let moved = 0;
