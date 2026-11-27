@@ -8191,3 +8191,137 @@ the requirement.**
   - the 1,950 kcal requirement;
   - calories for dairy and produce.
 - (c) Something else.
+
+## 41. Setting the world straight: the circuits that do not close (2026-11-27)
+
+Designer, after §40.29: "I trust your recommendations. Please, analize anything you need to finally
+set the world straight. You have full permission to change the gdd, search new data or test
+anything you need. We need the world to work, to be realistic enough, to grow in peace time, to fix
+itself after a while when things go wrong. Really think this one through, maybe our previous
+approaches have been wrong, do not fear changing the design."
+
+### 41.1 Why the previous approach stalled
+
+Since §10, S1 has treated each failure as a local defect and tested one lever at a time (F1 to F8,
+R1 to R16). Each lever was right where it acted, and each moved the world by days or tenths of a
+point. The reason is that the core rules were written stage by stage, each sound alone, and
+several contradict one another. Tuning one side of a contradiction cannot fix it. The world is not
+missing a mechanism here and there: some of its circuits do not close.
+
+### 41.2 What the code says (new measurements)
+
+Scratch probes in the scratch worktree (`packages/bench/scratch`, git-ignored), seed 20261023:
+`probe_stock0`, `probe_px0`, `probe_build0`, `probe_cash0`, `probe_maint0`.
+
+1. **The price rule reads the producers' target stock as a glut.**
+   - The rule (`updateMarketPrices`, D-136) is imbalance = (D − S) ÷ max(D, S), with D the day's
+     funded demand and S the opening stock plus the day's output less producers' inputs. It rests
+     only when the stock beyond one day of input carry is zero.
+   - The producers' rule (F2) aims at `stockCoverTargetDays`, 60 days of offtake for every storable
+     good but fish, dairy and produce (3), and stops at twice that.
+   - So any stock the producers are told to hold lowers its price 5 % a day until the floor. This is
+     grain at its floor for 25 years (§38), and the fibres and gold of §40.23.
+   - §40.3 named this fix as item 3 ("a stock up to the good's cover target is not the day's
+     supply"). It was never tested as written: §40.21 tested a four-times faster price step under
+     that name and withdrew it.
+2. **Storage holds about 5 days** (`storage-headroom-days` 5, P2b sources) against the 60-day
+   target, so goods are made to be destroyed (§40.21).
+3. **The opening holds about one day of stock** of every storable good (`opening-stock-days` 1), and
+   on day 0 output ÷ offtake is below 1 for most goods: grain 0.77, household goods 0.76, food
+   products 0.88, pharmaceuticals 0.82, silk 0.77, rubber 0.76, jewellery 0.73.
+4. **The price band is drawn around the world base price, but opening prices are national price
+   levels.** Every good in a market opens at one ratio to base:
+   - China, Russia, Brazil, Korea, Ethiopia, Siam and Nepal 0.25;
+   - the British market 0.31, the Netherlands 0.32, Japan 0.36;
+   - France 0.47, Germany 0.63, the United States 0.92.
+
+   With the band at [0.25, 4] × base, 472 of 3,843 market-goods open at the floor: their prices can
+   rise but never fall.
+5. **Residential builders employ 37.2 M workers, 13.5 % of all assigned workers, with capacity for 26
+   times the dwellings households buy** (384 against 14.7 M RUSD a day at base prices). In 1900 most
+   construction was investment: factories, railways, ports, public works. Here nothing buys it.
+   They are the largest source of unpaid wages in every run (§40.19).
+6. **Construction pays the world base wage.**
+   - `constructionDailyWage` falls back to the profession's 1900 reference wage, because the
+     province wage table is empty under the labour market. For laborers that is 6,860 RUSD a year.
+   - The median province's laborer wage is 0.053 of that (minimum 0.020, maximum 5.9).
+   - A level's labour costs the same RUSD everywhere (the generator: one year of the United States
+     wage bill a level). In a poor province, building costs about 19 times what its own labour
+     would charge, so investment there cannot pay.
+7. **Expansions need 12 profitable months, staffing 0.98, utilisation 0.95 and 365 build days**:
+   capacity cannot answer a shortage within a year (§40.26).
+8. **Money leaves circulation in two places and does not come back.**
+   - On day 0: households 165.5 bn RUSD (lower stratum 68.1, middle 68.9, upper 28.5, which is 1,698
+     a person), buildings 31.5 bn, treasuries 8.7 bn.
+   - Buildings keep half of each positive month's profit. Payouts follow accounting profit, so a
+     building covering past losses pays nothing while its cash grows.
+   - The upper strata's cash grows about 25 bn a year (§40.26).
+9. **Maintenance is one labour-based template for every building.**
+   - The generator sets upkeep at 3 % a year of the labour cost at US 1900 wages, in construction
+     materials, machinery and commerce, transport and finance services, whatever the building is
+     made of. A subsistence farm, whose construction materials are 20 units of grain, owes 103 k
+     RUSD a year a level in machinery and finance services.
+   - On day 0 maintenance alone asks for 125 % of the world's machinery capacity, 94 % of its
+     construction materials (recipe use adds 48 %), 246 % of its ships and 364 % of its electrical
+     equipment. The largest maintainers are subsistence farms (30.5 M RUSD a day), residential
+     builders (28.1) and logging camps (11.3).
+   - So capital goods are short from day 0, investment waits for them, and the peasants' upkeep
+     grows five-fold at shortage prices (§40.26).
+10. **Households plan on a 365-day income average and never cut below their reserve.** The plan's
+    income is the smoothed income plus λ/D·max(0, M − R). When a block's income falls it keeps
+    spending for months, then reaches zero cash and the cliff: the whole committed basket from cash,
+    then nothing. Four to six months of v19's savings is the hunger onset of every run.
+
+### 41.3 The circuits
+
+1. **The goods buffer** (findings 1 to 3): price, supply, storage and the opening disagree on how
+   much stock a market holds.
+2. **The price reference** (finding 4).
+3. **Savings to investment** (findings 5 to 8): saved money and idle builders are the same missing
+   flow, and the channel back is slow, owner-bound and priced at US wages.
+4. **Capital goods** (finding 9): maintenance asks for more machinery than the world makes.
+5. **Household budgets** (finding 10).
+6. **Wages and the ability to pay** (§40.24): the cost-of-living term, and a rate rule with no level
+   to rest at (§39).
+7. **Food**: own produce (R14), subsistence by calories (R16), servants' pay (R6).
+
+### 41.4 Instrument runs (scratch worktree, seed 20261023, R1 to R3 + R14 + R16 in all)
+
+| Run, day 359 | Purchases | Unpaid | Food | Deaths | Population | Laborer wage | Wage employment |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| R14R16 (§40.28) | 71.5 % | 9.69 % | 0.923 | 37.4 | 1,594.8 M | ×1.404 | ×0.951 |
+| B: inventory rule, local band, no cost-of-living term, investment circuit | 88.6 % | 1.68 % | 0.940 | 36.5 | 1,595.4 M | ×1.052 | ×0.994 |
+| C: B + payout of cash above working capital, buffer-stock spending, means for the poor, wage curve in levels, physical maintenance | 90.6 % | 1.69 % | 0.938 | 36.3 | 1,596.3 M | ×1.014 | ×0.988 |
+
+- Run A (180 days: inventory rule, local band, no cost-of-living term) took purchases to 91 to 94 %
+  and the glut share to 2 to 4 %, and stopped the wage spiral.
+- C leaves the world fed on average (2,508 kcal a person a day eaten by day 179, food cheap at
+  ×0.28 of base), so the remaining hunger is income: 165 M people below 0.9 on day 364, mostly
+  attendants (80 M, domestic servants on 0.068 RUSD a person a day: their board, which
+  `DOMESTIC_WAGE_RATIO` says comes in kind, was never paid), then laborers, shopkeepers and farmers.
+- Outputs: `packages/bench/out/q163-A`, `q163-B`, `q163-C` (`.txt`, `.json`); scripts
+  `packages/bench/scratch/year4.mjs`, `foodtrace.mjs`, `prodtrace.mjs`, `probe_*.mjs` (git-ignored).
+
+### 41.5 The build in progress (working tree, NOT committed; 2026-11-27)
+
+Built into the code and data (sim builds, typecheck passes):
+
+- D1 inventory target in the price rule (`priceRuleReference`, `updateMarketPrices`); data v20:
+  `opening-stock-days` 60, `storage-headroom-days` 180.
+- D2 the band around each market's 1900 price (monetary metals keep the base).
+- D3a payout of cash above WORKING_CAPITAL_DAYS of costs; D3b expansions after 2 profitable
+  months, staffing 0.9, utilisation 0.8, 180 build days, none where the main output is held above
+  its cover target; D3d construction at local wages (`constructionLabourCostRatio`).
+- D4 the wage curve in levels with saved anchors, no cost-of-living term (schema 39).
+- M1 physical maintenance in the generator (`CAPITAL_DEPRECIATION_PER_YEAR`; family farms and
+  workshops self-maintained); data regenerated (P2b, P5b, P6, P7 current), version v20.
+- H1 buffer-stock cut below the reserve; H2 spending within means for the poor; R1 (no F5 floor),
+  R2 (margins after goods), R3 (supplies do not limit throughput), R6 (servants' board paid with
+  the cash wage), R14 (own food by calories, not income), R16 (subsistence by calories), item 2
+  (no tier gating); construction's idle-worker scan skips blocks without idle workers.
+
+Not done: item 7 (mortality against the 1900 intake) and the spending spread (each needs a new
+block field); D3c (builders sell spare capacity); the full test suite; the D-169 report test
+(`labour-market.test.ts`) still finds no movers; no long run of the build yet. R2 may need to go
+now that R3 removes the commerce shortage (it starves the shops). Next: fix the tests, run the full
+suite, then 10 and 25 years of the build against the S1 acceptance.
