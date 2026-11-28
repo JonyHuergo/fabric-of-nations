@@ -9309,3 +9309,67 @@ probe.
     designer's machine Node 24, and the check compares bytes.
   - Left as it is: the committed data is the designer's machine's. To run on the designer's
     machine.
+
+### 42.13 The runs without I2, and the coal and cement probe (2026-11-28)
+
+**1. I1 + I3 and I1 + I5** (scratch worktree, 2,900 s each, in parallel):
+
+| | Baseline | I1 | I1 + I3 | I1 + I5 |
+|---|---:|---:|---:|---:|
+| Hungry, mean of the year, M | 62.7 | 58.6 | 58.8 | 59.5 |
+| Hungry on day 89 / 242 / 364, M | 31.7 / 66.4 / 102.6 | 22.7 / 64.2 / 109.9 | 22.8 / 64.9 / 109.5 | 22.9 / 67.2 / 111.1 |
+| Producers' wages unpaid, whole year | 2.84 % | 2.91 % | 2.86 % | **1.76 %** |
+| … 30 days to day 89 / 242 / 364 | 5.29 / 2.18 / 4.39 % | 5.20 / 2.76 / 3.77 % | 5.19 / 2.78 / 3.39 % | 3.29 / 1.48 / 1.50 % |
+| World machine works, executed; unpaid, day 242 | 0.33; 0.20 | 0.54; 0.31 | 0.48; 0.41 | 0.92; 0.00 |
+| World steel works, executed; unpaid, day 89 | 0.11; 0.90 | 0.09; 0.75 | 0.09; 0.76 | 0.17; 0.59 |
+| Deaths on day 364, ‰ a year | 35.7 | 35.7 | 35.7 | 35.6 |
+
+- **I3 changes nothing measurable.** It is not built.
+- **I5 cuts the year's unpaid wages by 40 %** (1.76 % against 2.91 %), to 1.5 % in the last 30 days.
+  - The machine works are fully paid from day 242.
+  - The hungry are I1's within 1 M on average (59.5 against 58.6), still below the baseline.
+  - Deaths are the same.
+
+**2. Coal and the cement works** (`scratch/coalprobe.mjs` on the B1 build, `out/coal-b1`, 2,605 s):
+
+| Day | 0 | 90 | 151 | 181 | 243 | 334 |
+|---|---:|---:|---:|---:|---:|---:|
+| Coal made, k a day | 1,299 | 1,131 | 839 | 743 | 774 | 1,025 |
+| World coal stock, M | 78.4 | 81.3 | 79.7 | 65.7 | 55.7 | 64.9 |
+| Coal mines held by the cover rule, of 57 | 0 | 43 | 24 | 17 | 36 | 37 |
+| Coal mines' mean staffing; ceiling | 0.98; 1.00 | 0.96; 0.98 | 0.80; 0.82 | 0.72; 0.74 | 0.81; 0.83 | 0.97; 1.00 |
+| Cement works' coal, funded → used, k a day | 159 → 159 | 98 → 74 | 137 → 63 | 152 → 82 | 144 → 61 | 142 → 62 |
+| Transport companies' coal, funded → used, k a day | 541 → 541 | 546 → 479 | 538 → 430 | 542 → 441 | 526 → 414 | 520 → 426 |
+| Cement works with no cash, of 1,013 | 0 | 64 | 75 | 143 | 266 | 339 |
+| Cement works' wages unpaid | 0 | 0.05 | 0.02 | 0.04 | 0.09 | 0.11 |
+
+- **The coal is there, in the wrong markets.**
+  - The world holds 52 to 85 M units of coal all year, 60 to 90 days of its use.
+  - Yet from day 90 the cement works get 40 to 55 % of the coal they fund, and the transport
+    companies about 80 %.
+  - At the same time 17 to 43 of the 57 coal mines are held back by the cover rule, because their
+    own markets hold coal above target. Their staffing falls to 0.72 by day 181, and world output
+    from 1.30 M to 0.74 M a day.
+- **So construction materials are short because coal does not reach the cement works' markets.**
+  Most cement works are not short of cash: they leave only 9 to 12 % of their wages unpaid. Trade
+  ships only stock above the origin's cover target, within route capacity (10 % of the smaller
+  market's value added a day, data v20). Which of these holds the coal back was not measured.
+
+**Q172. B3.**
+- (a) **Build I5 as B3**: at the month-end an owner refinances its running buildings from its
+  cash above its reserve before its live expansions' unpaid cost. The expansions then pay from
+  what is left. This reverses F8's Q107 order (Q171).
+- (b) Keep Q107's order; no B3.
+
+**Recommended: (a).** It cuts unpaid wages by 40 % for the same hunger, with no new state.
+
+**Q173. Coal.**
+- (a) **One more probe before any rule:** coal by market (stock against target, price, what is
+  funded and what arrives) and coal trade on each route (shipped, capacity, the origin's stock
+  above target), on the B1 build.
+- (b) Leave coal and construction materials to their own O-step after O2.
+
+**Recommended: (a).** It is the circuit that still holds the chain back, and it is inside O2's
+scope (Q167).
+
+Waiting for the answers to Q172 and Q173.
