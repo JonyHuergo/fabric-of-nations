@@ -9510,3 +9510,393 @@ for Q174.
 **Q174 answered (2026-11-28, "I approve your recommendation"): (a).** Coal and long-distance
 trade become their own O-step, **O5**, the next one after O2. It starts with its own plan note; O3
 and O4 follow, in §41.12's order.
+
+## 43. O5 plan note: coal and long-distance trade (2026-11-28, before any change)
+
+Assigned: O5, coal and long-distance trade (§42.15, Q174 (a)). This is the plan handbook §5 asks
+for. **No code is changed until it is approved.**
+
+**Where it was measured.** On the designer's machine: Windows 11 Pro, Node 24.22.1. The branch
+`claude/statecraft-s1-coal-trade-o5`, from the O2 head `1880f55` (draft PR #1, not merged). The
+figures of §43.2 are read from the committed data (data v20) by two git-ignored scripts that
+build no world and run no tick: `scratch/o5static.mjs` and `scratch/o5routes.mjs`. Their outputs
+are beside them (`*.out.md`). §43.3 is a one-year run of `yearProbe.js`.
+
+### 43.1 What the code does, checked against §42.15 and the brief
+
+1. **Dispatch** (`economy/trade.ts`, `dispatchTrade`). For each route in id order, both
+   directions, each good:
+   - what can leave is the lots of operational buildings located in the origin market, less
+     the origin's cover target (T × smoothed offtake);
+   - it leaves when the destination's posted price is above 1.05 × (origin price + freight +
+     duty) (`TRADE_MIN_MARGIN_RATE`), within the route's capacity, the in-transit cap and the
+     shipper's cash;
+   - each lot is its own consignment, and it arrives after ceil(distance units) days.
+2. **Correction to §42.15: a market never re-exports.** §42.15 says a market re-exports only
+   stock above its cover target. In the code an imported lot stays owned by the foreign shipper,
+   and only lots of buildings located in the origin may leave (`trade.ts` lines 515 to 518:
+   "re-export/entrepôt trade is not modeled in E6a"). The cover deduction applies to the domestic
+   producers' lots, and the target counts the market's whole offtake, including what imports
+   serve. So nothing passes through a market, short or not.
+3. **Correction to the brief: P5b did not size imports "by any path".** `scripts/p5b/placement.mjs`
+   (`closest`, lines 1164 to 1171) looks at **direct neighbours only**: a neighbour with a surplus
+   of the good; else any neighbour that makes it; else 60 days. China's coal import stock was
+   sized from British India, itself short by 53 k t a day; Italy's from Austria, short by 8 k.
+   No step of P5b checks that a supplier can reach an importer. The placement assumes the import,
+   and the trade network was never asked to deliver it.
+4. **Freight and transit.** Every good's `transportCostPerUnit` is 0.5 % of its world base price
+   per distance unit (1,000 km): coal 0.090 RUSD a tonne per 1,000 km against a base price of
+   18.01. Freight is bought as transport services at the origin's posted price. Transit is one
+   day per 1,000 km.
+5. **Two limits a longer trade would meet.** Route capacity is 10 % of the smaller market's value
+   added a day (P5b `route-capacity-share`), times the infrastructure factor. In-transit
+   consignments are capped at 4,096 (`MAX_TRADE_SHIPMENTS`); at the cap a shipment is blocked as
+   "capacity". Longer transits hold more consignments at once.
+
+### 43.2 What the data shows (no tick)
+
+**1. Imports with no supplier next door, by good** (P5b's placement balance, output − demand by
+market; RUSD at world base prices; `o5static.out.md`):
+
+| Good | Import need, M RUSD a day | … with a surplus neighbour | … only over two or more hops | Share over 2+ hops |
+|---|---:|---:|---:|---:|
+| Machinery | 30.50 | 14.41 | 16.09 | 53 % |
+| Coal | 8.27 | 3.24 | 5.03 | 61 % |
+| Coffee, tea, cocoa | 12.62 | 8.43 | 4.18 | 33 % |
+| Kerosene | 6.84 | 2.68 | 4.16 | 61 % |
+| Cotton | 11.61 | 8.48 | 3.12 | 27 % |
+| Silk | 3.33 | 1.04 | 2.29 | 69 % |
+| Rubber | 2.20 | 0.71 | 1.49 | 68 % |
+| Steel | 2.51 | 1.18 | 1.33 | 53 % |
+| Jewellery | 2.26 | 0.96 | 1.30 | 57 % |
+| Tin; nitrates | 1.11; 0.82 | 0.15; 0 | 0.96; 0.82 | 87 %; 100 % |
+| All 41 storable goods | 127.49 | 83.31 | 44.18 | 35 % |
+
+- Food is mostly served next door: grain 10 %, sugar 3 %, food products 1 % over 2+ hops.
+- Machinery is the largest stranded import: China needs 10.46 M RUSD a day of it, and its nearest
+  surplus is Germany, two hops away. So the O2 chain's export market depends on O5 too.
+
+**2. Coal.**
+- The placement has four exporters: the United Kingdom (253.2 k t a day of surplus), Germany
+  (109.8 k), the United States (76.1 k) and Belgium (20.2 k), 459 k in all. 110 markets import the
+  same 459 k. 180 k of it is in markets with a route to an exporter.
+- 52 importers with a sea coast have no route to an exporter. They need 256.7 k t a day. The
+  largest: China 86.3 k, Italy 38.0 k, Japan 23.7 k, Spain 15.0 k, the Dutch East Indies 11.7 k,
+  Argentina 9.1 k, Sweden 8.0 k, Brazil 6.8 k.
+- 16 landlocked importers have none either (22.3 k t a day; Switzerland 10.3 k, Ethiopia 3.1 k, the
+  Sokoto Caliphate 2.5 k). Only trade over more than one hop can reach them.
+
+**3. The route graph's distances are border to border, not producer to consumer.** P2
+(`build-province-scenario.mjs`, lines 504 to 620) measures a route between the closest provinces of
+the two markets: neighbouring labels for a land border, the closest "coastal" labels for a sea
+link. A market is one price zone with no distance inside it. So:
+- **Paths cross whole markets for free.** Germany → Russia → China is 1.0 unit (two land routes of
+  0.5), two days. Germany → Austria → Italy is 1.0. Portugal touches China through Macao (0.5).
+- **Small dependencies make short sea links between distant home markets.** Germany–United States
+  is a sea route of 0.5 units with 13.5 M RUSD a day of capacity (the Northern Marianas, in
+  Germany's market, beside Guam, in the United States'); Germany–Tonga 0.5; the United
+  Kingdom–Persia 0.5. Measured by P2's rule, a new United Kingdom–Argentina route would be 629 km
+  (the Falklands to Tierra del Fuego) and Germany–China 2,656 km (Palau to Fujian).
+- **"Coast" is any border with no neighbour in the map files** (`b = −1`, 389 border rows). It
+  includes landlocked provinces: Basel-Stadt, Aosta, Alsace, Luxembourg, Western Mongolia,
+  Xinjiang, Misiones. This already shapes some of today's 149 sea routes.
+- Measured between home coasts only (the rule P2 already uses for the imperial lines, line 559),
+  the candidate routes of J1 below are 1.0 to 15.6 times longer: Germany–China 4,648 km,
+  the United Kingdom–China 5,914 km, the United Kingdom–Argentina 9,798 km. Sailing distances are
+  longer again; the Suez route from Britain to Shanghai is roughly 19,000 km (my recollection,
+  not sourced).
+
+So trade over several hops on today's graph would carry German coal to China in two days for
+0.09 RUSD a tonne. It would relieve the shortage measured in §42.15 for a wrong reason, and every
+other good would cross continents the same way.
+
+**4. The local band admits some exporters and not others.** An importer pays at most 4 × its own
+1900 price (D2). At the exporter's 1900 price, with freight at J1's distances and no duty, the
+importer's cap ÷ (1.05 × landed cost) is (`o5routes.out.md`):
+
+| Importer (1900 price multiplier) | United States | United Kingdom | Germany | Belgium |
+|---|---:|---:|---:|---:|
+| China (0.235) | 0.87 | 0.94 | 1.24 | 1.06 |
+| British India (0.232) | 0.86 | 0.93 (today's route) | 1.23 | 1.05 |
+| Brazil (0.218) | 0.82 | 0.87 | 1.13 | 0.98 |
+| Korea (0.253); Dutch East Indies (0.264) | 0.94; 0.99 | 1.01; 1.08 | 1.32; 1.43 | 1.13; 1.16 |
+| Italy (0.539); Japan (0.368); Egypt (0.311) | 2.00; 1.37; 1.14 | 2.23; 1.46; 1.28 | 2.93; 1.90; 1.67 | 2.52; 1.63; 1.43 |
+
+- Below 1, coal cannot be sold there while the exporter's price is at its 1900 level. China,
+  British India and Brazil can take German coal (Germany's 1900 price is 12.57, the UK's 16.52),
+  and British or American coal only while those prices are below their 1900 level, as they are
+  now under the cover rule.
+- The cause is the poor markets' opening price level: every good opens at 0.22 to 0.26 of the
+  world price there, tradables included. D-174 item 7 (O3) is to raise tradables' opening
+  prices. O5's measurement in these markets therefore depends on O3, and I report it apart.
+
+**5. The placement's coal trade is the model's own, not 1900's** (my recollection, not sourced;
+for orientation only):
+- the placement's China needs 31.5 M t a year of imported coal (cement and brick works 42 k t a
+  day of it, §42.15); China's coal imports around 1900 were, I believe, a few million tonnes at
+  most, mostly from Japan;
+- the placement has Japan importing 23.7 k t a day; Japan exported coal in 1900 to Shanghai, Hong
+  Kong and Singapore;
+- the placement's UK surplus is 92 M t a year; the UK's 1900 exports with bunkers were, I believe,
+  near 60 M t.
+
+So routes taken from 1900's coal trade would not match the flows the placement needs: China's
+1900 supplier, Japan, is short in the model. Routes for the placement's own flows are consistent
+with the model and are not history. Q177 asks which.
+
+### 43.3 The baseline: the O2 head, one year
+
+`node --max-old-space-size=6144 dist/yearProbe.js --days 365 --out out/o5-base`, seed 20261023,
+alone on the machine, 998 s. Summed by `scratch/o5sum.mjs`. The O2 build's year of §42.16
+(`out/b13`, the cloud container, Node 22.23.5) is beside it:
+
+| | O2 build, cloud (§42.16) | O2 head, this machine |
+|---|---:|---:|
+| Hungry, mean of the year, M | 59.2 | 59.5 |
+| Hungry on day 89 / 242 / 364, M | 23.7 / 66.7 / 109.7 | 23.7 / 66.4 / 110.8 |
+| Producers' wages unpaid, whole year | 1.75 % | 1.74 % |
+| … 30 days to day 89 / 242 / 364 | 3.67 / 1.24 / 1.57 % | 3.67 / 1.22 / 1.49 % |
+| World machine works, executed; unpaid, day 242 | 0.47; 0.47 | 0.45; 0.47 |
+| World steel works, executed; unpaid, day 242 | 0.94; 0.01 | 0.92; 0.02 |
+| Deaths on day 364, ‰ a year; population, M | 35.6; 1,598.4 | 35.6; 1,598.4 |
+
+- The two agree to day 89 and then drift by up to 1 M hungry. Where they part was not traced.
+  The same commit gave last-digit differences in P2b's output under Node 22 and Node 24
+  (§42.12), which may be the cause. This run is O5's baseline.
+
+The coal and construction circuit (day 30 / 89 / 150 / 242 / 364):
+
+| | 30 | 89 | 150 | 242 | 364 |
+|---|---:|---:|---:|---:|---:|
+| Coal made, k t a day | 1,147 | 1,161 | 980 | 814 | 986 |
+| World coal stock, M t | 77.7 | 81.0 | 79.2 | 55.7 | 69.0 |
+| Coal mines held by the cover rule, of 57 | 32 | 43 | 21 | 39 | 48 |
+| Coal price ÷ 1900: United States / United Kingdom / Germany | 0.73 / 0.60 / 0.90 | 0.42 / 0.53 / 0.60 | 0.38 / 0.25 / 0.38 | 2.27 / 0.66 / 0.74 | 0.41 / 0.84 / 0.55 |
+| US construction materials price ÷ 1900 | 0.80 | 4.00 | 4.00 | 4.00 | 4.00 |
+| Construction materials, world made ÷ used | 3.01 | 1.17 | 2.09 | 2.06 | 1.90 |
+| World cement works, executed ÷ capacity | 0.52 | 0.59 | 0.47 | 0.38 | 0.40 |
+| World machine works, executed; unpaid | 0.70; 0.00 | 0.36; 0.68 | 0.53; 0.40 | 0.45; 0.47 | 0.15; 0.02 |
+| World steel works, executed; unpaid | 0.61; 0.00 | 0.11; 0.76 | 0.18; 0.71 | 0.92; 0.02 | 0.55; 0.29 |
+
+- Construction materials are at their cap in the United States from day 89 while the world makes
+  twice what it uses: the shortage is local, as coal's is.
+- By the year end 48 of the 57 coal mines are held by the cover rule.
+- The coal by market and route of §42.15 is not in `yearProbe.js`; it waits for the probe
+  (Q181).
+
+### 43.4 The instruments (scratch; never committed)
+
+Each is one year of `yearProbe.js` with the coal-by-market and route probe of §42.15, run one at
+a time on this machine and compared with §43.3. A run that leaves the world clearly worse stops
+the series, and I report.
+
+**J1, sea routes from the coal exporters to their customers (candidate (a), a data change).**
+- **Rule.** Before the first day, the hook adds a sea route between each of the four exporters
+  and each of the 52 importers with a sea coast and no route to one: 208 routes, 329 → 537.
+  - Distance: between home coasts, as P2's imperial lines (§43.2 item 3); an importer with no
+    home territory (a dependency market) uses its own coasts.
+  - The 16 landlocked markets that P2's flag calls coastal are left out, listed by hand in the
+    probe (Switzerland, the Transvaal, Ethiopia, the Sokoto Caliphate, Serbia, Bolivia,
+    Afghanistan, Nepal, Bukhara, Paraguay, Khiva, Wadai, Tibet, the Orange Free State, Darfur,
+    Andorra).
+  - Capacity: P5b's rule, 10 % of the smaller market's value added a day.
+  - The routes are world data like any other: trade uses them for every good.
+- **Goods besides coal** (`o5routes.out.md`; need with no surplus neighbour today that gains one
+  on these routes, M RUSD a day): machinery 15.24 of 16.09, coal 4.62 of 5.03, coffee, tea and
+  cocoa 2.26 of 4.18, cotton 2.18 of 3.12, silk 1.60 of 2.29, steel 1.25 of 1.33, kerosene 1.23 of
+  4.16, jewellery 1.18, bast fibre 0.82, tin 0.77, rubber 0.73, nitrates 0.42, sugar 0.32, grain
+  0.30. Every good may also move both ways on them where prices allow, food included.
+- **Form.** Bench-only: the probe's hook appends the routes (ids in order, lower market id first).
+
+**J2, trade over more than one hop (candidate (b), a rule change in `trade.ts`).**
+- **Rule.** After today's one-hop pass, a second pass ships what is still above the origin's
+  cover target to markets with no direct route, along the shortest path of the route graph:
+  - landed cost = origin price + freight over the whole path + the destination's duty (goods in
+    transit pay no duty on the way);
+  - every leg's capacity is used, shared with the one-hop pass;
+  - transit = the sum of the legs' days; the consignment records only its origin, destination
+    and arrival, as today, so there is no new state;
+  - order: by good id, origin id, then destinations by margin, highest first, ties by id.
+- **Distance through a market.** Because of §43.2 item 3, each market a path passes through adds
+  the great-circle distance between the provinces where the two legs meet it (the province pairs
+  P2's rule measured each route between, recomputed by the probe from the map). Without it, the
+  path is border to border.
+- **Goods besides coal.** Every tradeable good: the 44.18 M RUSD a day of need over two or more
+  hops in §43.2 item 1, food included.
+- **Form.** A patch to `trade.ts` in a scratch worktree, removed afterwards.
+
+**J3, both** (J1 + J2).
+
+**What each run records**, besides §43.3's table:
+- coal by market: funded, used, made, imported, stock against target, price ÷ 1900, in the
+  importers of §43.2 item 2 and the four exporters;
+- the coal mines held by the cover rule, and the exporters' coal price;
+- construction materials: price ÷ 1900 and the cement works' executed share, world and in China,
+  British India, Italy and the United States;
+- machinery and steel imports into China and Japan;
+- food: exports from China and British India and their hungry (§41.12 item 4: trade already takes
+  food out of hungry markets, and J2 would reach further);
+- trade: consignments in transit against the cap of 4,096, blocked route-days by reason, the
+  trade dispatch phase's time a day.
+
+**What O5 should show** (proposed; Q175 to Q180 can change it):
+- In the importers of §43.2 item 2, the cement works get at least 80 % of the coal they fund from
+  the third month (§42.15: 0 to 25 %).
+- Construction materials fall below their cap in the United States by mid-year, and the world's
+  cement works execute at least 0.8 of capacity (now 0.4 to 0.5).
+- The four exporters' coal mines are held by the cover rule on fewer than a quarter of their
+  mine-days (§42.15: most of them).
+- The general figures no worse than §43.3: the hungry over the year, producers' unpaid wages,
+  deaths; and no rise in China's or British India's hungry.
+- The trade dispatch phase within the S1 day budget, and in-transit consignments below the cap.
+
+### 43.5 What I expect to build after the instruments
+
+Each is subject to its instrument and the questions. I will report the instruments' table and a
+recommendation before building.
+
+- **B-a, sea routes (if J1 holds).** A sea-route rule in P2's generator
+  (`scripts/p2/build-province-scenario.mjs`), with home-coast distances for the new routes. Data
+  `m3-economy-v20` → `v21`, regenerated with P2 → P2b → P5 → P5b run directly, then each `--check`,
+  `scenario:build`, `build:libs`, the app's `build:worker` and the bench build. Which pairs get a
+  route is Q177.
+- **B-b, paths (if J2 holds).** The path pass in `trade.ts`. The distance through a market needs
+  each route's meeting provinces: two new fields on each route in the data, and on `TradeRoute`,
+  which is saved state, so world schema 39 → 40. Or a table of crossing distances computed from
+  the data at load. Q179.
+- **Not in O5:**
+  - the poor markets' opening price level (O3, D-174 item 7);
+  - sailing distances for today's routes, and the coast flag of §43.2 item 3 for today's routes
+    (Q178);
+  - freight by good (Q180);
+  - the placement's coal trade against 1900's (§43.2 item 5): it is P5b's balance, for a later
+    re-placing (Q164 (c)).
+
+### 43.6 Tests first
+
+- **B-a.** The generator's `--check`. Route counts are pinned in tests (for example
+  `data/world-1900`); every expectation that changes is listed here, and I ask before changing
+  one.
+- **B-b**, in `economy/trade.test.ts`, new tests "S1 §43 O5":
+  - a cause-isolating fixture: three markets in a line, A with surplus coal, C short of it, B
+    with neither. One hop: nothing reaches C. With the path pass: C receives coal; the freight is
+    that of both legs and the crossing of B; transit is the sum of the legs' days;
+  - each leg's capacity is used: a full A–B leg stops the A–C shipment;
+  - a market B holding coal below its target is still crossed (goods in transit are not B's
+    stock);
+  - conservation: goods in lots and in transit, and money, before and after;
+  - determinism and a save round trip with consignments on a path in transit.
+- Pins, bands and tolerances: none is changed without asking. The hash pins move again and stay
+  for Q6.
+
+### 43.7 State, save, data and protocol
+
+- **J1 to J3:** none; they are instruments.
+- **B-a:** data v21; no schema change (more rows of the same table).
+- **B-b:** no new consignment state. The crossing distance either adds two fields to each route
+  (schema 39 → 40, data v21) or is computed at load (no schema change). No protocol change.
+- **`SIM_VERSION`:** bumped once at S1's close if S1 has not bumped it already (handbook §5).
+
+### 43.8 Cost
+
+- Today's dispatch visits 329 routes × 2 directions × 57 goods, 37.5 k tests a day.
+- **J1:** 537 routes, 61.2 k tests (+63 %).
+- **J2:** one shortest-path table (114 markets; the routes do not change within a day, so it can
+  be built once per dispatch; its cost is measured), then for each good only the origins with stock above target and the
+  destinations without a route: at most 57 × 114 × 113 = 734 k tests, most of them stopped at the
+  first (no stock). Measured as the trade dispatch phase (`perfPhases 2 12`) and over the year.
+- No loop over blocks, buildings or provinces is added (handbook §4, AGENTS.md §8).
+
+### 43.9 Steps
+
+1. The designer's answers, recorded in §43.10.
+2. The baseline (§43.3).
+3. J1, J2 and J3, one year each, one at a time. Results go here; I stop if a run leaves the world
+   clearly worse.
+4. A short note with the table and what to build. **Stop for the designer.**
+5. B-a and/or B-b, as chosen: tests, code or generators, typecheck and the touched suites. Commit.
+6. One year of the build; then the full suite alone, typecheck, lint, `check:worker`,
+   `check:sim-deps` and the audits. Results go here. Commit.
+7. Records: a decision entry (D-176), the decisions index, §41.12.
+
+Each step leaves typecheck and the touched suites green.
+
+### 43.10 Questions
+
+**Q175. The instruments.**
+- (a) **J1, J2 and J3 as §43.4, one at a time** (about 40 minutes each here).
+- (b) Also J2 on today's distances, without the crossing, to show how much of its effect is the
+  border-to-border distance.
+- (c) J1 only; trade over several hops is left out of O5.
+
+**Recommended: (a).** J2 without the crossing is known from §43.2 item 3 to move goods across
+Russia for free, so its year would not tell us what to build.
+
+**Q176. The distance of J1's routes.**
+- (a) **Home coasts, great circle**, as P2's imperial lines.
+- (b) Sailing distances from a source (Q178).
+- (c) P2's rule as it is, the closest "coast" of each market.
+
+**Recommended: (a) for the instrument.** (c) gives routes of 0.6 to 3 thousand km through small
+dependencies and landlocked "coasts". (b) needs data; it is worth asking only if J1 holds.
+
+**Q177. Which pairs get a route.**
+- (a) **The placement's flows:** each coal exporter of P5b's balance to each importer with a sea
+  coast and no route to one (J1's 208). Consistent with the model; not history.
+- (b) 1900's trade: the routes along which coal (and other goods) actually moved, from sourced
+  bilateral trade (Q178). Closer to history, but China's 1900 supplier, Japan, is short in the
+  model (§43.2 item 5), so China would stay unserved until P5b is re-placed.
+- (c) A general rule for every good: each coastal market linked to its nearest coastal market
+  of each of the few largest 1900 shipping nations (the hubs). Wider than coal.
+
+**Recommended: (a) to measure**, and to decide between (a) and (b) for B-a with J1's figures.
+
+**Q178. Sources the route data would need** (only if B-a uses (b) of Q176 or Q177; nothing is
+downloaded before your answer, and I do not know the licence terms of the last two):
+- sailing distances: US National Geospatial-Intelligence Agency Pub. 151, *Distances Between
+  Ports* (a US government work); its routes are modern, so 1900 needs the Suez Canal (1869) and the
+  Kiel Canal (1895) and no Panama Canal (1914);
+- the United Kingdom's coal exports by destination, 1900: the *Annual Statement of the Trade of the
+  United Kingdom* for 1900 (HMSO), or the *Statistical Abstract for the United Kingdom*;
+- Germany's: the *Statistisches Jahrbuch für das Deutsche Reich*, 1901; the United States':
+  *Commerce and Navigation of the United States*, 1900; world coal by country: *The Mineral
+  Industry*, vol. IX (1900);
+- bilateral trade of every good, 1900: the RICardo and CEPII TRADHIST databases. I would ask about
+  their licences before using either.
+- **The coast flag:** the map files' `b = −1` borders mix coasts with borders to land outside the
+  files. A true coast flag would come from the map's land and sea polygons (P1's data), not a new
+  source. Fixing it changes today's sea routes and every good's trade: a separate step, not in O5
+  unless you choose it.
+
+**Q179. The crossing distance for B-b.**
+- (a) **Two fields on each route**, the provinces it was measured between, written by P2 (schema
+  39 → 40, data v21).
+- (b) A crossing table computed at load from the map data. No schema change, but the simulation
+  would read map geometry it does not read today.
+
+**Recommended: (a)**, asked now only because J2 needs the same numbers; the choice waits for J2.
+
+**Q180. Freight.** Every good pays 0.5 % of its world base price per 1,000 km, and ships cover
+1,000 km a day. In 1900 ocean freight was a large part of coal's delivered price (my
+recollection, not sourced).
+- (a) **Keep it in O5 and record it.** O5 measures where goods can go, not what carrying costs.
+- (b) Freight by good (bulk against value) inside O5. It needs a source and changes every good.
+
+**Recommended: (a).** It is a calibration, after the network can carry the trade at all.
+
+**Q181. The tools and the money check.**
+- The scratch probes of §42.15 (`coalmarkets.mjs`, `coalprobe.mjs`, `o2inst.mjs`,
+  `o2compare.mjs`) were not in `packages/bench/scratch/` when I wrote this. The instruments need
+  them, or I write the coal probe again from §42.15's description.
+- **P2b's check passes on this machine.** `node scripts/p2b/build-money-calibration.mjs --check`,
+  run alone after the baseline, on the O2 head with Node 24.22.1: "P2b calibration is current",
+  exit 0. So the failure of §42.12 and §42.16 is the cloud container's Node 22, as you thought,
+  and not the commit. (I ran the script, not the jest suite that calls it.)
+- Nothing is pushed: this plan is committed on `claude/statecraft-s1-coal-trade-o5` only, a local
+  branch from PR #1's head.
+- (a) **I use your probes once they are in `scratch/`, and push this branch** (a new branch on the
+  remote; PR #1 is left as it is).
+- (b) I write the coal probe again; the branch stays local until O5's instruments are done.
+
+**Recommended: (a).** The probes of §42.15 make J1 to J3 comparable with O2's figures, and a pushed
+branch keeps the plan off this machine alone.
