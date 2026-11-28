@@ -8583,14 +8583,44 @@ Something else. **Recommended: (a).** For the world-1900 bands and the snapshot 
 (a) measure them again after O2 to O4 and restate them then with the measured values;
 (b) restate them now. **Recommended: (a).**
 
-### 41.11 Twenty-five years of the build (running, 2026-11-27)
+### 41.11 The long run of the build, stopped in its seventh year (2026-11-27)
 
 `packages/bench` `node --max-old-space-size=4096 dist/longRun.js --years 25 --out out/s41-25y
---checkpoints`, seed 20261023, country AI on, alone on the machine. One run: it is deterministic,
-so its first ten years are the ten-year run, read on 1 January 1910. The long-run tool now
-counts a price at a bound against its market's own band (D2), not the world base. Results to
-follow; on 1 January 1900 unemployment is 2.6 % and 37.8 % of the lower stratum is below
-subsistence.
+--checkpoints`, seed 20261023, country AI on, alone on the machine, about 10 minutes a simulated
+year. One deterministic run was to give both the ten-year and the twenty-five-year results. The
+designer stopped it early in 1907 ("it's clear it will still fail"). No day failed; checkpoints
+1901 to 1907 were saved (their round trip was not checked). The long-run tool now counts a price
+at a bound against its market's own band (D2).
+
+| 1 January | Population | Births / deaths ‰ | Unemployment | Lower stratum below subsistence | Laborers' unemployment | Grain / produce price | Textiles (M kg a day) | Product per head (1900 RUSD) | Longest run at a bound (days) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1900 | 1,584.1 M | | 2.6 % | 37.8 % | 3.4 % | 1.00 / 1.00 | | | 0 |
+| 1901 | 1,598.3 M | 42.7 / 33.7 | 7.4 % | 77.4 % | 13.7 % | 1.35 / 1.56 | 7.08 | 370.6 | 338 |
+| 1902 | 1,613.9 M | 44.4 / 34.7 | 8.6 % | 79.8 % | 15.4 % | 0.65 / 1.05 | 6.48 | 366.7 | 703 |
+| 1903 | 1,631.5 M | 45.4 / 34.5 | 9.8 % | 82.5 % | 18.9 % | 0.58 / 0.80 | 7.07 | 352.0 | 1,068 |
+| 1904 | 1,650.0 M | 46.2 / 34.9 | 10.3 % | 83.6 % | 20.4 % | 0.44 / 0.71 | 6.81 | 327.2 | 1,433 |
+| 1905 | 1,668.0 M | 46.8 / 35.9 | 14.1 % | 84.1 % | 29.4 % | 0.46 / 0.67 | 6.55 | 302.6 | 1,799 |
+| 1906 | 1,689.3 M | 47.3 / 34.5 | 13.3 % | 82.0 % | 25.8 % | 0.48 / 0.63 | 6.56 | 293.7 | 2,164 |
+| 1907 | 1,709.8 M | | 13.5 % | 84.2 % | 25.9 % | 0.55 / 0.72 | 6.38 | 300.7 | 2,529 |
+
+Against the S1 acceptance (§7), to 1907:
+- **Lower stratum below subsistence (under 15 %): fails.** 37.8 % at the opening, 77 % within a
+  year and 82 to 84 % from 1903 (the F8 runs had 81 to 82 %). The opening's gain does not last.
+- **Unemployment (2 to 12 %): fails from 1905** (14.1 %; 13.5 % in 1907), laborers 26 %.
+- **Textile output rising: fails** (7.08 M kg a day in 1901, 6.38 in 1907).
+- **No price at a bound for more than a year: fails.** A market × good pair has sat at its local
+  bound since the first month (2,529 days by 1907).
+- **Product per head falls 19 %** in six years (370.6 → 300.7 RUSD at 1900 prices), against
+  Maddison's growth of 1.3 % a year.
+- **Births above deaths: holds**, but population grows 1.1 to 1.3 % a year, faster than history
+  (about 0.6 to 0.8 %), on falling incomes.
+- **No failed day: holds** to 1907.
+
+The world grows in people and shrinks in work and product, with unemployment, unpaid wages (21 M
+workers in paying buildings paid nothing on 1 February 1906) and cheap food together. These are the
+circuits of §41.12 still open: the capital-goods chain that cannot restart (O2), wages against the
+town price of food (O3) and the inventory rule's price cycle (O4). O1 fixed the opening; it does
+not stop the drift. **S1 is not accepted.**
 
 ### 41.12 What comes next (recommended order)
 

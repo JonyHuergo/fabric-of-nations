@@ -12397,8 +12397,9 @@ Nothing: no app file changed.
 mandate of 2026-11-27: "analize anything you need to finally set the world straight. You have
 full permission to change the gdd, search new data or test anything you need ... do not fear
 changing the design"); branch `statecraft/s1-stable-economy`. Data version `m3-economy-v20`,
-world schema 39. The S1 acceptance is not yet evaluated: the ten- and twenty-five-year runs of
-this build are in plan §41.11.
+world schema 39. **S1 is not accepted:** the long run of this build, stopped early in 1907 on the
+designer's instruction, fails the subsistence, unemployment, textile and price-bound criteria
+(plan §41.11); the open circuits are O2 to O4 (plan §41.12).
 **Amends:** D-119 (one market per customs territory, item 3 below), D-136 (the price rule's neutral
 point), D-146 A6 and S1 F1 (maintenance), S1 F5 rule 1 (room for arrivals of a subsistence
 profession) and rule 3 (the floor is no longer applied to wages), D-154 R3 (the opening's blocks,
@@ -12466,7 +12467,7 @@ measured a year at a time (§41.6).
   listed in plan §41.10.
 - Markets per country are no longer one: code that took a country's market as its provinces' one
   market must take the home market or the province's own.
-- The S1 acceptance of the twenty-five-year run is evaluated in plan §41.11; this decision does not
+- The S1 acceptance is evaluated in plan §41.11 (not met); this decision does not
   claim it.
 
 ### Checks
