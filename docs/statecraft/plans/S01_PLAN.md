@@ -9177,3 +9177,89 @@ workers, at the month-ends):
 - **Fewer later orders.** Expansion orders at the month-ends fall (154 to 449 against 238 to 945),
   since the buildings with live expansions do not order again; 1,107 come on day 211 when the
   first wave completes.
+
+**4. I2 to I5** (each on I1; I3 to I5 also on I2; run in parallel, 2,600 to 2,640 s each; I3 to
+I5 in the scratch worktree with the patched `refinance.ts`). On day 0, I2 scaled the opening
+machinery from 1.37 M to 0.54 M units and construction materials from 39.2 M to 22.6 M. The
+opening orders are I1's in every run (11,237, 25.4 bn RUSD).
+
+| | Baseline | I1 | I2 | I3 | I4 | I5 |
+|---|---:|---:|---:|---:|---:|---:|
+| Hungry on day 89 / 242 / 364, M | 31.7 / 66.4 / 102.6 | 22.7 / 64.2 / 109.9 | 24.0 / 68.6 / 141.9 | 24.0 / 68.1 / 142.0 | 24.0 / 68.4 / 139.8 | 23.9 / 71.2 / 140.4 |
+| Hungry, mean of the year, M | 62.7 | **58.6** | 70.4 | 70.2 | – | 71.1 |
+| Deaths on day 364, ‰ a year | 35.7 | 35.7 | 35.9 | 35.9 | 35.9 | 35.8 |
+| Producers' wages unpaid, 30 days to day 89 / 242 / 364 | 5.29 / 2.18 / 4.39 % | 5.20 / 2.76 / 3.77 % | 7.59 / 1.66 / 3.24 % | 7.44 / 1.55 / 2.94 % | 10.32 / 3.45 / 4.67 % | **2.99 / 0.67 / 1.12 %** |
+| World machine works, executed; unpaid, day 242 | 0.33; 0.20 | 0.54; 0.31 | 0.75; 0.08 | 0.81; 0.08 | 0.47; 0.42 | 0.90; 0.01 |
+| World machine works, executed; unpaid, day 364 | 0.26; 0.51 | 0.14; 0.35 | 0.41; 0.06 | 0.15; 0.02 | 0.18; 0.56 | 0.25; 0.00 |
+| World steel works, executed; unpaid, day 364 | 0.44; 0.51 | 0.69; 0.05 | 0.86; 0.12 | 0.72; 0.12 | 0.74; 0.08 | 0.34; 0.65 |
+| World cement works, executed, day 89 / 242 / 364 | 0.49 / 0.39 / 0.52 | 0.62 / 0.39 / 0.43 | 0.48 / 0.42 / 0.39 | 0.48 / 0.40 / 0.54 | 0.48 / 0.40 / 0.55 | 0.48 / 0.39 / 0.43 |
+| Buildings refinanced a month-end, k | 8.6 to 12.9 | 8.1 to 13.1 | 7.6 to 11.8 | 7.9 to 11.9 | 6.6 to 9.5 | 12.4 to 16.2 |
+| … paid a month-end, bn RUSD | 2.5 to 6.2 | 2.2 to 6.9 | 2.6 to 6.9 | 2.7 to 5.5 | 1.3 to 4.1 | 4.3 to 8.7 |
+
+- **I2 leaves the world clearly worse, so the series stops here, as §42.4 says.**
+  - With I2, about 32 M more people are hungry than under I1 from day 270 to the year end. The
+    step comes between days 240 and 270, and food falls from 0.957 to 0.950 against I1's
+    0.953.
+  - I3 to I5 ran on I2 at the same time, so their effect on hunger cannot be read apart from
+    I2's. Their hunger is I2's within 2 M.
+  - Why cutting the opening stock of machinery and construction materials raises hunger half a
+    year later was not traced.
+- **I3, the scarcity test, adds little.** Against I2: unpaid 1.55 % against 1.66 % on day 242,
+  2.94 % against 3.24 % on day 364. The buildings it was meant for (product short, R below 1 at
+  smoothed prices, §42.11 item 2) are few after day 150.
+- **I4, the glut test, is worse for wages.** Owners refinance 25 to 35 % fewer buildings, and
+  unpaid wages rise to 10.3 % on day 89 and 4.7 % on day 364.
+- **I5 pays the most wages.**
+  - Refinancing before the owner's live expansions takes 12,400 to 16,200 buildings a month-end,
+    and the owners pay 4.3 to 8.7 bn RUSD a month.
+  - Unpaid wages fall to a quarter of I2's by the year end (1.12 %), and the machine works are
+    fully paid from day 242.
+  - The expansions are not slower: orders and construction draws are I2's.
+  - The steel works are 65 % unpaid on day 364 against I2's 12 %, which I did not trace.
+- **What none of them moves: construction materials.**
+  - In every run they are at the US cap (4 × their 1900 price) from day 89 or earlier to the year
+    end, and the cement works execute 0.39 to 0.55 of their capacity.
+  - The cement works are not held back by the price or cover rules: their utilisation is 1.0 from
+    day 150. They are held back by inputs: on day 236 of the baseline a third of them (331 of
+    1,013) have no cash, and coal is not delivered (their recipe coal funded 729 k a day, used
+    543 k).
+  - World coal output falls from 1.10 M a day on day 30 to 0.70 M on day 236.
+  - This is the next part of the circuit, inside Q167's scope (construction materials and the
+    coal they use).
+
+**5. Recommendation.**
+- **B1, expansions from day 0, is worth building.** It is the only instrument with fewer hungry
+  over the year (mean 58.6 M against 62.7 M) and in the first quarter (22.7 M against 31.7 M on
+  day 89). It keeps the chain running in the first two months, with unpaid wages unchanged. The
+  year end is mixed (7 M more hungry than the baseline on day 364).
+- **B2, the opening stock on the M1 basis, is dropped**, unless the designer wants its effect on
+  hunger traced first.
+- **B3 is not decided.** I5 is the strongest candidate for wages, but its measurement carries
+  I2. I recommend two more runs, without I2, before choosing: I1 + I3 and I1 + I5. That is about
+  45 minutes with both in parallel.
+- **Construction materials need their own measurement before O2 can meet its own test** (§42.4,
+  "what O2 should show"). The question is why the cement works lack cash and coal, and why coal
+  output falls. In none of the runs are the chain's unpaid wages below 20 % from day 90.
+
+**Q170. What next.**
+- (a) **Build B1 now** (tests first, as §42.6). Drop B2. Run I1 + I3 and I1 + I5, then a coal and
+  cement probe, and come back with B3 and the construction-materials finding.
+- (b) Build B1 and B3 as I5 now. The construction-materials measurement comes after.
+- (c) Stop O2 here and take the construction materials as their own O-step.
+
+**Recommended: (a).** B1 is measured on its own, and the rest is not yet.
+
+**Q171. I5 changes an answered rule.** F8's Q107 reserves an owner's cash for its live expansions
+before it refinances a building. I5 reverses that order: an owner keeps its running buildings
+before it finishes building new levels.
+- (a) **Measure it on I1 (Q170 (a)) and decide with those figures.**
+- (b) Keep Q107's order and drop I5.
+
+**Recommended: (a).** Its effect on wages is the largest measured in O2, and the reversal is a
+design choice for the designer.
+
+The scratch worktree (`/home/user/fon-o2-scratch`, the patched `refinance.ts`) is kept for Q170's
+runs. The outputs are in the git-ignored `packages/bench/out/`: `base2`, `i1` to `i5`, and
+`o2-compare.md`.
+
+Waiting for the answers to Q170 and Q171.
