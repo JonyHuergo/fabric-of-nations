@@ -9097,4 +9097,9 @@ baseline here cannot be compared with `build6-year.txt`.
 
 **Recommended: (a).** Nothing is merged without the designer.
 
-Waiting for the answers to Q164 to Q169.
+**Q164 to Q169 answered (2026-11-28, "I approve your reccomendations"): (a) to each.** Keep P5b's
+placement for now (Q164); part (a) through the investment rule on a world's first day (Q165);
+"short" is the stock below its cover target (Q166); O2 covers machinery, steel, the ores, copper,
+their coal and construction materials (Q167); the year probe is promoted into `packages/bench/src`
+(Q168); the plan is pushed to the session branch, and a draft pull request into
+`statecraft/s1-stable-economy` comes at the end of O2 (Q169). Next: step 2, the instruments.
