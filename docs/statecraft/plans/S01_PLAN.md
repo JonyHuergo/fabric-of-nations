@@ -9507,5 +9507,6 @@ crosses the world, and needs its own plan and data review.
 prices at local wages) and O4 (the inventory rule's price cycle). The coal and trade finding waits
 for Q174.
 
-**Q174** (§42.15) is open: coal and long-distance trade as its own O-step (recommended) or
-inside O2.
+**Q174 answered (2026-11-28, "I approve your recommendation"): (a).** Coal and long-distance
+trade become their own O-step, **O5**, the next one after O2. It starts with its own plan note; O3
+and O4 follow, in §41.12's order.
