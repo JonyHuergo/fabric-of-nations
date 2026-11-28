@@ -1071,7 +1071,8 @@ income average, cut their plan below their cash reserve to rebuild it, and sprea
 the month; a household at or below its basket buys only food from what its income leaves. Family
 farms cover the food requirement from their own output by calories, and kept food is not spendable
 income. Subsistence is met by calories, not row by row. Domestic servants receive their board with
-their wage. Mortality and fertility read a food shortfall against each block's 1900 intake.
+their wage. Mortality and fertility read a food shortfall against each block's 1900 intake, the
+food its means fund on its first day (Q163).
 The opening's jobless (O1): inside each province, the jobless and the peasants beyond every farm
 job fill the vacant laborer and attendant jobs, then the jobless join peasant households where
 the family farms can feed them (persons conserved). Over time the family farms take in whom their

@@ -358,19 +358,34 @@ export function updateBlockDemographicLevels(
 /**
  * Daily food-sufficiency update from the dietary energy the block actually consumed
  * today (kcal, all need tiers). Zero population leaves the state unchanged.
+ *
+ * S1 §41 (item 7, Q163 (a), the designer's answer of 2026-11-28): the block's 1900 intake, the
+ * reference mortality and fertility read a shortfall from, is recorded on its first update from
+ * `kcalFunded`, the calories its means fund that day (food kept from its own farms and purchases
+ * funded from its cash at the day's opening prices) ÷ the requirement, at most 1. A supply shock
+ * changes what is filled, not what is funded, so a famine or a short harvest present on day 0 is
+ * not its own reference. Without `kcalFunded` the consumed calories are used.
  */
 export function updateBlockFoodSufficiency(
   block: PopBlock,
   population: number,
   kcalConsumed: number,
+  kcalFunded?: number,
 ): void {
   if (population <= 0) return;
   if (!(kcalConsumed >= 0) || !Number.isFinite(kcalConsumed)) {
     throw new RangeError(`popBlock ${String(block.id)} consumed an invalid ${String(kcalConsumed)} kcal`);
   }
   const today = Math.min(1, kcalConsumed / population / FOOD_REQUIREMENT_KCAL_PER_PERSON_PER_DAY);
-  // S1 §41 (item 7): the first food update records the block's 1900 intake.
-  if (block.foodSufficiencyReference < 0) block.foodSufficiencyReference = roundDecimals(today, RATE_DECIMAL_PLACES);
+  // S1 §41 (item 7, Q163): the first food update records the block's 1900 intake, from its means.
+  if (block.foodSufficiencyReference < 0) {
+    const funded = kcalFunded === undefined ? kcalConsumed : kcalFunded;
+    if (!(funded >= 0) || !Number.isFinite(funded)) {
+      throw new RangeError(`popBlock ${String(block.id)} funded an invalid ${String(funded)} kcal`);
+    }
+    const means = Math.min(1, Math.max(today, funded / population / FOOD_REQUIREMENT_KCAL_PER_PERSON_PER_DAY));
+    block.foodSufficiencyReference = roundDecimals(means, RATE_DECIMAL_PLACES);
+  }
   block.foodSufficiency = roundDecimals(
     block.foodSufficiency + (today - block.foodSufficiency) / FOOD_SUFFICIENCY_SMOOTHING_DAYS,
     RATE_DECIMAL_PLACES,

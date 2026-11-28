@@ -679,6 +679,11 @@ function buildNeedsResult(
     // any tier, reach the requirement; a row of the tier left short (a retail margin, one good
     // out of stock) does not make a fed household hungry.
     let kcalToday = kcalConsumed;
+    // S1 §41 (Q163): what the block's means fund today, kept food and funded purchases.
+    let kcalFunded = kcalConsumed;
+    for (let row = start; row < end; row += 1) {
+      kcalFunded += (household.funded[row] ?? 0) * (kcalByGoodId[household.goodId[row] ?? 0] ?? 0);
+    }
     for (let row = start; row < end; row += 1) {
       kcalToday += (fulfilledByRecord[row] ?? 0) * (kcalByGoodId[household.goodId[row] ?? 0] ?? 0);
     }
@@ -757,6 +762,7 @@ function buildNeedsResult(
     columns.blockId[position] = block.id;
     columns.population[position] = population;
     columns.kcalConsumed[position] = kcalConsumed;
+    columns.kcalFunded[position] = kcalFunded;
     if (full) {
       const spent = settled.marketPurchasesRUSD(block.id);
       const budgetStart = settled.initialCashRUSD(block.id);
@@ -767,6 +773,7 @@ function buildNeedsResult(
         budgetEndAfterNeedsRUSD: budgetStart - spent,
         spentRUSD: spent,
         kcalConsumed,
+        kcalFunded,
         tiers: tierResults,
         tierSummaries: tierResults,
       });
@@ -827,7 +834,7 @@ function updateNeedsCounters(world: World, needs: PopulationNeedsDayResult): voi
       block.comfortFulfilledDays = 0;
     }
     // P4 (D-142): food sufficiency from the calories actually bought today.
-    updateBlockFoodSufficiency(block, population, reader.kcalConsumed(position));
+    updateBlockFoodSufficiency(block, population, reader.kcalConsumed(position), reader.kcalFunded(position));
   }
 }
 

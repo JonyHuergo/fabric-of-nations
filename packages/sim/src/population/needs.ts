@@ -38,6 +38,8 @@ interface DraftBlock {
   spent: number;
   /** P4: dietary energy fulfilled today across all tiers, kcal. */
   kcal: number;
+  /** S1 §41 (Q163): dietary energy funded today across all tiers, kcal. */
+  kcalFunded: number;
   readonly tierSummaries: NeedTierSummary[];
   readonly tierResults: NeedTierResult[];
 }
@@ -198,6 +200,7 @@ export function settlePopulationNeeds(
       budgetStart,
       spent: 0,
       kcal: 0,
+      kcalFunded: 0,
       tierSummaries: [],
       tierResults: [],
     });
@@ -319,6 +322,7 @@ export function settlePopulationNeeds(
         }
         const price = priceByGood.get(goodKey) ?? 0;
         draft.kcal += fulfilledValue * (kcalByGood.get(goodKey) ?? 0);
+        draft.kcalFunded += fundedValue * (kcalByGood.get(goodKey) ?? 0);
         spent += fulfilledValue * price;
         desiredCost += desiredValue * price;
         fundedCost += fundedValue * price;
@@ -362,7 +366,7 @@ export function settlePopulationNeeds(
 
     if (comfortMet) block.comfortFulfilledDays += 1;
     else block.comfortFulfilledDays = 0;
-    updateBlockFoodSufficiency(block, draft.population, draft.kcal);
+    updateBlockFoodSufficiency(block, draft.population, draft.kcal, draft.kcalFunded);
   }
 
   const results: PopBlockNeedsResult[] = [];
@@ -376,6 +380,7 @@ export function settlePopulationNeeds(
       budgetEndAfterNeedsRUSD: draft.budget,
       spentRUSD: draft.spent,
       kcalConsumed: draft.kcal,
+      kcalFunded: draft.kcalFunded,
       tiers: collectNeedDetails ? draft.tierResults : [],
       tierSummaries: draft.tierSummaries,
     });

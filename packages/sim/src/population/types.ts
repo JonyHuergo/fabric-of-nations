@@ -485,6 +485,8 @@ export interface NeedTierResult extends NeedTierSummary {
 export interface PopBlockNeedsResult {
   /** P4: dietary energy fulfilled today across all need tiers, kcal (D-142). */
   kcalConsumed: number;
+  /** S1 §41 (Q163): dietary energy the block's means funded today (kept food and funded purchases), kcal. */
+  kcalFunded?: number;
   popBlockId: Id;
   population: number;
   /** Cash/goods budget at the start of the needs phase, before market spending. */

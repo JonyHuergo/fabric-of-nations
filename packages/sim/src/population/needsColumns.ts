@@ -19,6 +19,8 @@ export interface NeedsColumns {
   readonly blockId: Float64Array;
   readonly population: Float64Array;
   readonly kcalConsumed: Float64Array;
+  /** S1 §41 (Q163): dietary energy the block's means fund today (kept food and funded purchases), kcal. */
+  readonly kcalFunded: Float64Array;
   /** Per `[row * NEED_TIER_COUNT + tier]`: 1 when the tier is active / fully met. */
   readonly active: Uint8Array;
   readonly fullyMet: Uint8Array;
@@ -32,6 +34,7 @@ export function createNeedsColumns(rows: number): NeedsColumns {
     blockId: new Float64Array(rows),
     population: new Float64Array(rows),
     kcalConsumed: new Float64Array(rows),
+    kcalFunded: new Float64Array(rows),
     active: new Uint8Array(rows * NEED_TIER_COUNT),
     fullyMet: new Uint8Array(rows * NEED_TIER_COUNT),
     desiredCostRUSD: new Float64Array(rows * NEED_TIER_COUNT),
@@ -50,6 +53,8 @@ export interface NeedsReader {
   has(position: number): boolean;
   population(position: number): number;
   kcalConsumed(position: number): number;
+  /** S1 §41 (Q163): kcal funded today (kept and funded); the consumed kcal where not recorded. */
+  kcalFunded(position: number): number;
   active(position: number, tier: NeedTier): boolean;
   fullyMet(position: number, tier: NeedTier): boolean;
   spentRUSD(position: number, tier: NeedTier): number;
@@ -88,6 +93,7 @@ export function needsReader(
       has: (position) => rowOf(position) >= 0,
       population: (position) => columns.population[rowOf(position)] ?? 0,
       kcalConsumed: (position) => columns.kcalConsumed[rowOf(position)] ?? 0,
+      kcalFunded: (position) => columns.kcalFunded[rowOf(position)] ?? 0,
       active: (position, tier) => columns.active[cell(position, tier)] === 1,
       fullyMet: (position, tier) => columns.fullyMet[cell(position, tier)] === 1,
       spentRUSD: (position, tier) => columns.spentRUSD[cell(position, tier)] ?? 0,
@@ -114,6 +120,7 @@ export function needsReader(
     has: (position) => resultAt(position) !== undefined,
     population: (position) => resultAt(position)?.population ?? 0,
     kcalConsumed: (position) => resultAt(position)?.kcalConsumed ?? 0,
+    kcalFunded: (position) => resultAt(position)?.kcalFunded ?? resultAt(position)?.kcalConsumed ?? 0,
     active: (position, tier) => summary(position, tier)?.active === true,
     fullyMet: (position, tier) => summary(position, tier)?.fullyMet === true,
     spentRUSD: (position, tier) => summary(position, tier)?.spentRUSD ?? 0,

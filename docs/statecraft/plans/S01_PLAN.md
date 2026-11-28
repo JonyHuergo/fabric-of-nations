@@ -178,7 +178,7 @@ recommended:
 | Q160 (§40.26) | (a) (2026-11-26, "I approve your recommendations"): R15 (spending follows means) and R16 (subsistence by calories) as instruments on the year run; R15 keeps the poor's savings but, bounding the rich too, cuts wages and jobs; R16 delays China's unrest, but by calories the hunger is real and grows (§40.27) |
 | Q161 (§40.27) | (a) (2026-11-26, "I approve your recommendation"): R14 (the family keeps food to 1,950 kcal, by calories) as an instrument, alone, with R16, and with R15 bounded to the poor; R14 feeds the peasants and moves the hunger to the buyers; R14 with R16 is the best year so far (food 0.923, deaths 37.4) and still fails (§40.28) |
 | Q162 (§40.28) | (a) (2026-11-26, "I approve your recommendation"): the food-balance audit, 180 days of D and of R14R16; the world makes enough, but 40 to 48 % of people live in markets eating under 1,950 kcal; the poor farming markets are short from the first month because of their 1900 supply; elsewhere farm labour leaves, funded food is not delivered, grain overflows when processors stop, and little food is traded (§40.29) |
-| Q163 (§41.10) | open: (a) item 7's 1900 intake reference from the block's 1900 means (opening income ÷ committed basket at opening prices, capped at 1), recommended; (b) keep item 7 and restate the two tests; and the world-1900 bands and snapshot bound measured again after O2 to O4 (recommended) or restated now |
+| Q163 (§41.10) | (a) and (a) (2026-11-28, "I approve your reccomendation"): built, the two tests pass as written (§41.10); was: (a) item 7's 1900 intake reference from the block's 1900 means (opening income ÷ committed basket at opening prices, capped at 1), recommended; (b) keep item 7 and restate the two tests; and the world-1900 bands and snapshot bound measured again after O2 to O4 (recommended) or restated now |
 
 **How F1 was built** (differences from §10, for the report):
 
@@ -8582,6 +8582,21 @@ pass as written. (b) Keep item 7 and restate the two tests with the reference se
 Something else. **Recommended: (a).** For the world-1900 bands and the snapshot bound:
 (a) measure them again after O2 to O4 and restate them then with the measured values;
 (b) restate them now. **Recommended: (a).**
+
+**Q163 answered (2026-11-28, "I approve your recommendation"): (a) and (a).** Built: the block's
+1900 intake is recorded on its first food update from `kcalFunded`, the calories its means fund
+that day (food kept from its own farms and purchases funded from its cash at the day's opening
+prices) ÷ the requirement, at most 1 and never below what it ate
+(`population/demographicLevels.ts` `updateBlockFoodSufficiency`; the economy day and the
+population-only needs phase both pass it, `needsColumns.ts` carries it). It is the plan's
+"income ÷ committed basket at opening prices" in the form the day already computes: the
+household's planned purchases at opening prices from its cash. The funded rows of the 1900 world
+on day 0 are close to what is filled (the market filled 96 % of funded food, §41.6), so the
+opening changes little; a shock present on day 0 now counts. `economy/land-resources` (the P5
+bad-harvest acceptance) and `population/demography-causes` pass as written (37 of 37); a new suite,
+`population/food-reference` (4 tests), covers the rule. The world-1900 bands and the snapshot
+bound stay as they are, to be measured again after O2 to O4. The 1900-world pins after day 0 may
+change again and are left for the close (Q6); the fixture pins were checked unchanged.
 
 ### 41.11 The long run of the build, stopped in its seventh year (2026-11-27)
 

@@ -12444,7 +12444,9 @@ measured a year at a time (§41.6).
    of a recipe's output do not stop it (R3); servants' board paid with the cash wage (R6); own food
    by calories (R14); subsistence by calories (R16, at 90 % for the needs counters, U2); strikes
    withdraw hired labour only (U1); mortality and fertility against each block's 1900 intake (item
-   7); income smoothed over 90 days and spending spread over the month (plan §41.6).
+   7), recorded from what the block's means fund on its first day, not from what it ate, so a
+   shock present on day 0 still counts (Q163 (a), the designer's answer of 2026-11-28); income
+   smoothed over 90 days and spending spread over the month (plan §41.6).
 6. **The opening's jobless (O1).** The generator (`scripts/p7/labour-build.mjs`
    `matchOpeningLabour`), after the re-split, fills each province's vacant laborer and attendant
    jobs by relabelling persons, first the other profession's jobless beyond u* = 4 %, then the
