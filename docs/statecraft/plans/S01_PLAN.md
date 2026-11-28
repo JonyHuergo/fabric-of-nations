@@ -9433,3 +9433,60 @@ I5; the coal probe by market and route runs on the B1 build (`scratch/coalmarket
 
 **Recommended: (a).** O2's own rules are measured and built. This one changes how every good
 crosses the world, and needs its own plan and data review.
+
+### 42.16 O2 measured and checked (2026-11-28)
+
+**One year of the build** (B1 + B3, `yearProbe.js`, `out/b13`, 2,037 s), seed 20261023:
+
+| | `db82ea6` (`out/base2`) | I1 + I5 (instrument) | Build |
+|---|---:|---:|---:|
+| Hungry, mean of the year, M | 62.7 | 59.5 | **59.2** |
+| Producers' wages unpaid, whole year | 2.84 % | 1.76 % | **1.75 %** |
+| … 30 days to day 89 / 242 / 364 | 5.29 / 2.18 / 4.39 % | 3.29 / 1.48 / 1.50 % | 3.67 / 1.24 / 1.57 % |
+| Hungry on day 89 / 242 / 364, M | 31.7 / 66.4 / 102.6 | 22.9 / 67.2 / 111.1 | 23.7 / 66.7 / 109.7 |
+| World steel works, executed; unpaid, day 242 | 0.81; 0.29 | 0.96; 0.02 | 0.94; 0.01 |
+| World machine works, executed; unpaid, day 242 | 0.33; 0.20 | 0.92; 0.00 | 0.47; 0.47 |
+| Deaths on day 364, ‰ a year; population, M | 35.7; 1,598.4 | 35.6; 1,598.4 | 35.6; 1,598.4 |
+
+- The build gives the instrument's year. The chain's figures differ on single days, because B1
+  orders at the end of day 0 and deducts business tax, where I1 ordered before the first tick.
+- **Against "what O2 should show"** (§42.4):
+  - "At least half of capacity in the first quarter" is met at day 30 (machine works 0.70, steel
+    works 0.61 of capacity; the baseline 0.55 and 0.38), not after. At day 58 the machine works
+    run at 0.18 and the steel works at 0.58; at day 89 at 0.36 and 0.11.
+  - "No chain definition above 20 % unpaid from day 90" is **not met**. At day 364 the steel
+    works are 36 % unpaid, the copper mines 96 %.
+  - "Machinery's makers run again within two month-ends of a shortage" is not met everywhere.
+  - "The general figures no worse": met over the year (hungry 59.2 against 62.7 M; unpaid 1.75
+    against 2.84 %; deaths equal). The year-end day is worse (109.7 against 102.6 M hungry).
+  - What remains is construction materials, held back by coal that trade cannot carry (§42.15,
+    Q174).
+
+**Cost** (handbook §6; `perfPhases 0 32`, three runs each, alone, Node 22.23.5, 4,096 MB heap, a
+4-core Linux container):
+
+| | `db82ea6` | Build |
+|---|---|---|
+| Mean day, first month (runs) | 1,684 / 1,543 / 1,501 ms, median **1,543** | 1,976 / 1,724 / 1,701 ms, median **1,724** (+11.7 %) |
+| Worst day (day 31) | 6,066 / 4,972 / 5,171 ms, median 5,171 | 6,210 / 5,542 / 5,223 ms, median 5,542 (+7.2 %) |
+| Construction phase, mean ms a day | 0.06 | 181 |
+| Investment phase, mean | 5.8 | 15.1 |
+| Refinance phase, mean | 6.9 | 6.8 |
+
+- The first month is 11.7 % slower, against the S1 budget of 10 %. Almost all of it is the
+  construction phase running the 11,237 opening expansions from day 0. The baseline pays the
+  same phase from day 59, when its 6,074 orders go live, so the yearly figure should be smaller;
+  I did not measure a year's cost.
+- The opening step itself runs once (0.2 to 0.5 s on day 0). B3 does not change the refinance
+  phase's cost.
+- No daily loop was added. The construction phase's cost per live project is unchanged (§41.5
+  notes its idle-worker scan).
+
+**Checks.**
+- Passed: `pnpm typecheck` (exit 0); `pnpm lint` (371 files); `pnpm run check:sim-deps`
+  (0 cycles); `pnpm audit:branding`; `pnpm audit:monetary`; `node scripts/docs/decisions-index.mjs
+  --check` (175 decisions).
+- `pnpm -F @century/app build:worker`, then `pnpm run check:worker`: "worker bundle is current".
+- `pnpm map:atlas:check`: not needed (no token or map change). `pnpm app:export`: not run (no app
+  change).
+- The full `pnpm test`: running; result below.
