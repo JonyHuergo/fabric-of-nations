@@ -9900,3 +9900,10 @@ recollection, not sourced).
 
 **Recommended: (a).** The probes of §42.15 make J1 to J3 comparable with O2's figures, and a pushed
 branch keeps the plan off this machine alone.
+
+**Q175 to Q181 answered (2026-11-28, "Approve as recommended"): (a) to each.** J1, J2 and J3 as
+§43.4, one at a time (Q175); J1's routes measured between home coasts, great circle (Q176); the
+placement's flows to measure, with the choice between (a) and (b) for B-a made on J1's figures
+(Q177); no source is fetched (Q178); the crossing distance's form waits for J2 (Q179); freight is
+kept as it is in O5 and recorded (Q180); the designer's probes are used once they are in
+`scratch/`, and this branch is pushed, PR #1 left as it is (Q181). Next: step 3, the instruments.
