@@ -19,8 +19,12 @@
  *      today's staffing (`workingCapitalCostPerDayRUSD`).
  * 2. Each owner block, in block-id order, takes its candidates by R (highest first, ties by the
  *    lower building id). Each receives min(target − cash, what is left of the owner's household
- *    cash − its reserve − the unpaid cost of its live expansions), F4's reserve test (Q107). A
- *    top-up may be partial. One owner's payments do not depend on another's.
+ *    cash − its reserve). A top-up may be partial. One owner's payments do not depend on
+ *    another's. S1 §42 B3 (plan §42.13, Q171 (a), Q172 (a)): the owner's running buildings come
+ *    before its live expansions. F8 reserved the expansions' unpaid cost first (Q107); measured,
+ *    that kept the cement works whose construction materials the expansions were waiting for
+ *    from buying their coal (plan §42.11). The expansions then pay from what is left above the
+ *    reserve (H3) and wait for funds when nothing is.
  * 3. The payment is an `owner-capital-injection` in its four-line equity form: no loan, no
  *    liability, no money created. The owner's booked equity falls by what it pays and the
  *    building's rises. The day's measured income adds it back (saving spent, as F4's expansion
@@ -38,7 +42,6 @@ import type { World } from "../world.js";
 import { buildFinanceIndex } from "./accounts.js";
 import { postJournalBatch, type JournalEntryInput } from "./accounting.js";
 import { WORKING_CAPITAL_DAYS } from "./constants.js";
-import { constructionMaterialRemaining, constructionProjectIsTerminal } from "./constructionModel.js";
 import { createReserveMeasure } from "./investment.js";
 import { landPerLevelByProvince } from "./land.js";
 import {
@@ -147,7 +150,6 @@ export function runRefinanceMonth(
   const ceilings = ceilingMap(world);
   const wages = buildLabourWageTable(world, definitions);
   const index = buildFinanceIndex(world.finance);
-  const buildingById = new Map(world.buildings.map((building) => [building.id, building]));
   // Assigned workers by building and profession, from the employment rows.
   const workersByBuilding = new Map<Id, Map<Id, number>>();
   for (const assignment of world.employment) {
@@ -159,18 +161,6 @@ export function runRefinanceMonth(
     byProfession.set(assignment.professionId, (byProfession.get(assignment.professionId) ?? 0) + assignment.workers);
   }
   const noWorkers: ReadonlyMap<Id, number> = new Map();
-
-  // What each owner account still owes on its live expansions (F4): reserved first.
-  const unpaidByOwnerAccount = new Map<Id, number>();
-  for (const project of world.construction.projects) {
-    if (project.kind !== "expansion" || constructionProjectIsTerminal(project.status)) continue;
-    const building = buildingById.get(project.buildingId ?? -1);
-    if (building === undefined) continue;
-    const market = marketOf(project.provinceId);
-    let unpaid = Math.max(0, project.totalCostRUSD - project.spentRUSD);
-    for (const material of project.materials) unpaid += constructionMaterialRemaining(material) * (market?.priceRUSD[material.goodId] ?? 0);
-    unpaidByOwnerAccount.set(building.ownerAccountId, (unpaidByOwnerAccount.get(building.ownerAccountId) ?? 0) + unpaid);
-  }
 
   const byOwnerAccount = new Map<Id, Candidate[]>();
   let candidates = 0;
@@ -217,8 +207,7 @@ export function runRefinanceMonth(
     const reserve = reserves(account.ownerId);
     if (reserve === null) continue;
     // A rounding margin keeps the owner's balance non-negative after the postings.
-    let left =
-      account.balanceRUSD - reserve - (unpaidByOwnerAccount.get(accountId) ?? 0) - Math.max(1e-6, Math.abs(account.balanceRUSD) * 1e-12);
+    let left = account.balanceRUSD - reserve - Math.max(1e-6, Math.abs(account.balanceRUSD) * 1e-12);
     if (!(left > 0)) continue;
     const ownerEquity = index.get("popBlock", account.ownerId, "owner-equity");
     const list = (byOwnerAccount.get(accountId) ?? []).sort((a, b) => b.r - a.r || a.buildingId - b.buildingId);

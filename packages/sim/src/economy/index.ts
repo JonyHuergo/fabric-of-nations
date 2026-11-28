@@ -238,8 +238,10 @@ export {
 export {
   createReserveMeasure,
   expansionCostRUSD,
+  openingProfitRuns,
   orderExpansions,
   runInvestmentMonth,
+  runOpeningInvestment,
   updateProfitRuns,
   type InvestmentMonthResult,
 } from "./investment.js";

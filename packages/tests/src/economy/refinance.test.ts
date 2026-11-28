@@ -24,6 +24,7 @@ import {
   listAccounts,
   populationTotal,
   postJournalBatch,
+  runConstructionPhase,
   runRefinanceMonth,
   serializeWorld,
   tick,
@@ -255,7 +256,9 @@ describe("S1 F8: the owner's limit", () => {
     expect(ownerCash(f.world)).toBeGreaterThanOrEqual(reserve - 1e-3);
   });
 
-  test("the unpaid cost of a live expansion is reserved first", () => {
+  // S1 §42 B3 (plan §42.13, Q172 (a)): restated. F8 reserved a live expansion's unpaid cost
+  // first (Q107); the owner's running buildings now come before its live expansions.
+  test("S1 §42 B3: a live expansion's unpaid cost is not reserved before the owner's running buildings", () => {
     const probe = fixture();
     emptyBuilding(probe.world, FARM);
     const need = farmTarget(probe);
@@ -292,7 +295,13 @@ describe("S1 F8: the owner's limit", () => {
       ],
       nextProjectId: f.world.construction.nextProjectId + 1,
     };
-    expect(refinance(f).buildings[0]!.paidRUSD).toBeCloseTo(need * 0.5, 0);
+    expect(refinance(f).buildings[0]!.paidRUSD).toBeCloseTo(need, 0);
+    // The owner is then at its reserve, so the expansion's wages wait for funds (H3).
+    expect(ownerCash(f.world)).toBeCloseTo(reserveOfOwner(f), 0);
+    const phase = runConstructionPhase(f.world, f.scenario.definitions, f.world.dayIndex, undefined, { validateWorld: false });
+    expect(phase.expansionSpentRUSD).toBe(0);
+    const project = f.world.construction.projects.find((entry) => entry.kind === "expansion" && entry.buildingId === WORKSHOP);
+    expect(project?.spentRUSD).toBe(0);
   });
 
   test("one owner's candidates are served by R, highest first", () => {
