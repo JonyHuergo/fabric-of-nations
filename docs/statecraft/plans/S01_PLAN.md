@@ -8649,6 +8649,8 @@ not stop the drift. **S1 is not accepted.**
    gives (expansions from day 0, or the opening's order book); (b) refinancing that reads the
    good's scarcity (price against its 1900 level, stock against its target), so a building whose
    product is short can restart.
+   **Plan: §42** (2026-11-28). It corrects this item: the chain was placed for the A6 maintenance
+   basis, not for 1900's investment (§42.1).
 2. **O3, service prices at local wages** (§41.9), as an instrument first.
 3. **O4, the price cycle of the inventory rule.** Food prices in the rich markets swing by a
    factor of five to ten within the first year of build 5 (monthly food price ÷ base: the UK 0.56
@@ -8665,3 +8667,434 @@ not stop the drift. **S1 is not accepted.**
    stock builds where the poor cannot fund their food: China exports food while its poor go
    hungry (§41.8). It is Sen's entitlement failure and historically real, but here it follows from
    the poor's cash, which O3 and the wage rules address.
+
+## 42. O2 plan note: the capital-goods restart (2026-11-28, before any change)
+
+Assigned: O2, §41.12 item 1. This is the plan handbook §5 asks for. **No code is changed until it
+is approved.** The figures below are new measurements of `db82ea6` (seed 20261023), taken
+without changing code.
+
+**Where they were measured.** In a cloud session, not on the designer's machine:
+- the machine: Linux, 4 cores, 15 GB, Node 22.23.5;
+- the checkout: a fresh clone of `db82ea6` on the session branch
+  `claude/statecraft-s1-capital-goods-o6b8ve`, which is the same commit as
+  `statecraft/s1-stable-economy` and `main`.
+
+The git-ignored tools were not in the clone: `packages/bench/scratch/notes/HANDOFF.md`,
+`year4.mjs`, `unpaidprobe.mjs` and `out/build6-year.txt`. The designer's `century` folder is not
+offered to cloud sessions. I wrote probes again, git-ignored in `packages/bench/scratch/`:
+
+- `cgprobe.mjs <days> <out> [every]`: a one-year run in full detail. Each day it records:
+  - the capital goods: made, used as maintenance and as recipe input, taken by construction,
+    stock, and, in five markets, price ÷ the market's 1900 price and stock ÷ cover target;
+  - the chain's buildings by definition: capacity, executed, wages owed and unpaid, cash,
+    workers;
+  - at each month-end: refinancing, expansion orders, and the chain's R and staffing ceilings;
+  - five general figures: the producers' unpaid share, household purchases ÷ funded (by value),
+    population, deaths, and the hungry (food sufficiency below 0.9).
+- `cgsum.mjs`: the table of §42.2.
+- `glut0.mjs`: on day 0, made ÷ used for every good.
+- `mach0.mjs` and `levels.mjs`: the placement's machinery demand against the world's.
+- `open0.mjs`: the investment rule's orders on the opening world, computed without a tick.
+
+The general figures are my reconstruction, not `year4.mjs`'s definitions. They compare with each
+other, not with `build6-year.txt`. Their outputs are in the git-ignored `packages/bench/out/`.
+This container is reclaimed when the session ends, so the figures written here are the record.
+
+### 42.1 What differs from the brief
+
+1. **The chain was not placed for 1900's investment. It was placed for a maintenance demand that
+   M1 removed.**
+   - P5b sets a good's world output at its modelled demand (D-146 A5; `scripts/p5b/placement.mjs`,
+     method step 2). Machinery is placed at steel's territory shares (`SHARE_PROXY`). Steel, iron
+     ore, copper and the coal they use follow their users' recipes.
+   - That demand is solved on the D-146 A6 basis: half of each definition's money upkeep bought as
+     a fixed mix of maintenance goods. M1 (§41.5) rewrote the written definitions to physical
+     depreciation, but did not re-solve the placement. `build-goods-1900.mjs`
+     (`f1UpkeepDefinition`) says so: "Placement above sizes the 1900 world on the D-146 A6 basis,
+     so this changes the definitions only".
+   - Measured:
+     - the placement's machinery demand is 22,895 units a day (`calibration_1900.json`
+       `placement.openingStock`);
+     - P5b's buildings and levels are exactly the world's (`levels.mjs`), and under M1 they owe
+       8,853 a day, so the difference is the maintenance basis alone;
+     - the world makes 27,322 a day on day 0. Why the placed output is above the placement's own
+       demand (27,549 against 22,895 in its report) was not traced.
+   - Nothing else buys machinery on day 0. Machinery is not a recipe input (192 a day of optional
+     use). It is bought only as maintenance and as construction materials.
+2. **Day 0, made ÷ used** (`glut0.mjs`; used = recipe inputs + households + construction):
+
+   | Good | Made a day | Used a day | Made ÷ used | Opening stock, days of use | Unsold a day, base prices |
+   |---|---:|---:|---:|---:|---:|
+   | Dwellings | 12,863 | 359 | 35.8 | 2,210 | 452 M RUSD |
+   | Machinery | 27,322 | 9,045 | 3.02 | 152 | 32.0 M RUSD |
+   | Construction materials | 685,473 | 376,010 | 1.82 | 104 | 22.2 M RUSD |
+   | Wool | 2.51 M | 1.81 M | 1.39 | 61 | 16.1 M RUSD |
+   | Gold | 436 | 137 | 3.19 | 196 | 3.1 M RUSD |
+   | Ships | 2,089 | 0 | no buyer | – | 1.3 M RUSD |
+   | Electrical equipment | 16 | 0 | no buyer | – | 0.1 M RUSD |
+   | Steel, iron ore, copper ore | 32,954; 31,290; 678 | 32,982; 31,180; 688 | 1.00 | 61 | about 0 |
+
+   Steel and the ores balance only while the machine works run at capacity. They do so on day 0
+   alone.
+3. **The opening stock is 60 days of the A6 demand.**
+   - The world holds 1.39 M units of machinery, 152 days of its use.
+   - 1.04 M of it is merchants' import stock in markets that make none, sized at 60 days of the A6
+     import: China 358 k (203 days of its own 1,767 a day), British India 245 k (163 days).
+   - Those markets import nothing for half a year, so the makers lose their export market too.
+4. **Machinery reaches its floor on day 28, not 59. The cause is the cover rule.**
+   - The US stock opens at 1.76 × its target: 60 days of offtake, and offtake is maintenance
+     alone.
+   - F2's cover term therefore runs the US machine works at 0.24 of capacity on day 1 and 0.05 by
+     day 14.
+   - The steel works follow when their steel stops being used: US steel at 2.2 × its target on
+     day 21, and the US steel works at 0.
+   - The first expansions come at the end of February (day 58): 6,074 orders in one day, 13.4 bn
+     RUSD.
+5. **The owners pay idle staff from their savings.**
+   - Wages are owed whatever is made (Q37 B), and the ceiling keeps staff while R ≥ 1. A building
+     stopped by the cover rule therefore pays its staff from its cash, and its owner then
+     refinances it (F8).
+   - At the first two month-ends the owners refinanced 9,054 buildings with 3.34 bn RUSD, then
+     10,447 with 2.46 bn. In the chain that was 1,267 buildings (0.57 bn), then 414 (0.21 bn).
+   - Over the year they put 47.8 bn RUSD into refinancing at the twelve month-ends, 8,600 to
+     13,000 buildings each time, against 32.5 bn of expansion orders. 3.5 bn of the refinancing
+     went to the chain.
+6. **In the large makers the chain is glutted all year, not short.**
+   - Machinery sits at its floor (0.25 × its 1900 price) in the United States and the United
+     Kingdom from day 28 to the year end, and in France from day 41. In Germany it stays at 0.28
+     from day 58.
+   - US steel sits above its target all year (1.8 to 15 ×).
+   - The US steel works make nothing from day 21 and have no staff from day 180. Their R stays
+     below 0.45 from day 89 to the year end.
+   - The shortage the brief describes (2.9 × the 1900 price by day 150) is not in these markets.
+     The world's machine works have a mean R of 5 to 8 from day 150, so it is in others; the
+     probe did not record which.
+   - So in the large makers the trouble is part (a), the demand. Part (b), the restart, is where
+     a building's product is short: by the year end 187 of the 265 steel works have R ≥ 1 (mean
+     5.4), yet the world's steel works leave 51 % of their wages unpaid.
+
+### 42.2 The baseline: `db82ea6`, one year
+
+`cgprobe.mjs 365`, seed 20261023, alone on the machine, 1,443 s. Day 0 is 1 January 1900. The
+figures are those after each day; the days shown are month-ends.
+
+| Day | 0 | 30 | 58 | 89 | 150 | 242 | 364 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Machinery made, k a day | 27.3 | 15.0 | 0.3 | 4.0 | 8.0 | 7.8 | 3.6 |
+| … bought as maintenance, k a day | 8.9 | 8.7 | 8.7 | 7.4 | 7.3 | 7.8 | 6.6 |
+| … taken by construction, k a day | 0 | 0 | 0 | 9.7 | 3.8 | 2.4 | 2.0 |
+| … world stock, M | 1.39 | 1.27 | 1.16 | 0.66 | 0.26 | 0.64 | 0.32 |
+| US machinery price ÷ 1900 | 0.95 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 |
+| US machinery stock ÷ target | 1.76 | 2.39 | 2.97 | 1.39 | 1.25 | 0.43 | 1.08 |
+| US steel stock ÷ target | 1.0 | 3.0 | 6.7 | 13.6 | 7.5 | 1.8 | 7.1 |
+| UK / German machinery price ÷ 1900 | 0.95 / 0.95 | 0.26 / 0.31 | 0.25 / 0.28 | 0.25 / 0.28 | 0.25 / 0.28 | 0.25 / 0.28 | 0.25 / 0.28 |
+| World machine works, executed ÷ capacity | 1.00 | 0.55 | 0.01 | 0.21 | 0.88 | 0.33 | 0.26 |
+| … wages unpaid that day | 0 | 0 | 0.79 | 0.84 | 0.04 | 0.20 | 0.51 |
+| World steel works, executed ÷ capacity | 1.00 | 0.38 | 0.25 | 0.11 | 0.30 | 0.81 | 0.44 |
+| … wages unpaid that day | 0 | 0 | 0 | 0.90 | 0.60 | 0.29 | 0.51 |
+| … workers, k | 638 | 638 | 637 | 526 | 188 | 107 | 217 |
+| World iron mines, executed ÷ capacity | 1.00 | 0.34 | 0.68 | 0.23 | 0.17 | 0.25 | 1.00 |
+| … wages unpaid that day | 0 | 0.26 | 0 | 0.71 | 0.97 | 0.78 | 0.43 |
+| World copper mines, executed ÷ capacity | 1.00 | 0.22 | 0.77 | 0 | 0.04 | 0.09 | 0.15 |
+| … wages unpaid that day | 0 | 0.28 | 0.01 | 0.93 | 0.99 | 0.95 | 0.89 |
+| … workers, k | 140 | 140 | 140 | 132 | 95 | 40 | 37 |
+| World cement and brick works, executed ÷ capacity | 1.00 | 0.20 | 0.36 | 0.49 | 0.50 | 0.39 | 0.52 |
+| US steel works: with no cash; workers, k | 0 of 44; 170 | 0; 170 | 0; 170 | 44; 136 | 38; 36 | 0; 0 | 0; 0 |
+| Chain workers (machine, steel, iron, copper), k | 2,115 | 2,115 | 2,041 | 1,669 | 848 | 1,298 | 1,066 |
+| Producers' wages unpaid, last 30 days | 0 % | 0.52 % | 2.44 % | 5.29 % | 2.94 % | 2.18 % | 4.39 % |
+| Food (population-weighted) | 1.000 | 0.998 | 0.995 | 0.986 | 0.971 | 0.959 | 0.953 |
+| Hungry (food below 0.9), M | 0 | 2.9 | 14.2 | 31.7 | 81.9 | 66.4 | 102.6 |
+| Population, M | 1,584.2 | 1,585.6 | 1,586.9 | 1,588.3 | 1,590.8 | 1,594.2 | 1,598.4 |
+| Deaths, ‰ a year (that day) | 29.1 | 30.6 | 31.0 | 31.8 | 33.3 | 34.8 | 35.7 |
+
+| Month-end (day) | 30 | 58 | 89 | 119 | 150 | 180 | 211 | 242 | 272 | 303 | 333 | 364 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Buildings refinanced, k | 9.0 | 10.3 | 12.9 | 12.6 | 11.7 | 11.2 | 10.8 | 10.3 | 9.8 | 9.3 | 8.6 | 8.6 |
+| … paid, bn RUSD | 3.34 | 2.46 | 3.63 | 3.09 | 4.00 | 5.71 | 4.03 | 4.02 | 5.25 | 6.18 | 3.03 | 3.07 |
+| Expansions ordered | 0 | 6,074 | 876 | 945 | 727 | 798 | 488 | 239 | 484 | 370 | 238 | 306 |
+| … cost, bn RUSD | 0 | 13.39 | 1.45 | 2.48 | 2.41 | 2.35 | 1.45 | 0.66 | 3.74 | 2.47 | 1.02 | 1.10 |
+| Steel works with R ≥ 1, of 265 | 265 | 59 | 59 | 59 | 66 | 80 | 146 | 146 | 146 | 156 | 187 | 187 |
+| … mean staffing ceiling | 1.00 | 1.00 | 0.85 | 0.62 | 0.38 | 0.25 | 0.27 | 0.35 | 0.55 | 0.55 | 0.59 | 0.63 |
+
+What it shows:
+- **Machinery is never short in the large makers.** The construction draw is about 10 k a day in
+  March, after the wave of day 58. It then falls to 2 to 4 k a day: 238 to 945 orders a month do
+  not absorb the surplus.
+- **The chain loses its staff.**
+  - The world's steel works lose 83 % of their workers by day 242 (638 k → 107 k), the copper
+    mines 74 % (140 k → 37 k).
+  - The chain as a whole loses 60 % by day 150 (2.12 M → 0.85 M) and ends the year at 1.07 M.
+- **The general figures are build 6's.** The table of §41.6 has build 6 on day 359: food 0.952,
+  population 1,598.2 M, deaths 35.6 ‰, and 101.1 M hungry on day 364. `db82ea6` on day 359: food
+  0.952, population 1,598.2 M, deaths 35.7 ‰, and 102.6 M hungry on day 364. So Q163 changed
+  little, as §41.10 expected.
+  - The unpaid share is 4.12 % over the 30 days to day 359; build 6's month figure was 3.51 %.
+    Its definition may differ.
+- **One figure is dropped.** My "household purchases ÷ funded" counted dwellings, which §41.6 says
+  `year4.mjs` leaves out. It falls to 13 % from the dwellings' funded value and says nothing about
+  food, so it is not in the table.
+
+### 42.3 Why unpaid workers stay employed for months
+
+What the code does (`settlement.ts`, `labourMarket.ts`, `employment.ts`, `mobility.ts`):
+
+- A building pays min(cash after sales, wages owed). The rest is not owed later. The workers stay
+  assigned and count as employed in the labour market, in mobility and in the figures (§35.1).
+- No rule reads payment:
+  - the staffing ceiling reads R, value added at smoothed prices ÷ the wage bill;
+  - the employment refresh keeps existing assignments;
+  - mobility reads posted wages.
+
+What the baseline shows (§42.2):
+
+- **The ceiling releases them slowly.** It moves 0.5 × (R − 1) a month, so a building at R ≈ 0.6
+  keeps 80 % of its staff after a month and 40 % after three.
+  - The copper mines (mean R 0.6 to 0.9 from day 119) go from a ceiling of 0.95 to 0.15 over nine
+    months. Their wages are 89 to 99 % unpaid from day 89 to the year end.
+  - The iron mines go from 0.93 to 0.16 over five months, 71 to 97 % unpaid.
+  - The US steel works go from 170 k workers to none between days 58 and 180, 65 to 99 % unpaid
+    while they have staff.
+- **Refinancing does not reach them**, because their R is below 1. Once released, staff come back
+  only when R is above 1, and a lagging or floor price delays that.
+- **Some unpaid buildings have R ≥ 1.** By the year end 187 steel works have R ≥ 1, and the
+  world's steel works still leave half their wages unpaid, so refinancing does not reach these
+  either. The probe did not record why (the owner's reserve, or cash committed to live
+  expansions); I3 records it.
+
+Releasing unpaid staff has been measured before. F8's instruments (A) and (A′) (§35.2, §35.13)
+gave 14 to 21 % unemployment at 12 to 24 months, laborers up to 52 %, and population 35 M lower.
+Q140 (a) carried C20 to S10's contraction. **O2 does not propose it again.** O2 acts on the cause
+instead, buildings that cannot pay: parts (a) and (b) below. The instruments record, for every
+chain building with unpaid wages, why its owner did not refinance it.
+
+### 42.4 The instruments (scratch; never committed)
+
+Each is one year of `cgprobe.mjs` (about 30 minutes here), run one at a time and compared with
+§42.2. A run that leaves the world clearly worse than the baseline stops the series, and I report.
+
+**I1, expansions from day 0 (part a).**
+- **Rule.** The opening counts as `EXPANSION_PROFITABLE_MONTHS` profitable months for every
+  private building whose opening books show a profit.
+  - The run's net is that many months of its day-0 net at posted prices: value added at capacity,
+    less wages at the paid wage and maintenance. The instrument leaves out business tax.
+  - The investment rule (`orderExpansions`) then runs once on the opening world, unchanged. Its
+    other tests all apply: ceiling, staffing, physical room, the 5 % return, and the owner's cash
+    above its reserve.
+- **Static estimate** (`open0.mjs`, no tick). 18,864 of the 21,052 private buildings open with a
+  positive month. The rule orders 11,237 expansions from 16,842 candidates, 25.4 bn RUSD.
+  - Over 180 days the orders draw 17.0 k machinery a day, against a day-0 surplus of 18.3 k.
+    Machinery's made ÷ used goes from 3.02 to about 1.05.
+  - They draw 624 k construction materials a day, twice the surplus of 309 k. Construction
+    materials' made ÷ used goes from 1.82 to about 0.69, so they become the short good, and the
+    projects slow to their scarcest material (Q115).
+  - A first version double-counted the technique (capacity already carries it) and gave 6,747
+    orders; it is corrected.
+  - Labour (a rough estimate). An expansion buys its materials at 1/180 of its need a day,
+    whatever its crew, so the draw above holds. Its crew comes from idle workers, first in its
+    province. By its labour cost a level employs about 2,000 workers for 180 days (a steel works:
+    7.3 M RUSD ÷ 6,860 RUSD a laborer-year ÷ 0.49 year). 11,237 levels would want about 24 M
+    workers, more than the day-1 jobless (2.6 % of the labour force), so labour sets the pace of
+    the build. The run measures it.
+- **Form.** Bench-only: the probe sets the runs and calls the rule before the first tick.
+
+**I2, the opening stock at the world's own demand (part a, on I1).**
+- **Rule.** Each market's lots of each storable good are scaled to 60 days of the market's own use
+  on day 0 under M1: recipe inputs, maintenance and households, without the opening orders.
+  - This is close to what P5b's opening-stock step would give on the M1 basis. P5b also sizes the
+    merchants' import stock by transit days, which the instrument does not.
+  - The split between producers and merchants is kept.
+  - The use is measured on a copy of the world ticked one day.
+- **Why.** The importers hold 160 to 200 days of machinery, so they import nothing for half a
+  year.
+- **Form.** Bench-only.
+
+**I3, refinancing that reads scarcity (part b, on I1 and I2).**
+- **Rule.** A building whose main output its market holds below the cover target (stock < T × ŝ)
+  is tested at max(posted, smoothed) output prices. A price that has risen then counts this month,
+  not after the 30 days of smoothing. Every other building keeps today's test.
+- **Form.** A patch to `refinance.ts` in a scratch worktree, removed afterwards.
+- **What the probe adds.** For each chain building left unpaid, why it was not refinanced:
+  - R below 1;
+  - its main output glutted;
+  - its owner below its reserve;
+  - its owner's cash committed to live expansions (the refinance code reserves that first).
+
+**I4, no refinancing of a glut (part b, on I3).**
+- **Rule.** A building whose main output its market holds above the cover target is not
+  refinanced. This is the investment rule's own glut test (`mainOutputGlutted`): an owner does not
+  fund output the market already holds.
+- **Trade-off.** It keeps the owners' cash for orders and restarts. It leaves more stopped
+  buildings unpaid, since C20 does not release their staff.
+- **Form.** A patch, as I3.
+
+**What O2 should show** (proposed; Q164 to Q166 can change it):
+- In the first quarter, world machine works and steel works execute at least half their capacity.
+  The baseline at the month-ends of days 30, 58 and 89: 0.55, 0.01, 0.21 and 0.38, 0.25, 0.11.
+- From day 90, no chain definition leaves more than 20 % of its wages unpaid over a month. The
+  baseline on day 89: machine works 84 %, steel works 90 %, iron mines 71 %, copper mines 93 %.
+- When machinery is short (stock below target, price above its 1900 level), its makers run again
+  within two month-ends.
+- The general figures are no worse than the baseline: the unpaid share, the hungry and deaths.
+
+### 42.5 What I expect to build after the instruments
+
+Each item is subject to its instrument and to the questions. I will report the instruments'
+table and a recommendation before building.
+
+- **B1, the opening's orders (if I1 holds).**
+  - On a world's first day, when no month has closed, the investment rule runs at the end of the
+    day in the month-end slot, with runs taken from the opening books.
+  - Files: `investment.ts` (`openingProfitRuns`), `day.ts`.
+  - The orders are ordinary expansion projects, so there is no new state, and a start in another
+    year gets its own opening orders.
+- **B2, the opening stock on the M1 basis (if I2 holds).**
+  - P5b's opening-stock step reads the definitions' M1 maintenance instead of the A6 placement's.
+  - Data change: `m3-economy-v20` → `v21`.
+- **B3, refinancing by the good's state (if I3, and I4 if it holds).**
+  - Files: `refinance.ts`; the test reads the market's stock table once per market, as the
+    investment rule does.
+- **B4, re-solving the placement.** Only if Q164 chooses it.
+
+**Not in O2:**
+- the residential builders and dwellings: §41.2 finding 5 and D3c;
+- ships and electrical equipment, which no recipe or construction uses (Q167);
+- wool and gold;
+- releasing unpaid staff (C20, S10);
+- O3 and O4.
+
+### 42.6 Tests first
+
+- **B1**, in `economy/investment.test.ts`, new tests "S1 §42 O2":
+  - on a world's first day, a private building whose opening books show a profit, staffed to its
+    ceiling, with an owner who holds its reserve plus the level's cost, has one expansion ordered
+    at the end of the day;
+  - a building whose books show a loss, or whose owner has too little cash, has none;
+  - the orders take no money when placed: money totals are unchanged by the step (conservation);
+  - two identical worlds give identical orders (project ids, buildings, materials), and a save
+    after day 0 round-trips with an equal hash;
+  - the opening orders come once: day 1 orders nothing more from the opening runs.
+- **B3**, in `economy/refinance.test.ts`:
+  - a cause-isolating fixture: two identical machine works with no cash, machinery's posted price
+    just doubled and its smoothed price still low. The works is refinanced when its market holds
+    less than the cover target, and not when it holds more;
+  - a building whose main output is glutted is not refinanced, even at R ≥ 1 (if I4 holds);
+  - the existing tests pass as written: R ≥ 1, the owner's reserve, the injection's conservation.
+- **A chain fixture**, `economy/capital-goods-restart.test.ts`, new: a market with a machine works
+  and a steel works, neither with cash, and machinery short. Within two month-ends the machine
+  works buys steel again and the steel works runs.
+- Every change to a test is recorded here. Pins, bands and tolerances: none of these changes one.
+  The hash pins change again and stay for Q6. The world-1900 bands are re-measured after O2 to
+  O4 (Q163).
+
+### 42.7 State, save, data and protocol
+
+- **B1 and B3:** no new state and no protocol change. World schema 39 is kept. Results change.
+- **B2:** data version v21, regenerated with P2 → P2b → P5 → P5b run directly. Then each
+  `--check`, `scenario:build`, `build:libs`, the app's `build:worker` and the bench build.
+- **`SIM_VERSION`:** bumped once at S1's close if S1 has not bumped it already (handbook §5).
+
+### 42.8 Cost
+
+- **B1:** one extra run of the investment rule, on a world's first day only. `open0.mjs` ran it on
+  the full world in under a second of wall time; I will time it in the run.
+- **B3:** one stock table per market and one lookup per candidate, at the month-end. I will time it
+  as the refinance phase at a month-end (`perfPhases 0 32`) against today.
+- **No daily loop is added** (handbook §4, AGENTS.md §8).
+
+### 42.9 Steps
+
+1. The designer's answers, recorded in §42.10.
+2. I1, then I2, I3 and I4, one year each, one at a time. Results go here, and I stop if a run
+   leaves the world clearly worse than the baseline.
+3. A short note with the table and what to build. **Stop for the designer.**
+4. B1: tests, code, typecheck and the touched suites. Commit.
+5. B2, if chosen: generators and checks. Commit.
+6. B3: tests, code, typecheck and the touched suites. Commit.
+7. One year of the build; then the full suite in the background, typecheck, lint,
+   `check:worker`, `check:sim-deps` and the audits. Results go here. Commit.
+8. Records: the results here, a decision entry (D-175), the decisions index, and §41.12.
+
+Each step leaves typecheck and the touched suites green.
+
+### 42.10 Questions
+
+**Q164. The placement basis (part a).** The chain is placed for the A6 maintenance basis, which
+no longer exists (§42.1 item 1).
+- (a) **Keep P5b's placement for now.** Give the chain its buyers (I1, B1) and correct the opening
+  stock (I2, B2). Decide on re-placing from what the instruments leave.
+- (b) Re-solve P5b's placement on M1 maintenance now.
+  - The machine works shrink to about a third, and steel and the ores with them.
+  - World steel would fall from 12.0 M t a year to about 5 M t. The historical figure is roughly
+    28 M t; I recall it and have not sourced it.
+- (c) Re-solve on M1 maintenance plus a net-investment term: a capital growth rate × each
+  market's capital stock. The chain is then placed for replacement plus growth. The rate needs a
+  source, or is provisional.
+
+**Recommended: (a).**
+- The investment the opening actually orders comes from the simulation's own rule, so it is
+  measured first (I1).
+- (b) leaves no capacity for that investment: the rule orders 17.0 k machinery a day on day 0,
+  about the surplus that re-solving would remove. It would also take 1900 steel further from
+  history.
+- (c) is the right shape if I1 leaves a lasting surplus. It needs a data source and a
+  regeneration, so it comes back as a question with I1's figures.
+
+**Q165. The form of part (a).**
+- (a) **The investment rule on a world's first day, with the opening books as its profitable
+  months** (I1, B1). No new state; the same rule and the same money as every later month.
+- (b) An opening order book sized to the A6 surplus. No source supports it, and its money is not
+  tested against anyone's cash.
+- (c) Waive the profit-run test at the first month-end only. Orders come on day 30, after a month
+  of glut.
+
+**Recommended: (a).** It is the brief's "expansions from day 0" through the rule that already
+runs. In the static estimate it absorbs machinery's whole surplus. It asks for twice the surplus of
+construction materials, which the run will show as a price and a slower build.
+
+**Q166. What "short" means for refinancing (part b).**
+- (a) **The market holds less of the building's main output than its cover target.** R is then
+  taken at max(posted, smoothed) output prices (I3).
+- (b) The brief's wording: the posted price is at least the market's 1900 price, and the stock is
+  below target. R is then taken at posted prices.
+- (c) R at max(posted, smoothed) prices always.
+
+**Recommended: (a).** The stock is the physical shortage, and it does not move with a one-day
+price. (b) would leave a good short at 0.8 of its 1900 price unfunded: a poor market, or a
+falling trend. (c) also funds buildings whose output is plentiful after a one-day price rise.
+I4, the glut test, is measured in any case and comes back as a recommendation with its figures.
+
+**Q167. The scope of O2.**
+- (a) **Machinery, steel, iron and copper ore, copper, the coal they use, and construction
+  materials.** The other day-0 surpluses are recorded and left to their own items:
+  - dwellings, to D3c (§41.2 finding 5);
+  - ships and electrical equipment, to Q164's re-placing (no recipe or construction uses them,
+    so I1 gives them no buyer);
+  - wool and gold.
+- (b) Also ships and electrical equipment now. Their makers are paid for nothing from day 0, and
+  the fix is a data choice (what a transport company is built of).
+
+**Recommended: (a).** It keeps O2 to one circuit. Ships and electrical equipment are small: 1.4 M
+RUSD a day against machinery's 32 M.
+
+**Q168. The tools.** The scratch tools of the earlier sessions are not in the repository, so the
+baseline here cannot be compared with `build6-year.txt`.
+- (a) **Promote `cgprobe.mjs` and `cgsum.mjs`** into `packages/bench/src` as a tracked year tool,
+  bench-only and read-only, as `longRun.ts` was promoted. The O2 figures can then be repeated on
+  the designer's machine.
+- (b) Keep them as scratch.
+
+**Recommended: (a).** It is small, and it makes every later O-step measurable in any checkout.
+
+**Q169. The branch and the push.**
+- This session can push only to `claude/statecraft-s1-capital-goods-o6b8ve`. It is at the same
+  commit as `statecraft/s1-stable-economy`.
+- This plan is committed there and not pushed. The container is reclaimed when the session ends,
+  and unpushed commits are lost with it.
+- (a) **Push the plan commit to the session branch now.** At the end of O2, open a draft pull
+  request into `statecraft/s1-stable-economy`.
+- (b) Do not push. The plan text is also in the reply.
+
+**Recommended: (a).** Nothing is merged without the designer.
+
+Waiting for the answers to Q164 to Q169.
