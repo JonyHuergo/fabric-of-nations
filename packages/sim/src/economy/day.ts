@@ -91,7 +91,7 @@ import {
 import { runDebtPhase, type DebtPhaseResult } from "./debt.js";
 import type { MigrationDayResult } from "./migrationResult.js";
 import { runLabourMonthPhase, type LabourMonthPhaseResult } from "./mobility.js";
-import { runInvestmentMonth, type InvestmentMonthResult } from "./investment.js";
+import { runInvestmentMonth, runOpeningInvestment, type InvestmentMonthResult } from "./investment.js";
 import { runRefinanceMonth, type RefinanceMonthResult } from "./refinance.js";
 import {
   runTradeArrivals,
@@ -229,6 +229,8 @@ export interface EconomyDayResult {
     readonly profitDistribution: ProfitDistributionResult | null;
     /** S1 F4: the month-end investment step (null on other days). */
     readonly investment: InvestmentMonthResult | null;
+    /** S1 §42 B1: the opening's orders, on a world's first day (null on other days). */
+    readonly openingInvestment: InvestmentMonthResult | null;
     /** S1 F8: the month-end refinancing by owners (null on other days). */
     readonly refinance: RefinanceMonthResult | null;
     /**
@@ -1614,6 +1616,13 @@ export function runEconomicDay(
     profitDistribution === null
       ? null
       : runInvestmentMonth(world, economyDefinitions, populationDefinitions, dayIndex, profitDistribution);
+  // S1 §42 B1: at the end of a world's first day, the opening's orders (the investment rule with
+  // the opening books as its profitable months), where the profit policy that investment follows
+  // is enabled.
+  const openingInvestment =
+    dayIndex === world.startDayIndex && world.profitDistribution.enabled
+      ? runOpeningInvestment(world, economyDefinitions, populationDefinitions, dayIndex)
+      : null;
   // P6 (D-153): the day's income enters the smoothed income; dwellings depreciate.
   // S1 F4: an owner's payments for its expansions are saving spent, not a fall in income;
   // S1 F8: so are its payments into its buildings' working capital.
@@ -1679,6 +1688,7 @@ export function runEconomicDay(
       financeClose,
       profitDistribution,
       investment,
+      openingInvestment,
       refinance,
       ownConsumption: attempt.ownConsumption.entries,
       supply: attempt.supply,

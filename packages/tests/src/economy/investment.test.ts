@@ -25,9 +25,11 @@ import {
   expansionCostRUSD,
   hashWorld,
   listAccounts,
+  openingProfitRuns,
   orderExpansions,
   postJournalBatch,
   runConstructionPhase,
+  runOpeningInvestment,
   serializeWorld,
   tick,
   updateProfitRuns,
@@ -267,14 +269,18 @@ describe("S1 F4: the expansion's money and its completion", () => {
     const ownerEquityId = accounts.find((entry) => entry.ownerKind === "popBlock" && entry.ownerId === OWNER_BLOCK && entry.subtype === "owner-equity")!.id;
     const cashBefore = designatedCashTotal(f.world.finance);
     let completedOn: number | null = null;
+    // S1 §42 B1: the opening's orders of day 0 add the owner's other expansions, so the day's totals
+    // are checked against what every live expansion paid (the workshop's among them).
+    const paidSoFar = () => new Map(expansions(f.world).map((project) => [project.id, project.spentRUSD + project.materialsSpentRUSD]));
     for (let day = 0; day < EXPANSION_BUILD_DAYS + 40 && completedOn === null; day += 1) {
       const before = f.world.construction.projects.find((project) => project.id === projectId)!;
-      const spentBefore = before.spentRUSD + before.materialsSpentRUSD;
+      const spentBeforeAll = paidSoFar();
       const result = tick(f.world, f.context);
       const construction = result.economy?.construction;
       const after = f.world.construction.projects.find((project) => project.id === projectId);
       if (after === undefined) throw new Error("the expansion was compacted before completing");
-      const paid = after.spentRUSD + after.materialsSpentRUSD - spentBefore;
+      let paid = 0;
+      for (const [id, total] of paidSoFar()) paid += total - (spentBeforeAll.get(id) ?? 0);
       expect(construction?.expansionSpentRUSD ?? 0).toBeCloseTo(paid, 6);
       expect(construction?.investedByBlock.get(OWNER_BLOCK) ?? 0).toBeCloseTo(paid, 6);
       // The day's expansion postings take exactly that from the owner's cash, against its equity.
@@ -721,6 +727,8 @@ describe("S1 F4: who pays and whom the project hires", () => {
       return capacity > (2 * definition.constructionCostRUSD) / EXPANSION_BUILD_DAYS;
     });
     if (building === undefined) throw new Error("the M5 sample has no building for this test");
+    // S1 §42 B1: the test measures one expansion, so the opening's orders of day 0 are set aside.
+    world.construction = { ...world.construction, projects: world.construction.projects.filter((entry) => entry.kind !== "expansion") };
     const definition = definitionById.get(building.definitionId)!;
     const country = owners.get(building.provinceId)!;
     const project: ConstructionProject = {
@@ -811,7 +819,9 @@ describe("S1 F4: determinism and the save", () => {
     const first = build();
     const second = build();
     expect(hashWorld(first.world)).toBe(hashWorld(second.world));
-    expect(expansions(first.world).length).toBe(1);
+    // S1 §42 B1: the opening's orders of day 0 come beside the workshop's.
+    expect(expansions(first.world).map((project) => project.buildingId)).toContain(WORKSHOP);
+    expect(expansions(first.world).length).toBe(expansions(second.world).length);
     const restored = deserializeWorld(serializeWorld(first.world));
     expect(hashWorld(restored)).toBe(hashWorld(first.world));
     expect(restored.construction.profitRuns).toEqual(first.world.construction.profitRuns);
@@ -842,3 +852,88 @@ describe("S1 F4: determinism and the save", () => {
     }
   });
 });
+
+/**
+ * S1 §42 B1 (plan §42.4 I1, Q165 (a), Q170 (a)): the opening's orders. On a world's first day the
+ * investment rule runs once with each private building's opening books as its profitable months.
+ */
+describe("S1 §42 O2: the opening's orders (B1)", () => {
+  /**
+   * The workshop's opening books made profitable or loss-making through its recipe input's price
+   * (its output is a household good, so pricing the output would move its owner's reserve).
+   */
+  function priced(f: Fixture, books: "profit" | "loss"): void {
+    const definition = f.scenario.definitions.buildings.find((entry) => entry.id === WORKSHOP)!;
+    const market = f.world.markets[0]!;
+    const factor = books === "profit" ? 1e-3 : 1e3;
+    for (const input of definition.inputs) market.priceRUSD[input.goodId] = (market.priceRUSD[input.goodId] ?? 0) * factor;
+  }
+  const opening = (f: Fixture) =>
+    runOpeningInvestment(f.world, f.scenario.definitions, f.scenario.population.definitions, f.world.dayIndex);
+
+  test("a building whose opening books show a profit gets the opening runs; one at a loss gets none", () => {
+    const dear = fixture();
+    priced(dear, "profit");
+    const run = openingProfitRuns(dear.world, dear.scenario.definitions).find((entry) => entry.buildingId === WORKSHOP);
+    expect(run?.months).toBe(EXPANSION_PROFITABLE_MONTHS);
+    expect(run?.netSumRUSD).toBeGreaterThan(0);
+    const cheap = fixture();
+    priced(cheap, "loss");
+    expect(openingProfitRuns(cheap.world, cheap.scenario.definitions).some((entry) => entry.buildingId === WORKSHOP)).toBe(false);
+  });
+
+  test("on the first day a profitable, staffed building whose owner can pay orders one level; the runs are not kept", () => {
+    const f = fixture();
+    priced(f, "profit");
+    const cashBefore = designatedCashTotal(f.world.finance);
+    const result = opening(f);
+    expect(result.ran).toBe(true);
+    expect(expansions(f.world).map((project) => project.buildingId)).toContain(WORKSHOP);
+    expect(result.ordered).toBe(expansions(f.world).length);
+    // The order takes no money; the opening runs count for no month.
+    expect(designatedCashTotal(f.world.finance)).toBeCloseTo(cashBefore, 6);
+    expect(f.world.construction.profitRuns).toEqual([]);
+  });
+
+  test("a building at a loss, or an owner without cash above its reserve, orders nothing", () => {
+    const loss = fixture();
+    priced(loss, "loss");
+    opening(loss);
+    expect(expansions(loss.world).some((project) => project.buildingId === WORKSHOP)).toBe(false);
+    const probe = fixture();
+    const poor = fixture(reserveOfOwner(probe) * 0.5);
+    priced(poor, "profit");
+    expect(opening(poor).ordered).toBe(0);
+    expect(expansions(poor.world)).toEqual([]);
+  });
+
+  test("the opening orders come once: on any later day the step does nothing", () => {
+    const f = fixture();
+    priced(f, "profit");
+    tick(f.world, f.context);
+    const projects = expansions(f.world).length;
+    expect(projects).toBeGreaterThan(0);
+    expect(f.world.construction.profitRuns).toEqual([]);
+    const later = opening(f);
+    expect(later.ran).toBe(false);
+    expect(expansions(f.world).length).toBe(projects);
+  });
+
+  test("the first day's orders are deterministic and round-trip through a save", () => {
+    const build = () => {
+      const f = fixture();
+      priced(f, "profit");
+      for (let day = 0; day < 3; day += 1) tick(f.world, f.context);
+      return f;
+    };
+    const first = build();
+    const second = build();
+    expect(hashWorld(first.world)).toBe(hashWorld(second.world));
+    expect(expansions(first.world).map((project) => [project.id, project.buildingId])).toEqual(
+      expansions(second.world).map((project) => [project.id, project.buildingId]),
+    );
+    const restored = deserializeWorld(serializeWorld(first.world));
+    expect(hashWorld(restored)).toBe(hashWorld(first.world));
+  });
+});
+

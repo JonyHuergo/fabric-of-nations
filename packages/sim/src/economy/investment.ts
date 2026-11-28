@@ -35,7 +35,8 @@ import type { World } from "../world.js";
 import { buildFinanceIndex } from "./accounts.js";
 import { hydroRoomPerDay } from "./construction.js";
 import { constructionLabourCostRatio, constructionMaterialRemaining, constructionProjectIsTerminal } from "./constructionModel.js";
-import { buildLabourWageTable, labourMarketEnabled } from "./labourMarket.js";
+import { buildLabourWageTable, isSelfEmployedProfession, jobIsCovered, labourMarketEnabled } from "./labourMarket.js";
+import { dayIndexToCivilDate, daysInYear } from "../calendar.js";
 import {
   EXPANSION_MIN_UTILISATION,
   EXPANSION_PROFITABLE_MONTHS,
@@ -341,4 +342,95 @@ export function runInvestmentMonth(
   if (!profit.applied) return NOTHING;
   updateProfitRuns(world, profit);
   return orderExpansions(world, definitions, population, dayIndex);
+}
+
+/**
+ * S1 §42 B1 (plan §42.4 I1, Q165 (a), Q170 (a)): the opening's orders. A world begins in the middle
+ * of its investment: in 1900 the capital-goods makers were working on orders placed before the
+ * opening. The investment rule therefore runs once at the end of a world's first day
+ * (`World.startDayIndex`), when no month has closed, with each private building's opening books
+ * standing in for its `EXPANSION_PROFITABLE_MONTHS` profitable months. Every other test of
+ * `orderExpansions` applies, and so does the owners' cash above their reserve. The opening runs
+ * are not kept: from the first month-end each building builds its own run.
+ *
+ * A building's opening month, RUSD: 365 ÷ 12 (the year's days ÷ 12) × its day at opening prices,
+ *   (Σ outputs q × p − Σ recipe inputs q × p) × capacity throughput
+ *   − its hired workers × the wage they are paid ÷ the year's days
+ *   − its maintenance × p,
+ * less the owning country's business profit tax when positive. Capacity carries the technique,
+ * staffing and the day's other factors (`computeBuildingCapacity`). Only a building whose month
+ * is positive gets a run, of that net × `EXPANSION_PROFITABLE_MONTHS` months. Inputs: the opening
+ * world's prices, employment, wages and definitions; no state is added.
+ */
+export function openingProfitRuns(world: World, definitions: EconomyDefinitions): ConstructionProfitRun[] {
+  const definitionById = new Map(definitions.buildings.map((definition) => [definition.id, definition]));
+  const professionById = new Map(definitions.professions.map((profession) => [profession.id, profession]));
+  const marketById = new Map(world.markets.map((market) => [market.id, market]));
+  const provinceById = new Map(world.provinceEconomies.map((province) => [province.id, province]));
+  const owners = buildProvinceOwnerMap(world);
+  const taxRateByCountry = new Map(world.countries.map((country) => [country.id, country.fiscal.businessProfitTaxRate]));
+  const capacityIndex = buildBuildingCapacityIndex(world, definitions);
+  const wages = labourMarketEnabled(world) ? buildLabourWageTable(world, definitions) : undefined;
+  const yearDays = daysInYear(dayIndexToCivilDate(world.dayIndex).year);
+  const workersByBuilding = new Map<Id, Map<Id, number>>();
+  for (const assignment of world.employment) {
+    let byProfession = workersByBuilding.get(assignment.buildingInstanceId);
+    if (byProfession === undefined) {
+      byProfession = new Map();
+      workersByBuilding.set(assignment.buildingInstanceId, byProfession);
+    }
+    byProfession.set(assignment.professionId, (byProfession.get(assignment.professionId) ?? 0) + assignment.workers);
+  }
+  const runs: ConstructionProfitRun[] = [];
+  for (const building of [...world.buildings].sort((left, right) => left.id - right.id)) {
+    if (building.ownerKind !== "private" || !building.operational) continue;
+    const definition = definitionById.get(building.definitionId);
+    const province = provinceById.get(building.provinceId);
+    const market = province?.marketId === null || province?.marketId === undefined ? undefined : marketById.get(province.marketId);
+    if (definition === undefined || province === undefined || market === undefined) continue;
+    const price = (goodId: Id): number => market.priceRUSD[goodId] ?? 0;
+    const capacity = computeBuildingCapacity(world, definitions, building.id, capacityIndex);
+    const throughput = capacity.isProductionBuilding && capacity.capacityTU > 0 ? capacity.capacityTU : 0;
+    let valueAddedPerTU = 0;
+    for (const output of definition.outputs) valueAddedPerTU += output.quantityPerThroughputUnit * price(output.goodId);
+    for (const input of definition.inputs) valueAddedPerTU -= input.quantityPerThroughputUnit * price(input.goodId);
+    let day = valueAddedPerTU * throughput;
+    const coverage = wages?.coverage(building.provinceId);
+    for (const [professionId, workers] of workersByBuilding.get(building.id) ?? []) {
+      const profession = professionById.get(professionId);
+      if (profession === undefined || isSelfEmployedProfession(profession) || !(workers > 0)) continue;
+      const wage =
+        wages === undefined || coverage === undefined
+          ? (province.wageRUSDPerYearByProfession[professionId] ?? 0)
+          : wages.paid(building.provinceId, professionId, jobIsCovered(definition, profession, coverage, wages.domesticServiceKeys));
+      day -= (workers * wage) / yearDays;
+    }
+    for (const item of definition.maintenanceInputs ?? []) day -= item.quantityPerLevelPerDay * building.level * price(item.goodId);
+    let month = (day * yearDays) / 12;
+    if (!Number.isFinite(month)) throw new RangeError(`building ${String(building.id)} has an invalid opening month`);
+    if (!(month > 0)) continue;
+    month *= 1 - (taxRateByCountry.get(owners.get(building.provinceId) ?? -1) ?? 0);
+    if (!(month > 0)) continue;
+    runs.push({ buildingId: building.id, months: EXPANSION_PROFITABLE_MONTHS, netSumRUSD: month * EXPANSION_PROFITABLE_MONTHS });
+  }
+  return runs;
+}
+
+/**
+ * S1 §42 B1: the opening's orders (see `openingProfitRuns`). Runs only at the end of a world's
+ * first day; returns NOTHING on any other day. The rule's runs are restored afterwards, so the
+ * opening counts for no month of any building's run.
+ */
+export function runOpeningInvestment(
+  world: World,
+  definitions: EconomyDefinitions,
+  population: PopulationDefinitions,
+  dayIndex: DayIndex,
+): InvestmentMonthResult {
+  if (dayIndex !== world.startDayIndex) return NOTHING;
+  const kept = world.construction.profitRuns;
+  world.construction = { ...world.construction, profitRuns: openingProfitRuns(world, definitions) };
+  const result = orderExpansions(world, definitions, population, dayIndex);
+  world.construction = { ...world.construction, profitRuns: kept };
+  return result;
 }

@@ -9262,4 +9262,50 @@ The scratch worktree (`/home/user/fon-o2-scratch`, the patched `refinance.ts`) i
 runs. The outputs are in the git-ignored `packages/bench/out/`: `base2`, `i1` to `i5`, and
 `o2-compare.md`.
 
-Waiting for the answers to Q170 and Q171.
+**Q170 and Q171 answered (2026-11-28, "I approve your recommendations"): (a) and (a).** B1 is
+built (tests first); B2 is dropped; I1 + I3 and I1 + I5 run without I2, then the cement and coal
+probe.
+
+### 42.12 B1 built: the opening's orders (2026-11-28)
+
+- **Rule** (`economy/investment.ts`, `openingProfitRuns` and `runOpeningInvestment`; `day.ts`).
+  - At the end of a world's first day (`World.startDayIndex`), where the profit policy is
+    enabled, the investment rule runs once.
+  - Each private building's opening books stand in for its `EXPANSION_PROFITABLE_MONTHS`
+    profitable months. The opening month is 365 ÷ 12 × its day at opening prices: value added at
+    capacity throughput, less its hired workers' paid wage and its maintenance, less the owner
+    country's business profit tax.
+  - The opening runs are not kept, so from the first month-end each building builds its own.
+  - The orders are ordinary expansion projects: no new state, no save or protocol change. The
+    day's result carries `openingInvestment`.
+- **Difference from the instrument.** I1 ran the rule before the first tick and left out business
+  tax. B1 runs it at the end of day 0, in the month-end slot, and deducts the tax.
+- **Tests, new**, in `economy/investment.test.ts` under "S1 §42 O2: the opening's orders (B1)"
+  (5):
+  - the opening runs for a building at a profit, none at a loss;
+  - the first day's order, with no money taken and no runs kept;
+  - no order for a building at a loss or an owner without cash above its reserve;
+  - the step does nothing on any later day;
+  - determinism and the save round trip.
+  - The fixture's workshop is made profitable or loss-making through its input's price. Its output
+    is a household good, so pricing the output moved the owner's reserve.
+- **Tests restated** (the same file). The opening's orders of day 0 add expansions to worlds that
+  tick from day 0.
+  - "the owner pays exactly the wages and materials …": the day's totals are compared with what
+    every live expansion paid, not only the workshop's. The same identity now holds for all of
+    them.
+  - "an expansion hires in its own province first …" (Q109): the opening's orders are set aside
+    before the test's single project is added.
+  - "a world with a live expansion and profit runs round-trips …": the workshop's expansion is
+    among the expansions, and both runs have the same number, in place of exactly one.
+- **Checks so far:** `pnpm -F @century/sim typecheck` passes; `pnpm lint` passes;
+  `economy/investment` 29 of 29.
+- **`economy/` and `money/` in full** (48 suites, one worker, 1,394 s): 678 of 679 tests pass.
+  - The failure is `money/money-calibration` "is current": `scripts/p2b/build-money-calibration.mjs
+    --check` reports `calibration_1900.json` and `build_report.json` stale.
+  - It fails the same way on a clean checkout of `db82ea6`, so it is not B1's.
+  - Regenerated in a throwaway worktree, the outputs differ only in the last digit of eleven
+    floating-point values (0.8746148860764368 against …369). This container runs Node 22.23.5, the
+    designer's machine Node 24, and the check compares bytes.
+  - Left as it is: the committed data is the designer's machine's. To run on the designer's
+    machine.
