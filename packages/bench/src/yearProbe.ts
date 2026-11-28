@@ -166,7 +166,6 @@ export function runYearProbe(options: YearProbeOptions, beforeFirstDay?: BeforeF
   const owners = buildProvinceOwnerMap(world);
   const tagOfCountry = new Map(world.countries.map((country) => [country.id, country.tag]));
   const marketOfProvince = new Map(world.provinceEconomies.map((province) => [province.id, province.marketId]));
-  const marketById = new Map(world.markets.map((market) => [market.id, market]));
   const tagOfBuilding = (provinceId: number): string | undefined => {
     const country = owners.get(provinceId);
     return country === undefined ? undefined : tagOfCountry.get(country);
@@ -179,11 +178,6 @@ export function runYearProbe(options: YearProbeOptions, beforeFirstDay?: BeforeF
     const current = homeMarket.get(tag);
     if (current === undefined || province.marketId < current) homeMarket.set(tag, province.marketId);
   }
-  const watched = PROBE_MARKETS.flatMap((tag) => {
-    const id = homeMarket.get(tag);
-    const market = id === undefined ? undefined : marketById.get(id);
-    return market === undefined ? [] : [[tag, market] as const];
-  });
   const basePrices = new Map(world.priceIndex.basePrices.map((entry) => [entry.marketId, entry.prices]));
   const base1900 = (marketId: number, good: number): number => basePrices.get(marketId)?.[good] ?? defs.goods[good]?.basePrice1900RUSD ?? 1;
   const scopesOf = (provinceId: number): string[] => {
@@ -200,6 +194,14 @@ export function runYearProbe(options: YearProbeOptions, beforeFirstDay?: BeforeF
     if (economy === undefined) throw new RangeError("the probe needs an economic world");
     const day = result.dayProcessed ?? world.dayIndex - 1;
     const date = dayIndexToCivilDate(day);
+    // The world's market objects are replaced by phases that stage them (construction does
+    // whenever projects are live), so they are looked up again after every day.
+    const marketById = new Map(world.markets.map((market) => [market.id, market]));
+    const watched = PROBE_MARKETS.flatMap((tag) => {
+      const id = homeMarket.get(tag);
+      const market = id === undefined ? undefined : marketById.get(id);
+      return market === undefined ? [] : [[tag, market] as const];
+    });
     const dateText = `${String(date.year)}-${String(date.month).padStart(2, "0")}-${String(date.day).padStart(2, "0")}`;
 
     const goods: Record<string, GoodRow> = {};
