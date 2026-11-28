@@ -9372,4 +9372,64 @@ probe.
 **Recommended: (a).** It is the circuit that still holds the chain back, and it is inside O2's
 scope (Q167).
 
-Waiting for the answers to Q172 and Q173.
+**Q172 and Q173 answered (2026-11-28, "I approve your recommendations"): (a) and (a).** B3 is
+I5; the coal probe by market and route runs on the B1 build (`scratch/coalmarkets.mjs`).
+
+### 42.14 B3 built: the owner's running buildings before its expansions (2026-11-28)
+
+- **Rule** (`economy/refinance.ts`). At the month-end an owner refinances its candidates from
+  its household cash above its reserve, without first reserving the unpaid cost of its live
+  expansions (F8's Q107 order, reversed). The expansions pay from what is left above the reserve
+  (H3) and wait for funds when nothing is. The candidate test is unchanged: I3 is not built.
+  No new state.
+- **Tests**, in `economy/refinance.test.ts`.
+  - **Restated:** "the unpaid cost of a live expansion is reserved first" becomes "S1 §42 B3: a
+    live expansion's unpaid cost is not reserved before the owner's running buildings". The same
+    fixture; the building now receives its whole need (was half). The owner is then at its
+    reserve, and the expansion spends nothing that day.
+  - **Dropped from §42.6:** the chain fixture `capital-goods-restart.test.ts` was written for
+    I3's scarcity test, which is not built.
+  - `economy/refinance`: 11 of 11; `pnpm -F @century/sim typecheck` passes.
+
+### 42.15 Coal by market and route (Q173 (a); B1 build, `scratch/coalmarkets.mjs`, 1,893 s)
+
+30-day windows, k units a day; prices ÷ the market's 1900 price.
+
+| Window to day | 89 | 179 | 269 |
+|---|---|---|---|
+| Cement works short of coal (funded → used) | Brazil 2.4 → 0; Dutch East Indies 2.3 → 0.6; Italy 3.4 → 1.8; Egypt 1.2 → 0; Korea 0.9 → 0.1 | China 41.9 → 0; Dutch East Indies 4.0 → 0; Italy 3.2 → 0; Brazil 2.4 → 0; Mexico 1.4 → 0 | China 42.1 → 0; British India 21.7 → 4.2; Dutch East Indies 3.3 → 0; Brazil 2.3 → 0; Bechuanaland 1.9 → 0 |
+| … their coal made, imported, stock, price | none made (Italy none), none imported, no stock, price at its cap (4.00) | the same; China imports nothing | the same; Italy imports 11.5 |
+| Coal mines held by the cover rule (mine-days held ÷ mine-days) | US 480/480 (price 0.42); Germany 180/180 (0.60); UK 160/240 (0.53); Belgium 60/60 (0.25) | UK 240/240 (0.25); Russia 240/240 (3.79); France 48/60 (0.26) | US 480/480 (1.24); Germany 138/180 (0.77); Russia 128/240 (2.52); Australia 90/90 (1.16) |
+| Coal trade blocked, route-days by reason | capacity 58, funding 4, margin 3 | stock 147 | stock 30, capacity 19, margin 5 |
+
+- **The coal sits where it is made, and the markets without mines get none.**
+  - In China, British India, the Dutch East Indies, Italy, Brazil, Egypt and Korea, coal is at its
+    price cap with no stock for most of the year.
+  - In the United States, the United Kingdom, Germany and Belgium the mines are held back by the
+    cover rule, at 0.25 to 0.77 of the 1900 price.
+- **Why: trade moves goods one hop, along direct routes only** (`trade.ts`, each route between
+  two markets; 329 routes, data v20).
+  - China's routes go to Afghanistan, Bhutan, British India, French Indochina, Hong Kong, Korea,
+    Nepal, Tibet, Taiwan, Macao and Russia. None of them has coal above its target.
+  - Italy's routes go to France, Andorra, Austria, Switzerland, Eritrea, Italian Somaliland,
+    Malta and Tunisia: none to the United Kingdom, which sold Italy its coal in 1900. Brazil's go
+    to its South American neighbours, the Guianas and the British West Indies.
+  - A market re-exports only stock above its own cover target, so coal cannot pass through a
+    short neighbour. No coal shipment into China was even blocked: the dispatcher never had any to
+    send.
+- **So the cement works of these markets were placed on imports the trade network cannot
+  deliver.** P5b's placement assumed them: the opening stock gives an importer (demand − output)
+  × the transit days to the nearest surplus market, by any path. The restart of construction
+  materials depends on this, not on refinancing.
+- **This is the trade system** (E6a, the route data of P2 and P5b, D-174 item 3), not one of
+  O2's rules. It is recorded here and asked as Q174.
+
+**Q174. Coal and long-distance trade.**
+- (a) **Record it, and make it the next O-step after O2's close** (O2 closes with B1 and B3). The
+  measurement is above. The candidate fixes are data and rules of the trade system: sea routes
+  between the coal exporters and their 1900 customers, or trade over more than one hop. Each
+  needs its own plan.
+- (b) Take it inside O2 now, as a plan note with instruments, before O2 closes.
+
+**Recommended: (a).** O2's own rules are measured and built. This one changes how every good
+crosses the world, and needs its own plan and data review.
