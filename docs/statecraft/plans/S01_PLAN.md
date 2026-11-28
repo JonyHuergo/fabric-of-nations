@@ -8760,24 +8760,26 @@ This container is reclaimed when the session ends, so the figures written here a
    - Over the year they put 47.8 bn RUSD into refinancing at the twelve month-ends, 8,600 to
      13,000 buildings each time, against 32.5 bn of expansion orders. 3.5 bn of the refinancing
      went to the chain.
-6. **In the large makers the chain is glutted all year, not short.**
-   - Machinery sits at its floor (0.25 × its 1900 price) in the United States and the United
-     Kingdom from day 28 to the year end, and in France from day 41. In Germany it stays at 0.28
-     from day 58.
-   - US steel sits above its target all year (1.8 to 15 ×).
-   - The US steel works make nothing from day 21 and have no staff from day 180. Their R stays
-     below 0.45 from day 89 to the year end.
-   - The shortage the brief describes (2.9 × the 1900 price by day 150) is not in these markets.
-     The world's machine works have a mean R of 5 to 8 from day 150, so it is in others; the
-     probe did not record which.
-   - So in the large makers the trouble is part (a), the demand. Part (b), the restart, is where
-     a building's product is short: by the year end 187 of the 265 steel works have R ≥ 1 (mean
+6. **After the first expansions, machinery and construction materials are short, and steel is
+   not.** (Corrected 2026-11-28; see §42.11 item 1. The first version of this item said the large
+   makers were glutted all year, which was the probe's error.)
+   - US machinery is at its floor (0.25 × its 1900 price) from day 28. It becomes short from about
+     day 85, when the expansions draw it: its stock is 0.43 × its target on day 119, and its price
+     reaches 3.79 × its 1900 level on day 152 (the brief's 2.9 × by day 150 holds). The UK's
+     reaches 2.29 and Germany's 1.38 by day 242.
+   - US construction materials are at their cap (4 × their 1900 price) from day 126 to the year
+     end, with no stock.
+   - US steel stays above its target until day 242 (1.8 to 18 ×): the January stock was never
+     used, so the steel works' R stays below 0.45 from day 89 and they have no staff from day 180.
+   - So part (a) is the first two months, and part (b) is the rest of the year, where a
+     building's product is short. By the year end 187 of the 265 steel works have R ≥ 1 (mean
      5.4), yet the world's steel works leave 51 % of their wages unpaid.
 
 ### 42.2 The baseline: `db82ea6`, one year
 
 `cgprobe.mjs 365`, seed 20261023, alone on the machine, 1,443 s. Day 0 is 1 January 1900. The
-figures are those after each day; the days shown are month-ends.
+figures are those after each day; the days shown are month-ends. The price and stock rows are from
+the corrected run, `yearProbe.js` (§42.11 item 1); every other figure is the same in both runs.
 
 | Day | 0 | 30 | 58 | 89 | 150 | 242 | 364 |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -8785,10 +8787,11 @@ figures are those after each day; the days shown are month-ends.
 | … bought as maintenance, k a day | 8.9 | 8.7 | 8.7 | 7.4 | 7.3 | 7.8 | 6.6 |
 | … taken by construction, k a day | 0 | 0 | 0 | 9.7 | 3.8 | 2.4 | 2.0 |
 | … world stock, M | 1.39 | 1.27 | 1.16 | 0.66 | 0.26 | 0.64 | 0.32 |
-| US machinery price ÷ 1900 | 0.95 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 |
-| US machinery stock ÷ target | 1.76 | 2.39 | 2.97 | 1.39 | 1.25 | 0.43 | 1.08 |
-| US steel stock ÷ target | 1.0 | 3.0 | 6.7 | 13.6 | 7.5 | 1.8 | 7.1 |
-| UK / German machinery price ÷ 1900 | 0.95 / 0.95 | 0.26 / 0.31 | 0.25 / 0.28 | 0.25 / 0.28 | 0.25 / 0.28 | 0.25 / 0.28 | 0.25 / 0.28 |
+| US machinery price ÷ 1900 | 0.95 | 0.25 | 0.25 | 0.27 | 3.75 | 0.25 | 0.33 |
+| US machinery stock ÷ target | 1.76 | 2.39 | 2.97 | 0.79 | 0.79 | 0.97 | 0.82 |
+| US steel stock ÷ target | 1.0 | 3.0 | 6.7 | 15.3 | 8.4 | 0.9 | 2.2 |
+| UK / German machinery price ÷ 1900 | 0.95 / 0.95 | 0.26 / 0.31 | 0.25 / 0.28 | 0.25 / 0.26 | 0.31 / 0.37 | 2.29 / 1.38 | 0.25 / 0.25 |
+| US construction materials price ÷ 1900 | 0.95 | 0.25 | 0.25 | 0.68 | 4.00 | 4.00 | 4.00 |
 | World machine works, executed ÷ capacity | 1.00 | 0.55 | 0.01 | 0.21 | 0.88 | 0.33 | 0.26 |
 | … wages unpaid that day | 0 | 0 | 0.79 | 0.84 | 0.04 | 0.20 | 0.51 |
 | World steel works, executed ÷ capacity | 1.00 | 0.38 | 0.25 | 0.11 | 0.30 | 0.81 | 0.44 |
@@ -8818,9 +8821,11 @@ figures are those after each day; the days shown are month-ends.
 | … mean staffing ceiling | 1.00 | 1.00 | 0.85 | 0.62 | 0.38 | 0.25 | 0.27 | 0.35 | 0.55 | 0.55 | 0.59 | 0.63 |
 
 What it shows:
-- **Machinery is never short in the large makers.** The construction draw is about 10 k a day in
-  March, after the wave of day 58. It then falls to 2 to 4 k a day: 238 to 945 orders a month do
-  not absorb the surplus.
+- **The wave of day 58 empties the machinery stock, and the chain cannot answer.** The
+  construction draw is about 10 k a day in March. The world stock falls from 1.16 M to 0.26 M by
+  day 150 while the machine works make 4 to 8 k a day, and the US price goes from its floor to
+  3.75 × its 1900 level. Construction materials are short from April to the year end. The draw
+  then falls to 2 to 4 k a day as the projects wait for their scarcest material.
 - **The chain loses its staff.**
   - The world's steel works lose 83 % of their workers by day 242 (638 k → 107 k), the copper
     mines 74 % (140 k → 37 k).
@@ -8859,8 +8864,8 @@ What the baseline shows (§42.2):
   only when R is above 1, and a lagging or floor price delays that.
 - **Some unpaid buildings have R ≥ 1.** By the year end 187 steel works have R ≥ 1, and the
   world's steel works still leave half their wages unpaid, so refinancing does not reach these
-  either. The probe did not record why (the owner's reserve, or cash committed to live
-  expansions); I3 records it.
+  either. The corrected probe records why (§42.11 item 2): from day 150 the largest group is the
+  cement and brick works, whose owners' cash is committed to their live expansions.
 
 Releasing unpaid staff has been measured before. F8's instruments (A) and (A′) (§35.2, §35.13)
 gave 14 to 21 % unemployment at 12 to 24 months, laborers up to 52 %, and population 35 M lower.
@@ -9103,3 +9108,72 @@ placement for now (Q164); part (a) through the investment rule on a world's firs
 their coal and construction materials (Q167); the year probe is promoted into `packages/bench/src`
 (Q168); the plan is pushed to the session branch, and a draft pull request into
 `statecraft/s1-stable-economy` comes at the end of O2 (Q169). Next: step 2, the instruments.
+
+### 42.11 Step 2: the instruments (2026-11-28, no simulation code committed)
+
+**1. An error in my probe, corrected.**
+- **The cause.** `cgprobe.mjs` read the markets through objects it captured on day 0. The
+  construction phase stages the markets and publishes new objects whenever projects are live, so
+  from day 59 (the first expansions) the probe read each market's posted prices and stock lots as
+  they were on day 58. The smoothed prices and offtake arrays are shared by the new objects, so R,
+  the targets and every flow were read correctly.
+- **What was wrong in §42.1 and §42.2.** The posted prices and stock covers after day 58, and the
+  claim drawn from them that the large makers were glutted all year. Both are corrected above
+  from a new run.
+- **The fix.** The tracked probe (`packages/bench/src/yearProbe.ts`, Q168, commits `850f500` and
+  `0b0a58d`) looks the markets up after every day. It was checked against the scratch baseline:
+  every number of days 0 to 30 is equal (20,925), and from day 59 only the posted prices, stocks
+  and covers differ.
+- **New run.** The corrected baseline is `out/base2` (1,972 s, sharing the machine with I1).
+  Every figure the error did not touch is identical to §42.2's.
+
+**2. Why the unpaid chain buildings were not refinanced** (corrected baseline; buildings and their
+workers, at the month-ends):
+
+| Month-end (day) | 89 | 150 | 242 | 364 |
+|---|---|---|---|---|
+| Product short, R below 1 at smoothed prices (I3's case) | cement 267 (1,534 k); machine works 145 (313 k) | machine works 56 (23 k); coal 5 (110 k) | – | machine works 41 (59 k) |
+| R ≥ 1, owner's cash committed to its expansions (I5's case) | – | cement 92 (103 k) | cement 325 (601 k) | cement 262 (533 k) |
+| R ≥ 1, owner below its reserve | – | – | cement 19 (84 k) | cement 93 (286 k) |
+| Product glutted, R below 1 (I4's case) | steel 186 (408 k); cement 105 (705 k) | coal 9 (266 k); steel 124 (77 k) | – | machine works 47 (317 k) |
+
+- **The restart fails in two phases.**
+  - From about day 89 to day 150, products are short but R at smoothed prices is still below 1
+    (I3).
+  - From day 150 the cement and brick works have R ≥ 1 (1,005 to 1,013 of 1,013, mean R 5.8 to
+    10.6) with construction materials at their cap. They still go unpaid, because F8 reserves
+    the owner's cash for the unpaid cost of its live expansions first (Q107), and those
+    expansions wait for construction materials. The owners' money set aside for building
+    keeps the builders' suppliers from buying coal.
+- **I5 added.** None of I1 to I4 tests that second phase, so I added it as an instrument; it was
+  not in the approved list. I5 is I3, with refinancing taking the owner's cash above its reserve
+  before its live expansions' unpaid cost. The expansions then pay from what is left and may wait
+  for funds. It is measurement only, and the designer may set it aside.
+
+**3. I1, expansions from day 0** (`out/i1`, 2,029 s; on the corrected probe):
+
+| | Baseline, day 30 | I1, day 30 | Baseline, day 89 | I1, day 89 | Baseline, day 364 | I1, day 364 |
+|---|---:|---:|---:|---:|---:|---:|
+| Machinery made, k a day | 15.0 | 20.9 | 4.0 | 8.4 | 3.6 | 2.5 |
+| … taken by construction, k a day | 0 | 15.5 | 9.7 | 8.5 | 2.0 | 1.5 |
+| Construction materials made ÷ used | 1.85 | 0.59 | 0.40 | 0.62 | 1.50 | 1.37 |
+| US construction materials price ÷ 1900 | 0.25 | 1.89 | 0.68 | 4.00 | 4.00 | 4.00 |
+| World machine works, executed; unpaid | 0.55; 0 | 0.77; 0 | 0.21; 0.84 | 0.36; 0.62 | 0.26; 0.51 | 0.14; 0.35 |
+| World steel works, executed; unpaid | 0.38; 0 | 0.68; 0 | 0.11; 0.90 | 0.09; 0.75 | 0.44; 0.51 | 0.69; 0.05 |
+| World cement works, executed | 0.20 | 0.60 | 0.49 | 0.62 | 0.52 | 0.43 |
+| Chain workers, k | 2,115 | 2,115 | 1,669 | 1,938 | 1,066 | 1,173 |
+| Producers' wages unpaid, 30 days | 0.52 % | 0.50 % | 5.29 % | 5.20 % | 4.39 % | 3.77 % |
+| Hungry, M | 2.9 | 1.4 | 31.7 | 22.7 | 102.6 | 109.9 |
+
+- On day 0 the rule ordered 11,237 expansions (25.4 bn RUSD) in 0.2 s, as `open0.mjs` estimated.
+- **The first month works.** The chain runs at 0.6 to 0.8 of capacity, unpaid wages do not rise,
+  and the hungry halve.
+- **Then construction materials bind.** The orders ask for twice their surplus, the US price
+  reaches its cap by day 89, and the projects slow to their scarcest material (Q115). The
+  machinery draw falls from 15.5 k a day to 1.5 k, and the machine works drop back from day 58.
+- **The year ends mixed.** Unpaid wages are lower and the chain keeps 10 % more workers, but 7 M
+  more people are hungry; deaths and population are the same. It is not clearly worse, so the
+  series continues.
+- **Fewer later orders.** Expansion orders at the month-ends fall (154 to 449 against 238 to 945),
+  since the buildings with live expansions do not order again; 1,107 come on day 211 when the
+  first wave completes.
