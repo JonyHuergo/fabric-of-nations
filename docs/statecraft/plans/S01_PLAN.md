@@ -9489,4 +9489,23 @@ crosses the world, and needs its own plan and data review.
 - `pnpm -F @century/app build:worker`, then `pnpm run check:worker`: "worker bundle is current".
 - `pnpm map:atlas:check`: not needed (no token or map change). `pnpm app:export`: not run (no app
   change).
-- The full `pnpm test`: running; result below.
+- **The full `pnpm test`** (alone, 3,825 s): 1,705 of 1,716 tests pass (118 of 126 suites). Every
+  failure is expected:
+  - the six hash pins left for Q6: `determinism/perf-hash-equality` (its 60 days run, only the
+    hashes differ), `architecture/naming-audits`, `determinism/replay`,
+    `population/calibration`, `determinism/tick-validation` and
+    `serialization/economy-roundtrip`;
+  - `data/world-1900`'s cotton and wool, the Russian and Italian mills and the protocol-22
+    snapshot bound, to be measured again after O2 to O4 (Q163);
+  - `money/money-calibration`'s P2b `--check`, which fails the same way on `db82ea6` in this
+    container (§42.12).
+- The scratch worktree `/home/user/fon-o2-scratch` (the I3 to I5 patch of `refinance.ts`) is
+  removed; nothing of it was committed. The probes and outputs stay in the git-ignored
+  `packages/bench/scratch/` and `packages/bench/out/` of this container.
+
+**O2 closes with B1 and B3** (D-175). The S1 acceptance is not claimed. Next by §41.12: O3 (service
+prices at local wages) and O4 (the inventory rule's price cycle). The coal and trade finding waits
+for Q174.
+
+**Q174** (§42.15) is open: coal and long-distance trade as its own O-step (recommended) or
+inside O2.
