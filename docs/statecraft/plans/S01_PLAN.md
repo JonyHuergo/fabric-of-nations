@@ -10741,8 +10741,17 @@ Two years, seed 20261023, one at a time: `out/o6-kbase` (the baseline) and `out/
 - `pnpm typecheck`, `pnpm lint`, `check:sim-deps` and `check:worker` pass.
 - Results are unchanged: the first 12 days of `yearProbe.js` on this build are identical, row for
   row (timings aside), to §43.3's baseline.
-- The full suite: not yet run on the final data (a run started on intermediate data is being let
-  finish and does not count). It runs next, alone.
+- **The full `pnpm test`** (alone, on the final data, 6,775 s): 1,716 of 1,726 tests pass (121 of
+  128 suites). No test was changed except the two new suites. Every failure is on the known list
+  (§42.16):
+  - the six hash pins left for Q6: `determinism/perf-hash-equality`, `architecture/naming-audits`,
+    `determinism/replay`, `population/calibration`, `determinism/tick-validation` and
+    `serialization/economy-roundtrip`;
+  - `data/world-1900` (Q163), with the same values as before step 1: cotton 0.688 of the 1900
+    crop (band 0.85 to 1.15), the wool clip 1.8 % off (tolerance 0.5 %), the Russian and Italian
+    mills 2.5 % off (tolerance 2 %), and the protocol-22 snapshot 759,524 characters (bound
+    700,000).
+  - `money/money-calibration` passes on this machine.
 
 **What the table says** (interim rates; carriage ÷ grain's base value of 406 RUSD a tonne):
 
