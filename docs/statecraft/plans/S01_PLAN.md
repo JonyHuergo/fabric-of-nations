@@ -10569,3 +10569,10 @@ cap all year, in the baseline too. Town households fund these goods and never ge
 
 **Recommended: (a).** It is part of what makes town households hungry in China (point 3), and it
 predates O6.
+
+**Q193 and Q194 answered (2026-11-29, "Approve as recommended"): (a) to each.** O6 is built in
+tested steps on this branch, with a year measured after each step that changes results: (1) the
+carriage table and hubs; (2) province prices in the market round, settlement and trade, with O4's
+stock-flow rule, fixture first; (3) the readers of prices; (4) opening prices by province in the
+generators (data v21). The own-consumption rule is traced first (one scratch year), and its fix is
+agreed before step 2.
