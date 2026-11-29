@@ -10318,8 +10318,18 @@ What I propose to bring forward, and where it departs from the brief:
      the carriage as transport services (S1 F1, S9).
    - The market round is unchanged and is not run per province: each buyer and seller faces its
      own province's price.
-   - S9's wedge alone (one territory price, plus or minus the carriage) would price a cut-off
-     province's food at the hub price. The range lets its own harvest set it.
+   - S9's wedge as the brief writes it (one territory price; trade inside a province at that
+     price) would price a cut-off province's food at the hub price. A wedge by the direction of
+     the province's net trade (hub − carriage for a seller, hub + carriage for a buyer) is right
+     wherever the province trades with its hub. It fails where it does neither: there the price
+     would flip by twice the carriage when the net trade changes sign. The range lets the
+     province's own harvest set its price, and a bad harvest raise it step by step until imports
+     pay.
+   - **Every storable good, in every province** (the designer, 2026-11-29: "Remember that all
+     prices will vary for a hundred years"). Which goods are bulky and which provinces are cut
+     off changes over the century, with railways, motor roads, pipelines, containers and air
+     freight. So the rule has no exemptions. Where carriage is cheap, the range is narrow and the
+     price sits at its edge by itself.
 4. **Services have no carriage path.** Their price follows the province's own wages, so O3's rule
    (§41.9, §44) falls out by construction.
 5. **Opening prices.**
@@ -10394,7 +10404,9 @@ poor markets (§43.11). Every other fix (O3, O5's routes) works on the same wron
 - (a) **Yes, the range of §45.5 item 3**, so a cut-off province's own harvest sets its food price.
 - (b) S9's wedge only: one territory price, plus or minus the carriage.
 
-**Recommended: (a).** With the wedge only, interior China's food opens at the hub price (§45.4).
+**Recommended: (a), for every storable good in every province** (§45.9). With S9's wedge as
+written, interior China's food opens at the hub price (§45.4). With a wedge by direction, a
+province that neither ships nor buys has no stable price.
 
 **Q189. Data** (I ask before fetching anything; licences to be checked):
 - 1900 railways: railway length by country from an annual world railway statistics of the time
@@ -10428,3 +10440,28 @@ a quarter of China's people (§45.4); the coast flag fixed in the same step.
 - (b) Keep O3 as its own step first.
 
 **Recommended: (a).**
+
+### 45.9 Prices vary for a hundred years (the designer, 2026-11-29)
+
+"Remember that all prices will vary for a hundred years." The rule of §45.5 must hold from 1900 to
+the end of the game, not only for 1900's world:
+
+- **No exemptions by good or by province.** I had suggested the range only for bulk goods in
+  poorly connected provinces, to save state and cost. That would freeze 1900's geography: the goods
+  that are dear to carry and the provinces that are cut off change as railways, motor roads,
+  pipelines, containers and air freight arrive. Every storable good in every province gets the
+  range. Where carriage is cheap the range is narrow, and the price sits at its edge by itself.
+- **Carriage rates belong to methods, not dates.** Each mode's cost per tonne-kilometre comes
+  from the transport stock a province has: rail, road, port, pipeline, and later airfields. A
+  method that lowers freight (containers, Act VII) changes the rate where it is adopted. Bulk
+  classes stay data on the good.
+- **Cost is cut only by exact means.** About 76 k price updates a day (§45.6) is the price of the
+  rule. A saving that changes results, such as skipping provinces whose range is narrow, is not
+  taken without a measurement and your approval.
+- **The price rule must be stable for a century in 1,700 provinces.** The inventory rule already
+  swings food prices five- to tenfold within a year in whole markets (O4, §41.12 item 3). Smaller
+  stocks in provinces would swing more. **O4's stock-flow form becomes part of O6**, measured on the
+  fixture before the year run.
+- **Cohorts (S2b).** S9's access bands assume the wedge. With a price per province, S2b's cohorts
+  will need the province, or a grouping of provinces by price, in their key. I note it for the
+  S2b plan; it is not decided here.
