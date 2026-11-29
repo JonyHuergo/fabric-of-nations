@@ -10786,3 +10786,247 @@ Two years, seed 20261023, one at a time: `out/o6-kbase` (the baseline) and `out/
 
 **Recommended: (a).** The hub is where a market's price meets the world from step 2 on, so a minor
 port there misprices a whole country.
+
+**Q197 and Q198 answered (2026-11-29, "Approve as recommended"): (a) to each.**
+- R14 stays for now. The rule for what a farm household keeps is decided inside O6 step 2, on
+  province prices, and the cheapest-calories rule is measured again on step 2's build (Q197).
+- Each large market's hub becomes its main 1900 port, from an authored list with a cited source on
+  1900 port traffic. I ask about the source and its licence before using it. The town-dweller rule
+  stays for the small markets (Q198).
+
+### 45.15 O6 step 2: province prices in the market round (the plan, before any change)
+
+Assigned by Q193 (a): province prices in the market round, settlement and trade, with O4's
+stock-flow rule; fixture first, then a year. **No code is changed until this is approved.** The
+figures below were taken without a tick (`scratch/o6hubs.mjs`, `scratch/o6svc.mjs`).
+
+**What the code does today** (read for this plan):
+- Each market is one pool. `runMarketDay` serves every buyer of a market from every lot of the
+  market, by tier and canonical order, at one opening price per good. A lot is owned by a building.
+  Lots that arrived by trade keep their foreign owner.
+- Buyers fund at the market's opening price: households in `householdDemand.ts` (lines 363 and 393),
+  producers in `day.ts`. Settlement charges `quantity × unitPrice`, the market's opening price.
+- Trade reads `origin.priceRUSD` and ships any lot of the origin market. The shipper owes its
+  freight as transport-service units (`world.trade.freightOwed`, S1 F1) and buys them the next day
+  in its own market, at tier 5.
+- More than 15 modules read `market.priceRUSD` or its smoothed copy to plan: wages, investment,
+  refinancing, supply response, construction, mints, the military, the price index. These are
+  step 3.
+
+**The design for step 2:**
+1. **Where a lot is.** A lot is in its owner building's province. A lot whose owner is in another
+   market (an import) is at the market's hub. This needs no new state.
+2. **The price of a storable good in a province.**
+   - Each province holds a price for each storable good (Q200 for the non-storable goods).
+   - The hub province's price is the market's price. `market.priceRUSD` stays, and equals the hub
+     province's row; validation checks this.
+   - Carriage of one unit of a good, in transport-service units, is `costPerTonne` × the good's
+     tonnes per unit (Q201) ÷ transport services' base price. Its money cost is those units at the
+     province's own price of transport services.
+   - The province's price stays inside **[hub − its carriage, hub + its carriage]**.
+     - The hub price updates first, then each province's price updates and is held inside its
+       range for the new hub price. So an edge is an exact value, and no tolerance is needed.
+     - A good that cannot be shipped (`tradeable: false`: dwellings) or a province no link reaches
+       has an infinite range.
+     - D2's band ([0.25, 4] × the market's 1900 price) stays on the hub price. It stays on the
+       provinces as an outer guard, and I count the days it binds (Q199).
+3. **The market round** keeps its tiers, passes and order, in two stages:
+   - **Local:** each province's buyers are served from the lots in their province, at the
+     province's price.
+   - **Through the hub:** some funded demand is still unserved. If the buyer's province is the hub
+     or sits at its upper edge, it is served from the hub's pool:
+     - the unsold lots at the hub;
+     - the unsold lots of provinces at their lower edge.
+   - The buyer pays its own province's price. The seller receives it, and owes the carriage of
+     both legs (seller to hub, hub to buyer) as transport-service units. It buys them the next day,
+     as a shipper does today (F1). At the edges the seller's net is its own province's price.
+   - Goods move only when sold, on the day of sale. There is no stock in transit inside a market:
+     the market pools across all its provinces in one day today, so this keeps today's timing.
+4. **Trade** reads the hub price (it already reads `market.priceRUSD`). It ships only lots at the
+   hub, and lots of provinces at their lower edge, which also owe the carriage to the hub. The
+   cover-target deduction stays per market.
+5. **Buyers fund at the price they pay:** households and producers use their province's opening
+   price. Planning still reads the hub price, and its smoothed copy, until step 3.
+6. **The price rule, in O4's stock-flow form, per province:**
+
+       gap      = T · ŝ − stock
+       wanted   = D + max(0, gap) ÷ H
+       offered  = Q + max(0, −gap) ÷ H
+       change   = clamp(κ · (wanted − offered) ÷ max(wanted, offered, ε), −δ, +δ)
+
+   - D is the province's funded demand: its own buyers, plus at the hub the draws of other
+     provinces and exports.
+   - Q is its same-day output, plus at the hub the sales made into its pool.
+   - ŝ is the province's smoothed offtake, new state.
+   - H is a new provisional constant, first equal to T. The fixture compares T/2, T and 2T.
+   - κ and δ are unchanged.
+   - Today's rule reads the whole gap as one day's demand, which drives the five- to tenfold
+     cycle (§41.12 item 3).
+7. **State.** Province prices and province smoothed offtake: two typed arrays of about 1,687
+   provinces × 54 storable goods, saved. World schema 39 → 40, and old saves are refused. The
+   carriage table stays derived.
+8. **Data `v21` → `v22`:**
+   - the hubs of the large markets (Q198, source in Q202);
+   - each storable good's tonnes per unit (Q201);
+   - a mode on each land link, for the interim rates (Q203).
+
+**Measured** (no tick): the producers each province lacks, as the share of people who live in
+provinces with no building that makes the good.
+
+| Good | Provinces without a maker (of 1,687) | People there |
+|---|---:|---:|
+| Grain | 614 | 2.1 % |
+| Food products | 916 | 8.4 % |
+| Dwellings | 240 | 0.6 % |
+| Commerce | 598 | 2.6 % |
+| Transport services | 492 | 1.6 % |
+| Personal services | 890 | 9.3 % |
+| Communication | 1,377 | 35.5 % |
+| Finance services | 1,348 | 32.7 % |
+| Electricity | 1,447 | 68.4 % |
+
+Storable goods reach those provinces through the hub at their upper edge. A service has no such
+path, so a province-local service would leave a third of the world without communication or
+finance (Q200).
+
+**The hubs by the town-dweller rule, largest markets** (Q198 (a) replaces the doubtful ones).
+- **Look right:**
+  - China: Jiangsu (Shanghai)
+  - United States: New York
+  - Austria-Hungary: Istria (Trieste)
+  - Spain: Barcelona
+  - Netherlands: Zuid-Holland (Rotterdam)
+  - Argentina: Buenos Aires
+  - Philippines: Manila
+  - Siam: Bangkok
+  - Congo Free State: Bas-Congo
+  - French West Africa: Senegal
+- **Doubtful** (a likely main port in brackets, to be checked in the source):
+  - British India: Madras (Calcutta or Bombay)
+  - Russia: Donetsk (St Petersburg or Odessa)
+  - Germany: Hanover (Hamburg)
+  - Japan: Chubu (Yokohama or Kobe)
+  - Dutch East Indies: East Java (Batavia or Surabaya)
+  - United Kingdom: Surrey, Kent and Sussex (London)
+  - France: Pas-de-Calais (Marseille)
+  - Italy: Campania (Genoa)
+  - Ottoman Empire: Hüdavendigar (Constantinople)
+  - Brazil: São Paulo (Rio de Janeiro or Santos)
+  - Korea: Gyeongsang (Chemulpo)
+  - French Indochina: Tonkin (Saigon)
+  - Mexico: Jalisco (Veracruz)
+  - Egypt: Gharbia and Menufia (Alexandria)
+  - German East Africa: Lindi (Dar es Salaam)
+  - Belgium: West Flanders (Antwerp)
+  - Portugal: Porto (Lisbon)
+  - Canada: Ontario (Montreal)
+  - Algeria: Constantine (Algiers)
+  - Colombia: Antioquia (Barranquilla)
+  - Romania: a residual province
+- **Landlocked markets** (Ethiopia, Sokoto, Afghanistan, Nepal, Switzerland, Serbia, the Boer
+  republics) keep the rule: their most urban province.
+- I propose the list for the 33 markets of more than 5 M people, which hold 1,451 M of the
+  world's 1,584 M (91.6 %).
+
+**Build order**, with tests first at each item, on a fixture: a hub, a coastal province, an
+interior province, a province no link reaches, and two goods.
+1. Data v22: the hubs, tonnes per unit and link modes. Every other output must stay unchanged.
+2. State, schema 40, save round trip.
+3. The round in two stages, with carriage owed.
+4. Funding at the province's price.
+5. Trade from the hub.
+6. The stock-flow rule.
+
+**Fixture tests:**
+- an interior surplus falls to its lower edge and then ships;
+- a deficit rises to its upper edge and then draws;
+- a province no link reaches sets its own price from its own harvest;
+- carriage is owed and bought the next day;
+- goods and money are conserved;
+- determinism, and a save round trip with province prices;
+- the hub's price is the market's;
+- the stock-flow rule's path after a 30 % harvest shock, for each H.
+
+**Then the year:** seed 20261023, one run at a time.
+- First the baseline routes, then J1.
+- Against §43.3's baseline:
+  - the hungry (mean, and days 89, 242 and 364);
+  - producers' wages unpaid;
+  - China's grain price on its coast and in its interior;
+  - China's food exports;
+  - the food price cycle in the UK, the United States and France (O4);
+  - the cost by phase (`perfPhases`).
+- The cheapest-calories rule is measured again on this build (Q197).
+- Then a note, and I stop for you.
+
+**Not in step 2:**
+- the planning readers (step 3);
+- opening prices by province (step 4);
+- railways from a source (Q189), and rivers;
+- the play hooks (S9);
+- the AI's trade policy (S8).
+
+**Tests that will change:**
+- the hash pins already left for Q6;
+- tests of `market.ts` and `householdDemand.ts` that assume one price per market, which I list
+  with each change;
+- the save-schema tests, for schema 40.
+No band or tolerance is changed without asking.
+
+**Q199. Step 2 as described.**
+- (a) **Yes,** with D2's band kept on the hub, and on the provinces as an outer guard that is
+  counted.
+- (b) Change it (say how).
+
+**Recommended: (a).**
+
+**Q200. The non-storable goods** (services, electricity).
+- (a) **One price and one pool per market in step 2, as today.** Where each service is made and
+  sold is decided on step 2's build, with the table above (for example, communication and finance
+  by wire, personal services and commerce local).
+- (b) Make them local to each province now.
+
+**Recommended: (a).** Local services now would leave a third of the world's people without
+communication or finance, for want of a building and not for want of a price.
+
+**Q201. How bulky a good is.**
+- (a) **Tonnes per unit on each storable good,** authored from the unit's definition, provisional:
+  - 0.001 for a kilogram;
+  - for ores counted by metal content, the ore's mass (iron ore about 1.7 t a tonne of Fe; copper
+    ore far more);
+  - garments, vehicles and devices from a stated typical mass.
+- (b) S9's three bulk classes (bulk, general, light).
+
+**Recommended: (a).** It is causal and holds for a century: gold stays cheap to carry by value
+and ore stays dear, with no class to revise.
+
+**Q202. Sources** (nothing is read before your answer):
+- **Ports:** *The Statesman's Year-Book* for 1901 (Macmillan, ed. J. Scott Keltie): the shipping
+  entered and cleared, or the trade, of each country's chief ports.
+  - It was published in 1901 and its editors died long ago, so it is out of copyright. I would read
+    a library scan online (HathiTrust or the Internet Archive) and enter only facts, each cited by
+    page.
+  - Fallback for a country it does not cover: that country's own 1900 trade returns.
+- **Rail and ocean freight rates, for step 2's interim rates:** the *Statistical Abstract of the
+  United States* for 1901. It is a US federal publication, so it is in the public domain, and it is
+  on the St Louis Fed's FRASER. It gives the average railway receipt per ton-mile, and grain freight
+  from New York to Liverpool.
+- (a) **Both, as described.**
+- (b) Other sources (say which).
+
+**Recommended: (a).**
+
+**Q203. The interim carriage rates for step 2's year** (until Q189's railway data):
+- (a) **Three modes, as §45.7 set out for L2:**
+  - **Cart:** Cheng (2024), converted through China's 1900 wage and price level (§45.1).
+    - About 0.065 RUSD a tonne-kilometre at China's prices, which is 68 % of grain's value per
+      1,000 km.
+    - About 0.28 at base prices, 14 times step 1's land rate.
+  - **Rail and sea:** from Q202's source.
+  - **Where rail applies:** the land links of the European and US markets are rail-served,
+    flagged provisional; elsewhere, cart.
+  - I show the converted table before using it.
+- (b) Keep step 1's interim rates (land 0.02, sea 0.002).
+
+**Recommended: (a).** At step 1's rates interior China pays at most 15.5 % of grain's value to
+reach Shanghai, so its harvest would still drain (§45.4).
