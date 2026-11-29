@@ -10576,3 +10576,83 @@ carriage table and hubs; (2) province prices in the market round, settlement and
 stock-flow rule, fixture first; (3) the readers of prices; (4) opening prices by province in the
 generators (data v21). The own-consumption rule is traced first (one scratch year), and its fix is
 agreed before step 2.
+
+### 45.11 Q194: what farm households keep (2026-11-29, no simulation code committed)
+
+The plan keeps the same quantities every day, since it is sized from capacity. So one day of the
+1900 world shows the rule, and a year adds nothing: `scratch/o6kept.mjs`, one tick, seed
+20261023, output in `scratch/o6kept.out.md`.
+
+**The rule** (`agriculture.ts` `planOwnConsumption`, S1 §41 R14, the designer's rule): an owner
+household covers its food requirement (1,950 kcal a person a day) from its own farms by calories.
+It keeps the same share of every food good they make, all of it when they make less, and sells
+the rest.
+
+| Kept by the farms' owner households | Grain | Livestock | Fish |
+|---|---:|---:|---:|
+| China | 38 % | 100 % | 100 % |
+| Russia | 36 % | 100 % | 100 % |
+| Japan | 16 % | 100 % | 100 % |
+| United States | 8 % | 10 % | 10 % |
+| United Kingdom | 4 % | 18 % | 36 % |
+| Germany; France | 6 %; 6 % | 47 %; 41 % | 57 %; 87 % |
+| World | 24 % | 59 % | 86 % |
+
+- China's fisheries and ranches belong to the farmers' households (33 M persons, 30 blocks). Their
+  own farms give them 1,311 kcal a person a day, below the requirement, so the share is 1: they
+  keep every fish and every head of livestock, with their grain.
+- China's peasant households (165 M) keep 1,950 kcal a person from their family farms, all grain.
+- Processed food, dairy, produce, sugar and tea are never kept: they are not made by input-free
+  farm buildings.
+
+**So the rule sends a poor country's whole catch and herd to the farmers' plates**, and its towns
+fund fish and meat they never get (§45.10). A household short of calories does the opposite: it
+sells its dear meat and fish and eats cheap grain. That is what peasant households did (my
+recollection, not sourced).
+
+**Q195. How a farm household chooses what to keep.**
+- (a) **The cheapest calories first.**
+  - The household keeps a food good from its farms only while it is among the cheapest calories
+    it could buy: its price per kcal no higher than the cheapest food in its own market, at the
+    price the household would pay.
+  - It sells the rest, and buys any calories it still lacks with its cash, as other households
+    do. The sales reach it as its farms' income.
+  - Measured first as an instrument, one year on the baseline and one on L1, before O6 step 2.
+- (b) Keep only the goods marked as staples in the data; sell the rest.
+- (c) Leave R14 as it is.
+
+**Recommended: (a).** It is causal and follows prices over the century: where meat becomes
+cheap, households keep it. (b) freezes a 1900 classification (§45.9).
+
+### 45.12 O6 step 1: the province graph and the carriage table (the plan, before any change)
+
+**Found: the simulation has no province graph.** `packages/sim` holds no neighbours, coordinates
+or coasts for provinces. The S9 brief's "the province adjacency graph already exists" is true of
+the map data (borders and labels), not of the world. So step 1 begins with data:
+
+1. **P2 writes a province transport table** (data `m3-economy-v20` → `v21`):
+   - every pair of neighbouring provinces, with the distance between their places (P2's label rule,
+     §43.2 item 3) and the kind of link: land, or sea between coastal provinces;
+   - a true coast flag. Today's `b = −1` marks coasts and also borders to provinces in another map
+     bundle (Basel-Stadt, Aosta, Alsace), so a coast is a `b = −1` segment that no province of any
+     bundle shares;
+   - each market's hub: its coastal province with the most town dwellers, else its province with
+     the most town dwellers.
+   The rest of the chain (P2b, P5, P5b, each `--check`, `scenario:build`, `build:libs`, the app's
+   `build:worker`, the bench build) is regenerated directly, and every output but the new table and
+   the data version should be unchanged.
+2. **The loader and the world** carry the table as static world data, saved (schema 39 → 40).
+3. **The carriage table** is derived at load: the cheapest carriage from each province to its hub
+   over the graph, in tonne-kilometre cost by mode. Interim provisional rates sit in the constants
+   module: cart for land (Cheng 2024), today's route rate for sea, and no rail or river until their
+   sourced data exists (Q189). It is recomputed only when the transport stock changes; nothing
+   changes it in S1.
+4. **Nothing is priced in step 1:** a year's results are unchanged apart from the data version.
+   Tests: carriage paths on a fixture, the coast flag on known cases (Basel-Stadt inland, Kent
+   coastal), determinism, and a save round trip.
+
+**Q196. Step 1 as described.**
+- (a) **Yes.**
+- (b) Change it (say how).
+
+**Recommended: (a).**
