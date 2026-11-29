@@ -10182,3 +10182,249 @@ sources of the same input can differ.
 - (b) The band stays around PL for every good.
 
 **Recommended: (a)**, as decided.
+
+## 45. Prices by province: why goods move wrongly, and the path (2026-11-28, before any change)
+
+**The designer's answer to §44 and to the discussion of 2026-11-28** ("Ok, I approve, but use the
+goddamn provinces. Dont start making more subdivisions. We got countries and provinces. Use the
+provinces, please"). The unit of price geography is the **province**: no new regions, zones or
+groupings. This section records the diagnosis and proposes the path. **No code is changed until
+it is approved.** Measured from the committed data (data v20) by `scratch/p45china.mjs`
+(git-ignored, no world, no tick).
+
+### 45.1 What is wrong with our trade, markets and prices
+
+1. **A market is a whole customs territory with one price.** China is one point holding 400 M
+   people: a farm in Sichuan sells at Shanghai's price, and a household in Gansu buys at it.
+2. **Every good opens at the national price level** (China 0.235 of the world price), traded goods
+   included. That level is an average dominated by cheap local food and services. Applied to grain
+   at the coast, it makes a 3× gap with London that never existed (§44.2).
+3. **Carriage is almost free, and the same for every mode:** 0.5 % of the good's base price per
+   1,000 km, bought at the origin's price level. To carry 100 kg of grain 100 km, in days of a
+   laborer's wage:
+
+   | Mode | Wage-days | Grain's price doubles after |
+   |---|---:|---:|
+   | Porter (Yangtze, late 17th century) | 27 | about 70 km |
+   | Mule | 3.6 | about 540 km |
+   | Cart | 1.3 | about 1,500 km |
+   | River boat | 0.35 | about 5,500 km |
+   | Our model, any mode, in China | 0.01 | about 200,000 km |
+
+   The rates are Cheng (2024), LSE Economic History Working Paper 371, in taels per 100 kg per
+   100 km (water 0.021, cart 0.078, mule 0.213, porter 1.594), divided by that period's unskilled
+   wage of 0.06 taels a day. Grain's value is from our 1900 China: 95.4 RUSD a tonne, 191 days of a
+   laborer's wage (0.499 RUSD a day).
+4. **Trade sees only price gaps.** The world opens with no tariffs and no export bans. The player
+   can set them; the AI cannot (`ai.ts`: "AI trade policy is not implemented in E6a"). There are no
+   ports, gateways or merchants, and a market never re-exports (§43.1).
+5. **The band of [0.25, 4] × each market's 1900 price clips prices** where carriage should bound
+   them (O2: construction materials held at the cap, coal mines held near the floor).
+
+In J1 China sent abroad on the order of a fifth of its food output (8.5 M of 37.9 M RUSD a day
+at opening prices, the window to day 89; §43.11).
+
+### 45.2 What the world did around 1900
+
+- **Food was eaten near where it grew.** At the rates of §45.1, interior grain could not reach a
+  port. China's long-distance grain trade ran by water to its own grain-short cities (my
+  recollection, not sourced).
+- **China's coast was short of rice, not long.** Guangdong alone imported slightly less than
+  6 M piculs (about 360 k t) a year in 1900 to 1910, mostly Saigon and Bangkok rice through Hong
+  Kong (Brandt 1985, from Hsiao 1974 and Latham and Neal 1983). Coastal prices sat at the import
+  price, above Southeast Asia's: an export would have lost money.
+- **It was forbidden.** The Agreement containing rules of trade (Shanghai, 8 November 1858), Rule 5
+  item 3: the export of rice and all other grain to any foreign port is prohibited; it may be
+  carried coastwise between open Chinese ports; no import duty is levied on rice or grain. Rule 1:
+  goods not in the tariff pay 5 % ad valorem.
+- **Prices were local.** The Qing reported monthly grain prices by prefecture from 1736 to 1911
+  (Academia Sinica's Qing grain price database, compiled by Wang Yeh-chien; late-Qing records need
+  care). A place's price could float between its export price (the port's price less the carriage
+  out) and its import price (the port's price plus the carriage in). Inside that range the local
+  harvest and local incomes set it. People bought with local wages because food and wages were
+  both local, and sellers profited because land and labour were local too.
+- **Where carriage fell, food did leave.** India's railways cut trade costs and the price gaps
+  between districts (Donaldson, AER 2018), and India exported grain even in famine years (my
+  recollection). J1's drain is real history, in the wrong place and for the wrong reason.
+
+### 45.3 How Victoria 3 and Europa Universalis V handle it (for orientation)
+
+- **Victoria 3** (from search excerpts of its official diaries 9 and 143; the forum blocked a full
+  read): national markets; each state's market access comes from infrastructure and scales its buy
+  and sell orders, so a poorly connected state trades less and lives on local goods; state prices
+  blend local and market prices. Since 1.9 a World Market sits above the national markets: Trade
+  Centers give states trade capacity and trade on the world price against the state price, and a
+  market needs a port or transit rights. Subsistence farms mostly feed themselves.
+- **Europa Universalis V** (the community wiki, partly pre-release): a market is centred on one
+  location, and locations join by attraction and access; access scales what a location gets from
+  its output; trade between markets uses capacity in proportion to quantity × the good's transport
+  cost × distance; food is stored by location, then province, then market.
+- Both price smaller places than empires, keep food mostly local, and charge distance by bulk.
+  Neither solves a full spatial equilibrium. Our version below is the program's own S9 design,
+  which already works at the province.
+
+### 45.4 Measured: carriage alone does not stop the drain (L0, no tick)
+
+Carriage of grain from each Chinese province to the nearest sea-coast province, over the
+province graph, label to label. Sea coast and the navigable waterways are listed by hand for this
+measurement only: the Yangtze from Sichuan to Jiangsu, Hunan and Jiangxi to it, and the West
+River. The map has no rivers, and its coast flag also marks land borders outside the files.
+
+| Carriage to the coast ÷ grain's value | Land by cart | Land by mule |
+|---|---:|---:|
+| The 8 coastal provinces (Zhili to Fengtian), 170 M persons | 0 | 0 |
+| Anhui, Jiangxi, Hubei, Hunan, Sichuan (water), 114 M | 4 to 28 % | 4 to 28 % |
+| Henan, Shanxi, Guizhou, Jilin, Rehe, 67 M | 21 to 30 % | 58 to 77 % |
+| Shaanxi, Yunnan, Heilongjiang, Inner Mongolia, 31 M | 47 to 64 % | 120 to 174 % |
+| Gansu, Xinjiang, Qinghai, Xing'an, the Mongolias, 16 M | 74 to 173 % | 180 to 472 % |
+
+Treating the Grand Canal as water changes nothing (its ends are coastal provinces).
+
+- An export to the United Kingdom still pays at today's opening prices while the inland carriage
+  is below 251 % of grain's value (§44.2's ratio of 3.07 at 10,000 km).
+  - With carts, that covers every person in China.
+  - With mules, it covers 97 %.
+- **So carriage on its own leaves almost all of China able to export grain.** The main fault is
+  the opening price at the coast. The coast should open near the world price (it imported rice),
+  and the interior lower by its carriage. That needs prices by province: on one national price,
+  raising the coast raises every Chinese household's bread.
+- Caveats: label-to-label distances understate carriage inside very large provinces, and the
+  Yangtze had steamers by 1900, cheaper than the junks of Cheng's rates.
+
+### 45.5 The design: prices by province, on S9's model
+
+S9's brief (`ACT_3_GROWTH.md`, "Infrastructure, market access, merchant shipping") already puts the
+province at the centre:
+- a carriage cost from each province to its territory's hub, over rail, road and sea;
+- a wedge by the good's bulk class (bulk, general, light);
+- freight as a real service paid to transport providers;
+- paths recomputed only when infrastructure changes;
+- 1900 railways from a cited source.
+
+What I propose to bring forward, and where it departs from the brief:
+
+1. **The hub.** Each market (customs territory or dependency, as now) keeps one hub price per good,
+   at its hub province: its main port, else its largest city. Trade between markets runs hub to
+   hub, on today's routes and J2's paths, so only goods that reach the hub can leave.
+2. **Carriage.** Each province has a carriage cost per tonne to its hub: the cheapest path over the
+   province graph, by sea between coastal provinces, rail where 1900 lines are sourced, road
+   elsewhere. It is computed at load and again only when the transport stock changes. A good's
+   carriage is that cost × its weight, by bulk class.
+3. **A price per province (the departure from S9's brief).** Each province holds a price for each
+   storable good, inside [hub − carriage, hub + carriage].
+   - Inside that range it moves with the province's own balance (the D1 rule on the province's
+     buyers, sellers and stock).
+   - At an edge, the province sends its surplus to the hub or draws its deficit from it, and pays
+     the carriage as transport services (S1 F1, S9).
+   - The market round is unchanged and is not run per province: each buyer and seller faces its
+     own province's price.
+   - S9's wedge alone (one territory price, plus or minus the carriage) would price a cut-off
+     province's food at the hub price. The range lets its own harvest set it.
+4. **Services have no carriage path.** Their price follows the province's own wages, so O3's rule
+   (§41.9, §44) falls out by construction.
+5. **Opening prices.**
+   - The generators solve the province ranges: traded goods at port hubs near the world price
+     plus or minus freight, each province's goods from its own balance inside its range, services
+     from local wages.
+   - P2b's national price level becomes a check: the spending-weighted mean of the province prices
+     should land near it.
+   - The [0.25, 4] band is no longer the bound; carriage is.
+6. **Policy.** The 1858 grain ban (§45.2) as China's opening data, with other sourced 1900 bans
+   and tariffs later. The AI's use of trade policy belongs to the cabinet AI (S8); I note it there.
+7. **Play** (S9's hooks, built with S9 or here as you choose; Q187):
+   - lens: price of a good by province, and carriage to the hub;
+   - cards: "Bread in Gansu costs 2.4 times Shanghai's";
+   - Gazette: "Grain leaves Bengal while Bihar starves";
+   - the "why" of a price: the hub price, the carriage, the province's own balance.
+
+### 45.6 State, data, cost
+
+- **State.** Province prices by good (a typed array, about 1,700 provinces × 45 storable goods),
+  saved. The carriage table is derived and recomputed on change. World schema 39 → 40. Protocol:
+  the province lens (S9) when built.
+- **Data** (nothing is fetched before your answer; Q189):
+  - 1900 railways by country, placed on provinces by sourced lines;
+  - carriage rates by mode: Cheng (2024) for the traditional modes, plus a source for 1900 rail and
+    ocean rates;
+  - navigable waterways: the map has none;
+  - a true coast flag from P1's land and sea polygons (§43.2 item 3).
+  Province infrastructure today is one value per territory (all of China and British India 0.25,
+  Russia 0.48), so it cannot stand in for railways.
+- **Code it touches:**
+  - the market's prices and the D1 rule (`market.ts`);
+  - household prices and the retail margin (`demandSystem.ts`), since part of the margin becomes
+    carriage;
+  - trade at the hub (`trade.ts`);
+  - wages and investment returns, which read market prices (`labourMarket.ts`, `investment.ts`);
+  - the generators that price at one multiplier (P2b, P5b, P6, P7; §44.5);
+  - snapshots for the lens.
+- **Cost.** One price update per province and good a day (about 76 k), on balances the market round
+  already computes from buyers and sellers located in provinces. No new loop over blocks or
+  buildings, and paths only on change. Measured before and after (`perfPhases`). The S2b cohorts
+  will need S9's access bands.
+
+### 45.7 Instruments and steps
+
+- **L1, the grain ban on J1** (one year, scratch): J1's routes, plus China's export ban on its grain
+  goods (the 1858 rule). It measures how much of J1's drain is grain, and what the rest is.
+  L0 already answers "carriage alone", so no carriage-only run.
+- **L2, the province prices as an instrument** (scratch worktree): §45.5 items 1 to 4 for the
+  storable goods, first on a fixture (a coastal and an interior province, a hub, one good), then
+  one year on J1.
+  - Interim rates: Cheng's for the traditional modes. No railways in Asia for this run.
+  - Every European and US province treated as rail-served, flagged as provisional until the
+    railway data exists.
+- Then a note with the tables. **Stop for the designer** before any build.
+- Tests first for the build: the fixture's price range and carriage; conservation of goods and
+  money with carriage paid as services; determinism and a save round trip with province prices;
+  the opening check against P2b's level.
+
+### 45.8 Questions
+
+**Q187. Where this work sits.** It is S9's core, brought before S2 to S8.
+- (a) **Bring it into S1 as O6:** carriage from each province to its hub, the province price range,
+  freight as transport services, opening prices by province, and the 1900 railways it needs.
+  Railway building, merchant tonnage and the play hooks stay in S9.
+- (b) Keep S1 to the grain ban and the J1 routes, and leave province prices to S9.
+
+**Recommended: (a).** S1's acceptance cannot be met while one price spans China and trade empties
+poor markets (§43.11). Every other fix (O3, O5's routes) works on the same wrong price.
+
+**Q188. A price per province, beyond S9's wedge.**
+- (a) **Yes, the range of §45.5 item 3**, so a cut-off province's own harvest sets its food price.
+- (b) S9's wedge only: one territory price, plus or minus the carriage.
+
+**Recommended: (a).** With the wedge only, interior China's food opens at the hub price (§45.4).
+
+**Q189. Data** (I ask before fetching anything; licences to be checked):
+- 1900 railways: railway length by country from an annual world railway statistics of the time
+  (I believe the Archiv für Eisenbahnwesen published one, in the public domain), placed on
+  provinces by sourced lines.
+- Carriage rates: Cheng (2024) for porter, mule, cart and river; a 1900 source for rail and ocean
+  freight.
+- Waterways:
+  - (a) a short list of 1900 navigable river links between provinces, from a cited source;
+  - (b) none at first.
+- The coast flag from P1's polygons.
+
+**Recommended:** railways and rates as listed; waterways (a), since the Yangtze basin holds more than
+a quarter of China's people (§45.4); the coast flag fixed in the same step.
+
+**Q190. The grain ban.**
+- (a) **China's opening data carries the 1858 rule** (rice and grain to foreign ports prohibited;
+  coastwise allowed), and the AI's trade policy is noted for S8.
+- (b) No historical policy in the data.
+
+**Recommended: (a).** It is sourced, and it is what the world did.
+
+**Q191. The instruments.**
+- (a) **L1, then L2, as §45.7.**
+- (b) L2 only.
+
+**Recommended: (a).** L1 is one year and says which goods the drain is made of.
+
+**Q192. §44 (O3).**
+- (a) **Withdraw §44 and fold O3 into O6:** services take their province's wages by construction.
+- (b) Keep O3 as its own step first.
+
+**Recommended: (a).**
