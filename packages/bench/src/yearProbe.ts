@@ -12,7 +12,9 @@
  *
  * Bench only: it reads the world between ticks and never changes it. `runYearProbe` takes an
  * optional hook that may change the world before the first day; plan §42's instruments use it
- * from scratch scripts. Nothing in this file is an instrument.
+ * from scratch scripts. A second optional hook reads the world and the day's result after each
+ * day (plan §43's coal probe; it must not change the world). Nothing in this file is an
+ * instrument.
  *
  * Usage (from packages/bench, after `pnpm run build:libs` and `pnpm -F @century/bench build`):
  *
@@ -130,10 +132,13 @@ export interface YearProbeOptions {
 /** A change made to the world before the first day (plan §42's instruments). Returns log lines. */
 export type BeforeFirstDay = (world: World, scenario: Scenario, context: TickContext) => readonly string[];
 
+/** A reader called after each day with the day's result (plan §43). It must not change the world. */
+export type AfterDay = (world: World, result: ReturnType<typeof tickPhaseMode>, day: number) => void;
+
 const finite = (x: number): number => (Number.isFinite(x) ? x : 0);
 
 /** Run the probe (see the module comment). */
-export function runYearProbe(options: YearProbeOptions, beforeFirstDay?: BeforeFirstDay): void {
+export function runYearProbe(options: YearProbeOptions, beforeFirstDay?: BeforeFirstDay, afterDay?: AfterDay): void {
   const { days, out, every, seed } = options;
   const scenario = loadM11World();
   const defs = scenario.definitions;
@@ -493,6 +498,7 @@ export function runYearProbe(options: YearProbeOptions, beforeFirstDay?: BeforeF
       ...(why === undefined ? {} : { why }),
     };
     appendFileSync(`${out}.jsonl`, `${JSON.stringify(row)}\n`);
+    afterDay?.(world, result, day);
     if (step % every === 0 || refinance !== undefined || investment !== undefined) {
       const machinery = goods["machinery"] as GoodRow;
       const us = prices["USA"];

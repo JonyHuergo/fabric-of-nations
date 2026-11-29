@@ -9907,3 +9907,100 @@ placement's flows to measure, with the choice between (a) and (b) for B-a made o
 (Q177); no source is fetched (Q178); the crossing distance's form waits for J2 (Q179); freight is
 kept as it is in O5 and recorded (Q180); the designer's probes are used once they are in
 `scratch/`, and this branch is pushed, PR #1 left as it is (Q181). Next: step 3, the instruments.
+
+### 43.11 Step 3: J1 measured, and the series stopped (2026-11-28, no simulation code committed)
+
+**The tools.** The probes of §42.15 were still not in `scratch/`, so I wrote the coal probe again
+from §42.15's description (Q181 (b) in effect):
+- `packages/bench/src/yearProbe.ts` takes a second optional hook, `afterDay`, that reads the
+  world and the day's result after each day. It is bench-only and must not change the world. Its
+  rows are unchanged: the probed baseline below matches §43.3's run line for line (for example
+  day 126: 73.9 M hungry, 2.47 % unpaid in both).
+- `scratch/o5inst.mjs` (git-ignored) drives `runYearProbe` with `--mode base|j1|j2|j3`:
+  - it adds J1's routes before the first day, or switches on J2's path pass;
+  - it writes the coal probe in 30-day windows (`<out>.coal.md`, `<out>.coal.json`) for China,
+    British India, Italy, Japan, Spain, the Dutch East Indies, Brazil, Egypt, Korea, Argentina and
+    the four exporters.
+- `scratch/o5va.mjs` recovers each market's covered value added from P5b's coverage by territory.
+  It reproduces the capacity of all 329 routes at P5b's share of 0.1 (0.0999996 to 0.1000001), so
+  J1's capacities follow P5b's rule exactly.
+- J2's path pass is a patch to `trade.ts` in a scratch worktree (`../century-o5`, detached at this
+  branch, never committed). The meeting places it recomputes from the map match P2's distance on
+  all 329 routes. A three-day smoke test ships goods over paths (grain 37 k t a day, cotton, silver).
+- The blocked-trade counts are the dispatcher's diagnostics, capped at 64 a day for all goods
+  together (`MAX_TRADE_BLOCKED_DIAGNOSTICS`). They are a sample.
+
+**Runs** (seed 20261023, this machine, one at a time): the probed baseline, `out/o5-pbase`,
+1,060 s; J1, `out/o5-j1`, 974 s. Summed by `scratch/o5sum.mjs` (`out/o5-base` is §43.3's run,
+identical to `o5-pbase`):
+
+| | Baseline (§43.3) | J1 |
+|---|---:|---:|
+| Hungry, mean of the year, M | 59.5 | **98.0** |
+| Hungry on day 89 / 242 / 364, M | 23.7 / 66.4 / 110.8 | **62.3 / 130.1 / 165.9** |
+| Producers' wages unpaid, whole year | 1.74 % | 1.87 % |
+| Deaths on day 364, ‰ a year; population, M | 35.6; 1,598.4 | 36.2; 1,596.6 |
+| Coal made, k t a day, day 30 / 89 / 150 / 242 / 364 | 1,147 / 1,161 / 980 / 814 / 986 | 1,200 / 1,241 / 1,254 / 1,028 / 830 |
+| World coal mines, executed ÷ capacity, same days | 0.88 / 0.89 / 0.84 / 0.91 / 0.75 | 0.92 / 0.95 / 0.98 / 0.96 / 0.93 |
+| World cement works, executed ÷ capacity, same days | 0.52 / 0.59 / 0.47 / 0.38 / 0.40 | 0.79 / 0.48 / 0.90 / 0.90 / 0.69 |
+| US construction materials price ÷ 1900, same days | 0.80 / 4.00 / 4.00 / 4.00 / 4.00 | 0.65 / 2.03 / 4.00 / 4.00 / 4.00 |
+| Mean day, ms (median; 95th percentile) | 2,712 (2,470; 4,227) | 2,659 (2,419; 4,131) |
+
+Against what O5 should show (§43.4):
+
+| Test | Baseline | J1 | Met? |
+|---|---:|---:|---|
+| Importers' cement works: coal used ÷ funded, from day 90 (10 importers) | 0.13 | 0.53 | no (≥ 0.8) |
+| US construction materials below their cap by mid-year | at the cap from day 89 | at the cap from day 150 | no |
+| World cement works ≥ 0.8 of capacity | 0.39 to 0.64 a window | 0.88 to 0.95 in the windows to days 149 to 239; 0.42 to 0.62 after | for 4 months |
+| Exporters' coal mine-days held by the cover rule | 0.67 | 0.75 | no (< 0.25) |
+| Hungry, unpaid wages, deaths no worse; China's and British India's hungry no higher | — | hungry +65 %; China 0.4 → 31.0 M by day 89, 47 M at the year end | **no** |
+| In-transit consignments below the cap of 4,096 | max 2,439 | **at 4,096** in the windows to days 119, 149 and 364 | no |
+| Trade dispatch within the day budget | — | the mean day is unchanged | yes |
+
+**What J1 shows.**
+1. **The routes carry coal.** China imports 9.6 M t in the year (none in the baseline), Italy
+   74 to 83 k t a day from the second quarter, Spain, Japan, Egypt and Argentina also import. The
+   importers' cement works get 53 % of the coal they fund from day 90, against 13 %. The world's
+   coal mines run at 0.93 to 0.98.
+2. **They also take China's food out.** China's food exports are 674 M RUSD in the first 89 days,
+   against 168 M in the baseline (8.5 M RUSD a day in the window to day 89, against 1.2 M).
+   China's hungry rise from 0.4 M to 31.0 M by day 89 and stay at 33 to 48 M for the rest of the
+   year. China accounts for 31 of the 39 M more hungry on day 89, and about 45 of the 55 M more at
+   the year end. The Dutch East Indies (+4 M), Korea and Egypt (+1 to 2 M each) follow.
+   - **Why:** China's prices open at 0.235 of the world's (§43.2 item 4). Every new route joins it
+     to a market whose food is worth about four times as much. The cover rule keeps the origin's
+     stock target, not what its households can buy: the margin test alone decides, and China's
+     farms sell abroad. This is the effect §41.12 item 4 recorded on the old routes, at a larger
+     scale.
+3. **The in-transit cap binds.** Long routes hold consignments for up to 18 days, and every lot is
+   its own consignment. The 4,096 in transit is reached in three windows, and shipments are then
+   blocked as "capacity".
+4. **The exporters' mines are held by the cover rule more, not less** (0.75 of mine-days against
+   0.67). Coal leaves, offtake rises, and so does the cover target. With the cap binding I cannot
+   separate the two causes from this run.
+5. **Construction materials stay at their cap in the United States**, whose cement works already
+   ran at 1.00 in the baseline. Its shortage is not coal.
+
+**So J1 leaves the world clearly worse, and by §43.4 the series stops here.** J2 was started and
+stopped after a few minutes; it has no result. Its patch and the worktree are kept for J2 and J3.
+
+The cause is not the routes themselves. Any trade that reaches China or the other poor markets
+(J2 reaches China through Russia and British India, too) meets the opening price level of D-174
+item 7, which is O3's work. Until that is fixed, no O5 candidate can meet "no rise in China's
+hungry".
+
+**Q182. What next for O5.**
+- (a) **Pause O5 after J1 and do O3 first**: the tradables' opening price level in the poor
+  markets (D-174 item 7). Then run J1, J2 and J3 again on O3's build. The probes, the J2 patch and
+  the worktree are kept for that.
+- (b) Run J2 and J3 now anyway (about 17 minutes each), to see whether paths over today's routes
+  drain China the same way, before choosing.
+- (c) Measure the in-transit cap inside O5 first: J1 with consignments merged by (seller, route,
+  good, day), or a higher cap. This is a constant and a rule question (handbook §5: I ask before
+  any constant changes).
+
+**Recommended: (a).** J1 answers what O5 needed to know first: the routes can carry the coal, and
+the obstacle is the poor markets' price level, which O5 does not own. (b) would most likely show
+the same drain through another door. (c) matters once trade can reach the poor markets without
+emptying them, so it belongs in O5's build, after O3.
