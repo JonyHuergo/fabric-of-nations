@@ -10,6 +10,7 @@
     "customs": "60053ff3abeba41f6aa64f04ff4b1534b316efad077e3ad86dfb1620af8f24dd",
     "geography": "a1479e70fa3741c486d60202becf170aeb1c26e297cc1713deeb706c79aaa22a",
     "sourcedPopulation": "a2824b8ce44e00db725ca23dd0ff07561354e1f60bb857fbec3229ffe2380b20",
+    "worldMap": "eacf535de75b7c44392c8e91e092b0e3bf9c553b58d17bc81cb5657762798389",
     "professions": "da52e8a5b74b1b0e08547f0359e609d00ffb0a53ea5c265d7db8b31c7510a71f",
     "buildingDefinitions": "7683e994533ae6309edeb982091093e4ea4ddb261c9ba1f72cdcf2364fe369b3",
     "provinces_1900": "946169009f95cb32523dd02cd497faadb6fcd9439c04fd18491722be66006f0a",
@@ -25,6 +26,7 @@
     "countries_1900.json": "8f2bbdb5198548e98594e8776244b29a3e8ba820f6ccd2886912a21542a37321",
     "markets_1900.json": "535e6e0102b6739640f4807af62eb108e81dc2a870575caec1dcf16cc8e7964b",
     "trade_routes_1900.json": "390836703e0f232b7f45308f89ed19d6d7890a06a647b2f8b9c3e7a4cb9d14df",
+    "province_transport_1900.json": "0e16924e3669cc2286bfd127bf681fb89a3a388680ed86430b7152c9abda25a1",
     "employment_1900.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
   },
   "counts": {
@@ -34,6 +36,9 @@
     "customsTerritories": 114,
     "tradeRoutes": 329,
     "landRoutes": 180,
+    "coastalProvinces": 847,
+    "provinceLinks": 4465,
+    "provinceSeaLinks": 807,
     "provincesWithPopulation": 1627
   },
   "conservation": {

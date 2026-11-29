@@ -12,6 +12,7 @@
  *   packages/data/data/map/province_geography_1900.json      HYDE 3.3 province shares (D-121)
  *   packages/data/data/map/province_population_1900.json     sourced totals where HYDE is empty (D-129)
  *   packages/data/data/map/provinces*_1900.json              names, labels, areas and borders
+ *   packages/data/data/map/world_map_1900.json               the land mask (S1 §45.12 coast flag)
  *
  * Outputs (generated, committed) in packages/data/data/historical/p2/:
  *   provinces_1900.json   one economic record per province: land, urban share, infrastructure
@@ -20,6 +21,8 @@
  *   countries_1900.json   countries with their province ids
  *   markets_1900.json     one market per customs territory, with opening stock
  *   trade_routes_1900.json generated from land borders and coasts
+ *   province_transport_1900.json  S1 §45.12: the true coast flag, the province links and each
+ *                         market's hub (read by the simulation's carriage table)
  *   build_report.json     input checksums, counts and conservation totals
  * and rewrites the runtime scenario meta (files, country/market/territory meta) and the
  * markets of the app's pre-campaign catalog (packages/app/src/generated/worldCatalog.ts).
@@ -90,6 +93,7 @@ const INPUTS = {
   customs: join(M11, "customs_territories_1900.json"),
   geography: join(MAP, "province_geography_1900.json"),
   sourcedPopulation: join(MAP, "province_population_1900.json"),
+  worldMap: join(MAP, "world_map_1900.json"),
   professions: join(DATA, "historical_professions.json"),
   buildingDefinitions: join(DATA, "historical_buildings.json"),
   ...Object.fromEntries(BUNDLES.map((bundle) => [bundle, join(MAP, `${bundle}.json`)])),
@@ -619,6 +623,229 @@ function build() {
     })
     .sort((x, y) => x.marketAKey.localeCompare(y.marketAKey) || x.marketBKey.localeCompare(y.marketBKey));
 
+  // S1 §45.12 (O6 step 1): the province transport table. The simulation's carriage from each
+  // province to its market's hub runs over these links (`economy/carriage.ts`).
+  // - A true coast flag. The map's b = -1 also marks borders whose neighbour's edge does not
+  //   coincide (Basel-Stadt, Aosta, Alsace), so a province is coastal when at least
+  //   COAST_MIN_VERTICES vertices of its b = -1 borders lie within COAST_EPS_DEGREES of the land
+  //   mask's boundary (world_map_1900.json `land`), or when it is an island the 1:50m mask omits:
+  //   no land border, and its place lies outside the land mask (Malta, Easter Island; Andorra's
+  //   place is inside it).
+  // - Links: every land border between two provinces (b >= 0), and by sea each coastal province
+  //   to its SEA_LINK_NEIGHBOURS nearest coastal provinces of the same market (coastwise
+  //   shipping), measured between their closest coast points, among the SEA_LINK_CANDIDATES
+  //   nearest and never across land (at most one of five points along the link on the land
+  //   mask). Then, inside each market, the shortest sea link between two coastal provinces of
+  //   different clusters is added until every cluster with a coast is joined (islands and
+  //   exclaves; a cluster already joined by land gets none). Land links: great circle between
+  //   the provinces' places (P2's label rule), km.
+  // - Hubs: each market's coastal province with the most town dwellers, else its province with
+  //   the most town dwellers (ties: more people, then the lower id).
+  const transport = (() => {
+    const COAST_EPS_DEGREES = 0.08;
+    const COAST_MIN_VERTICES = 3;
+    const SEA_LINK_NEIGHBOURS = 3;
+    const SEA_LINK_CANDIDATES = 6;
+    const COAST_SAMPLE_POINTS = 48;
+    const CELL = 0.5;
+    const decode = (ring) => {
+      const points = [];
+      let x = 0;
+      let y = 0;
+      for (let index = 0; index < ring.length; index += 2) {
+        x += ring[index];
+        y += ring[index + 1];
+        points.push([x / 1000, y / 1000]);
+      }
+      return points;
+    };
+    const cellKey = (cx, cy) => `${cx},${cy}`;
+    const segmentGrid = new Map();
+    const landRings = read(INPUTS.worldMap).land.map((ring) => {
+      const points = decode(ring);
+      let x0 = Infinity;
+      let y0 = Infinity;
+      let x1 = -Infinity;
+      let y1 = -Infinity;
+      for (const [x, y] of points) {
+        x0 = Math.min(x0, x);
+        y0 = Math.min(y0, y);
+        x1 = Math.max(x1, x);
+        y1 = Math.max(y1, y);
+      }
+      return { points, box: [x0, y0, x1, y1] };
+    });
+    /** Even-odd point in the land mask. */
+    const onLand = ([x, y]) => {
+      let inside = false;
+      for (const { points, box } of landRings) {
+        if (x < box[0] || x > box[2] || y < box[1] || y > box[3]) continue;
+        for (let i = 0, j = points.length - 1; i < points.length; j = i, i += 1) {
+          const [xi, yi] = points[i];
+          const [xj, yj] = points[j];
+          if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+        }
+      }
+      return inside;
+    };
+    for (const { points } of landRings) {
+      for (let index = 0; index + 1 < points.length; index += 1) {
+        const a = points[index];
+        const b = points[index + 1];
+        const x0 = Math.floor((Math.min(a[0], b[0]) - COAST_EPS_DEGREES) / CELL);
+        const x1 = Math.floor((Math.max(a[0], b[0]) + COAST_EPS_DEGREES) / CELL);
+        const y0 = Math.floor((Math.min(a[1], b[1]) - COAST_EPS_DEGREES) / CELL);
+        const y1 = Math.floor((Math.max(a[1], b[1]) + COAST_EPS_DEGREES) / CELL);
+        for (let cx = x0; cx <= x1; cx += 1) {
+          for (let cy = y0; cy <= y1; cy += 1) {
+            const key = cellKey(cx, cy);
+            if (!segmentGrid.has(key)) segmentGrid.set(key, []);
+            segmentGrid.get(key).push([a, b]);
+          }
+        }
+      }
+    }
+    const distanceToSegment = (p, [a, b]) => {
+      const dx = b[0] - a[0];
+      const dy = b[1] - a[1];
+      const length = dx * dx + dy * dy;
+      const t = length > 0 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / length)) : 0;
+      return Math.hypot(a[0] + t * dx - p[0], a[1] + t * dy - p[1]);
+    };
+    const nearLandBoundary = (p) =>
+      (segmentGrid.get(cellKey(Math.floor(p[0] / CELL), Math.floor(p[1] / CELL))) ?? []).some(
+        (segment) => distanceToSegment(p, segment) <= COAST_EPS_DEGREES,
+      );
+    const unmatched = new Map(); // province id -> b = -1 vertices
+    const hasLandBorder = new Set();
+    for (const border of borders) {
+      if (border.b >= 0) {
+        hasLandBorder.add(border.a);
+        hasLandBorder.add(border.b);
+        continue;
+      }
+      const list = unmatched.get(border.a) ?? [];
+      for (const line of border.lines) list.push(...decode(line));
+      unmatched.set(border.a, list);
+    }
+    const coastalIds = [];
+    const coastPoints = new Map(); // coastal province id -> sampled vertices on its coast
+    const sample = (points, n) =>
+      points.length <= n ? points : Array.from({ length: n }, (_, index) => points[Math.floor((index * points.length) / n)]);
+    for (const [id, points] of [...unmatched].sort((a, b) => a[0] - b[0])) {
+      const nearPoints = points.filter(nearLandBoundary);
+      const island = !hasLandBorder.has(id) && !onLand(labelById.get(id));
+      if (nearPoints.length >= COAST_MIN_VERTICES || island) {
+        coastalIds.push(id);
+        coastPoints.set(id, sample(nearPoints.length >= COAST_MIN_VERTICES ? nearPoints : points, COAST_SAMPLE_POINTS));
+      }
+    }
+    const coastalSet = new Set(coastalIds);
+    const linkKm = (a, b) => Math.round(haversineKm(labelById.get(a), labelById.get(b)) * 10) / 10;
+    /** The closest pair of coast points of two coastal provinces (a sea link runs between them). */
+    const seaPairCache = new Map();
+    const seaPair = (x, y) => {
+      const key = x < y ? `${x}:${y}` : `${y}:${x}`;
+      const cached = seaPairCache.get(key);
+      if (cached !== undefined) return cached;
+      let best = null;
+      for (const p of coastPoints.get(x)) {
+        const cos = Math.cos((p[1] * Math.PI) / 180);
+        for (const q of coastPoints.get(y)) {
+          const d = ((q[0] - p[0]) * cos) ** 2 + (q[1] - p[1]) ** 2;
+          if (best === null || d < best.d) best = { d, p, q };
+        }
+      }
+      const result = { km: Math.round(haversineKm(best.p, best.q) * 10) / 10, p: best.p, q: best.q };
+      seaPairCache.set(key, result);
+      return result;
+    };
+    /** A sea link may not cross land: at most one of five points along it on the land mask. */
+    const crossesLand = ({ p, q }) => {
+      let onLandCount = 0;
+      for (const t of [0.2, 0.35, 0.5, 0.65, 0.8]) {
+        if (onLand([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])])) onLandCount += 1;
+      }
+      return onLandCount >= 2;
+    };
+    const links = new Map();
+    for (const border of borders) {
+      if (border.b < 0) continue;
+      const a = Math.min(border.a, border.b);
+      const b = Math.max(border.a, border.b);
+      links.set(`${a}:${b}`, { a, b, km: linkKm(a, b), kind: "land" });
+    }
+    for (const market of marketRows) {
+      const coasts = market.provinceIds.filter((id) => coastalSet.has(id));
+      for (const id of coasts) {
+        const nearest = coasts
+          .filter((other) => other !== id)
+          .map((other) => ({ other, km: haversineKm(labelById.get(id), labelById.get(other)) }))
+          .sort((x, y) => x.km - y.km || x.other - y.other)
+          .slice(0, SEA_LINK_CANDIDATES)
+          .map(({ other }) => ({ other, pair: seaPair(id, other) }))
+          .filter(({ pair }) => !crossesLand(pair))
+          .sort((x, y) => x.pair.km - y.pair.km || x.other - y.other)
+          .slice(0, SEA_LINK_NEIGHBOURS);
+        for (const { other, pair } of nearest) {
+          const a = Math.min(id, other);
+          const b = Math.max(id, other);
+          if (!links.has(`${a}:${b}`)) links.set(`${a}:${b}`, { a, b, km: pair.km, kind: "sea" });
+        }
+      }
+    }
+    // Join the clusters of each market: the shortest sea link between the coast points of two
+    // coastal provinces in different clusters, until every cluster with a coast is joined (an
+    // island or exclave has no other way to its hub; ties: the lower ids). A cluster joined to
+    // the rest by land is not given a sea link.
+    for (const market of marketRows) {
+      const members = new Set(market.provinceIds);
+      const parent = new Map(market.provinceIds.map((id) => [id, id]));
+      const find = (id) => {
+        let root = id;
+        while (parent.get(root) !== root) root = parent.get(root);
+        parent.set(id, root);
+        return root;
+      };
+      for (const link of links.values()) {
+        if (members.has(link.a) && members.has(link.b)) parent.set(find(link.a), find(link.b));
+      }
+      const coasts = market.provinceIds.filter((id) => coastalSet.has(id)).sort((a, b) => a - b);
+      for (;;) {
+        let best = null;
+        for (const x of coasts) {
+          for (const y of coasts) {
+            if (y <= x || find(x) === find(y)) continue;
+            const pair = seaPair(x, y);
+            if (best === null || pair.km < best.km) best = { a: x, b: y, km: pair.km };
+          }
+        }
+        if (best === null) break;
+        links.set(`${best.a}:${best.b}`, { a: best.a, b: best.b, km: best.km, kind: "sea" });
+        parent.set(find(best.a), find(best.b));
+      }
+    }
+    const urban = (id) => weight.get(id)?.urban ?? 0;
+    const people = (id) => weight.get(id)?.total ?? 0;
+    const hubs = marketRows.map((market) => {
+      const coasts = market.provinceIds.filter((id) => coastalSet.has(id));
+      const pool = coasts.length > 0 ? coasts : market.provinceIds;
+      const hub = [...pool].sort((x, y) => urban(y) - urban(x) || people(y) - people(x) || x - y)[0];
+      return { marketKey: market.key, provinceId: hub };
+    });
+    return {
+      description:
+        "S1 §45.12 (O6 step 1): the province transport table. coastalProvinceIds: provinces whose border runs along the land mask's coastline, or islands; links: land borders and coastwise sea links within a market, km between the provinces' places; hubs: each market's coastal province with the most town dwellers.",
+      generator: "scripts/p2/build-province-scenario.mjs",
+      method: { coastEpsDegrees: COAST_EPS_DEGREES, coastMinVertices: COAST_MIN_VERTICES, seaLinkNeighbours: SEA_LINK_NEIGHBOURS },
+      status: "provisional",
+      sourceIds: ["project-authored-p2"],
+      coastalProvinceIds: coastalIds,
+      links: [...links.values()].sort((x, y) => x.a - y.a || x.b - y.b),
+      hubs,
+    };
+  })();
+
   // Scenario meta.
   const scenario = read(SCENARIO);
   const meta = scenario.meta;
@@ -634,6 +861,8 @@ function build() {
     // with the capacity of the new coverage, and the 57-good buildings.
     markets: "historical/p5b/markets_1900.json",
     tradeRoutes: "historical/p5b/trade_routes_1900.json",
+    // S1 §45.12 (O6 step 1): the province transport table, read as static geography.
+    provinceTransport: "historical/p2/province_transport_1900.json",
     // P7 (D-154): the sixteen-profession blocks with their measured 1900 incomes and an
     // empty employment table (the labour market's first refresh employs), built by
     // scripts/p5b/build-goods-1900.mjs (P7 steps in scripts/p7/).
@@ -792,6 +1021,7 @@ function build() {
     "countries_1900.json": json(countryRows),
     "markets_1900.json": json(marketRows),
     "trade_routes_1900.json": json(routes),
+    "province_transport_1900.json": json(transport),
     "employment_1900.json": json([]),
   };
   const report = {
@@ -808,6 +1038,9 @@ function build() {
       customsTerritories: marketRows.length,
       tradeRoutes: routes.length,
       landRoutes: routes.filter((route) => route.kind === "land").length,
+      coastalProvinces: transport.coastalProvinceIds.length,
+      provinceLinks: transport.links.length,
+      provinceSeaLinks: transport.links.filter((link) => link.kind === "sea").length,
       provincesWithPopulation: new Set(popRows.map((row) => row.provinceId)).size,
     },
     conservation: {

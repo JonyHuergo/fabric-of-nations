@@ -57,6 +57,16 @@ export {
   type TradeDispatchResult,
 } from "./trade.js";
 export {
+  assertValidProvinceGeography,
+  CARRIAGE_ROUTE_NONE,
+  CARRIAGE_ROUTE_OWN_MARKET,
+  CARRIAGE_ROUTE_THROUGH_OTHERS,
+  computeProvinceCarriage,
+  INTERIM_CARRIAGE_RATES,
+  type CarriageRates,
+  type ProvinceCarriageTable,
+} from "./carriage.js";
+export {
   applyMonetaryPolicy,
   assertValidMonetaryState,
   assertValidPriceIndexState,

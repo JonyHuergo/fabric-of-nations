@@ -37,6 +37,7 @@ import {
   MONEY_COEFFICIENT_KEYS,
   asRusdPerCurrencyUnit,
   assertValidEconomyDefinitions,
+  assertValidProvinceGeography,
   assertValidPoliticsDefinitions,
   assertValidPopulationDefinitions,
   assertValidTechnologyDefinitions,
@@ -52,6 +53,9 @@ import {
   type CurrencyValuation,
   type DepositInitialDef,
   type EconomyDefinitions,
+  type MarketHubDef,
+  type ProvinceGeographyDefinitions,
+  type ProvinceLinkDef,
   type EconomyScenarioDef,
   type EmploymentAssignmentInitialDef,
   type GoodDef,
@@ -132,6 +136,12 @@ export interface HistoricalScenarioFiles {
    * treasury funding), built by scripts/p5b/build-goods-1900.mjs. Requires `currencies`.
    */
   readonly monetary?: string;
+  /**
+   * S1 §45.12 (O6 step 1): the province transport table (true coast flag, province links,
+   * market hubs), built by scripts/p2/build-province-scenario.mjs. Without it the world has no
+   * carriage table.
+   */
+  readonly provinceTransport?: string;
 }
 
 export interface HistoricalScenarioDefinitions {
@@ -758,6 +768,9 @@ function readMeta(value: unknown, errors: string[]): HistoricalScenarioMeta {  c
       ...(files.monetary === undefined
         ? {}
         : { monetary: stringField(files, "monetary", "meta.files", errors) }),
+      ...(files.provinceTransport === undefined
+        ? {}
+        : { provinceTransport: stringField(files, "provinceTransport", "meta.files", errors) }),
     },
     definitions: {
       goods: stringField(definitions, "goods", "meta.definitions", errors),
@@ -2650,6 +2663,14 @@ export function buildM5HistoricalScenario(data: HistoricalData): EconomyScenario
 
   // E6a transport routes: market keys resolve to the validated market ids.
   const marketIdByKey = new Map(sortedMarkets.map((market) => [market.key, market.id]));
+  // S1 §45.12 (O6 step 1): the static province geography, with market keys resolved.
+  if (data.meta.files.provinceTransport !== undefined) {
+    economyDefinitions.geography = readProvinceGeography(
+      data.meta.files.provinceTransport,
+      marketIdByKey,
+      sortedMarkets.flatMap((market) => market.provinceIds.map((id) => ({ id, marketId: market.id }))),
+    );
+  }
   const tradeRoutes: TradeRouteInitialDef[] = data.tradeRoutes.map((route) => {
     const marketAId = marketIdByKey.get(route.marketAKey);
     const marketBId = marketIdByKey.get(route.marketBKey);
@@ -2813,6 +2834,52 @@ function readMetalAuthorities(file: string, data: HistoricalData, table: Currenc
   });
   if (errors.length > 0) throw new HistoricalDataError(errors);
   return inputs.sort((left, right) => left.currencyId - right.currencyId);
+}
+
+/** S1 §45.12: read and validate the province transport table (P2). */
+function readProvinceGeography(
+  file: string,
+  marketIdByKey: ReadonlyMap<string, number>,
+  provinces: readonly { readonly id: number; readonly marketId: number }[],
+): ProvinceGeographyDefinitions {
+  const raw = readJson<unknown>(file);
+  const errors: string[] = [];
+  const record = assertRecord(raw, file, errors);
+  if (errors.length > 0) throw new HistoricalDataError(errors);
+  const coastal = record.coastalProvinceIds;
+  const links = record.links;
+  const hubs = record.hubs;
+  if (!Array.isArray(coastal) || !coastal.every((id) => Number.isInteger(id))) errors.push(`${file}.coastalProvinceIds must be an array of integers`);
+  if (!Array.isArray(links)) errors.push(`${file}.links must be an array`);
+  if (!Array.isArray(hubs)) errors.push(`${file}.hubs must be an array`);
+  if (errors.length > 0) throw new HistoricalDataError(errors);
+  const linkDefs: ProvinceLinkDef[] = (links as unknown[]).map((value, index) => {
+    const path = `${file}.links[${String(index)}]`;
+    const link = assertRecord(value, path, errors);
+    const kind = link.kind === "sea" ? "sea" : link.kind === "land" ? "land" : undefined;
+    if (kind === undefined) errors.push(`${path}.kind must be land or sea`);
+    return { a: numberField(link, "a", path, errors), b: numberField(link, "b", path, errors), km: numberField(link, "km", path, errors), kind: kind ?? "land" };
+  });
+  const hubDefs: MarketHubDef[] = (hubs as unknown[]).map((value, index) => {
+    const path = `${file}.hubs[${String(index)}]`;
+    const hub = assertRecord(value, path, errors);
+    const marketKey = stringField(hub, "marketKey", path, errors);
+    const marketId = marketIdByKey.get(marketKey);
+    if (marketId === undefined) errors.push(`${path}.marketKey ${JSON.stringify(marketKey)} is not a market`);
+    return { marketId: marketId ?? -1, provinceId: numberField(hub, "provinceId", path, errors) };
+  });
+  if (errors.length > 0) throw new HistoricalDataError(errors);
+  const geography: ProvinceGeographyDefinitions = {
+    coastalProvinceIds: [...(coastal as number[])],
+    links: linkDefs,
+    hubs: hubDefs.sort((left, right) => left.marketId - right.marketId),
+  };
+  try {
+    assertValidProvinceGeography(geography, provinces, file);
+  } catch (error) {
+    throw new HistoricalDataError([error instanceof Error ? error.message : String(error)]);
+  }
+  return geography;
 }
 
 function readDeposits(file: string, definitions: EconomyDefinitions): DepositInitialDef[] {

@@ -10660,3 +10660,120 @@ the map data (borders and labels), not of the world. So step 1 begins with data:
 **Q195 and Q196 answered (2026-11-29, "Approve as recommended"): (a) to each.** The cheapest
 calories first is measured as an instrument (one year on the baseline, one on L1) before O6 step 2;
 O6 step 1 proceeds as §45.12.
+
+### 45.13 Q195 measured: the cheapest calories first (2026-11-29, no simulation code committed)
+
+**Instrument.** `planOwnConsumption` in the scratch worktree (`../century-o5`, never committed):
+- a household keeps a food good from its farms only while its price per kcal is within 10 %
+  (provisional) of the cheapest food with stock in its own market, or among its own goods;
+- it covers its requirement from those goods by calories, as before, and sells the rest.
+Two years, seed 20261023, one at a time: `out/o6-kbase` (the baseline) and `out/o6-kl1` (L1).
+
+| | Baseline | Cheapest first | L1 | L1 + cheapest first |
+|---|---:|---:|---:|---:|
+| Hungry, mean of the year, M | 59.5 | **85.3** | 93.9 | 94.0 |
+| Hungry on day 89 / 242 / 364, M | 23.7 / 66.4 / 110.8 | 21.7 / **111.2 / 174.2** | 58.8 / 123.1 / 152.3 | 45.3 / 141.7 / 163.2 |
+| Producers' wages unpaid, whole year | 1.74 % | 1.46 % | 1.57 % | 1.49 % |
+
+- **The fish and meat reach China's market.** The farmers keep none: China's town households get
+  all the fish and meat they fund, and China's fish falls to its floor (0.25 × 1900) all year.
+- **The farmers now buy grain, and China's grain triples** (0.51 to 1.00 × 1900 from day 149,
+  against about 0.30 in the baseline). The town servants (29 M) cannot fund their grain and are
+  hungry from day 149 to the year end (in the baseline, in one window only). Academics and
+  aristocrats follow.
+- **The same in other poor markets:** the Dutch East Indies 5.6 → 19.9 M hungry at the year end,
+  Korea 0.2 → 2.9 M, Brazil 2.0 → 6.7 M (window to day 269), Japan 1.0 → 4.2 M.
+- **Why.** The food is the same; only who eats it moves. The sold fish floods a thin market, so its
+  price collapses and buys the farmers little grain. Hunger is measured against each block's own
+  day-0 intake, so a transfer between blocks shows up as hunger in the blocks that lose.
+
+**The rule as measured leaves the world clearly worse, so it is not built (§45.12 Q195 (a) was
+"measured first").**
+
+**Q197. What a farm household keeps, now.**
+- (a) **Keep R14 for now, and decide the rule inside O6 step 2,** where each province has its own
+  prices. Interior fish and meat would then be cheap where they are made and kept there, and the
+  coast's would go to market. The cheapest-calories rule is measured again on step 2's build.
+- (b) Build the cheapest-calories rule now anyway.
+- (c) Leave R14 for good.
+
+**Recommended: (a).** The rule's outcome depends on prices that step 2 changes.
+
+### 45.14 O6 step 1 built: the province graph and the carriage table (2026-11-29)
+
+**Built:**
+- **P2 writes `historical/p2/province_transport_1900.json`** (`scripts/p2/build-province-scenario.mjs`):
+  - **Coast flag.** A province is coastal when at least 3 vertices of its open borders (`b = −1`)
+    lie within 0.08° (about 9 km) of the land mask's coastline (`world_map_1900.json`), or when it
+    has no land border and its place lies outside the mask: an island the 1:50m mask omits
+    (Malta, Easter Island). 847 coastal provinces.
+    - Inland as they should be: Basel-Stadt, Aosta, Alsace, Luxembourg, Xinjiang, Western
+      Mongolia, Misiones, Sichuan, Andorra.
+    - Coastal: Kent, Jiangsu, Zhili, Maine, Pomerania, Malta, Sicily.
+  - **Links.** Every land border, plus sea links, 4,465 links in all, 807 of them by sea.
+    - Coastwise links: each coastal province to the 3 nearest of its 6 nearest coastal provinces
+      in the same market. They are measured between their closest coast points and never cross
+      land (at most one of five points along the link on the mask).
+    - Then the shortest sea link joins any cluster of a market that has a coast and is not joined
+      by land: islands and exclaves.
+  - **Hubs:** each market's coastal province with the most town dwellers.
+- **The definitions carry it** (`EconomyDefinitions.geography`; `ProvinceGeographyDefinitions`,
+  `ProvinceLinkDef`, `MarketHubDef` in `economy/types.ts`). The loader reads it from
+  `meta.files.provinceTransport` and validates it against the provinces' markets
+  (`packages/data/src/historical.ts`).
+  - **This departs from §45.12 item 2, which put it in the world state.** The graph is static
+    geography, like the goods catalogue, so it is not saved: no schema change. S9's railways,
+    which are built, will be world state.
+- **`economy/carriage.ts`:** `computeProvinceCarriage` gives the cheapest carriage from each
+  province to its market's hub, base RUSD a tonne.
+  - Dijkstra inside the market first; an exclave its market cannot reach goes through other
+    markets' provinces (12 provinces, flagged). Ties go to the lower id.
+  - Derived, never saved, recomputed when the geography or the provinces' markets change.
+  - Interim provisional rates (`economy/constants.ts`): sea 0.002 and land 0.02 base RUSD a
+    tonne-kilometre (water to land 1:10, Cheng 2024).
+- **Data `m3-economy-v20` → `v21`.** P2 → P2b → P5 → P5b run directly. Every output is unchanged
+  except the new table, the build reports and the version strings. Each `--check` passes;
+  `scenario:build`, `build:libs`, the app's `build:worker` and the bench build were run.
+
+**Checks:**
+- New tests: `trade/carriage.test.ts` (6) and `data/province-geography-1900.test.ts` (4), with the
+  loader suite: 27 of 27 pass.
+- `pnpm typecheck`, `pnpm lint`, `check:sim-deps` and `check:worker` pass.
+- Results are unchanged: the first 12 days of `yearProbe.js` on this build are identical, row for
+  row (timings aside), to §43.3's baseline.
+- The full suite: not yet run on the final data (a run started on intermediate data is being let
+  finish and does not count). It runs next, alone.
+
+**What the table says** (interim rates; carriage ÷ grain's base value of 406 RUSD a tonne):
+
+| Market (hub) | Median province | Dearest province |
+|---|---:|---:|
+| China (Jiangsu) | 4.8 % | 15.5 % (Xinjiang, 3,367 km) |
+| British India (Madras) | 2.3 % | 9.0 % (Aksai Chin, 3,040 km) |
+| Russia (Donetsk) | 5.6 % | 25.0 % (Amur, 5,322 km) |
+| United States (New York) | 5.2 % | 19.0 % (Guam, 12,716 km) |
+| United Kingdom (Kent and Sussex) | 1.5 % | 15.3 % (Ascension, 26,695 km) |
+| Germany (Hanover) | 2.1 % | 17.4 % (Marshall Islands, 15,356 km) |
+
+**For review before step 2:**
+1. **The interim rates are far below Cheng's absolute costs.** Land at 0.02 RUSD a tonne-kilometre
+   is 4.9 % of grain's base value per 1,000 km. A cart in China cost about 68 % of grain's value
+   per 1,000 km in that period's wages (§45.1). Step 2 prices carriage as transport services at
+   the province's own price, and the absolute level is its first question.
+2. **Hubs by the town-dweller rule pick minor ports in some large markets:** Russia Donetsk,
+   France Pas-de-Calais, British India Madras, the Ottoman Empire Hüdavendigar, Colombia
+   Antioquia, Switzerland Bern. Others look right: China Jiangsu, the United States New York,
+   Spain Barcelona, Austria-Hungary Istria (Trieste), Germany Hanover. Q198.
+3. Coastwise links along curved coasts are sometimes refused as crossing land (Texas to Louisiana
+   by sea), which leaves land carriage there.
+4. Islands and exclaves are joined by great-circle links that cross continents (Kerry to Pitcairn,
+   13,798 km; Portugal to Macao, 10,750 km), since the map has no sea routes.
+
+**Q198. Market hubs.**
+- (a) **An authored list of each large market's main 1900 port,** from a cited source on 1900
+  port traffic (I ask about the source and its licence first). The rule stays for the small
+  markets.
+- (b) Keep the town-dweller rule.
+
+**Recommended: (a).** The hub is where a market's price meets the world from step 2 on, so a minor
+port there misprices a whole country.

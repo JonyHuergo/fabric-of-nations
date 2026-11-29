@@ -1015,3 +1015,19 @@ export const TREASURY_DRAWDOWN_YEARS = 1;
  * Measured (§40.21 R3, the upper bound): purchases on day 89 88 % against 77 % with it.
  */
 export const MINOR_INPUT_VALUE_SHARE = 0.05;
+
+/**
+ * S1 §45.12 (O6 step 1), provisional: carriage by sea between the coastal provinces of a market,
+ * base RUSD per tonne-kilometre. Today's route freight for grain (0.5 % of its base price of
+ * 406 RUSD a tonne per 1,000 km). Priced through transport services from O6 step 2; recomputed
+ * by method when S9's transport stock exists.
+ */
+export const CARRIAGE_SEA_RUSD_PER_TONNE_KM = 0.002;
+
+/**
+ * S1 §45.12 (O6 step 1), provisional: carriage by land without rail, base RUSD per
+ * tonne-kilometre: ten times water. Cheng (2024), LSE Economic History Working Paper 371: water
+ * and land transport costs stood at about 1:10 in both the Yangtze delta and England at the end
+ * of the seventeenth century. Rail and river rates wait for their sourced data (plan §45.8 Q189).
+ */
+export const CARRIAGE_LAND_RUSD_PER_TONNE_KM = 0.02;
