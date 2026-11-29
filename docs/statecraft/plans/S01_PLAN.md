@@ -10480,3 +10480,92 @@ the end of the game, not only for 1900's world:
 - §44 is withdrawn, and O3 is folded into O6 (Q192); O4's stock-flow form is part of O6 (§45.9).
 
 Next: L1.
+
+### 45.10 L1 measured, and who is hungry in China (2026-11-29, no simulation code committed)
+
+**Runs** (seed 20261023, this machine, one at a time; `scratch/o5inst.mjs`):
+- `out/o5-l1`: J1's routes plus China's export ban on grain (the 1858 rule), 1,023 s.
+- `out/o5-tbase` and `out/o5-tl1`: the baseline and L1 again, with a trace of China's hungry by
+  profession, their food wanted, funded, got and kept from their own farms, and China's food
+  prices. Summed by `scratch/o5trace.mjs`. The traced L1 matches `o5-l1` (93.9 M hungry on average
+  in both).
+
+| | Baseline | J1 | L1 (J1 + grain ban) |
+|---|---:|---:|---:|
+| Hungry, mean of the year, M | 59.5 | 98.0 | 93.9 |
+| Hungry on day 89 / 242 / 364, M | 23.7 / 66.4 / 110.8 | 62.3 / 130.1 / 165.9 | 58.8 / 123.1 / 152.3 |
+| Producers' wages unpaid, whole year | 1.74 % | 1.87 % | 1.57 % |
+| China's food exports, days 0 to 89 / whole year, M RUSD | 168 / 374 | 674 / 1,739 | 310 / 678 |
+| China's hungry on day 89 / 179 / 269 / 364, M | 0.4 / 19.2 / 0.7 / 2.1 | 31.0 / 33.3 / 47.9 / 47.0 | 27.6 / 32.3 / 48.6 / 33.7 |
+
+**1. The ban stops the grain, not the hunger.** China's food exports fall by three quarters of what
+J1 added (1,739 → 678 M RUSD in the year), but China's hungry barely change. What China exports
+instead (`o5-l1.coal.md`): fish and livestock in the first month (4.3 M RUSD a day), then food
+products (processed food) at 4.3 to 4.5 M RUSD a day from day 60 to day 119. The 1858 rule names
+rice and grain, so processed food is not covered.
+
+**2. China's hungry are town households, not peasants or laborers** (`o5-tl1`):
+
+| China, hungry of all, M (window to day) | 89 | 149 | 209 | 269 | 364 |
+|---|---:|---:|---:|---:|---:|
+| Attendants (domestic servants) | 27.6 of 30.0 | 29.4 of 29.8 | 29.2 of 29.5 | 29.2 of 29.2 | 28.8 of 28.8 |
+| Academics | 0 of 3.5 | 1.7 of 3.5 | 3.4 of 3.4 | 3.4 of 3.4 | 3.3 of 3.3 |
+| Shopkeepers | 0 of 14.6 | 0 of 14.5 | 0.7 of 14.4 | 14.3 of 14.3 | 0 of 14.2 |
+| Aristocrats | 0 | 0 | 0 | 1.7 of 2.0 | 1.6 of 1.9 |
+
+Peasants (165 M), laborers (140 M) and farmers (33 M) are fed throughout. In the baseline the
+attendants are hungry too, but in one window only (29.0 M in the window to day 149).
+
+**3. What they lack.**
+- **They get all the grain they fund.** In the window to day 89: desired 14.5, funded 14.5,
+  got 14.5 M kg a day. That is the committed basket, 0.53 kg a person.
+- **They also fund fish and meat that never come.** Nobody in China gets fish from the market in
+  either run, and nobody gets meat after day 89. The farm households keep their whole output:
+  12.2 M kg of fish and 13.4 M kg of livestock a day, against 5 to 7 M kg a day of each funded
+  in the market. China's fish and livestock prices are at their cap (4.00 × 1900) all year in the
+  baseline too.
+- **Processed food and produce price them out.** In L1, China's food products sit at 2.2 to 4.0 ×
+  1900 all year, against 0.31 to 0.48 in the baseline after day 89. Produce sits at 1.8 to 3.9 ×,
+  against 0.5 to 0.7. Processed food is being exported. A town household's day-0 diet cannot be
+  bought, and food sufficiency is measured against each block's own day-0 intake.
+- Grain itself is cheaper in L1 at times (0.25 × 1900 on days 89 and 364), as the ban keeps it in.
+
+**So J1's hunger in China is the town price of food, made worse by trade.** Processed food leaves,
+and fish and meat never reach the market at all. Province prices (O6) address the export pull: a
+coast priced near the world price leaves no gap. Two parts are not O6's:
+- the farms keeping all their fish and meat, a fault of the own-consumption rule present in the
+  baseline (Q194);
+- what a town household needs from the market at all, which O3's half of O6 (services at local
+  wages) only lowers through the retail margin.
+
+**4. L2 cannot be a cheap instrument.** The market price is read in 100 places in 26 files of
+`packages/sim`: construction, labour, investment, refinancing, supply, trade, the mint and
+others. The market round clears pro rata over a market's lots at one price per good, and
+settlement posts the money at one opening price per market. Prices by province change the round,
+the money flows and every reader of the price. A scratch version is most of the build (Q193).
+
+**Q193. How to measure and build O6.**
+- (a) **Build it in tested steps on this branch, measuring a year after each step that changes
+  results:**
+  1. the carriage table and hubs: interim rates, nothing priced yet;
+  2. province prices in the market round, settlement and trade, with O4's stock-flow rule:
+     fixture first, then the year;
+  3. households, producers, wages, investment and refinancing read province prices;
+  4. opening prices by province in the generators (data v21).
+  The 1900 railway data is sourced alongside, and I ask about each licence.
+- (b) A reduced instrument first: province prices for China's food goods only, in the scratch
+  worktree. It touches the same round and money flows, at perhaps half the cost of (a)'s step 2.
+
+**Recommended: (a).** Each step leaves typecheck and the touched suites green, and step 2's year
+run is the instrument (b) would be.
+
+**Q194. The farms keep all their fish and meat.** China's farm households keep their whole fish
+and livestock output (12.2 and 13.4 M kg a day). The market gets none, and the price sits at its
+cap all year, in the baseline too. Town households fund these goods and never get them.
+- (a) **Trace the own-consumption rule now** (one scratch year): how much each owner household
+  keeps against its committed basket, by good and market. Then decide the fix with you before O6
+  step 2.
+- (b) Leave it until O6's opening prices.
+
+**Recommended: (a).** It is part of what makes town households hungry in China (point 3), and it
+predates O6.
