@@ -10465,3 +10465,18 @@ the end of the game, not only for 1900's world:
 - **Cohorts (S2b).** S9's access bands assume the wedge. With a price per province, S2b's cohorts
   will need the province, or a grouping of provinces by price, in their key. I note it for the
   S2b plan; it is not decided here.
+
+**Q187 to Q192 answered (2026-11-29, "Approve as recommended"): (a) to each.**
+- Prices by province come into S1 as **O6** (Q187): carriage from each province to its hub, the
+  province price range for every storable good in every province (Q188, §45.9), freight as
+  transport services, opening prices by province, and the 1900 railways they need. Railway
+  building, merchant tonnage and the play hooks stay in S9.
+- Data (Q189): 1900 railways by country placed on provinces by sourced lines; carriage rates by
+  mode (Cheng 2024 for the traditional modes, a 1900 source for rail and ocean); a short sourced
+  list of navigable river links; a true coast flag from P1's polygons. I ask before fetching any
+  source whose licence is unclear.
+- China's opening data carries the 1858 grain rule; the AI's trade policy is noted for S8 (Q190).
+- L1, then L2 (Q191).
+- §44 is withdrawn, and O3 is folded into O6 (Q192); O4's stock-flow form is part of O6 (§45.9).
+
+Next: L1.
