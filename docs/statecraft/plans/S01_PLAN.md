@@ -10004,3 +10004,181 @@ hungry".
 the obstacle is the poor markets' price level, which O5 does not own. (b) would most likely show
 the same drain through another door. (c) matters once trade can reach the poor markets without
 emptying them, so it belongs in O5's build, after O3.
+
+**Q182 answered (2026-11-28, "Let's try your recommendation"): (a).** O5 pauses after J1; O3 comes
+first, and J1, J2 and J3 run again on O3's build. The probes, the J2 patch and the worktree
+`../century-o5` are kept for that. Next: the O3 plan note (§44).
+
+## 44. O3 plan note: service prices at local wages (2026-11-28, before any change)
+
+Assigned: O3 (§41.12 item 2, D-174 item 7, §41.9), before O5 resumes (Q182 (a)). This is the plan
+handbook §5 asks for. **No code is changed until it is approved.** Measured on the designer's
+machine (Node 24.22.1) from the committed data (data v20) by `scratch/o3static.mjs` (git-ignored,
+no world, no tick).
+
+### 44.1 What O3 is, and what I will not build
+
+- **The rule decided in §41.9.** In each market the five non-tradable services (commerce,
+  transport services, personal services, finance services, communication) open at
+  base × PL_S, PL_S = λ w + (1 − λ) PL. Every tradable good opens at base × PL_T, with PL_T set so
+  that the spending-weighted level stays the calibrated PL: PL_T = (PL − s PL_S) ÷ (1 − s).
+  - PL: the market's opening multiplier (P2b, `initialPriceMultiplier`);
+  - w: the market's laborer wage ÷ the United States';
+  - λ: the services' labour share; s: the services' share of spending.
+  The D2 band follows the new opening prices. The sourced margin quantities stay.
+- **Its purpose** (finding 5, §41.9): the town price of food. Distribution is local labour, so the
+  margin on food should cost what porters and shop hands cost locally, not 127 % of the farm
+  price everywhere.
+- **Not in O3:** the food that leaves the poor markets (§44.2), freight (Q180), and the price level
+  PL itself (P2b's fit, `r ^ b`).
+
+### 44.2 What differs from my recommendation of Q182: O3 does not stop J1's food drain
+
+I recommended O3 first because J1's drain comes from China's opening price level. Measured on the
+data, O3 as decided raises China's tradables too little to change that:
+
+- **w is lower than §41.9 used.** P2b's laborer wage in China is 0.027 of the United States'
+  (λ × GDP per head, and GDP per head = r × US × PL, so w = r × PL = 0.121 × 0.235). §41.9 used
+  0.053, which I believe is the world's day-0 wage after P7's wage curve. Where that figure came
+  from was not recorded. Q185 asks which to use.
+- **s is not in the committed data.** P5b's placement balance holds the storable goods only. For
+  any s up to 0.5, China's PL_T is at most 0.36 (λ = 0.6: PL_S = 0.110; s = 0.3 gives PL_T = 0.288,
+  s = 0.5 gives 0.360).
+- **The margin test still passes by a wide margin.** Grain shipped from China to the United Kingdom
+  over 10,000 km sells at destination price ÷ (1.05 × (origin price + freight)) = 3.07 today. At
+  the two markets' PL_T it is about 2.7 for s = 0.3, and about 2.3 for s = 0.5. China's tradables would
+  have to open at about 0.86, 3.7 times today's 0.235 and not the 1.2 to 1.5 times O3 gives, to
+  bring the ratio near 1. The
+  same holds for British India (3.10 today), the Dutch East Indies (2.79), Korea (2.88) and Russia
+  (2.94).
+- **So my premise in Q182 was wrong in this respect.** O3 is still worth building for its own
+  purpose, but it will not unblock O5. The drain needs its own cause found (Q184).
+
+Why food leaves, as far as the code and the data show (not yet measured as instruments):
+1. **A market has no inside.** All of China sells at the route's end at no cost: a farm in Sichuan
+   ships to London on the same terms as one in Jiangsu (§43.2 item 3). Freight is charged on the
+   route only.
+2. **Freight is 0.5 % of the good's base price per 1,000 km for every good** (Q180): 5 % for grain
+   over 10,000 km.
+3. **No export policy is in the data.** `exportRestricted` exists in the trade code, and no data
+   file sets it. I believe the Qing treaty tariff (1858) prohibited the export of rice and grain
+   from China, and that Korea banned grain exports at times (my recollection, not sourced).
+4. **History is a reference.** British India and Russia did export grain around 1900, India during
+   the famine of 1899 to 1900 too (my recollection). A rule that stopped every poor market's food
+   leaving would be wrong. China's is the large case in J1.
+
+### 44.3 The baseline
+
+The O2 head's year of §43.3 (`out/o5-base`) and its probed copy (`out/o5-pbase`); the code has not
+changed since. K1 below adds O3's own figures, so its probe also runs once on the baseline (one
+year, about 17 minutes).
+
+### 44.4 The instruments (scratch; never committed)
+
+**K0, the inputs (no tick).** From a day-0 world, by market:
+- s: the households' and producers' funded spending on the five services ÷ all their spending, at
+  opening prices;
+- w: the day-0 laborer wage ÷ the United States';
+- λ: the labour share of each service definition's costs at its market's opening prices, from its
+  recipe and wages.
+Also the town and farm price of the committed basket in China, British India, Japan, Russia and
+the United States.
+
+**K1, O3 as decided** (one year). Before the first day, the hook sets each market's opening prices
+by §44.1, with K0's s, w and λ: market prices, smoothed prices and the band's base prices
+(`priceIndex.basePrices`). Nothing else is recomputed: wages, cash and the placement stay as
+calibrated at the uniform level. The build would recompute them (§44.5), so K1 measures the price
+change alone. Recorded besides §43.3's table:
+- the town and farm price of the committed basket and of grain, and the hungry, split by town and
+  country where the blocks allow it, in the markets of K0;
+- the service buildings by market: executed ÷ capacity, wages unpaid, cash;
+- household purchases ÷ funded, by value;
+- food exports by market (the coal probe's figure).
+
+**K2, K1 + J1** (one year). Measures whether O3 changes J1's food drain at all. I expect it to fall
+by a few tenths at most (§44.2). If it does not, O5 waits on Q184.
+
+**What O3 should show** (proposed):
+- the town price of the committed basket falls in the poor markets (§41.9's estimate for China's
+  grain: −18 %), and the farm price rises (+20 %);
+- service buildings in the poor markets still pay their wages (their revenue falls with PL_S, and
+  so does the labour they pay for);
+- the hungry, producers' unpaid wages and deaths no worse than in §43.3.
+
+### 44.5 What I expect to build after the instruments
+
+- **P2b** writes two multipliers for each market, `serviceMultiplier` (PL_S) and
+  `tradableMultiplier` (PL_T), with their inputs traced. `initialPriceMultiplier` stays as PL.
+- **The loader** (`packages/data/src/historical.ts` line 2632) opens each good at the multiplier of
+  its class, and the D2 band follows.
+- **Every generator that prices goods at the uniform multiplier reads the same rule:** P5b's
+  placement (`placement.mjs` line 220) and goods (`build-goods-1900.mjs` line 1191), P6's demand
+  (`scripts/p6/demand.mjs` line 455) and P7's labour (`build-labour-1900.mjs` lines 291 and 390).
+  One shared function in `scripts/`, so no two of them can price a good differently.
+- Data `m3-economy-v20` → `v21`, regenerated with P2 → P2b → P5 → P5b run directly (and P6 and P7 if
+  they are separate steps; I check before running). Then each `--check`, `scenario:build`,
+  `build:libs`, the app's `build:worker` and the bench build.
+- **No schema change:** a market already holds a price per good. No protocol change.
+
+### 44.6 Tests first
+
+- `packages/data`:
+  - the loader opens services at PL_S and tradables at PL_T;
+  - the spending-weighted level equals PL within the money tolerance;
+  - the monetary metals keep the world price (D-149).
+- Each generator's `--check`.
+- Every pinned expectation the new prices move (P2b's calibration bands, `data/world-1900`, the hash
+  pins) is listed here, and I ask before changing one.
+
+### 44.7 Cost
+
+K0 is one world build, no tick. K1 and K2 are one year each, one at a time. The build adds no loop
+to the tick: prices are data.
+
+### 44.8 Steps
+
+1. The designer's answers, recorded here.
+2. K0, then K1 (with the baseline's probe), then K2. Results go here. I stop if a run leaves the
+   world clearly worse.
+3. A short note with the tables. **Stop for the designer.**
+4. The build (§44.5): tests, generators, loader, data v21. Commit.
+5. One year of the build; then the full suite alone, typecheck, lint, `check:worker`,
+   `check:sim-deps` and the audits. Commit.
+6. Records: D-176, the decisions index, §41.12. Then O5 resumes, with J1 to J3 on this build.
+
+### 44.9 Questions
+
+**Q183. O3, now that it does not unblock O5.**
+- (a) **Build O3 for its own purpose (finding 5), as §44.4 to §44.8**, with K2 to measure what it
+  does to J1's drain. The drain is taken up as Q184.
+- (b) Put O3 back after O4 and take up the drain first.
+
+**Recommended: (a).** The town price of food is a measured fault of the 1900 world (§41.9), O3 is
+already decided, and K2 costs one year to settle what O3 does for O5.
+
+**Q184. The food drain** (to plan after O3; nothing is fetched or built before your answer).
+- (a) **A market's inside:** the freight from the producing building's province to the route's
+  meeting place in the origin market (J2 already recomputes those places). It is a rule in
+  `trade.ts`, general for every good and market: inland producers pay to reach the coast. Measured
+  first as an instrument on J1.
+- (b) 1900 export policy as data: the Qing prohibition on exporting grain, and any other sourced
+  bans, set in `exportRestricted`. Needs a source; I would ask before fetching one.
+- (c) Freight by good and mode (Q180).
+
+**Recommended: (a) first**, as an instrument after O3. It is the gap §43.2 item 3 found, it applies
+to every market, and it needs no new source. (b) is a sourced fact for later, and (c) is a
+calibration.
+
+**Q185. The inputs of the rule.**
+- (a) **From the model:** s and w from the day-0 world, λ from the service definitions' recipes and
+  wages (K0). They are consistent with the prices and wages the world opens with.
+- (b) §41.9's estimates: λ = 0.6 and s = 0.3 everywhere, w from P2b's wage table.
+
+**Recommended: (a).** For China, P2b's w is 0.027 against §41.9's 0.053, which shows how far two
+sources of the same input can differ.
+
+**Q186. The band.** §41.9 says the D2 band follows the new opening prices.
+- (a) **Yes:** [0.25, 4] × each good's own opening price.
+- (b) The band stays around PL for every good.
+
+**Recommended: (a)**, as decided.
