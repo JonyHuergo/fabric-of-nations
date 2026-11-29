@@ -10656,3 +10656,7 @@ the map data (borders and labels), not of the world. So step 1 begins with data:
 - (b) Change it (say how).
 
 **Recommended: (a).**
+
+**Q195 and Q196 answered (2026-11-29, "Approve as recommended"): (a) to each.** The cheapest
+calories first is measured as an instrument (one year on the baseline, one on L1) before O6 step 2;
+O6 step 1 proceeds as §45.12.
