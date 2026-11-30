@@ -79,7 +79,8 @@ import {
 } from "./validation.js";
 import { recordWorldValidation } from "./validationStats.js";
 import { assertValidLabourMarketState, emptyLabourMarketState } from "./economy/labourState.js";
-import type { LabourMarketState } from "./economy/types.js";
+import type { LabourMarketState, ProvincePriceState } from "./economy/types.js";
+import { assertValidProvincePriceState, emptyProvincePriceState } from "./economy/provincePrices.js";
 
 /** Diagnostic counters and bounded buffers. None of these affect game outcomes. */
 export interface SimulationDiagnostics {
@@ -184,6 +185,11 @@ export interface World {
    * block-id allocator and retired blocks. Disabled and empty in legacy worlds (plan Q21).
    */
   labourMarket: LabourMarketState;
+  /**
+   * S1 §45.15 (O6 step 2): each province's price, smoothed offtake and range edge of each
+   * storable good (schema 40). Disabled and empty in worlds without province geography.
+   */
+  provincePrices: ProvincePriceState;
   diagnostics: SimulationDiagnostics;
 }
 
@@ -322,6 +328,7 @@ export function createInitialWorld(options: CreateWorldOptions = {}): World {
     moneyCoefficients: { ...DEFAULT_MONEY_COEFFICIENTS },
     demography: emptyDemographyReport(),
     resources: emptyResourceState(),
+    provincePrices: emptyProvincePriceState(),
     labourMarket: emptyLabourMarketState(),
     diagnostics: {
       invariantFailureCount: 0,
@@ -456,6 +463,7 @@ export function assertValidWorld(
     new Set(world.provinceEconomies.map((province) => province.id)),
     null,
   );
+  assertValidProvincePriceState(world.provincePrices, world.provinceEconomies);
   assertValidLabourMarketState(world.labourMarket, {
     marketIds: world.markets.map((market) => market.id),
     provinceMarket: new Map(world.provinceEconomies.map((province) => [province.id, province.marketId])),

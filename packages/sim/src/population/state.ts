@@ -8,6 +8,7 @@
 
 import { emptyLabourMarketState } from "../economy/labourState.js";
 import { emptyResourceState } from "../economy/resourceState.js";
+import { emptyProvincePriceState } from "../economy/provincePrices.js";
 import { emptyDemographyReport } from "../economy/demographyReportState.js";
 import {
   assertValidBlockDemography,
@@ -806,6 +807,7 @@ export function createPopulationWorld(
     demography: emptyDemographyReport(),
     resources: emptyResourceState(),
     labourMarket: emptyLabourMarketState(),
+    provincePrices: emptyProvincePriceState(),
     politics: {
       enabled: false,
       eventQueue: [],

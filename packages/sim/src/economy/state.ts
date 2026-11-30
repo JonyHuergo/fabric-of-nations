@@ -12,6 +12,7 @@ import { initialiseLabourMarket } from "./labourInit.js";
 import { refreshLabourEmployment } from "./labourMarket.js";
 import { normaliseFarmTechniques } from "./agriculture.js";
 import { assertValidResourceState, createResourceState } from "./resourceState.js";
+import { createProvincePriceState } from "./provincePrices.js";
 import { calibrateDemographyForCountries } from "./demographyFactors.js";
 import { assertValidDayIndex } from "../calendar.js";
 import {
@@ -1528,6 +1529,9 @@ export function createEconomyWorld(
   );
   // P5b (plan §4.2): extraction buildings work a discovered deposit of their kind.
   assertValidBuildingDeposits(world.buildings, world.resources.deposits, scenario.definitions);
+  // S1 §45.15 (O6 step 2): province prices, opening at each market's price (step 4 brings
+  // opening prices by province); enabled only where the definitions carry province geography.
+  world.provincePrices = createProvincePriceState(world.provinceEconomies, world.markets, scenario.definitions);
   assertValidBuildingJobMixes(world.buildings, scenario.definitions);
   assertValidHydroBuildings(world.buildings, world.provinceEconomies, scenario.definitions);
 

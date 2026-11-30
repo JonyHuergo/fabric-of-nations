@@ -57,6 +57,14 @@ export {
   type TradeDispatchResult,
 } from "./trade.js";
 export {
+  assertValidProvincePriceState,
+  cloneProvincePriceState,
+  createProvincePriceState,
+  emptyProvincePriceState,
+  provincePriceGoodIds,
+  syncProvincePricesToMarkets,
+} from "./provincePrices.js";
+export {
   assertValidProvinceGeography,
   carriageRateOf,
   CARRIAGE_ROUTE_NONE,

@@ -11358,3 +11358,40 @@ definition validation and by `computeProvinceCarriage`, and no daily step calls 
   - the hub's row first, which is `market.priceRUSD`;
   - then each province, clamped to [hub − c, hub + c] at the new prices, with its edge flag set;
   - D2's band stays as an outer guard, and the days it binds are counted.
+
+### 45.19 O6 step 2, item 2: the province price state, schema 40 (2026-11-30)
+
+**Built:**
+- `World.provincePrices` (`ProvincePriceState`, `economy/provincePrices.ts`).
+  - Rows: every province that has a market, in ascending id.
+  - Columns: every storable good, in ascending id.
+  - Per cell: the price, the smoothed offtake and the range edge (−1, 0 or +1).
+  - A flag, `offtakeObserved`, is false until the first market day observes provincial offtake.
+  - It is created with the world and is enabled only when the definitions carry province
+    geography.
+  - Every province opens at its market's price, inside its range (step 4 brings opening prices
+    by province).
+  - Cloned with the world, validated by `assertValidWorld`, and saved as typed arrays.
+  - The save writes it only when it is enabled, so the fixtures' saves are unchanged.
+- **World schema 39 → 40.** Schema-39 saves are refused.
+- **Interim, until item 6:** after each day's settlement, every row takes its market's price
+  (`syncProvincePricesToMarkets`). Nothing reads the rows yet, so results are unchanged.
+- **The 1900 world:** 1,687 rows × 55 columns. The opening save is 39.8 M characters, and the
+  block adds about 1.76 M of them (4.4 %). Once the smoothed offtakes fill, about twice that.
+
+**Tests:**
+- New: `economy/province-prices.test.ts` (5) on a fixture, `fixtures/provincePrices.ts`. It is M5
+  with geography: market 0's hub in A1, A2 inland 300 km by cart, C1 400 km by sea.
+  - Without geography the block is disabled, empty and absent from the save.
+  - With geography: one row per province, one column per storable good, at the market's price.
+  - The save round trip is exact.
+  - The rows follow their market for three days.
+  - Validation refuses NaN, a bad edge, wrong lengths and unordered rows.
+- **Changed:** the schema pin 39 → 40, the "save-schema tests, for schema 40" that §45.15 listed.
+  - `architecture/naming-audits.test.ts`.
+  - `money/local-currency-display.test.ts`.
+  - `money/money-calibration.test.ts`.
+- `pnpm typecheck` and `pnpm lint` pass.
+- Rebuilt: `build:libs`, `scenario:build`, the app's `build:worker` and the bench build. Both
+  worker checks report current.
+- The wider suites run once at the end of step 2.

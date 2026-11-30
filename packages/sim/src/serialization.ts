@@ -153,6 +153,8 @@ import {
 import { accountRecords, accountTableFromRecords, type AccountTable } from "./economy/accountTable.js";
 import { populationFields, populationTableFromRecords, type PopBlockRecord } from "./population/blockTable.js";
 import { lotListFromLots, lotRecords } from "./economy/lotList.js";
+import { emptyProvincePriceState } from "./economy/provincePrices.js";
+import type { ProvincePriceState } from "./economy/types.js";
 /** Maximum accepted length of one encoded typed array. */
 export const MAX_TYPED_ARRAY_LENGTH = 10_000_000;
 
@@ -1067,6 +1069,8 @@ export type SerializedWorld = {
   readonly resources: SerializedResourceState;
   /** P7 (D-154): written only when the labour market is enabled; absent means disabled. */
   readonly labourMarket?: SerializedLabourMarket;
+  /** S1 §45.15 (schema 40): written only when province prices are enabled; absent means disabled. */
+  readonly provincePrices?: SerializedProvincePriceState;
   readonly military: SerializedMilitaryState;
   /** M12a provincial ownership/control state; definitions and geometry are static. */
   readonly provinces: SerializedProvinceState;
@@ -1195,6 +1199,53 @@ function constructTypedArray(
     case "Float64Array":
       return new Float64Array(values);
   }
+}
+
+/** S1 §45.15 (schema 40): the save encoding of the province price state. */
+export interface SerializedProvincePriceState {
+  readonly provinceIds: readonly number[];
+  readonly goodIds: readonly number[];
+  readonly priceRUSD: EncodedTypedArray;
+  readonly offtakeSmoothed: EncodedTypedArray;
+  readonly offtakeObserved: boolean;
+  readonly edge: EncodedTypedArray;
+}
+
+function encodeProvincePriceState(state: ProvincePriceState): SerializedProvincePriceState {
+  return {
+    provinceIds: [...state.provinceIds],
+    goodIds: [...state.goodIds],
+    priceRUSD: encodeTypedArray(state.priceRUSD),
+    offtakeSmoothed: encodeTypedArray(state.offtakeSmoothed),
+    offtakeObserved: state.offtakeObserved,
+    edge: encodeTypedArray(state.edge),
+  };
+}
+
+/** Absent means disabled; the structure is validated with the world (`assertValidWorld`). */
+function decodeProvincePriceState(value: unknown, path: string): ProvincePriceState {
+  if (value === undefined) return emptyProvincePriceState();
+  const record = requireRecord(value, path);
+  const ids = (field: "provinceIds" | "goodIds"): number[] =>
+    requireArray(record[field], `${path}.${field}`).map((entry, index) =>
+      requireInteger(entry, `${path}.${field}[${String(index)}]`, 0, 0xffff_ffff),
+    );
+  const priceRUSD = decodeTypedArray(record.priceRUSD);
+  const offtakeSmoothed = decodeTypedArray(record.offtakeSmoothed);
+  const edge = decodeTypedArray(record.edge);
+  if (!(priceRUSD instanceof Float64Array) || !(offtakeSmoothed instanceof Float64Array) || !(edge instanceof Int8Array)) {
+    throw new SaveFormatError(`${path}: priceRUSD and offtakeSmoothed must be Float64Array, edge Int8Array`);
+  }
+  if (typeof record.offtakeObserved !== "boolean") throw new SaveFormatError(`${path}.offtakeObserved must be a boolean`);
+  return {
+    enabled: true,
+    provinceIds: ids("provinceIds"),
+    goodIds: ids("goodIds"),
+    priceRUSD,
+    offtakeSmoothed,
+    offtakeObserved: record.offtakeObserved,
+    edge,
+  };
 }
 
 /** Decode and validate a tagged typed array from untrusted save data. */
@@ -1900,6 +1951,7 @@ export function encodeWorld(world: World): SerializedWorld {
     demography: encodeDemographyReport(world.demography),
     resources: encodeResourceState(world.resources),
     ...(world.labourMarket.enabled ? { labourMarket: encodeLabourMarket(world.labourMarket) } : {}),
+    ...(world.provincePrices.enabled ? { provincePrices: encodeProvincePriceState(world.provincePrices) } : {}),
     priceIndex: {
       basket: [...world.priceIndex.basket]
         .sort((left, right) => left.goodId - right.goodId)
@@ -4525,6 +4577,7 @@ function decodeWorldPayload(value: unknown): World {
   } catch (error) {
     throw new SaveFormatError(errorMessage(error));
   }
+  const provincePrices = decodeProvincePriceState(payload.provincePrices, "save payload.provincePrices");
   const monetary = decodeMonetaryState(payload.monetary, "save payload.monetary");
   const military = decodeMilitaryState(payload.military, "save payload.military");
   const provinces = decodeProvinceState(payload.provinces);
@@ -4571,6 +4624,7 @@ function decodeWorldPayload(value: unknown): World {
     demography,
     resources,
     labourMarket,
+    provincePrices,
     diagnostics: {
       invariantFailureCount,
       invalidActionCount,

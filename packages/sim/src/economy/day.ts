@@ -8,6 +8,7 @@
  */
 
 import { cloneResourceState } from "./resourceState.js";
+import { cloneProvincePriceState, syncProvincePricesToMarkets } from "./provincePrices.js";
 import { cloneLabourMarketState } from "./labourState.js";
 import { extractFromDeposit, runDiscoveryPhase, type DiscoveryPhaseResult } from "./resources.js";
 import {
@@ -324,6 +325,7 @@ export function cloneWorld(
     demography: cloneDemographyReport(source.demography),
     resources: cloneResourceState(source.resources),
     labourMarket: cloneLabourMarketState(source.labourMarket),
+    provincePrices: cloneProvincePriceState(source.provincePrices),
     priceIndex: {
       ...source.priceIndex,
       basket: source.priceIndex.basket.map((item) => ({ ...item })),
@@ -1212,6 +1214,8 @@ function runMarketAttempt(
     domesticBoardRUSDPerDay: domesticBoardByMarket(world, demandSystem),
     ...(scratch === undefined ? {} : { scratch }),
   });
+  // S1 §45.18 (interim, until item 6's price rule): the province rows follow their market.
+  syncProvincePricesToMarkets(world.provincePrices, world.provinceEconomies, world.markets);
   return {
     household,
     production,

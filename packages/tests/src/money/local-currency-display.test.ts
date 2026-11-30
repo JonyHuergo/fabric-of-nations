@@ -573,8 +573,9 @@ describe("P3 month-end closing valuations", () => {
     // P7 (D-154) to 35 (labour market) and the P7 close (D-169) to 36 (the monthly labour
     // report by country); the closing valuations are unchanged.
     // Statecraft S1 (F1) to 37; S1 (F4) to 38 (the private expansions and the buildings'
-    // runs of profit).
-    expect(WORLD_SCHEMA_VERSION).toBe(39);
+    // runs of profit); S1 §41 to 39 (the wage curves' anchors); S1 §45.15 to 40 (province
+    // prices).
+    expect(WORLD_SCHEMA_VERSION).toBe(40);
     const { world } = runToFirstClose();
     const summary = world.finance.periodSummaries[0];
     expect(summary?.closingValuations).toEqual([

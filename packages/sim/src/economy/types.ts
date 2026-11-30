@@ -505,6 +505,36 @@ export interface Market {
   customsCountryId: Id | null;
 }
 
+/**
+ * S1 §45.15 (O6 step 2): each province's price of each storable good, with its smoothed
+ * offtake and the edge of its range the last update clamped it to. Rows are the provinces that
+ * have a market, in ascending id (a provincial transfer moves no row); columns are the storable
+ * goods in ascending id (non-storable goods keep one price per market, Q200). Saved (schema 40).
+ * Disabled and empty in worlds without province geography (the fixtures).
+ */
+export interface ProvincePriceState {
+  enabled: boolean;
+  /** The rows: provinces with a market, strictly ascending. */
+  provinceIds: Id[];
+  /** The columns: storable goods, strictly ascending. */
+  goodIds: Id[];
+  /** RUSD per unit, row-major: priceRUSD[row × goodIds.length + column]; finite, > 0. */
+  priceRUSD: Float64Array;
+  /**
+   * The province's offtake of each good smoothed over OFFTAKE_SMOOTHING_DAYS, units a day, the
+   * same layout; finite, ≥ 0. Meaningful once `offtakeObserved` (the first market day sets it).
+   */
+  offtakeSmoothed: Float64Array;
+  /** False until the end of the first market day that observed provincial offtake. */
+  offtakeObserved: boolean;
+  /**
+   * Where the last price update left the price in its range [hub − carriage, hub + carriage]:
+   * -1 at the lower edge, 0 inside, +1 at the upper edge. The next day's round reads it, so an
+   * edge is exact without a tolerance (S1 §45.18).
+   */
+  edge: Int8Array;
+}
+
 export type FinancialAccountOwnerKind = "popBlock" | "building" | "country" | "system";
 
 /**

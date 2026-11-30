@@ -120,8 +120,11 @@ export const SIM_VERSION = "0.35.0";
  * Statecraft S1 §41 (schema 39): each labour territory carries its wage curve's anchors (the
  * reference wage and unemployment rate by profession at the first monthly update, D4).
  * Schema-38 saves are rejected.
+ * Statecraft S1 §45.15 (schema 40, O6 step 2): `World.provincePrices`, each province's price,
+ * smoothed offtake and range edge of each storable good, written when enabled. Schema-39 saves
+ * are rejected.
  */
-export const WORLD_SCHEMA_VERSION = 39;
+export const WORLD_SCHEMA_VERSION = 40;
 
 /** Version of the save envelope itself. */
 export const SAVE_FORMAT_VERSION = 2;
