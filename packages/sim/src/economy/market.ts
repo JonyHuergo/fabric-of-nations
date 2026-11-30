@@ -53,6 +53,8 @@ import { scratchCopyF64, scratchF64, scratchI32, scratchU8, type DayScratch } fr
 import { MONETARY_STANDARDS, type BuildingDef, type EconomyDefinitions, type Market } from "./types.js";
 import { marketProvinceIds } from "./country.js";
 import { buildProvinceRoundContext, carriageOwedUnits } from "./provinceRound.js";
+import { clampToRange, steppedPrice, stockFlowImbalance } from "./provincePriceRule.js";
+import { STOCK_GAP_HORIZON_COVER_MULTIPLE } from "./constants.js";
 
 export const M3_MARKET_TIERS = [1, 2, 3, 5, 6] as const;
 export type MarketTier = (typeof M3_MARKET_TIERS)[number];
@@ -718,6 +720,14 @@ export interface MarketDayColumns {
    * freight. Empty without province prices.
    */
   readonly carriageOwed: { readonly buildingId: readonly number[]; readonly serviceUnits: readonly number[] };
+  /**
+   * S1 §45.15 (item 6): what left each province's lots today in the round (household purchases
+   * and input uses, by the seller's province; units), provinces ascending, row-major by good id.
+   * Empty without province prices.
+   */
+  readonly provinceOfftake: { readonly provinceIds: readonly number[]; readonly byGood: Float64Array };
+  /** S1 §45.15 (Q199): province cells whose price D2's band held today (an outer guard, counted). */
+  readonly provinceBandBindings: number;
 }
 
 /**
@@ -841,6 +851,20 @@ export function runMarketDay(
   // S1 §45.15 (O6 step 2): the market's provinces, their opening prices and edges, and their
   // carriage to the hub; null without province prices (every buyer then pays the market price).
   const round = buildProvinceRoundContext(world, definitions, market, openingPrices, lookups.production.provinceIdsByMarket.get(market.id));
+  /** Undo the province rows this call rewrote (an error rolls the market back). */
+  const restoreProvinceRows = (): void => {
+    if (round === null) return;
+    const state = world.provincePrices;
+    const columns = state.goodIds.length;
+    round.provinceIds.forEach((id, province) => {
+      const row = state.provinceIds.indexOf(id);
+      if (row < 0) return;
+      state.goodIds.forEach((goodId, column) => {
+        state.priceRUSD[row * columns + column] = round.price[province * goodCount + goodId] as number;
+        state.edge[row * columns + column] = round.edge[province * goodCount + goodId] as number;
+      });
+    });
+  };
 
   // Demand columns: household records first, then production records (input order).
   const householdColumns = input.householdColumns;
@@ -1173,6 +1197,10 @@ export function runMarketDay(
             pushPiece(kind[demand] ?? 0, buyer[demand] ?? 0, tierOf[demand] ?? 0, goodId, sellerId, quantity, phase);
           }
           reservedByLot[lotIndex] = (reservedByLot[lotIndex] ?? 0) + quantity;
+          // S1 §45.15 (item 6): what lower-edge provinces sold into the hub's pool.
+          if (hubStageActive && round !== null && slotProvince[lotSlots[lotIndex] ?? 0] !== round.hubIndex) {
+            hubInflow[goodId] = (hubInflow[goodId] ?? 0) + quantity;
+          }
         }
         if (buyerStop <= lotStop) buyerIndex += 1;
         else break;
@@ -1258,6 +1286,11 @@ export function runMarketDay(
   const candidateStart = new Int32Array(provinceCount + 1);
   const candidateFill = new Int32Array(provinceCount);
   const hubSlots = scratchI32(scratch, "market.hubSlots", ownerCount);
+  // S1 §45.15 (item 6): the hub's extra demand (other provinces' draws) and supply (lower-edge
+  // sales into its pool), by good id.
+  let hubStageActive = false;
+  const hubDemand = new Float64Array(round === null ? 0 : goodCount);
+  const hubInflow = new Float64Array(round === null ? 0 : goodCount);
   const reachable = (index: number): boolean => round !== null && Number.isFinite(round.carriageUnitsPerTonne[index] as number);
   const allocateStaged = (
     count: number,
@@ -1310,6 +1343,13 @@ export function runMarketDay(
         }
       }
       if (hubCandidates > 0) {
+        // S1 §45.15 (item 6): what other provinces still lacked is demand on the hub's pool.
+        for (let item = 0; item < hubCandidates; item += 1) {
+          const demandRow = candidates[item] as number;
+          if (buyerProvince[demandRow] === hub) continue;
+          const lacking = (funded[demandRow] ?? 0) - (fulfilled[demandRow] ?? 0);
+          if (lacking > 0) hubDemand[goodId] = (hubDemand[goodId] ?? 0) + lacking;
+        }
         let pooled = 0;
         for (let province = 0; province < provinceCount; province += 1) {
           if (province !== hub && !(round.edge[province * goodCount + goodId] === -1 && reachable(province))) continue;
@@ -1318,7 +1358,11 @@ export function runMarketDay(
             pooled += 1;
           }
         }
-        if (pooled > 0) fulfilledTotal += allocate(hubCandidates, 2, goodId, lots, phase, hubSlots, pooled).fulfilled;
+        if (pooled > 0) {
+          hubStageActive = true;
+          fulfilledTotal += allocate(hubCandidates, 2, goodId, lots, phase, hubSlots, pooled).fulfilled;
+          hubStageActive = false;
+        }
       }
     }
     candidates.set(stagedCandidates.subarray(0, count));
@@ -1785,13 +1829,137 @@ export function runMarketDay(
       priceFundedByGood[offer.goodId] = adjusted.funded;
       sellableSupplyByGood[offer.goodId] = adjusted.supply;
     }
+    const priceReference = priceRuleReference(world, definitions, market);
     const priceUpdates = updateMarketPrices(
       market,
       definitions.goods,
       priceFundedByGood,
       sellableSupplyByGood,
-      priceRuleReference(world, definitions, market),
+      priceReference,
     );
+    // S1 §45.15 (item 6): the province rule for the staged goods. The hub's price is the
+    // market's; each other province follows its own stock-flow rule inside its range around the
+    // hub's new price. Other goods keep the market's rule, and their rows its price.
+    const provinceOfftakeByGood = new Float64Array(provinceCount * goodCount);
+    let provinceBandBindings = 0;
+    if (round !== null) {
+      const state = world.provincePrices;
+      const columns = state.goodIds.length;
+      const rowOfProvince = new Map(state.provinceIds.map((id, row) => [id, row]));
+      const stateRow = round.provinceIds.map((id) => rowOfProvince.get(id) ?? -1);
+      // Opening stock, demand, producers' funded input and output, by province × good.
+      const stockByProvince = new Float64Array(provinceCount * goodCount);
+      for (let index = 0; index < openingLotArray.count; index += 1) {
+        const province = buildingProvince(openingLotArray.owner[index] ?? -1);
+        const goodId = openingLotArray.good[index] ?? 0;
+        stockByProvince[province * goodCount + goodId] = (stockByProvince[province * goodCount + goodId] ?? 0) + (openingLotArray.quantity[index] ?? 0);
+      }
+      const demandByProvince = new Float64Array(provinceCount * goodCount);
+      for (let index = 0; index < demandCount; index += 1) {
+        const goodId = goodOf[index] ?? 0;
+        if (round.staged[goodId] !== 1) continue;
+        const cell = (buyerProvince[index] as number) * goodCount + goodId;
+        demandByProvince[cell] = (demandByProvince[cell] ?? 0) + (funded[index] ?? 0);
+      }
+      const outputByProvince = new Float64Array(provinceCount * goodCount);
+      const producedColumns = productionCore.columns;
+      for (let row = 0; row < producedColumns.rows; row += 1) {
+        const province = buildingProvince(producedColumns.buildingId[row] ?? -1);
+        for (let at = producedColumns.outputStart[row] ?? 0; at < (producedColumns.outputStart[row + 1] ?? 0); at += 1) {
+          const goodId = producedColumns.outputGood[at] ?? 0;
+          outputByProvince[province * goodCount + goodId] = (outputByProvince[province * goodCount + goodId] ?? 0) + (producedColumns.outputQuantity[at] ?? 0);
+        }
+      }
+      // Today's offtake by the seller's province: household purchases (by lot slot) and input uses.
+      for (let slot = 0; slot < ownerCount; slot += 1) {
+        const province = slotProvince[slot] as number;
+        for (let goodId = 0; goodId < goodCount; goodId += 1) {
+          const taken = householdTakenByCell[goodId * ownerCount + slot] ?? 0;
+          if (taken > 0) provinceOfftakeByGood[province * goodCount + goodId] = (provinceOfftakeByGood[province * goodCount + goodId] ?? 0) + taken;
+        }
+      }
+      for (let index = 0; index < productionCore.uses.used.length; index += 1) {
+        const used = productionCore.uses.used[index] ?? 0;
+        if (!(used > 0)) continue;
+        const province = buildingProvince(productionCore.uses.seller[index] ?? -1);
+        const goodId = productionCore.uses.good[index] ?? 0;
+        provinceOfftakeByGood[province * goodCount + goodId] = (provinceOfftakeByGood[province * goodCount + goodId] ?? 0) + used;
+      }
+      const freight = round.freightGoodId;
+      const transportPrice = freight === null ? 1 : (market.priceRUSD[freight] ?? 1);
+      const hub = round.hubIndex;
+      const updateByGood = new Map(priceUpdates.map((update, position) => [update.goodId, position]));
+      for (const good of definitions.goods) {
+        const goodId = good.id;
+        const column = state.goodIds.indexOf(goodId);
+        if (column < 0) continue;
+        if (round.staged[goodId] !== 1) {
+          // Gold and silver: one price per market, written to every row.
+          for (let province = 0; province < provinceCount; province += 1) {
+            const row = stateRow[province] as number;
+            if (row < 0) continue;
+            state.priceRUSD[row * columns + column] = market.priceRUSD[goodId] as number;
+            state.edge[row * columns + column] = 0;
+          }
+          continue;
+        }
+        const cover = good.stockCoverTargetDays as number;
+        const horizon = STOCK_GAP_HORIZON_COVER_MULTIPLE * cover;
+        const reference = priceReference.referencePriceByGood?.[goodId];
+        const bandBase = reference !== undefined && reference > 0 ? reference : good.basePrice1900RUSD;
+        const bandLow = bandBase * M3_PRICE_MIN_RATIO;
+        const bandHigh = bandBase * M3_PRICE_MAX_RATIO;
+        const band = (price: number): number => {
+          const held = Math.min(bandHigh, Math.max(bandLow, price));
+          if (held !== price) provinceBandBindings += 1;
+          return held;
+        };
+        const rule = (province: number, extraDemand: number, extraOutput: number): { price: number; imbalance: number; demand: number; offered: number } => {
+          const row = stateRow[province] as number;
+          const cell = province * goodCount + goodId;
+          const old = round.price[cell] as number;
+          const smoothed = state.offtakeObserved && row >= 0 ? (state.offtakeSmoothed[row * columns + column] as number) : 0;
+          const demand = (demandByProvince[cell] ?? 0) + extraDemand;
+          const output = (outputByProvince[cell] ?? 0) + extraOutput;
+          const imbalance = stockFlowImbalance(demand, output, stockByProvince[cell] ?? 0, cover * smoothed, horizon);
+          return { price: steppedPrice(old, imbalance), imbalance, demand, offered: output };
+        };
+        const hubRule = rule(hub, hubDemand[goodId] ?? 0, hubInflow[goodId] ?? 0);
+        const hubPrice = band(hubRule.price);
+        const oldHub = round.price[hub * goodCount + goodId] as number;
+        market.priceRUSD[goodId] = hubPrice;
+        const position = updateByGood.get(goodId);
+        if (position !== undefined) {
+          priceUpdates[position] = {
+            goodId,
+            oldPriceRUSD: oldHub,
+            newPriceRUSD: hubPrice,
+            fundedDemand: hubRule.demand,
+            sellableSupply: hubRule.offered,
+            imbalance: hubRule.imbalance,
+            dailyChange: hubPrice / oldHub - 1,
+          };
+        }
+        const carriedTonnes = round.viaHub[goodId] === 1 ? (round.tonnesPerUnit[goodId] as number) : Number.POSITIVE_INFINITY;
+        for (let province = 0; province < provinceCount; province += 1) {
+          const row = stateRow[province] as number;
+          if (row < 0) continue;
+          if (province === hub) {
+            state.priceRUSD[row * columns + column] = hubPrice;
+            state.edge[row * columns + column] = 0;
+            continue;
+          }
+          const own = rule(province, 0, 0).price;
+          const carriage = Number.isFinite(carriedTonnes)
+            ? (round.carriageUnitsPerTonne[province] as number) * carriedTonnes * transportPrice
+            : Number.POSITIVE_INFINITY;
+          const ranged = clampToRange(own, hubPrice, carriage);
+          const held = band(ranged.price);
+          state.priceRUSD[row * columns + column] = held;
+          state.edge[row * columns + column] = held === ranged.price ? ranged.edge : 0;
+        }
+      }
+    }
 
     const householdConsumptionByGood = householdTakenByGood;
     const lossByGood = new Array<number>(goodCount).fill(0);
@@ -1889,8 +2057,9 @@ export function runMarketDay(
       buildingId: carriageSellers,
       serviceUnits: carriageSellers.map((id) => carriageBySeller.get(id) ?? 0),
     };
+    const provinceOfftake = { provinceIds: round === null ? [] : [...round.provinceIds], byGood: provinceOfftakeByGood };
     Object.defineProperty(result, "columns", {
-      value: { transactions, householdFulfilled, flows, carriageOwed } satisfies MarketDayColumns,
+      value: { transactions, householdFulfilled, flows, carriageOwed, provinceOfftake, provinceBandBindings } satisfies MarketDayColumns,
       enumerable: false,
       writable: false,
     });
@@ -1923,6 +2092,7 @@ export function runMarketDay(
   } catch (error) {
     market.stockLots = openingLotArray;
     market.priceRUSD = openingPrices;
+    restoreProvinceRows();
     throw error;
   }
 }

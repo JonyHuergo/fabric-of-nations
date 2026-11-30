@@ -64,7 +64,9 @@ export {
   provincePriceGoodIds,
   provincePriceReader,
   syncProvincePricesToMarkets,
+  updateProvinceOfftake,
 } from "./provincePrices.js";
+export { clampToRange, steppedPrice, stockFlowImbalance } from "./provincePriceRule.js";
 export {
   assertValidProvinceGeography,
   carriageRateOf,

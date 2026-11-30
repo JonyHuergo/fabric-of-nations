@@ -9,6 +9,8 @@
  */
 
 import type { Id } from "../types.js";
+import type { World } from "../world.js";
+import { OFFTAKE_SMOOTHING_DAYS } from "./constants.js";
 import type { EconomyDefinitions, Market, ProvincePriceState } from "./types.js";
 import type { ProvinceEconomy } from "../population/types.js";
 
@@ -168,4 +170,57 @@ export function assertValidProvincePriceState(
     const edge = state.edge[cell] as number;
     if (edge !== -1 && edge !== 0 && edge !== 1) throw new RangeError(`${path}.edge[${String(cell)}] must be -1, 0 or 1`);
   }
+}
+
+/**
+ * S1 §45.15 (item 6): at the day's end, each province's offtake of each storable good today,
+ * smoothed into `offtakeSmoothed` over OFFTAKE_SMOOTHING_DAYS (the first observation is copied):
+ * - the round's household purchases and input uses, by the seller's province (market results);
+ * - exports, by the shipper's province;
+ * - construction materials and armaments procured, at the market's hub (they take from the
+ *   market's stock, not from a province's).
+ */
+export function updateProvinceOfftake(
+  world: World,
+  definitions: EconomyDefinitions,
+  results: readonly { readonly columns?: { readonly provinceOfftake: { readonly provinceIds: readonly Id[]; readonly byGood: Float64Array } } }[],
+  shipments: readonly { readonly sellerBuildingId: Id; readonly goodId: Id; readonly quantity: number }[],
+  hubTakings: readonly { readonly marketId: Id; readonly goodId: Id; readonly quantity: number }[],
+): void {
+  const state = world.provincePrices;
+  if (!state.enabled) return;
+  const goodCount = definitions.goods.length;
+  const columns = state.goodIds.length;
+  const columnOf = new Int32Array(goodCount).fill(-1);
+  state.goodIds.forEach((goodId, column) => {
+    if (goodId >= 0 && goodId < goodCount) columnOf[goodId] = column;
+  });
+  const rowOf = new Map(state.provinceIds.map((id, row) => [id, row]));
+  const observed = new Float64Array(state.provinceIds.length * columns);
+  const add = (provinceId: Id | undefined, goodId: Id, quantity: number): void => {
+    if (provinceId === undefined || !(quantity > 0) || goodId < 0 || goodId >= goodCount) return;
+    const row = rowOf.get(provinceId);
+    const column = columnOf[goodId] as number;
+    if (row === undefined || column < 0) return;
+    observed[row * columns + column] = (observed[row * columns + column] as number) + quantity;
+  };
+  for (const result of results) {
+    const offtake = result.columns?.provinceOfftake;
+    if (offtake === undefined) continue;
+    offtake.provinceIds.forEach((provinceId, index) => {
+      for (let goodId = 0; goodId < goodCount; goodId += 1) add(provinceId, goodId, offtake.byGood[index * goodCount + goodId] ?? 0);
+    });
+  }
+  const provinceOfBuilding = new Map(world.buildings.map((building) => [building.id, building.provinceId]));
+  for (const shipment of shipments) add(provinceOfBuilding.get(shipment.sellerBuildingId), shipment.goodId, shipment.quantity);
+  const hubOf = new Map((definitions.geography?.hubs ?? []).map((hub) => [hub.marketId, hub.provinceId]));
+  for (const taking of hubTakings) add(hubOf.get(taking.marketId), taking.goodId, taking.quantity);
+  const weight = 1 - Math.exp(-1 / OFFTAKE_SMOOTHING_DAYS);
+  for (let cell = 0; cell < observed.length; cell += 1) {
+    const x = observed[cell] as number;
+    if (!Number.isFinite(x) || x < 0) throw new RangeError(`province offtake cell ${String(cell)} is invalid`);
+    const previous = state.offtakeSmoothed[cell] as number;
+    state.offtakeSmoothed[cell] = state.offtakeObserved ? previous + (x - previous) * weight : x;
+  }
+  state.offtakeObserved = true;
 }

@@ -33,7 +33,7 @@ export interface ProvinceRoundContext {
   readonly carriageUnitsPerTonne: Float64Array;
   /** Tonnes per unit by good id (0 for goods never carried). */
   readonly tonnesPerUnit: Float64Array;
-  /** 1 for goods allocated in two stages (storable goods). */
+  /** 1 for goods allocated in two stages (storable goods with a cover target). */
   readonly staged: Uint8Array;
   /** 1 for staged goods that may go through the hub (tradeable, with tonnes per unit). */
   readonly viaHub: Uint8Array;
@@ -111,7 +111,9 @@ export function buildProvinceRoundContext(
   const staged = new Uint8Array(goodCount);
   const viaHub = new Uint8Array(goodCount);
   for (const good of definitions.goods) {
-    if (good.storable === false) continue;
+    // A storable good with a cover target is priced and allocated by province; gold and silver
+    // (no cover target: their mints hold them at a world parity) keep one pool and one price.
+    if (good.storable === false || good.stockCoverTargetDays === undefined) continue;
     staged[good.id] = 1;
     if (good.tradeable !== false && good.tonnesPerUnit !== undefined) {
       viaHub[good.id] = 1;
@@ -167,7 +169,7 @@ export function hubAccess(world: World, definitions: EconomyDefinitions): HubAcc
   };
   const viaHub = (goodId: Id): boolean => {
     const good = definitions.goods[goodId];
-    return good !== undefined && good.storable !== false && good.tradeable !== false && good.tonnesPerUnit !== undefined;
+    return good !== undefined && good.storable !== false && good.stockCoverTargetDays !== undefined && good.tradeable !== false && good.tonnesPerUnit !== undefined;
   };
   const reachableLeg = (provinceId: Id): number => {
     const row = tableRow.get(provinceId);

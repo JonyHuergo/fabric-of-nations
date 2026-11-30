@@ -69,12 +69,17 @@ describe("S1 §45.15 O6 step 2, item 2: the province price state", () => {
     expect(serializeWorld(restored)).toBe(saved);
   });
 
-  test("interim (until item 6): after a day the rows still follow their market's price", () => {
+  test("after a day the hub's row is the market's price (item 6)", () => {
     const scenario = provincePriceScenario();
     const world = createEconomyWorld(scenario, { seed: 20_261_023 });
     for (let day = 0; day < 3; day += 1) tick(world, context(scenario));
-    expect(world.dayIndex).toBeGreaterThan(0);
-    rowsMatchMarkets(world);
+    const state = world.provincePrices;
+    const market = world.markets.find((entry) => entry.id === 0);
+    const hubRow = state.provinceIds.indexOf(0);
+    for (let column = 0; column < state.goodIds.length; column += 1) {
+      expect(state.priceRUSD[hubRow * state.goodIds.length + column]).toBe(market?.priceRUSD[state.goodIds[column] ?? -1]);
+    }
+    expect(state.offtakeObserved).toBe(true);
   });
 
   test("validation refuses impossible states", () => {

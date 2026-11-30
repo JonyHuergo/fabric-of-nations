@@ -1046,3 +1046,12 @@ export const CARRIAGE_RAIL_RUSD_PER_TONNE_KM = 0.035;
  * base prices; 69 % of grain's base value per 1,000 km (plan §45.1).
  */
 export const CARRIAGE_CART_RUSD_PER_TONNE_KM = 0.28;
+
+/**
+ * S1 §45.15 (O6 step 2, item 6), provisional: the horizon H over which a province's price rule
+ * closes the gap between its stock and its target T × ŝ, as a multiple of the good's cover target
+ * T (H = this × T, days). First equal to T (§45.15); the fixture compares T/2, T and 2T. D1 read
+ * the whole gap as one day's demand, which drove the five- to tenfold food price cycle (§41.12
+ * item 3).
+ */
+export const STOCK_GAP_HORIZON_COVER_MULTIPLE = 1;

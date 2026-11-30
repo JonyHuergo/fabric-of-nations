@@ -2,6 +2,7 @@
  * S1 §45.15 (O6 step 2): the M5 fixture with province geography. Market 0 has its hub in A1
  * (coastal); A2 is inland, 300 km from A1 by cart; C1 is coastal, 400 km from A1 by sea. Market 1
  * is B1 alone (its own hub). Grain and food carry 0.001 t a kg, clothing 0.0005 t a garment.
+ * The three goods have a 60-day cover target (so they are priced and allocated by province).
  * A fourth good, transport services (1 RUSD a unit, not storable), is what carriage is owed in.
  * At the interim rates A2's carriage to the hub is 300 km × 0.28 = 84 units a tonne, C1's
  * 400 km × 0.0071 = 2.84.
@@ -15,7 +16,12 @@ export const PP_TRANSPORT = 3;
 export function provincePriceScenario(): EconomyScenarioDef {
   const scenario = m5Scenario();
   const goods = [
-    ...scenario.definitions.goods.map((good) => ({ ...good, tonnesPerUnit: good.unitLabel === "kg" ? 0.001 : 0.0005 })),
+    ...scenario.definitions.goods.map((good) => ({
+      ...good,
+      tonnesPerUnit: good.unitLabel === "kg" ? 0.001 : 0.0005,
+      // A cover target makes a storable good priced and allocated by province (S1 §45.15).
+      stockCoverTargetDays: 60,
+    })),
     {
       id: PP_TRANSPORT,
       key: "transport-services",

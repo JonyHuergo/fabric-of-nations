@@ -8,7 +8,7 @@
  */
 
 import { cloneResourceState } from "./resourceState.js";
-import { cloneProvincePriceState, provincePriceReader, syncProvincePricesToMarkets } from "./provincePrices.js";
+import { cloneProvincePriceState, provincePriceReader, updateProvinceOfftake } from "./provincePrices.js";
 import { cloneLabourMarketState } from "./labourState.js";
 import { extractFromDeposit, runDiscoveryPhase, type DiscoveryPhaseResult } from "./resources.js";
 import {
@@ -1241,8 +1241,6 @@ function runMarketAttempt(
   // S1 §45.15 (O6 step 2): the carriage today's pieces owe through the hub joins the freight
   // owed (settlement has just cleared yesterday's), bought tomorrow as F1's freight.
   mergeCarriageOwed(world, results);
-  // S1 §45.18 (interim, until item 6's price rule): the province rows follow their market.
-  syncProvincePricesToMarkets(world.provincePrices, world.provinceEconomies, world.markets);
   return {
     household,
     production,
@@ -1590,6 +1588,9 @@ export function runEconomicDay(
     ...construction.materialsTaken,
     ...military.procurement,
   ]);
+  // S1 §45.15 (item 6): each province's offtake: the round's (by seller), exports by the
+  // shipper's province, and construction and procurement at the hub (they take from the market).
+  updateProvinceOfftake(world, economyDefinitions, marketResults, trade.shipments, [...construction.materialsTaken, ...military.procurement]);
 
   // M5b debt phase: accrue daily interest, service coupons/maturities, and on a
   // month-end finance the accrued fiscal deficit before the M4b close.
