@@ -12061,3 +12061,106 @@ data's sources and the credits), and read Spain's licence by other means before 
 - (b) Another weight (name it).
 
 **Recommended: (a).** It uses only people and activity already in the data.
+
+**Q220 to Q222 answered (2026-11-30):** Q220 (a), the designer: "use with the citation". Atack's US
+lines are used with his suggested citation, and the missing licence is recorded with the source.
+Q221 (a) and Q222 (a), "I approve your recommendation": the Italian and Galician datasets are
+downloaded (CC BY 4.0, cited), Spain's licence is read by other means before its download, and N1 is
+built as planned.
+
+### 45.25 N1 built: railway route length by province, 1900; N2's plan (2026-11-30)
+
+**Built** (data only; nothing in the tick reads it yet):
+- `scripts/n1/extract-rail-lines.mjs` reads the downloads, which stay outside the repository in
+  `.cache-s1/rail/`, one folder each. It writes the derived lengths with their sources to
+  `n1/rail_lines_1900.json`:
+  - **United States** (Atack, cited, no licence stated; Q220 (a)): miles by 1900 state, from each
+    segment's year in operation and length; 180,557 miles open by 1900.
+  - **Italy** (Ciccarelli and Groote, CC BY 4.0; the authors' ArcGIS layer in WGS 84): 923 lines
+    open by 1900, cut into pieces of at most 0.5 km by P1's polygons. That gives 15,581 km. 842 km
+    of coastal line fell outside the simplified coastline and went to the nearest Italian
+    province; 12 km ran into other countries and were left out.
+  - **Galicia and Austrian Silesia** (Kaim and co-authors, CC BY 4.0; EPSG:3035, inverted by
+    Snyder's formulas): 3,966 km in the five provinces the dataset covers. 256 km that run on into
+    neighbouring provinces were left out.
+- `n1/railway_lengths_1900.json`: the Canadian table's 75 rows (Russia's one row split in two), each placed on its territories or
+  provinces. Russia's European and Asian parts are split by the table's footnote, Turkey in Europe
+  and Turkey in Asia are placed separately, and grouped colonies go to their provinces.
+  - **Two rows are left out, each with its reason:** Hong Kong's 297 miles (its only line, the
+    Kowloon-Canton, opened in 1910) and Abyssinia's line (opened in December 1901).
+  - Two readings are flagged to check: New Zealand's figure, and "Rhodesia and East Africa", a
+    round 4,000 miles.
+- `scripts/n1/build-railways-1900.mjs` → `n1/railways_1900.json`:
+  - each row's length lands on its provinces exactly;
+  - the US and Italy are placed by their lines (scaled to the table's totals: × 1.092 and × 1.014);
+  - Austria-Hungary takes Galicia's measured lengths, and the rest of its total is spread;
+  - everywhere else the spread rule applies (town dwellers + non-farm jobs; Q222).
+- Result: **815,683 km of railway in 1,278 of 1,687 provinces**, about 506,800 miles. 41 % is placed
+  by lines and 59 % spread. 66 territories have none in the source, and 12 of them had lines in 1900
+  that are still to be sourced (`knownMissing`: Bulgaria, Luxembourg, the Sudan, the Congo Free
+  State, Korea, Taiwan, Angola, Mozambique, British West Africa, Eritrea, German East and South
+  West Africa).
+- Tests: `data/railways-1900.test.ts` (4) passes, both scripts' `--check` modes report current, and
+  `typecheck` and `lint` pass.
+
+**How good is the spread?** Tested on the two countries whose lines we have: the share of the line
+datasets' track that each weight would put in the wrong province (`scratch/n1weights.mjs`):
+
+| Weight | United States (49 states) | Italy (19 provinces) |
+|---|---:|---:|
+| Town dwellers + non-farm jobs (approved) | 21.9 % | 15.0 % |
+| Population | 21.8 % | 14.9 % |
+| Town dwellers + all jobs | 22.0 % | 15.2 % |
+| All jobs + arable hectares ÷ 100 | 20.6 % | 14.9 % |
+
+- **No weight we have does better.** The approved one stays. Where line data exists it replaces the
+  spread.
+- The spread puts much track in small city provinces: London 3,841 km of Britain's 35,531, Vienna
+  3,844 km. In China it puts 68 of 645 km in Sichuan, which had no railway in 1900. Line data for
+  more countries is the remedy.
+
+**Not done:**
+- **Spain:** the licence is read (CC BY 4.0 on the CORA page), but the repository refuses automated
+  downloads, and I did not work around it. Spain is spread for now.
+- **The 12 known missing:** HathiTrust's search renders blank in the built-in browser, and Claude in
+  Chrome is not connected. They wait for Chrome or a manual copy of the pages.
+- Nothing is committed to the generators yet (P2 reads N1 in N2), so the data version is still v23.
+
+**N2's plan: the infrastructure state, and links that follow it** (fixture first; schema 41):
+- **State, per province** (typed columns, saved):
+  - railway route-km (N1);
+  - railway capacity in tonne-kilometres a day = route-km × K_rail;
+  - harbour capacity in tonnes a day (N1b);
+  - a road level.
+  These change only by construction (N5).
+- **K_rail:** provisional, from the 1900 US traffic density. The ICC's *Statistics of Railways* for
+  1900 gives the tonne-miles carried and the miles of line, and K_rail = that density × a headroom,
+  both documented. I read the source before fixing it. My recollection, about 1,800 t-km a day per
+  km of line, is not a fact until read.
+- **Links follow the state** (S9's rule):
+  - rail when both provinces have railway;
+  - sea between two harbours;
+  - road (cart) otherwise.
+
+  This replaces Q205's rule (rail in Europe and the contiguous US). The carriage table is
+  recomputed only when the state changes.
+- **Roads:** every province opens at level 1 (cart, today's rate). Road building comes with N5.
+- **N1b, harbours:** tonnage entered and cleared by port, from the *Statesman's Year-Book* (the 21
+  hubs of §45.17 already have theirs). Elsewhere a coastal province's harbour is spread by people
+  and trade, never by coastline.
+- Nothing rations or charges for passage until N3. N2 changes results only through the link modes.
+  Its 60 days are measured, and the full suite runs before N3.
+
+**Q223. Spain's lines.**
+- (a) **Leave Spain spread for now.** If you download the CORA folders IberianGauge and NarrowGauge
+  (CC BY 4.0) into `.cache-s1/rail/spain-esteban/`, I add them.
+- (b) Wait for Spain before N2.
+
+**Recommended: (a).**
+
+**Q224. N2's plan as above** (state per province, K_rail read from the 1900 ICC report, links
+that follow the state, roads at level 1, harbours as N1b)?
+- (a) **Approve.**
+- (b) Change it (say how).
+
+**Recommended: (a).**

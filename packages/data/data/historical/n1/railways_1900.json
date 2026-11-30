@@ -1,0 +1,5891 @@
+{
+  "meta": {
+    "description": "S1 §45.24 (N1): railway route length by province in 1900, km. Country lengths from the Statistical Year-Book of Canada 1902; placed by licensed line datasets where they exist, else spread by people and activity (town dwellers + non-farm jobs). Built by scripts/n1/build-railways-1900.mjs.",
+    "year": 1900,
+    "weight": "town dwellers (population × urban share) + non-farm jobs (every building outside agriculture: level × reference throughput × workers per throughput unit)"
+  },
+  "sources": {
+    "syb-canada-1902": "Statistical Year-Book of Canada for 1902 (Department of Agriculture, Ottawa, 1903), pp. 384-385, 'Steam railways in the British Empire' and 'Railways in foreign countries', miles of railway, 'compiled from a variety of sources'. Statistics Canada historical collection, https://www66.statcan.gc.ca/eng/1902/190203980384_p.%20384.pdf and 190203990385_p.%20385.pdf; public domain.",
+    "atack-2016": "Jeremy Atack, \"Historical Geographic Information Systems (GIS) database of U.S. Railroads for 1826-1911\" (May 2016; revised 31 Oct 2023), file RR1826-1911Modified103123, https://my.vanderbilt.edu/jeremyatack/data-downloads/. No licence stated; used with the author's suggested citation (designer, Q220 (a), 2026-11-30).",
+    "ciccarelli-groote-2020": "Carlo Ciccarelli and Peter Groote, \"GIS dataset of Italian railway development, 1839-1913\", Mendeley Data V1, DOI 10.17632/rjwccjgy7z.1, CC BY 4.0; see Ciccarelli and Groote (2017), Rivista di Storia Economica, and (2018), Scienze Regionali. Layer ItalyRailways of the authors' ArcGIS Online feature service.",
+    "kaim-2020": "Dominik Kaim, Jakub Taczanowski, Marcin Szwagrzyk and Krzysztof Ostafin, \"Railway network of Galicia and Austrian Silesia 1847-1914\", Mendeley Data V3, DOI 10.17632/h2gzf2pggm.3, CC BY 4.0; related article https://doi.org/10.1080/17445647.2020.1762774."
+  },
+  "rows": [
+    {
+      "row": "United Kingdom",
+      "page": 384,
+      "miles": 22078,
+      "km": 35531.097,
+      "method": "spread",
+      "provinces": 51
+    },
+    {
+      "row": "India",
+      "page": 384,
+      "miles": 25525,
+      "km": 41078.506,
+      "method": "spread",
+      "provinces": 27
+    },
+    {
+      "row": "Canada",
+      "page": 384,
+      "miles": 18868,
+      "km": 30365.103,
+      "method": "spread",
+      "provinces": 12
+    },
+    {
+      "row": "Australia",
+      "page": 384,
+      "miles": 13821,
+      "km": 22242.743,
+      "method": "spread",
+      "provinces": 11
+    },
+    {
+      "row": "New Zealand",
+      "page": 384,
+      "miles": 2323,
+      "km": 3738.506,
+      "method": "spread",
+      "provinces": 25,
+      "check": "the scan's text layer reads '2,b23'; the image reads 2,323"
+    },
+    {
+      "row": "Cape of Good Hope",
+      "page": 384,
+      "miles": 3122,
+      "km": 5024.372,
+      "method": "spread",
+      "provinces": 4
+    },
+    {
+      "row": "Natal with Zululand",
+      "page": 384,
+      "miles": 626,
+      "km": 1007.449,
+      "method": "spread",
+      "provinces": 1
+    },
+    {
+      "row": "Rhodesia and East Africa",
+      "page": 384,
+      "miles": 4000,
+      "km": 6437.376,
+      "method": "spread",
+      "provinces": 14,
+      "check": "a round figure, probably with lines then building; spread over Southern Rhodesia and British East Africa"
+    },
+    {
+      "row": "Ceylon",
+      "page": 384,
+      "miles": 298,
+      "km": 479.585,
+      "method": "spread",
+      "provinces": 4
+    },
+    {
+      "row": "Jamaica",
+      "page": 384,
+      "miles": 185,
+      "km": 297.729,
+      "method": "spread",
+      "provinces": 3
+    },
+    {
+      "row": "Mauritius",
+      "page": 384,
+      "miles": 105,
+      "km": 168.981,
+      "method": "spread",
+      "provinces": 1
+    },
+    {
+      "row": "Newfoundland",
+      "page": 384,
+      "miles": 672,
+      "km": 1081.479,
+      "method": "spread",
+      "provinces": 1
+    },
+    {
+      "row": "Trinidad",
+      "page": 384,
+      "miles": 89,
+      "km": 143.232,
+      "method": "spread",
+      "provinces": 1
+    },
+    {
+      "row": "Barbados",
+      "page": 384,
+      "miles": 24,
+      "km": 38.624,
+      "method": "spread",
+      "provinces": 1
+    },
+    {
+      "row": "British Guiana",
+      "page": 384,
+      "miles": 94,
+      "km": 151.278,
+      "method": "spread",
+      "provinces": 3
+    },
+    {
+      "row": "Malta",
+      "page": 384,
+      "miles": 8,
+      "km": 12.875,
+      "method": "spread",
+      "provinces": 1
+    },
+    {
+      "row": "Transvaal",
+      "page": 384,
+      "miles": 1203,
+      "km": 1936.041,
+      "method": "spread",
+      "provinces": 4
+    },
+    {
+      "row": "Orange River State",
+      "page": 384,
+      "miles": 597,
+      "km": 960.778,
+      "method": "spread",
+      "provinces": 1
+    },
+    {
+      "row": "Borneo",
+      "page": 384,
+      "miles": 35,
+      "km": 56.327,
+      "method": "spread",
+      "provinces": 1
+    },
+    {
+      "row": "Austria-Hungary and Bosnia",
+      "page": 384,
+      "miles": 22917,
+      "km": 36881.336,
+      "method": "lines + spread",
+      "provinces": 55
+    },
+    {
+      "row": "Belgium",
+      "page": 384,
+      "miles": 3943,
+      "km": 6345.643,
+      "method": "spread",
+      "provinces": 11
+    },
+    {
+      "row": "Denmark",
+      "page": 384,
+      "miles": 1865,
+      "km": 3001.427,
+      "method": "spread",
+      "provinces": 5
+    },
+    {
+      "row": "France",
+      "page": 384,
+      "miles": 26904,
+      "km": 43297.791,
+      "method": "spread",
+      "provinces": 93
+    },
+    {
+      "row": "Germany",
+      "page": 384,
+      "miles": 31933,
+      "km": 51391.182,
+      "method": "spread",
+      "provinces": 35
+    },
+    {
+      "row": "Greece",
+      "page": 384,
+      "miles": 696,
+      "km": 1120.103,
+      "method": "spread",
+      "provinces": 12
+    },
+    {
+      "row": "Holland",
+      "page": 384,
+      "miles": 1994,
+      "km": 3209.032,
+      "method": "spread",
+      "provinces": 12
+    },
+    {
+      "row": "Italy",
+      "page": 384,
+      "miles": 9821,
+      "km": 15805.367,
+      "method": "lines",
+      "provinces": 19
+    },
+    {
+      "row": "Norway",
+      "page": 384,
+      "miles": 1286,
+      "km": 2069.616,
+      "method": "spread",
+      "provinces": 20
+    },
+    {
+      "row": "Portugal",
+      "page": 384,
+      "miles": 1474,
+      "km": 2372.173,
+      "method": "spread",
+      "provinces": 20
+    },
+    {
+      "row": "Roumania",
+      "page": 384,
+      "miles": 2061,
+      "km": 3316.858,
+      "method": "spread",
+      "provinces": 5
+    },
+    {
+      "row": "Russia and Finland (in Europe)",
+      "page": 384,
+      "miles": 31820,
+      "km": 51209.326,
+      "method": "spread",
+      "provinces": 110
+    },
+    {
+      "row": "Russia in Asia",
+      "page": 384,
+      "miles": 4706,
+      "km": 7573.573,
+      "method": "spread",
+      "provinces": 40
+    },
+    {
+      "row": "Servia",
+      "page": 384,
+      "miles": 359,
+      "km": 577.754,
+      "method": "spread",
+      "provinces": 5
+    },
+    {
+      "row": "Spain",
+      "page": 384,
+      "miles": 8300,
+      "km": 13357.555,
+      "method": "spread",
+      "provinces": 50
+    },
+    {
+      "row": "Sweden",
+      "page": 384,
+      "miles": 7034,
+      "km": 11320.126,
+      "method": "spread",
+      "provinces": 21
+    },
+    {
+      "row": "Switzerland",
+      "page": 384,
+      "miles": 2458,
+      "km": 3955.768,
+      "method": "spread",
+      "provinces": 26
+    },
+    {
+      "row": "Turkey in Europe",
+      "page": 384,
+      "miles": 1952,
+      "km": 3141.439,
+      "method": "spread",
+      "provinces": 7
+    },
+    {
+      "row": "Asiatic Turkey",
+      "page": 384,
+      "miles": 1715,
+      "km": 2760.025,
+      "method": "spread",
+      "provinces": 30
+    },
+    {
+      "row": "China",
+      "page": 384,
+      "miles": 401,
+      "km": 645.347,
+      "method": "spread",
+      "provinces": 30
+    },
+    {
+      "row": "Dutch Possessions, Java and Sumatra",
+      "page": 384,
+      "miles": 1335,
+      "km": 2148.474,
+      "method": "spread",
+      "provinces": 18
+    },
+    {
+      "row": "Japan",
+      "page": 384,
+      "miles": 4750,
+      "km": 7644.384,
+      "method": "spread",
+      "provinces": 9
+    },
+    {
+      "row": "Persia",
+      "page": 384,
+      "miles": 34,
+      "km": 54.718,
+      "method": "spread",
+      "provinces": 11
+    },
+    {
+      "row": "Philippines",
+      "page": 384,
+      "miles": 120,
+      "km": 193.121,
+      "method": "spread",
+      "provinces": 6
+    },
+    {
+      "row": "Malay States",
+      "page": 384,
+      "miles": 124,
+      "km": 199.559,
+      "method": "spread",
+      "provinces": 4
+    },
+    {
+      "row": "Siam",
+      "page": 384,
+      "miles": 203,
+      "km": 326.697,
+      "method": "spread",
+      "provinces": 11
+    },
+    {
+      "row": "French Possessions (Asia)",
+      "page": 384,
+      "miles": 213,
+      "km": 342.79,
+      "method": "spread",
+      "provinces": 6
+    },
+    {
+      "row": "Algiers and Tunis",
+      "page": 385,
+      "miles": 2642,
+      "km": 4251.887,
+      "method": "spread",
+      "provinces": 12
+    },
+    {
+      "row": "Reunion, Senegal, &c.",
+      "page": 385,
+      "miles": 683,
+      "km": 1099.182,
+      "method": "spread",
+      "provinces": 37
+    },
+    {
+      "row": "Egypt",
+      "page": 385,
+      "miles": 2885,
+      "km": 4642.957,
+      "method": "spread",
+      "provinces": 11
+    },
+    {
+      "row": "Argentine Republic",
+      "page": 385,
+      "miles": 10412,
+      "km": 16756.49,
+      "method": "spread",
+      "provinces": 25
+    },
+    {
+      "row": "Bolivia",
+      "page": 385,
+      "miles": 621,
+      "km": 999.403,
+      "method": "spread",
+      "provinces": 10
+    },
+    {
+      "row": "Brazil",
+      "page": 385,
+      "miles": 9195,
+      "km": 14797.918,
+      "method": "spread",
+      "provinces": 20
+    },
+    {
+      "row": "Chile",
+      "page": 385,
+      "miles": 2850,
+      "km": 4586.63,
+      "method": "spread",
+      "provinces": 19
+    },
+    {
+      "row": "Colombia",
+      "page": 385,
+      "miles": 400,
+      "km": 643.738,
+      "method": "spread",
+      "provinces": 37
+    },
+    {
+      "row": "Ecuador",
+      "page": 385,
+      "miles": 186,
+      "km": 299.338,
+      "method": "spread",
+      "provinces": 24
+    },
+    {
+      "row": "Hayti",
+      "page": 385,
+      "miles": 71,
+      "km": 114.263,
+      "method": "spread",
+      "provinces": 10
+    },
+    {
+      "row": "Mexico",
+      "page": 385,
+      "miles": 9597,
+      "km": 15444.874,
+      "method": "spread",
+      "provinces": 32
+    },
+    {
+      "row": "Paraguay",
+      "page": 385,
+      "miles": 156,
+      "km": 251.058,
+      "method": "spread",
+      "provinces": 18
+    },
+    {
+      "row": "Peru",
+      "page": 385,
+      "miles": 1056,
+      "km": 1699.467,
+      "method": "spread",
+      "provinces": 24
+    },
+    {
+      "row": "United States",
+      "page": 385,
+      "miles": 197237,
+      "km": 317422.183,
+      "method": "lines",
+      "provinces": 49
+    },
+    {
+      "row": "Uruguay",
+      "page": 385,
+      "miles": 1144,
+      "km": 1841.09,
+      "method": "spread",
+      "provinces": 19
+    },
+    {
+      "row": "Venezuela",
+      "page": 385,
+      "miles": 529,
+      "km": 851.343,
+      "method": "spread",
+      "provinces": 25
+    },
+    {
+      "row": "Costa Rica",
+      "page": 385,
+      "miles": 130,
+      "km": 209.215,
+      "method": "spread",
+      "provinces": 7
+    },
+    {
+      "row": "Guatemala",
+      "page": 385,
+      "miles": 397,
+      "km": 638.91,
+      "method": "spread",
+      "provinces": 22
+    },
+    {
+      "row": "Honduras",
+      "page": 385,
+      "miles": 60,
+      "km": 96.561,
+      "method": "spread",
+      "provinces": 18
+    },
+    {
+      "row": "Nicaragua",
+      "page": 385,
+      "miles": 150,
+      "km": 241.402,
+      "method": "spread",
+      "provinces": 17
+    },
+    {
+      "row": "Salvador",
+      "page": 385,
+      "miles": 72,
+      "km": 115.873,
+      "method": "spread",
+      "provinces": 14
+    },
+    {
+      "row": "Porto Rico",
+      "page": 385,
+      "miles": 470,
+      "km": 756.392,
+      "method": "spread",
+      "provinces": 1
+    },
+    {
+      "row": "Guadeloupe",
+      "page": 385,
+      "miles": 60,
+      "km": 96.561,
+      "method": "spread",
+      "provinces": 2
+    },
+    {
+      "row": "Martinique",
+      "page": 385,
+      "miles": 12,
+      "km": 19.312,
+      "method": "spread",
+      "provinces": 1
+    },
+    {
+      "row": "Cuba",
+      "page": 385,
+      "miles": 1520,
+      "km": 2446.203,
+      "method": "spread",
+      "provinces": 7
+    },
+    {
+      "row": "Saint Domingo",
+      "page": 385,
+      "miles": 116,
+      "km": 186.684,
+      "method": "spread",
+      "provinces": 5
+    },
+    {
+      "row": "Hawaii",
+      "page": 385,
+      "miles": 100,
+      "km": 160.934,
+      "method": "spread",
+      "provinces": 1
+    }
+  ],
+  "excluded": [
+    {
+      "row": "Hong Kong",
+      "miles": 297,
+      "reason": "not credible: Hong Kong's only railway, the Kowloon-Canton line, opened in 1910; left out pending a second source"
+    },
+    {
+      "row": "Abyssinia",
+      "miles": 163,
+      "reason": "opened in December 1901, after the opening day (1900-01-01)"
+    }
+  ],
+  "territories": {
+    "alg": 2797.801,
+    "arg-home": 16756.49,
+    "aus-home": 22242.743,
+    "aut-home": 36881.336,
+    "bea": 4610.682,
+    "bel-home": 6345.643,
+    "bin": 41078.506,
+    "bol-home": 999.403,
+    "bpo": 168.981,
+    "bra-home": 14797.918,
+    "bwi": 630.863,
+    "can-home": 30365.103,
+    "cap": 5024.372,
+    "cey": 479.585,
+    "che-home": 3955.768,
+    "chl-home": 4586.63,
+    "chn-home": 645.347,
+    "col-home": 643.738,
+    "cos-home": 209.215,
+    "cra": 1826.694,
+    "cub-home": 2446.203,
+    "dei": 2148.474,
+    "deu-home": 51391.182,
+    "dnk-home": 3001.427,
+    "dom-home": 186.684,
+    "ecu-home": 299.338,
+    "egy": 4642.957,
+    "esp-home": 13357.555,
+    "fic": 342.79,
+    "fin": 1884.702,
+    "fra-home": 43413.664,
+    "fwa": 1036.651,
+    "gbr-home": 35531.097,
+    "grc-home": 1120.103,
+    "gua-home": 638.91,
+    "hon-home": 96.561,
+    "hti-home": 114.263,
+    "ita-home": 15805.367,
+    "jpn-home": 7644.384,
+    "mad": 62.531,
+    "mal": 255.886,
+    "mex-home": 15444.874,
+    "mlt": 12.875,
+    "nat": 1007.449,
+    "nfd": 1081.479,
+    "nic-home": 241.402,
+    "nld-home": 3209.032,
+    "nor-home": 2069.616,
+    "nzl-home": 3738.506,
+    "orf-home": 960.778,
+    "ott-home": 5901.464,
+    "per-home": 54.718,
+    "phl": 193.121,
+    "pri": 756.392,
+    "prt-home": 2372.173,
+    "pru-home": 1699.467,
+    "pry-home": 251.058,
+    "rom-home": 3316.858,
+    "rus-home": 56898.197,
+    "sal-home": 115.873,
+    "srb-home": 577.754,
+    "swe-home": 11320.126,
+    "tha-home": 326.697,
+    "tun": 1454.085,
+    "ury-home": 1841.09,
+    "usa-home": 317583.117,
+    "ven-home": 851.343,
+    "zar-home": 1936.041
+  },
+  "provinces": {
+    "af-alg-algiers-and-the-mitidja": {
+      "routeKm": 315.545,
+      "method": "spread"
+    },
+    "af-alg-bechar-and-the-west-sahara": {
+      "routeKm": 255.804,
+      "method": "spread"
+    },
+    "af-alg-constantine-and-the-east": {
+      "routeKm": 788.133,
+      "method": "spread"
+    },
+    "af-alg-laghouat-and-the-southern-territories": {
+      "routeKm": 451.558,
+      "method": "spread"
+    },
+    "af-alg-oran-and-the-west": {
+      "routeKm": 528.288,
+      "method": "spread"
+    },
+    "af-alg-ouargla-and-the-east-sahara": {
+      "routeKm": 128.089,
+      "method": "spread"
+    },
+    "af-alg-the-kabylie": {
+      "routeKm": 307.913,
+      "method": "spread"
+    },
+    "af-bea-buganda": {
+      "routeKm": 583.005,
+      "method": "spread"
+    },
+    "af-bea-eastern-province-of-uganda": {
+      "routeKm": 514.082,
+      "method": "spread"
+    },
+    "af-bea-jubaland": {
+      "routeKm": 177.89,
+      "method": "spread"
+    },
+    "af-bea-mombasa-and-the-coast": {
+      "routeKm": 182.684,
+      "method": "spread"
+    },
+    "af-bea-northern-frontier-district": {
+      "routeKm": 55.698,
+      "method": "spread"
+    },
+    "af-bea-northern-province-of-uganda": {
+      "routeKm": 387.19,
+      "method": "spread"
+    },
+    "af-bea-nyanza-and-the-western-province": {
+      "routeKm": 781.17,
+      "method": "spread"
+    },
+    "af-bea-rift-valley": {
+      "routeKm": 614.023,
+      "method": "spread"
+    },
+    "af-bea-ukamba-and-nairobi": {
+      "routeKm": 708.46,
+      "method": "spread"
+    },
+    "af-bea-western-province-of-uganda": {
+      "routeKm": 559.333,
+      "method": "spread"
+    },
+    "af-bpo-mauritius": {
+      "routeKm": 168.981,
+      "method": "spread"
+    },
+    "af-cap-cape-peninsula-and-the-western-districts": {
+      "routeKm": 1799.81,
+      "method": "spread"
+    },
+    "af-cap-eastern-cape-and-the-transkei": {
+      "routeKm": 2832.977,
+      "method": "spread"
+    },
+    "af-cap-northern-cape-and-griqualand-west": {
+      "routeKm": 382.288,
+      "method": "spread"
+    },
+    "af-cap-walvis-bay": {
+      "routeKm": 9.298,
+      "method": "spread"
+    },
+    "af-cra-southern-rhodesia-mashonaland": {
+      "routeKm": 792.33,
+      "method": "spread"
+    },
+    "af-cra-southern-rhodesia-matabeleland": {
+      "routeKm": 233.575,
+      "method": "spread"
+    },
+    "af-cra-southern-rhodesia-victoria-and-the-midlands": {
+      "routeKm": 800.79,
+      "method": "spread"
+    },
+    "af-egy-alexandria-and-beheira": {
+      "routeKm": 455.747,
+      "method": "spread"
+    },
+    "af-egy-aswan-and-the-red-sea": {
+      "routeKm": 111.755,
+      "method": "spread"
+    },
+    "af-egy-cairo": {
+      "routeKm": 764.854,
+      "method": "spread"
+    },
+    "af-egy-dakahlia-and-damietta": {
+      "routeKm": 339.529,
+      "method": "spread"
+    },
+    "af-egy-fayyum-and-beni-suef": {
+      "routeKm": 317.468,
+      "method": "spread"
+    },
+    "af-egy-gharbia-and-menufia": {
+      "routeKm": 975.617,
+      "method": "spread"
+    },
+    "af-egy-minya-and-asyut": {
+      "routeKm": 537.292,
+      "method": "spread"
+    },
+    "af-egy-sharqia-and-the-canal": {
+      "routeKm": 415.669,
+      "method": "spread"
+    },
+    "af-egy-sinai": {
+      "routeKm": 7.889,
+      "method": "spread"
+    },
+    "af-egy-sohag-and-qena": {
+      "routeKm": 708.661,
+      "method": "spread"
+    },
+    "af-egy-the-western-desert": {
+      "routeKm": 8.476,
+      "method": "spread"
+    },
+    "af-fra-reunion": {
+      "routeKm": 62.531,
+      "method": "spread"
+    },
+    "af-fwa-dahomey-the-coast": {
+      "routeKm": 67.133,
+      "method": "spread"
+    },
+    "af-fwa-dahomey-the-north": {
+      "routeKm": 67.894,
+      "method": "spread"
+    },
+    "af-fwa-french-sudan-kayes-bamako-and-koulikoro": {
+      "routeKm": 64.405,
+      "method": "spread"
+    },
+    "af-fwa-french-sudan-segou-and-mopti": {
+      "routeKm": 62.55,
+      "method": "spread"
+    },
+    "af-fwa-french-sudan-sikasso": {
+      "routeKm": 25.001,
+      "method": "spread"
+    },
+    "af-fwa-french-sudan-tombouctou-gao-and-kidal": {
+      "routeKm": 60.26,
+      "method": "spread"
+    },
+    "af-fwa-guinea-boke": {
+      "routeKm": 18.575,
+      "method": "spread"
+    },
+    "af-fwa-guinea-conakry-and-the-coast": {
+      "routeKm": 29.327,
+      "method": "spread"
+    },
+    "af-fwa-guinea-faranah": {
+      "routeKm": 15.505,
+      "method": "spread"
+    },
+    "af-fwa-guinea-fouta-djallon": {
+      "routeKm": 21.68,
+      "method": "spread"
+    },
+    "af-fwa-guinea-the-forest-region": {
+      "routeKm": 28.636,
+      "method": "spread"
+    },
+    "af-fwa-guinea-the-middle-niger": {
+      "routeKm": 16.652,
+      "method": "spread"
+    },
+    "af-fwa-guinea-the-upper-niger": {
+      "routeKm": 20.23,
+      "method": "spread"
+    },
+    "af-fwa-ivory-coast-the-north": {
+      "routeKm": 40.837,
+      "method": "spread"
+    },
+    "af-fwa-ivory-coast-the-south": {
+      "routeKm": 63.789,
+      "method": "spread"
+    },
+    "af-fwa-mauritania-adrar-and-the-hodh": {
+      "routeKm": 12.93,
+      "method": "spread"
+    },
+    "af-fwa-mauritania-dakhlet-nouadhibou": {
+      "routeKm": 0.112,
+      "method": "spread"
+    },
+    "af-fwa-mauritania-trarza-and-the-coast": {
+      "routeKm": 11.804,
+      "method": "spread"
+    },
+    "af-fwa-niger-the-niger-valley": {
+      "routeKm": 57.771,
+      "method": "spread"
+    },
+    "af-fwa-niger-the-sahara": {
+      "routeKm": 3.341,
+      "method": "spread"
+    },
+    "af-fwa-niger-the-sahel": {
+      "routeKm": 46.846,
+      "method": "spread"
+    },
+    "af-fwa-senegal-the-communes-and-the-coast": {
+      "routeKm": 84.599,
+      "method": "spread"
+    },
+    "af-fwa-senegal-the-interior": {
+      "routeKm": 45.648,
+      "method": "spread"
+    },
+    "af-fwa-upper-volta-banfora": {
+      "routeKm": 5.668,
+      "method": "spread"
+    },
+    "af-fwa-upper-volta-bobo-dioulasso": {
+      "routeKm": 16.775,
+      "method": "spread"
+    },
+    "af-fwa-upper-volta-dedougou": {
+      "routeKm": 14.863,
+      "method": "spread"
+    },
+    "af-fwa-upper-volta-dori": {
+      "routeKm": 12.753,
+      "method": "spread"
+    },
+    "af-fwa-upper-volta-fada-n-gourma": {
+      "routeKm": 12.641,
+      "method": "spread"
+    },
+    "af-fwa-upper-volta-gaoua": {
+      "routeKm": 5.817,
+      "method": "spread"
+    },
+    "af-fwa-upper-volta-kaya": {
+      "routeKm": 15.889,
+      "method": "spread"
+    },
+    "af-fwa-upper-volta-koudougou": {
+      "routeKm": 14.746,
+      "method": "spread"
+    },
+    "af-fwa-upper-volta-manga": {
+      "routeKm": 7.845,
+      "method": "spread"
+    },
+    "af-fwa-upper-volta-ouagadougou": {
+      "routeKm": 21.708,
+      "method": "spread"
+    },
+    "af-fwa-upper-volta-ouahigouya": {
+      "routeKm": 16.07,
+      "method": "spread"
+    },
+    "af-fwa-upper-volta-tenkodogo": {
+      "routeKm": 17.866,
+      "method": "spread"
+    },
+    "af-fwa-upper-volta-ziniare": {
+      "routeKm": 8.483,
+      "method": "spread"
+    },
+    "af-nat-natal-and-zululand": {
+      "routeKm": 1007.449,
+      "method": "spread"
+    },
+    "af-orf-orange-free-state": {
+      "routeKm": 960.778,
+      "method": "spread"
+    },
+    "af-tun-bizerte-and-the-north-west": {
+      "routeKm": 381.758,
+      "method": "spread"
+    },
+    "af-tun-gabes-and-the-south": {
+      "routeKm": 22.087,
+      "method": "spread"
+    },
+    "af-tun-kairouan-and-the-centre": {
+      "routeKm": 336.856,
+      "method": "spread"
+    },
+    "af-tun-tunis-and-the-sahel": {
+      "routeKm": 713.384,
+      "method": "spread"
+    },
+    "af-zar-lydenburg-and-the-eastern-transvaal": {
+      "routeKm": 330.978,
+      "method": "spread"
+    },
+    "af-zar-potchefstroom-and-the-western-transvaal": {
+      "routeKm": 285.263,
+      "method": "spread"
+    },
+    "af-zar-pretoria-and-the-witwatersrand": {
+      "routeKm": 824.105,
+      "method": "spread"
+    },
+    "af-zar-zoutpansberg-and-the-northern-transvaal": {
+      "routeKm": 495.694,
+      "method": "spread"
+    },
+    "am-arg-buenos-aires": {
+      "routeKm": 3283.643,
+      "method": "spread"
+    },
+    "am-arg-catamarca": {
+      "routeKm": 312.246,
+      "method": "spread"
+    },
+    "am-arg-chaco": {
+      "routeKm": 53.432,
+      "method": "spread"
+    },
+    "am-arg-chubut": {
+      "routeKm": 23.669,
+      "method": "spread"
+    },
+    "am-arg-ciudad-de-buenos-aires": {
+      "routeKm": 3699.049,
+      "method": "spread"
+    },
+    "am-arg-cordoba": {
+      "routeKm": 1541.249,
+      "method": "spread"
+    },
+    "am-arg-corrientes": {
+      "routeKm": 834.867,
+      "method": "spread"
+    },
+    "am-arg-entre-rios": {
+      "routeKm": 1236.924,
+      "method": "spread"
+    },
+    "am-arg-formosa": {
+      "routeKm": 31.607,
+      "method": "spread"
+    },
+    "am-arg-jujuy": {
+      "routeKm": 178.885,
+      "method": "spread"
+    },
+    "am-arg-la-pampa": {
+      "routeKm": 146.725,
+      "method": "spread"
+    },
+    "am-arg-la-rioja": {
+      "routeKm": 251.46,
+      "method": "spread"
+    },
+    "am-arg-mendoza": {
+      "routeKm": 521.347,
+      "method": "spread"
+    },
+    "am-arg-misiones": {
+      "routeKm": 108.527,
+      "method": "spread"
+    },
+    "am-arg-neuquen": {
+      "routeKm": 56.137,
+      "method": "spread"
+    },
+    "am-arg-rio-negro": {
+      "routeKm": 49.788,
+      "method": "spread"
+    },
+    "am-arg-salta": {
+      "routeKm": 413.599,
+      "method": "spread"
+    },
+    "am-arg-san-juan": {
+      "routeKm": 320.864,
+      "method": "spread"
+    },
+    "am-arg-san-luis": {
+      "routeKm": 298.503,
+      "method": "spread"
+    },
+    "am-arg-santa-cruz": {
+      "routeKm": 8.709,
+      "method": "spread"
+    },
+    "am-arg-santa-fe": {
+      "routeKm": 1732.002,
+      "method": "spread"
+    },
+    "am-arg-santiago-del-estero": {
+      "routeKm": 663.484,
+      "method": "spread"
+    },
+    "am-arg-tierra-del-fuego": {
+      "routeKm": 4.11,
+      "method": "spread"
+    },
+    "am-arg-tucuman": {
+      "routeKm": 875.209,
+      "method": "spread"
+    },
+    "am-bol-acre": {
+      "routeKm": 66.952,
+      "method": "spread"
+    },
+    "am-bol-chuquisaca": {
+      "routeKm": 107.189,
+      "method": "spread"
+    },
+    "am-bol-cochabamba": {
+      "routeKm": 181.109,
+      "method": "spread"
+    },
+    "am-bol-el-beni": {
+      "routeKm": 18.745,
+      "method": "spread"
+    },
+    "am-bol-la-paz": {
+      "routeKm": 223.045,
+      "method": "spread"
+    },
+    "am-bol-oruro": {
+      "routeKm": 48.191,
+      "method": "spread"
+    },
+    "am-bol-pando": {
+      "routeKm": 2.595,
+      "method": "spread"
+    },
+    "am-bol-potosi": {
+      "routeKm": 184.681,
+      "method": "spread"
+    },
+    "am-bol-santa-cruz": {
+      "routeKm": 108.854,
+      "method": "spread"
+    },
+    "am-bol-tarija": {
+      "routeKm": 58.041,
+      "method": "spread"
+    },
+    "am-bra-alagoas": {
+      "routeKm": 575.276,
+      "method": "spread"
+    },
+    "am-bra-amazonas": {
+      "routeKm": 235.071,
+      "method": "spread"
+    },
+    "am-bra-bahia": {
+      "routeKm": 1860.26,
+      "method": "spread"
+    },
+    "am-bra-ceara": {
+      "routeKm": 757.707,
+      "method": "spread"
+    },
+    "am-bra-espirito-santo": {
+      "routeKm": 163.584,
+      "method": "spread"
+    },
+    "am-bra-goias": {
+      "routeKm": 373.535,
+      "method": "spread"
+    },
+    "am-bra-maranhao": {
+      "routeKm": 441.12,
+      "method": "spread"
+    },
+    "am-bra-mato-grosso": {
+      "routeKm": 108.895,
+      "method": "spread"
+    },
+    "am-bra-minas-gerais": {
+      "routeKm": 2808.626,
+      "method": "spread"
+    },
+    "am-bra-para": {
+      "routeKm": 410.617,
+      "method": "spread"
+    },
+    "am-bra-paraiba": {
+      "routeKm": 429.325,
+      "method": "spread"
+    },
+    "am-bra-parana": {
+      "routeKm": 284.846,
+      "method": "spread"
+    },
+    "am-bra-pernambuco": {
+      "routeKm": 1024.276,
+      "method": "spread"
+    },
+    "am-bra-piaui": {
+      "routeKm": 295.618,
+      "method": "spread"
+    },
+    "am-bra-rio-de-janeiro": {
+      "routeKm": 1384.589,
+      "method": "spread"
+    },
+    "am-bra-rio-grande-do-norte": {
+      "routeKm": 237.042,
+      "method": "spread"
+    },
+    "am-bra-rio-grande-do-sul": {
+      "routeKm": 1021.476,
+      "method": "spread"
+    },
+    "am-bra-santa-catarina": {
+      "routeKm": 283.045,
+      "method": "spread"
+    },
+    "am-bra-sao-paulo": {
+      "routeKm": 1786.539,
+      "method": "spread"
+    },
+    "am-bra-sergipe": {
+      "routeKm": 316.47,
+      "method": "spread"
+    },
+    "am-bwi-brb-barbados": {
+      "routeKm": 38.624,
+      "method": "spread"
+    },
+    "am-bwi-guy-berbice": {
+      "routeKm": 56.802,
+      "method": "spread"
+    },
+    "am-bwi-guy-demerara": {
+      "routeKm": 73.517,
+      "method": "spread"
+    },
+    "am-bwi-guy-essequibo": {
+      "routeKm": 20.959,
+      "method": "spread"
+    },
+    "am-bwi-jam-cornwall": {
+      "routeKm": 98.823,
+      "method": "spread"
+    },
+    "am-bwi-jam-middlesex": {
+      "routeKm": 135.383,
+      "method": "spread"
+    },
+    "am-bwi-jam-surrey": {
+      "routeKm": 63.523,
+      "method": "spread"
+    },
+    "am-bwi-tto-trinidad": {
+      "routeKm": 143.232,
+      "method": "spread"
+    },
+    "am-can-alberta-district": {
+      "routeKm": 375.885,
+      "method": "spread"
+    },
+    "am-can-british-columbia": {
+      "routeKm": 961.967,
+      "method": "spread"
+    },
+    "am-can-manitoba": {
+      "routeKm": 1460.268,
+      "method": "spread"
+    },
+    "am-can-new-brunswick": {
+      "routeKm": 1947.3,
+      "method": "spread"
+    },
+    "am-can-northwest-territories": {
+      "routeKm": 180.381,
+      "method": "spread"
+    },
+    "am-can-nova-scotia": {
+      "routeKm": 2643.85,
+      "method": "spread"
+    },
+    "am-can-ontario": {
+      "routeKm": 12736.863,
+      "method": "spread"
+    },
+    "am-can-prince-edward-island": {
+      "routeKm": 543.094,
+      "method": "spread"
+    },
+    "am-can-quebec": {
+      "routeKm": 8671.561,
+      "method": "spread"
+    },
+    "am-can-saskatchewan-district": {
+      "routeKm": 447.617,
+      "method": "spread"
+    },
+    "am-can-yukon": {
+      "routeKm": 107.54,
+      "method": "spread"
+    },
+    "am-chl-aisen-del-general-carlos-ibanez-del-campo": {
+      "routeKm": 2.09,
+      "method": "spread"
+    },
+    "am-chl-antofagasta": {
+      "routeKm": 248.586,
+      "method": "spread"
+    },
+    "am-chl-arica-y-parinacota": {
+      "routeKm": 158.01,
+      "method": "spread"
+    },
+    "am-chl-atacama": {
+      "routeKm": 85.455,
+      "method": "spread"
+    },
+    "am-chl-bio-bio": {
+      "routeKm": 805.737,
+      "method": "spread"
+    },
+    "am-chl-coquimbo": {
+      "routeKm": 245.308,
+      "method": "spread"
+    },
+    "am-chl-la-araucania": {
+      "routeKm": 318.341,
+      "method": "spread"
+    },
+    "am-chl-libertador-general-bernardo-o-higgins": {
+      "routeKm": 374.304,
+      "method": "spread"
+    },
+    "am-chl-los-lagos": {
+      "routeKm": 258.657,
+      "method": "spread"
+    },
+    "am-chl-los-rios": {
+      "routeKm": 113.714,
+      "method": "spread"
+    },
+    "am-chl-magallanes": {
+      "routeKm": 11.347,
+      "method": "spread"
+    },
+    "am-chl-maule": {
+      "routeKm": 637.327,
+      "method": "spread"
+    },
+    "am-chl-nuble": {
+      "routeKm": 151.167,
+      "method": "spread"
+    },
+    "am-chl-region-metropolitana-de-santiago": {
+      "routeKm": 644.865,
+      "method": "spread"
+    },
+    "am-chl-tacna": {
+      "routeKm": 63.678,
+      "method": "spread"
+    },
+    "am-chl-tarapaca": {
+      "routeKm": 100.301,
+      "method": "spread"
+    },
+    "am-chl-valparaiso": {
+      "routeKm": 367.746,
+      "method": "spread"
+    },
+    "am-col-amazonas": {
+      "routeKm": 0.599,
+      "method": "spread"
+    },
+    "am-col-antioquia": {
+      "routeKm": 80.681,
+      "method": "spread"
+    },
+    "am-col-arauca": {
+      "routeKm": 1.759,
+      "method": "spread"
+    },
+    "am-col-atlantico": {
+      "routeKm": 27.301,
+      "method": "spread"
+    },
+    "am-col-bogota": {
+      "routeKm": 113.117,
+      "method": "spread"
+    },
+    "am-col-bolivar": {
+      "routeKm": 27.112,
+      "method": "spread"
+    },
+    "am-col-boyaca": {
+      "routeKm": 23.514,
+      "method": "spread"
+    },
+    "am-col-caldas": {
+      "routeKm": 16.651,
+      "method": "spread"
+    },
+    "am-col-caqueta": {
+      "routeKm": 5.375,
+      "method": "spread"
+    },
+    "am-col-casanare": {
+      "routeKm": 3.169,
+      "method": "spread"
+    },
+    "am-col-cauca": {
+      "routeKm": 16.442,
+      "method": "spread"
+    },
+    "am-col-cesar": {
+      "routeKm": 14.148,
+      "method": "spread"
+    },
+    "am-col-choco": {
+      "routeKm": 6.311,
+      "method": "spread"
+    },
+    "am-col-cordoba": {
+      "routeKm": 19.462,
+      "method": "spread"
+    },
+    "am-col-guainia": {
+      "routeKm": 0.232,
+      "method": "spread"
+    },
+    "am-col-guaviare": {
+      "routeKm": 0.823,
+      "method": "spread"
+    },
+    "am-col-huila": {
+      "routeKm": 14.413,
+      "method": "spread"
+    },
+    "am-col-la-guajira": {
+      "routeKm": 5.96,
+      "method": "spread"
+    },
+    "am-col-magdalena": {
+      "routeKm": 19.09,
+      "method": "spread"
+    },
+    "am-col-meta": {
+      "routeKm": 10.448,
+      "method": "spread"
+    },
+    "am-col-narino": {
+      "routeKm": 20.626,
+      "method": "spread"
+    },
+    "am-col-norte-de-santander": {
+      "routeKm": 25.604,
+      "method": "spread"
+    },
+    "am-col-putumayo": {
+      "routeKm": 3.817,
+      "method": "spread"
+    },
+    "am-col-quindio": {
+      "routeKm": 8.791,
+      "method": "spread"
+    },
+    "am-col-risaralda": {
+      "routeKm": 12.87,
+      "method": "spread"
+    },
+    "am-col-santander": {
+      "routeKm": 30.289,
+      "method": "spread"
+    },
+    "am-col-sucre": {
+      "routeKm": 11.218,
+      "method": "spread"
+    },
+    "am-col-tolima": {
+      "routeKm": 22.733,
+      "method": "spread"
+    },
+    "am-col-valle-del-cauca": {
+      "routeKm": 64.059,
+      "method": "spread"
+    },
+    "am-col-vaupes": {
+      "routeKm": 0.396,
+      "method": "spread"
+    },
+    "am-col-vichada": {
+      "routeKm": 1.336,
+      "method": "spread"
+    },
+    "am-cos-alajuela": {
+      "routeKm": 58.129,
+      "method": "spread"
+    },
+    "am-cos-cartago": {
+      "routeKm": 31.093,
+      "method": "spread"
+    },
+    "am-cos-guanacaste": {
+      "routeKm": 15.389,
+      "method": "spread"
+    },
+    "am-cos-heredia": {
+      "routeKm": 23.388,
+      "method": "spread"
+    },
+    "am-cos-limon": {
+      "routeKm": 6.196,
+      "method": "spread"
+    },
+    "am-cos-puntarenas": {
+      "routeKm": 7.355,
+      "method": "spread"
+    },
+    "am-cos-san-jose": {
+      "routeKm": 67.664,
+      "method": "spread"
+    },
+    "am-cub-camaguey": {
+      "routeKm": 243.031,
+      "method": "spread"
+    },
+    "am-cub-isle-of-pines": {
+      "routeKm": 6.972,
+      "method": "spread"
+    },
+    "am-cub-la-habana": {
+      "routeKm": 635.984,
+      "method": "spread"
+    },
+    "am-cub-matanzas": {
+      "routeKm": 307.426,
+      "method": "spread"
+    },
+    "am-cub-oriente": {
+      "routeKm": 528.991,
+      "method": "spread"
+    },
+    "am-cub-pinar-del-rio": {
+      "routeKm": 252.761,
+      "method": "spread"
+    },
+    "am-cub-santa-clara": {
+      "routeKm": 471.038,
+      "method": "spread"
+    },
+    "am-dom-azua": {
+      "routeKm": 31.081,
+      "method": "spread"
+    },
+    "am-dom-el-seibo": {
+      "routeKm": 23.837,
+      "method": "spread"
+    },
+    "am-dom-la-vega": {
+      "routeKm": 38.963,
+      "method": "spread"
+    },
+    "am-dom-santiago": {
+      "routeKm": 28.633,
+      "method": "spread"
+    },
+    "am-dom-santo-domingo": {
+      "routeKm": 64.169,
+      "method": "spread"
+    },
+    "am-ecu-azuay": {
+      "routeKm": 26.337,
+      "method": "spread"
+    },
+    "am-ecu-bolivar": {
+      "routeKm": 9.451,
+      "method": "spread"
+    },
+    "am-ecu-canar": {
+      "routeKm": 11.819,
+      "method": "spread"
+    },
+    "am-ecu-carchi": {
+      "routeKm": 7.002,
+      "method": "spread"
+    },
+    "am-ecu-chimborazo": {
+      "routeKm": 25.473,
+      "method": "spread"
+    },
+    "am-ecu-cotopaxi": {
+      "routeKm": 20.471,
+      "method": "spread"
+    },
+    "am-ecu-el-oro": {
+      "routeKm": 7.214,
+      "method": "spread"
+    },
+    "am-ecu-esmeraldas": {
+      "routeKm": 6.342,
+      "method": "spread"
+    },
+    "am-ecu-galapagos": {
+      "routeKm": 0.124,
+      "method": "spread"
+    },
+    "am-ecu-guayas": {
+      "routeKm": 35.34,
+      "method": "spread"
+    },
+    "am-ecu-imbabura": {
+      "routeKm": 14.353,
+      "method": "spread"
+    },
+    "am-ecu-loja": {
+      "routeKm": 19.692,
+      "method": "spread"
+    },
+    "am-ecu-los-rios": {
+      "routeKm": 12.157,
+      "method": "spread"
+    },
+    "am-ecu-manabi": {
+      "routeKm": 33.306,
+      "method": "spread"
+    },
+    "am-ecu-morona-santiago": {
+      "routeKm": 2.041,
+      "method": "spread"
+    },
+    "am-ecu-napo": {
+      "routeKm": 20.251,
+      "method": "spread"
+    },
+    "am-ecu-orellana": {
+      "routeKm": 7.79,
+      "method": "spread"
+    },
+    "am-ecu-pastaza": {
+      "routeKm": 0.552,
+      "method": "spread"
+    },
+    "am-ecu-pichincha": {
+      "routeKm": 28.063,
+      "method": "spread"
+    },
+    "am-ecu-santa-elena": {
+      "routeKm": 1.71,
+      "method": "spread"
+    },
+    "am-ecu-santo-domingo-de-los-tsachilas": {
+      "routeKm": 1.71,
+      "method": "spread"
+    },
+    "am-ecu-sucumbios": {
+      "routeKm": 7.176,
+      "method": "spread"
+    },
+    "am-ecu-tungurahua": {
+      "routeKm": 0.486,
+      "method": "spread"
+    },
+    "am-ecu-zamora-chinchipe": {
+      "routeKm": 0.478,
+      "method": "spread"
+    },
+    "am-fca-guadeloupe-basse-terre": {
+      "routeKm": 64.313,
+      "method": "spread"
+    },
+    "am-fca-guadeloupe-grande-terre": {
+      "routeKm": 32.247,
+      "method": "spread"
+    },
+    "am-fca-martinique": {
+      "routeKm": 19.312,
+      "method": "spread"
+    },
+    "am-gua-alta-verapaz": {
+      "routeKm": 45.507,
+      "method": "spread"
+    },
+    "am-gua-baja-verapaz": {
+      "routeKm": 14.893,
+      "method": "spread"
+    },
+    "am-gua-chimaltenango": {
+      "routeKm": 17.684,
+      "method": "spread"
+    },
+    "am-gua-chiquimula": {
+      "routeKm": 24.637,
+      "method": "spread"
+    },
+    "am-gua-el-progreso": {
+      "routeKm": 13.74,
+      "method": "spread"
+    },
+    "am-gua-escuintla": {
+      "routeKm": 28.611,
+      "method": "spread"
+    },
+    "am-gua-guatemala": {
+      "routeKm": 88.999,
+      "method": "spread"
+    },
+    "am-gua-huehuetenango": {
+      "routeKm": 42.874,
+      "method": "spread"
+    },
+    "am-gua-izabal": {
+      "routeKm": 13.075,
+      "method": "spread"
+    },
+    "am-gua-jalapa": {
+      "routeKm": 16.332,
+      "method": "spread"
+    },
+    "am-gua-jutiapa": {
+      "routeKm": 30.745,
+      "method": "spread"
+    },
+    "am-gua-peten": {
+      "routeKm": 2.318,
+      "method": "spread"
+    },
+    "am-gua-quezaltenango": {
+      "routeKm": 48.283,
+      "method": "spread"
+    },
+    "am-gua-quiche": {
+      "routeKm": 44.997,
+      "method": "spread"
+    },
+    "am-gua-retalhuleu": {
+      "routeKm": 17.476,
+      "method": "spread"
+    },
+    "am-gua-sacatepequez": {
+      "routeKm": 31.767,
+      "method": "spread"
+    },
+    "am-gua-san-marcos": {
+      "routeKm": 47.383,
+      "method": "spread"
+    },
+    "am-gua-santa-rosa": {
+      "routeKm": 22.084,
+      "method": "spread"
+    },
+    "am-gua-solola": {
+      "routeKm": 19.909,
+      "method": "spread"
+    },
+    "am-gua-suchitepequez": {
+      "routeKm": 27.859,
+      "method": "spread"
+    },
+    "am-gua-totonicapan": {
+      "routeKm": 24.478,
+      "method": "spread"
+    },
+    "am-gua-zacapa": {
+      "routeKm": 15.257,
+      "method": "spread"
+    },
+    "am-hon-atlantida": {
+      "routeKm": 2.095,
+      "method": "spread"
+    },
+    "am-hon-choluteca": {
+      "routeKm": 8.408,
+      "method": "spread"
+    },
+    "am-hon-colon": {
+      "routeKm": 2.064,
+      "method": "spread"
+    },
+    "am-hon-comayagua": {
+      "routeKm": 3.53,
+      "method": "spread"
+    },
+    "am-hon-copan": {
+      "routeKm": 9.819,
+      "method": "spread"
+    },
+    "am-hon-cortes": {
+      "routeKm": 3.268,
+      "method": "spread"
+    },
+    "am-hon-el-paraiso": {
+      "routeKm": 7.035,
+      "method": "spread"
+    },
+    "am-hon-francisco-morazan": {
+      "routeKm": 14.808,
+      "method": "spread"
+    },
+    "am-hon-gracias-a-dios": {
+      "routeKm": 2.051,
+      "method": "spread"
+    },
+    "am-hon-intibuca": {
+      "routeKm": 3.621,
+      "method": "spread"
+    },
+    "am-hon-la-paz": {
+      "routeKm": 3.764,
+      "method": "spread"
+    },
+    "am-hon-lempira": {
+      "routeKm": 10.775,
+      "method": "spread"
+    },
+    "am-hon-ocotepeque": {
+      "routeKm": 3.695,
+      "method": "spread"
+    },
+    "am-hon-olancho": {
+      "routeKm": 7.152,
+      "method": "spread"
+    },
+    "am-hon-santa-barbara": {
+      "routeKm": 6.743,
+      "method": "spread"
+    },
+    "am-hon-valle": {
+      "routeKm": 4.921,
+      "method": "spread"
+    },
+    "am-hon-yoro": {
+      "routeKm": 2.813,
+      "method": "spread"
+    },
+    "am-hti-centre": {
+      "routeKm": 7.794,
+      "method": "spread"
+    },
+    "am-hti-grand-anse": {
+      "routeKm": 8.596,
+      "method": "spread"
+    },
+    "am-hti-l-artibonite": {
+      "routeKm": 18.192,
+      "method": "spread"
+    },
+    "am-hti-nippes": {
+      "routeKm": 2.351,
+      "method": "spread"
+    },
+    "am-hti-nord": {
+      "routeKm": 12.245,
+      "method": "spread"
+    },
+    "am-hti-nord-est": {
+      "routeKm": 5.51,
+      "method": "spread"
+    },
+    "am-hti-nord-ouest": {
+      "routeKm": 6.271,
+      "method": "spread"
+    },
+    "am-hti-ouest": {
+      "routeKm": 33.941,
+      "method": "spread"
+    },
+    "am-hti-sud": {
+      "routeKm": 11.496,
+      "method": "spread"
+    },
+    "am-hti-sud-est": {
+      "routeKm": 7.867,
+      "method": "spread"
+    },
+    "am-mex-aguascalientes": {
+      "routeKm": 139.996,
+      "method": "spread"
+    },
+    "am-mex-baja-california": {
+      "routeKm": 73.512,
+      "method": "spread"
+    },
+    "am-mex-campeche": {
+      "routeKm": 105.471,
+      "method": "spread"
+    },
+    "am-mex-chiapas": {
+      "routeKm": 350.111,
+      "method": "spread"
+    },
+    "am-mex-chihuahua": {
+      "routeKm": 440.854,
+      "method": "spread"
+    },
+    "am-mex-coahuila": {
+      "routeKm": 396.316,
+      "method": "spread"
+    },
+    "am-mex-colima": {
+      "routeKm": 73.656,
+      "method": "spread"
+    },
+    "am-mex-distrito-federal": {
+      "routeKm": 564.948,
+      "method": "spread"
+    },
+    "am-mex-durango": {
+      "routeKm": 446.853,
+      "method": "spread"
+    },
+    "am-mex-guanajuato": {
+      "routeKm": 1169.166,
+      "method": "spread"
+    },
+    "am-mex-guerrero": {
+      "routeKm": 539.705,
+      "method": "spread"
+    },
+    "am-mex-hidalgo": {
+      "routeKm": 690.525,
+      "method": "spread"
+    },
+    "am-mex-jalisco": {
+      "routeKm": 1116.361,
+      "method": "spread"
+    },
+    "am-mex-mexico": {
+      "routeKm": 1090.248,
+      "method": "spread"
+    },
+    "am-mex-michoacan": {
+      "routeKm": 1145.077,
+      "method": "spread"
+    },
+    "am-mex-morelos": {
+      "routeKm": 179.404,
+      "method": "spread"
+    },
+    "am-mex-nayarit": {
+      "routeKm": 173.879,
+      "method": "spread"
+    },
+    "am-mex-nuevo-leon": {
+      "routeKm": 384.72,
+      "method": "spread"
+    },
+    "am-mex-oaxaca": {
+      "routeKm": 1054.956,
+      "method": "spread"
+    },
+    "am-mex-puebla": {
+      "routeKm": 1052.765,
+      "method": "spread"
+    },
+    "am-mex-queretaro": {
+      "routeKm": 272.391,
+      "method": "spread"
+    },
+    "am-mex-quintana-roo": {
+      "routeKm": 9.294,
+      "method": "spread"
+    },
+    "am-mex-san-luis-potosi": {
+      "routeKm": 653.355,
+      "method": "spread"
+    },
+    "am-mex-sinaloa": {
+      "routeKm": 349.826,
+      "method": "spread"
+    },
+    "am-mex-sonora": {
+      "routeKm": 264.081,
+      "method": "spread"
+    },
+    "am-mex-tabasco": {
+      "routeKm": 173.811,
+      "method": "spread"
+    },
+    "am-mex-tamaulipas": {
+      "routeKm": 284.037,
+      "method": "spread"
+    },
+    "am-mex-tlaxcala": {
+      "routeKm": 271.943,
+      "method": "spread"
+    },
+    "am-mex-veracruz": {
+      "routeKm": 1098.675,
+      "method": "spread"
+    },
+    "am-mex-yucatan": {
+      "routeKm": 366.69,
+      "method": "spread"
+    },
+    "am-mex-zacatecas": {
+      "routeKm": 512.248,
+      "method": "spread"
+    },
+    "am-nfd-newfoundland-and-labrador": {
+      "routeKm": 1081.479,
+      "method": "spread"
+    },
+    "am-nic-atlantico-norte": {
+      "routeKm": 2.808,
+      "method": "spread"
+    },
+    "am-nic-atlantico-sur": {
+      "routeKm": 5,
+      "method": "spread"
+    },
+    "am-nic-boaco": {
+      "routeKm": 8.695,
+      "method": "spread"
+    },
+    "am-nic-carazo": {
+      "routeKm": 13.816,
+      "method": "spread"
+    },
+    "am-nic-chinandega": {
+      "routeKm": 15.412,
+      "method": "spread"
+    },
+    "am-nic-chontales": {
+      "routeKm": 15.403,
+      "method": "spread"
+    },
+    "am-nic-esteli": {
+      "routeKm": 16.869,
+      "method": "spread"
+    },
+    "am-nic-granada": {
+      "routeKm": 11.325,
+      "method": "spread"
+    },
+    "am-nic-jinotega": {
+      "routeKm": 9.59,
+      "method": "spread"
+    },
+    "am-nic-leon": {
+      "routeKm": 30.313,
+      "method": "spread"
+    },
+    "am-nic-madriz": {
+      "routeKm": 9.488,
+      "method": "spread"
+    },
+    "am-nic-managua": {
+      "routeKm": 28.782,
+      "method": "spread"
+    },
+    "am-nic-masaya": {
+      "routeKm": 11.168,
+      "method": "spread"
+    },
+    "am-nic-matagalpa": {
+      "routeKm": 34.632,
+      "method": "spread"
+    },
+    "am-nic-nueva-segovia": {
+      "routeKm": 12.035,
+      "method": "spread"
+    },
+    "am-nic-rio-san-juan": {
+      "routeKm": 2.934,
+      "method": "spread"
+    },
+    "am-nic-rivas": {
+      "routeKm": 13.13,
+      "method": "spread"
+    },
+    "am-pan-chiriqui-and-bocas-del-toro": {
+      "routeKm": 6.218,
+      "method": "spread"
+    },
+    "am-pan-cocle": {
+      "routeKm": 3.538,
+      "method": "spread"
+    },
+    "am-pan-colon": {
+      "routeKm": 3.488,
+      "method": "spread"
+    },
+    "am-pan-darien-and-the-comarcas": {
+      "routeKm": 2.109,
+      "method": "spread"
+    },
+    "am-pan-panama": {
+      "routeKm": 9.187,
+      "method": "spread"
+    },
+    "am-pan-veraguas-and-azero": {
+      "routeKm": 10.849,
+      "method": "spread"
+    },
+    "am-pri-puerto-rico": {
+      "routeKm": 756.392,
+      "method": "spread"
+    },
+    "am-pru-amazonas": {
+      "routeKm": 25.403,
+      "method": "spread"
+    },
+    "am-pru-ancash": {
+      "routeKm": 159.064,
+      "method": "spread"
+    },
+    "am-pru-apurimac": {
+      "routeKm": 66.192,
+      "method": "spread"
+    },
+    "am-pru-arequipa": {
+      "routeKm": 86.778,
+      "method": "spread"
+    },
+    "am-pru-ayacucho": {
+      "routeKm": 109.909,
+      "method": "spread"
+    },
+    "am-pru-cajamarca": {
+      "routeKm": 163.869,
+      "method": "spread"
+    },
+    "am-pru-callao": {
+      "routeKm": 10.806,
+      "method": "spread"
+    },
+    "am-pru-cusco": {
+      "routeKm": 170.082,
+      "method": "spread"
+    },
+    "am-pru-huancavelica": {
+      "routeKm": 75.559,
+      "method": "spread"
+    },
+    "am-pru-huanuco": {
+      "routeKm": 54.779,
+      "method": "spread"
+    },
+    "am-pru-ica": {
+      "routeKm": 33.994,
+      "method": "spread"
+    },
+    "am-pru-junin": {
+      "routeKm": 151.112,
+      "method": "spread"
+    },
+    "am-pru-la-libertad": {
+      "routeKm": 91.831,
+      "method": "spread"
+    },
+    "am-pru-lambayeque": {
+      "routeKm": 44.614,
+      "method": "spread"
+    },
+    "am-pru-lima": {
+      "routeKm": 118.859,
+      "method": "spread"
+    },
+    "am-pru-loreto": {
+      "routeKm": 39.51,
+      "method": "spread"
+    },
+    "am-pru-madre-de-dios": {
+      "routeKm": 1.021,
+      "method": "spread"
+    },
+    "am-pru-moquegua": {
+      "routeKm": 15.491,
+      "method": "spread"
+    },
+    "am-pru-pasco": {
+      "routeKm": 4.982,
+      "method": "spread"
+    },
+    "am-pru-piura": {
+      "routeKm": 79.728,
+      "method": "spread"
+    },
+    "am-pru-puno": {
+      "routeKm": 187.993,
+      "method": "spread"
+    },
+    "am-pru-san-martin": {
+      "routeKm": 2.356,
+      "method": "spread"
+    },
+    "am-pru-tumbes": {
+      "routeKm": 1.559,
+      "method": "spread"
+    },
+    "am-pru-ucayali": {
+      "routeKm": 3.976,
+      "method": "spread"
+    },
+    "am-pry-alto-paraguay": {
+      "routeKm": 0.272,
+      "method": "spread"
+    },
+    "am-pry-alto-parana": {
+      "routeKm": 2.304,
+      "method": "spread"
+    },
+    "am-pry-amambay": {
+      "routeKm": 3.728,
+      "method": "spread"
+    },
+    "am-pry-asuncion": {
+      "routeKm": 19.22,
+      "method": "spread"
+    },
+    "am-pry-boqueron": {
+      "routeKm": 4.74,
+      "method": "spread"
+    },
+    "am-pry-caaguazu": {
+      "routeKm": 15.559,
+      "method": "spread"
+    },
+    "am-pry-caazapa": {
+      "routeKm": 11.632,
+      "method": "spread"
+    },
+    "am-pry-canindeyu": {
+      "routeKm": 4.037,
+      "method": "spread"
+    },
+    "am-pry-central": {
+      "routeKm": 76.534,
+      "method": "spread"
+    },
+    "am-pry-concepcion": {
+      "routeKm": 9.392,
+      "method": "spread"
+    },
+    "am-pry-cordillera": {
+      "routeKm": 17.026,
+      "method": "spread"
+    },
+    "am-pry-guaira": {
+      "routeKm": 13.444,
+      "method": "spread"
+    },
+    "am-pry-itapua": {
+      "routeKm": 20.918,
+      "method": "spread"
+    },
+    "am-pry-misiones": {
+      "routeKm": 6.3,
+      "method": "spread"
+    },
+    "am-pry-neembucu": {
+      "routeKm": 4.148,
+      "method": "spread"
+    },
+    "am-pry-paraguari": {
+      "routeKm": 24.188,
+      "method": "spread"
+    },
+    "am-pry-presidente-hayes": {
+      "routeKm": 4.609,
+      "method": "spread"
+    },
+    "am-pry-san-pedro": {
+      "routeKm": 13.004,
+      "method": "spread"
+    },
+    "am-sal-ahuachapan": {
+      "routeKm": 6.655,
+      "method": "spread"
+    },
+    "am-sal-cabanas": {
+      "routeKm": 3.216,
+      "method": "spread"
+    },
+    "am-sal-chalatenango": {
+      "routeKm": 4.092,
+      "method": "spread"
+    },
+    "am-sal-cuscatlan": {
+      "routeKm": 6.218,
+      "method": "spread"
+    },
+    "am-sal-la-libertad": {
+      "routeKm": 12.082,
+      "method": "spread"
+    },
+    "am-sal-la-paz": {
+      "routeKm": 6.463,
+      "method": "spread"
+    },
+    "am-sal-la-union": {
+      "routeKm": 3.965,
+      "method": "spread"
+    },
+    "am-sal-morazan": {
+      "routeKm": 3.779,
+      "method": "spread"
+    },
+    "am-sal-san-miguel": {
+      "routeKm": 11.221,
+      "method": "spread"
+    },
+    "am-sal-san-salvador": {
+      "routeKm": 19.323,
+      "method": "spread"
+    },
+    "am-sal-san-vicente": {
+      "routeKm": 5.216,
+      "method": "spread"
+    },
+    "am-sal-santa-ana": {
+      "routeKm": 15.515,
+      "method": "spread"
+    },
+    "am-sal-sonsonate": {
+      "routeKm": 9.332,
+      "method": "spread"
+    },
+    "am-sal-usulutan": {
+      "routeKm": 8.796,
+      "method": "spread"
+    },
+    "am-ury-artigas": {
+      "routeKm": 44.215,
+      "method": "spread"
+    },
+    "am-ury-canelones": {
+      "routeKm": 193.274,
+      "method": "spread"
+    },
+    "am-ury-cerro-largo": {
+      "routeKm": 78.872,
+      "method": "spread"
+    },
+    "am-ury-colonia": {
+      "routeKm": 105.011,
+      "method": "spread"
+    },
+    "am-ury-durazno": {
+      "routeKm": 67.14,
+      "method": "spread"
+    },
+    "am-ury-flores": {
+      "routeKm": 24.479,
+      "method": "spread"
+    },
+    "am-ury-florida": {
+      "routeKm": 73.915,
+      "method": "spread"
+    },
+    "am-ury-lavalleja": {
+      "routeKm": 88.996,
+      "method": "spread"
+    },
+    "am-ury-maldonado": {
+      "routeKm": 43.849,
+      "method": "spread"
+    },
+    "am-ury-montevideo": {
+      "routeKm": 569.414,
+      "method": "spread"
+    },
+    "am-ury-paysandu": {
+      "routeKm": 56.508,
+      "method": "spread"
+    },
+    "am-ury-rio-negro": {
+      "routeKm": 24.575,
+      "method": "spread"
+    },
+    "am-ury-rivera": {
+      "routeKm": 54.188,
+      "method": "spread"
+    },
+    "am-ury-rocha": {
+      "routeKm": 49.739,
+      "method": "spread"
+    },
+    "am-ury-salto": {
+      "routeKm": 87.301,
+      "method": "spread"
+    },
+    "am-ury-san-jose": {
+      "routeKm": 71.357,
+      "method": "spread"
+    },
+    "am-ury-soriano": {
+      "routeKm": 79.141,
+      "method": "spread"
+    },
+    "am-ury-tacuarembo": {
+      "routeKm": 85.826,
+      "method": "spread"
+    },
+    "am-ury-treinta-y-tres": {
+      "routeKm": 43.288,
+      "method": "spread"
+    },
+    "am-usa-alabama": {
+      "routeKm": 6369.118,
+      "method": "lines"
+    },
+    "am-usa-arizona-territory": {
+      "routeKm": 2406.475,
+      "method": "lines"
+    },
+    "am-usa-arkansas": {
+      "routeKm": 4455.9,
+      "method": "lines"
+    },
+    "am-usa-california": {
+      "routeKm": 9022.16,
+      "method": "lines"
+    },
+    "am-usa-colorado": {
+      "routeKm": 7533.198,
+      "method": "lines"
+    },
+    "am-usa-connecticut": {
+      "routeKm": 1714.975,
+      "method": "lines"
+    },
+    "am-usa-delaware": {
+      "routeKm": 545.223,
+      "method": "lines"
+    },
+    "am-usa-district-of-columbia": {
+      "routeKm": 60.092,
+      "method": "lines"
+    },
+    "am-usa-florida": {
+      "routeKm": 5240.449,
+      "method": "lines"
+    },
+    "am-usa-georgia": {
+      "routeKm": 9591.538,
+      "method": "lines"
+    },
+    "am-usa-hawaii": {
+      "routeKm": 160.934,
+      "method": "spread"
+    },
+    "am-usa-idaho": {
+      "routeKm": 1893.41,
+      "method": "lines"
+    },
+    "am-usa-illinois": {
+      "routeKm": 17478.749,
+      "method": "lines"
+    },
+    "am-usa-indiana": {
+      "routeKm": 11577.111,
+      "method": "lines"
+    },
+    "am-usa-iowa": {
+      "routeKm": 15152.947,
+      "method": "lines"
+    },
+    "am-usa-kansas": {
+      "routeKm": 14851.65,
+      "method": "lines"
+    },
+    "am-usa-kentucky": {
+      "routeKm": 5290.455,
+      "method": "lines"
+    },
+    "am-usa-louisiana": {
+      "routeKm": 4212.517,
+      "method": "lines"
+    },
+    "am-usa-maine": {
+      "routeKm": 3123.963,
+      "method": "lines"
+    },
+    "am-usa-maryland": {
+      "routeKm": 2440.351,
+      "method": "lines"
+    },
+    "am-usa-massachusetts": {
+      "routeKm": 3499.476,
+      "method": "lines"
+    },
+    "am-usa-michigan": {
+      "routeKm": 12976.354,
+      "method": "lines"
+    },
+    "am-usa-minnesota": {
+      "routeKm": 10365.049,
+      "method": "lines"
+    },
+    "am-usa-mississippi": {
+      "routeKm": 4668.579,
+      "method": "lines"
+    },
+    "am-usa-missouri": {
+      "routeKm": 11570.129,
+      "method": "lines"
+    },
+    "am-usa-montana": {
+      "routeKm": 5011.562,
+      "method": "lines"
+    },
+    "am-usa-nebraska": {
+      "routeKm": 9771.365,
+      "method": "lines"
+    },
+    "am-usa-nevada": {
+      "routeKm": 1657.843,
+      "method": "lines"
+    },
+    "am-usa-new-hampshire": {
+      "routeKm": 2057.935,
+      "method": "lines"
+    },
+    "am-usa-new-jersey": {
+      "routeKm": 3732.323,
+      "method": "lines"
+    },
+    "am-usa-new-mexico-territory": {
+      "routeKm": 2588.12,
+      "method": "lines"
+    },
+    "am-usa-new-york": {
+      "routeKm": 14030.848,
+      "method": "lines"
+    },
+    "am-usa-north-carolina": {
+      "routeKm": 6108.831,
+      "method": "lines"
+    },
+    "am-usa-north-dakota": {
+      "routeKm": 4784.021,
+      "method": "lines"
+    },
+    "am-usa-ohio": {
+      "routeKm": 14912.985,
+      "method": "lines"
+    },
+    "am-usa-oklahoma-territory-and-indian-territory": {
+      "routeKm": 2940.103,
+      "method": "lines"
+    },
+    "am-usa-oregon": {
+      "routeKm": 2887.96,
+      "method": "lines"
+    },
+    "am-usa-pennsylvania": {
+      "routeKm": 16905.949,
+      "method": "lines"
+    },
+    "am-usa-rhode-island": {
+      "routeKm": 382.54,
+      "method": "lines"
+    },
+    "am-usa-south-carolina": {
+      "routeKm": 4711.916,
+      "method": "lines"
+    },
+    "am-usa-south-dakota": {
+      "routeKm": 4927.886,
+      "method": "lines"
+    },
+    "am-usa-tennessee": {
+      "routeKm": 5501.014,
+      "method": "lines"
+    },
+    "am-usa-texas": {
+      "routeKm": 16835.121,
+      "method": "lines"
+    },
+    "am-usa-utah": {
+      "routeKm": 2384.896,
+      "method": "lines"
+    },
+    "am-usa-vermont": {
+      "routeKm": 1766.204,
+      "method": "lines"
+    },
+    "am-usa-virginia": {
+      "routeKm": 6399.811,
+      "method": "lines"
+    },
+    "am-usa-washington": {
+      "routeKm": 4893.213,
+      "method": "lines"
+    },
+    "am-usa-west-virginia": {
+      "routeKm": 3793.261,
+      "method": "lines"
+    },
+    "am-usa-wisconsin": {
+      "routeKm": 10394.514,
+      "method": "lines"
+    },
+    "am-usa-wyoming": {
+      "routeKm": 2002.094,
+      "method": "lines"
+    },
+    "am-ven-amazonas": {
+      "routeKm": 11.406,
+      "method": "spread"
+    },
+    "am-ven-anzoategui": {
+      "routeKm": 34.112,
+      "method": "spread"
+    },
+    "am-ven-apure": {
+      "routeKm": 19.797,
+      "method": "spread"
+    },
+    "am-ven-aragua": {
+      "routeKm": 50.007,
+      "method": "spread"
+    },
+    "am-ven-barinas": {
+      "routeKm": 23.037,
+      "method": "spread"
+    },
+    "am-ven-bolivar": {
+      "routeKm": 39.66,
+      "method": "spread"
+    },
+    "am-ven-carabobo": {
+      "routeKm": 49.036,
+      "method": "spread"
+    },
+    "am-ven-cojedes": {
+      "routeKm": 34.45,
+      "method": "spread"
+    },
+    "am-ven-delta-amacuro": {
+      "routeKm": 3.262,
+      "method": "spread"
+    },
+    "am-ven-dependencias-federales": {
+      "routeKm": 0.292,
+      "method": "spread"
+    },
+    "am-ven-distrito-capital": {
+      "routeKm": 35.835,
+      "method": "spread"
+    },
+    "am-ven-falcon": {
+      "routeKm": 49.822,
+      "method": "spread"
+    },
+    "am-ven-guarico": {
+      "routeKm": 47.581,
+      "method": "spread"
+    },
+    "am-ven-lara": {
+      "routeKm": 76.579,
+      "method": "spread"
+    },
+    "am-ven-merida": {
+      "routeKm": 38.091,
+      "method": "spread"
+    },
+    "am-ven-miranda": {
+      "routeKm": 53.988,
+      "method": "spread"
+    },
+    "am-ven-monagas": {
+      "routeKm": 18.629,
+      "method": "spread"
+    },
+    "am-ven-nueva-esparta": {
+      "routeKm": 17.227,
+      "method": "spread"
+    },
+    "am-ven-portuguesa": {
+      "routeKm": 31.62,
+      "method": "spread"
+    },
+    "am-ven-sucre": {
+      "routeKm": 44.317,
+      "method": "spread"
+    },
+    "am-ven-tachira": {
+      "routeKm": 21.091,
+      "method": "spread"
+    },
+    "am-ven-trujillo": {
+      "routeKm": 60.134,
+      "method": "spread"
+    },
+    "am-ven-vargas": {
+      "routeKm": 1.023,
+      "method": "spread"
+    },
+    "am-ven-yaracuy": {
+      "routeKm": 36.827,
+      "method": "spread"
+    },
+    "am-ven-zulia": {
+      "routeKm": 53.52,
+      "method": "spread"
+    },
+    "as-bin-aden": {
+      "routeKm": 53.267,
+      "method": "spread"
+    },
+    "as-bin-andaman-and-nicobar": {
+      "routeKm": 3.442,
+      "method": "spread"
+    },
+    "as-bin-assam": {
+      "routeKm": 667.45,
+      "method": "spread"
+    },
+    "as-bin-azad-kashmir": {
+      "routeKm": 54.437,
+      "method": "spread"
+    },
+    "as-bin-baluchistan": {
+      "routeKm": 99.306,
+      "method": "spread"
+    },
+    "as-bin-bengal": {
+      "routeKm": 2465.215,
+      "method": "spread"
+    },
+    "as-bin-bihar": {
+      "routeKm": 4716.386,
+      "method": "spread"
+    },
+    "as-bin-bombay": {
+      "routeKm": 4136.589,
+      "method": "spread"
+    },
+    "as-bin-burma": {
+      "routeKm": 1095.724,
+      "method": "spread"
+    },
+    "as-bin-central-provinces": {
+      "routeKm": 3020.977,
+      "method": "spread"
+    },
+    "as-bin-eastern-bengal": {
+      "routeKm": 2235.688,
+      "method": "spread"
+    },
+    "as-bin-frontier-divisions": {
+      "routeKm": 253.943,
+      "method": "spread"
+    },
+    "as-bin-hyderabad": {
+      "routeKm": 1296.252,
+      "method": "spread"
+    },
+    "as-bin-kashmir": {
+      "routeKm": 276.563,
+      "method": "spread"
+    },
+    "as-bin-madras": {
+      "routeKm": 4456.174,
+      "method": "spread"
+    },
+    "as-bin-mysore": {
+      "routeKm": 1790.731,
+      "method": "spread"
+    },
+    "as-bin-north-west-frontier": {
+      "routeKm": 358.274,
+      "method": "spread"
+    },
+    "as-bin-orissa": {
+      "routeKm": 1550.269,
+      "method": "spread"
+    },
+    "as-bin-punjab": {
+      "routeKm": 1834.72,
+      "method": "spread"
+    },
+    "as-bin-rajputana": {
+      "routeKm": 1468.012,
+      "method": "spread"
+    },
+    "as-bin-shan-states": {
+      "routeKm": 141.784,
+      "method": "spread"
+    },
+    "as-bin-sikkim": {
+      "routeKm": 10.045,
+      "method": "spread"
+    },
+    "as-bin-sind": {
+      "routeKm": 435.409,
+      "method": "spread"
+    },
+    "as-bin-travancore-and-cochin": {
+      "routeKm": 950.103,
+      "method": "spread"
+    },
+    "as-bin-united-provinces": {
+      "routeKm": 6055.962,
+      "method": "spread"
+    },
+    "as-bin-west-punjab": {
+      "routeKm": 1651.784,
+      "method": "spread"
+    },
+    "as-cey-central-ceylon": {
+      "routeKm": 105.689,
+      "method": "spread"
+    },
+    "as-cey-northern-ceylon": {
+      "routeKm": 138.399,
+      "method": "spread"
+    },
+    "as-cey-southern-ceylon": {
+      "routeKm": 70.502,
+      "method": "spread"
+    },
+    "as-cey-western-ceylon": {
+      "routeKm": 164.994,
+      "method": "spread"
+    },
+    "as-chn-anhui": {
+      "routeKm": 28.792,
+      "method": "spread"
+    },
+    "as-chn-eastern-and-gobi-mongolia": {
+      "routeKm": 0.482,
+      "method": "spread"
+    },
+    "as-chn-fengtian": {
+      "routeKm": 17.973,
+      "method": "spread"
+    },
+    "as-chn-fujian": {
+      "routeKm": 13.561,
+      "method": "spread"
+    },
+    "as-chn-gansu": {
+      "routeKm": 15.129,
+      "method": "spread"
+    },
+    "as-chn-guangdong": {
+      "routeKm": 44.637,
+      "method": "spread"
+    },
+    "as-chn-guangxi": {
+      "routeKm": 20.803,
+      "method": "spread"
+    },
+    "as-chn-guizhou": {
+      "routeKm": 15.569,
+      "method": "spread"
+    },
+    "as-chn-heilongjiang": {
+      "routeKm": 10.975,
+      "method": "spread"
+    },
+    "as-chn-henan": {
+      "routeKm": 44.663,
+      "method": "spread"
+    },
+    "as-chn-hubei": {
+      "routeKm": 31.473,
+      "method": "spread"
+    },
+    "as-chn-hunan": {
+      "routeKm": 36.222,
+      "method": "spread"
+    },
+    "as-chn-inner-mongolia": {
+      "routeKm": 9.88,
+      "method": "spread"
+    },
+    "as-chn-jiangsu": {
+      "routeKm": 56.989,
+      "method": "spread"
+    },
+    "as-chn-jiangxi": {
+      "routeKm": 17.124,
+      "method": "spread"
+    },
+    "as-chn-jilin": {
+      "routeKm": 15.22,
+      "method": "spread"
+    },
+    "as-chn-khalkha-mongolia": {
+      "routeKm": 0.904,
+      "method": "spread"
+    },
+    "as-chn-qinghai": {
+      "routeKm": 1.784,
+      "method": "spread"
+    },
+    "as-chn-rehe": {
+      "routeKm": 8.243,
+      "method": "spread"
+    },
+    "as-chn-shaanxi": {
+      "routeKm": 15.923,
+      "method": "spread"
+    },
+    "as-chn-shandong": {
+      "routeKm": 56.347,
+      "method": "spread"
+    },
+    "as-chn-shanxi": {
+      "routeKm": 18.139,
+      "method": "spread"
+    },
+    "as-chn-sichuan": {
+      "routeKm": 67.995,
+      "method": "spread"
+    },
+    "as-chn-western-mongolia": {
+      "routeKm": 0.228,
+      "method": "spread"
+    },
+    "as-chn-xing-an": {
+      "routeKm": 1.951,
+      "method": "spread"
+    },
+    "as-chn-xinjiang": {
+      "routeKm": 5.737,
+      "method": "spread"
+    },
+    "as-chn-yunnan": {
+      "routeKm": 16.393,
+      "method": "spread"
+    },
+    "as-chn-zhejiang": {
+      "routeKm": 26.309,
+      "method": "spread"
+    },
+    "as-chn-zhili": {
+      "routeKm": 41.941,
+      "method": "spread"
+    },
+    "as-dei-aceh": {
+      "routeKm": 37.326,
+      "method": "spread"
+    },
+    "as-dei-bali-and-lombok": {
+      "routeKm": 80.378,
+      "method": "spread"
+    },
+    "as-dei-central-borneo": {
+      "routeKm": 10.878,
+      "method": "spread"
+    },
+    "as-dei-central-java": {
+      "routeKm": 431.525,
+      "method": "spread"
+    },
+    "as-dei-central-sulawesi": {
+      "routeKm": 29.169,
+      "method": "spread"
+    },
+    "as-dei-east-java": {
+      "routeKm": 394.248,
+      "method": "spread"
+    },
+    "as-dei-moluccas": {
+      "routeKm": 27.895,
+      "method": "spread"
+    },
+    "as-dei-new-guinea": {
+      "routeKm": 40.697,
+      "method": "spread"
+    },
+    "as-dei-north-sulawesi": {
+      "routeKm": 27.624,
+      "method": "spread"
+    },
+    "as-dei-north-sumatra": {
+      "routeKm": 115.948,
+      "method": "spread"
+    },
+    "as-dei-riau-and-jambi": {
+      "routeKm": 60.789,
+      "method": "spread"
+    },
+    "as-dei-south-and-east-borneo": {
+      "routeKm": 47.769,
+      "method": "spread"
+    },
+    "as-dei-south-sulawesi": {
+      "routeKm": 105.492,
+      "method": "spread"
+    },
+    "as-dei-south-sumatra": {
+      "routeKm": 139.645,
+      "method": "spread"
+    },
+    "as-dei-timor-and-flores": {
+      "routeKm": 44.302,
+      "method": "spread"
+    },
+    "as-dei-west-borneo": {
+      "routeKm": 36.289,
+      "method": "spread"
+    },
+    "as-dei-west-java": {
+      "routeKm": 465.458,
+      "method": "spread"
+    },
+    "as-dei-west-sumatra": {
+      "routeKm": 53.043,
+      "method": "spread"
+    },
+    "as-fic-annam": {
+      "routeKm": 88.044,
+      "method": "spread"
+    },
+    "as-fic-cambodia": {
+      "routeKm": 35.419,
+      "method": "spread"
+    },
+    "as-fic-cochinchina": {
+      "routeKm": 103.07,
+      "method": "spread"
+    },
+    "as-fic-french-india": {
+      "routeKm": 1.062,
+      "method": "spread"
+    },
+    "as-fic-laos": {
+      "routeKm": 18.266,
+      "method": "spread"
+    },
+    "as-fic-tonkin": {
+      "routeKm": 96.93,
+      "method": "spread"
+    },
+    "as-jpn-chubu": {
+      "routeKm": 1783.531,
+      "method": "spread"
+    },
+    "as-jpn-chugoku": {
+      "routeKm": 690.671,
+      "method": "spread"
+    },
+    "as-jpn-hokkaido": {
+      "routeKm": 241.947,
+      "method": "spread"
+    },
+    "as-jpn-kansai": {
+      "routeKm": 1035.407,
+      "method": "spread"
+    },
+    "as-jpn-kanto": {
+      "routeKm": 1360.848,
+      "method": "spread"
+    },
+    "as-jpn-kyushu": {
+      "routeKm": 1100.097,
+      "method": "spread"
+    },
+    "as-jpn-ryukyu": {
+      "routeKm": 81.017,
+      "method": "spread"
+    },
+    "as-jpn-shikoku": {
+      "routeKm": 503.314,
+      "method": "spread"
+    },
+    "as-jpn-tohoku": {
+      "routeKm": 847.552,
+      "method": "spread"
+    },
+    "as-mal-british-north-borneo": {
+      "routeKm": 56.327,
+      "method": "spread"
+    },
+    "as-mal-brunei": {
+      "routeKm": 2.78,
+      "method": "spread"
+    },
+    "as-mal-federated-malay-states": {
+      "routeKm": 92.463,
+      "method": "spread"
+    },
+    "as-mal-johor": {
+      "routeKm": 4.465,
+      "method": "spread"
+    },
+    "as-mal-straits-settlements": {
+      "routeKm": 99.851,
+      "method": "spread"
+    },
+    "as-ott-adana": {
+      "routeKm": 57.348,
+      "method": "spread"
+    },
+    "as-ott-al-hasa": {
+      "routeKm": 50.672,
+      "method": "spread"
+    },
+    "as-ott-aleppo": {
+      "routeKm": 109.334,
+      "method": "spread"
+    },
+    "as-ott-ankara": {
+      "routeKm": 175.867,
+      "method": "spread"
+    },
+    "as-ott-asir": {
+      "routeKm": 45.05,
+      "method": "spread"
+    },
+    "as-ott-aydin": {
+      "routeKm": 114.459,
+      "method": "spread"
+    },
+    "as-ott-baghdad": {
+      "routeKm": 218.694,
+      "method": "spread"
+    },
+    "as-ott-basra": {
+      "routeKm": 123.105,
+      "method": "spread"
+    },
+    "as-ott-bitlis": {
+      "routeKm": 24.314,
+      "method": "spread"
+    },
+    "as-ott-damascus": {
+      "routeKm": 100.399,
+      "method": "spread"
+    },
+    "as-ott-diyarbekir": {
+      "routeKm": 65.378,
+      "method": "spread"
+    },
+    "as-ott-dodecanese": {
+      "routeKm": 5.842,
+      "method": "spread"
+    },
+    "as-ott-erzurum": {
+      "routeKm": 72.748,
+      "method": "spread"
+    },
+    "as-ott-hatay": {
+      "routeKm": 27.26,
+      "method": "spread"
+    },
+    "as-ott-hejaz": {
+      "routeKm": 108.489,
+      "method": "spread"
+    },
+    "as-ott-hudavendigar": {
+      "routeKm": 204.652,
+      "method": "spread"
+    },
+    "as-ott-jerusalem": {
+      "routeKm": 172.341,
+      "method": "spread"
+    },
+    "as-ott-kastamonu": {
+      "routeKm": 96.633,
+      "method": "spread"
+    },
+    "as-ott-konya": {
+      "routeKm": 90.284,
+      "method": "spread"
+    },
+    "as-ott-lebanon": {
+      "routeKm": 90.654,
+      "method": "spread"
+    },
+    "as-ott-mamuret-ul-aziz": {
+      "routeKm": 80.782,
+      "method": "spread"
+    },
+    "as-ott-mosul": {
+      "routeKm": 99.754,
+      "method": "spread"
+    },
+    "as-ott-palestine": {
+      "routeKm": 26.99,
+      "method": "spread"
+    },
+    "as-ott-sivas": {
+      "routeKm": 119.618,
+      "method": "spread"
+    },
+    "as-ott-syrian-coast": {
+      "routeKm": 34.278,
+      "method": "spread"
+    },
+    "as-ott-trabzon": {
+      "routeKm": 122.839,
+      "method": "spread"
+    },
+    "as-ott-transjordan": {
+      "routeKm": 34.952,
+      "method": "spread"
+    },
+    "as-ott-urfa": {
+      "routeKm": 105.437,
+      "method": "spread"
+    },
+    "as-ott-van": {
+      "routeKm": 47.743,
+      "method": "spread"
+    },
+    "as-ott-yemen": {
+      "routeKm": 134.108,
+      "method": "spread"
+    },
+    "as-per-azerbaijan": {
+      "routeKm": 7.428,
+      "method": "spread"
+    },
+    "as-per-fars": {
+      "routeKm": 4.553,
+      "method": "spread"
+    },
+    "as-per-gilan": {
+      "routeKm": 2.955,
+      "method": "spread"
+    },
+    "as-per-isfahan": {
+      "routeKm": 6.154,
+      "method": "spread"
+    },
+    "as-per-kerman": {
+      "routeKm": 1.581,
+      "method": "spread"
+    },
+    "as-per-kermanshah": {
+      "routeKm": 4.719,
+      "method": "spread"
+    },
+    "as-per-khorasan": {
+      "routeKm": 4.831,
+      "method": "spread"
+    },
+    "as-per-khuzestan": {
+      "routeKm": 3.556,
+      "method": "spread"
+    },
+    "as-per-mazandaran": {
+      "routeKm": 3.89,
+      "method": "spread"
+    },
+    "as-per-sistan": {
+      "routeKm": 0.903,
+      "method": "spread"
+    },
+    "as-per-tehran": {
+      "routeKm": 14.147,
+      "method": "spread"
+    },
+    "as-phl-manila-and-central-luzon": {
+      "routeKm": 60.32,
+      "method": "spread"
+    },
+    "as-phl-mindanao-and-sulu": {
+      "routeKm": 35.494,
+      "method": "spread"
+    },
+    "as-phl-northern-luzon": {
+      "routeKm": 38.613,
+      "method": "spread"
+    },
+    "as-phl-palawan": {
+      "routeKm": 2.047,
+      "method": "spread"
+    },
+    "as-phl-visayas": {
+      "routeKm": 51.074,
+      "method": "spread"
+    },
+    "as-rus-akmolinsk": {
+      "routeKm": 213.587,
+      "method": "spread"
+    },
+    "as-rus-altai": {
+      "routeKm": 451.558,
+      "method": "spread"
+    },
+    "as-rus-amur": {
+      "routeKm": 121.093,
+      "method": "spread"
+    },
+    "as-rus-artvin": {
+      "routeKm": 21.637,
+      "method": "spread"
+    },
+    "as-rus-baku": {
+      "routeKm": 490.958,
+      "method": "spread"
+    },
+    "as-rus-batum": {
+      "routeKm": 30.36,
+      "method": "spread"
+    },
+    "as-rus-elisavetpol": {
+      "routeKm": 98.702,
+      "method": "spread"
+    },
+    "as-rus-erivan": {
+      "routeKm": 247.312,
+      "method": "spread"
+    },
+    "as-rus-fergana": {
+      "routeKm": 341.863,
+      "method": "spread"
+    },
+    "as-rus-irkutsk": {
+      "routeKm": 399.084,
+      "method": "spread"
+    },
+    "as-rus-kamchatka": {
+      "routeKm": 61.961,
+      "method": "spread"
+    },
+    "as-rus-kars": {
+      "routeKm": 49.899,
+      "method": "spread"
+    },
+    "as-rus-kazakh-syr-darya": {
+      "routeKm": 93.051,
+      "method": "spread"
+    },
+    "as-rus-khabarovsk": {
+      "routeKm": 105.969,
+      "method": "spread"
+    },
+    "as-rus-khojand": {
+      "routeKm": 89.635,
+      "method": "spread"
+    },
+    "as-rus-kutais": {
+      "routeKm": 86.013,
+      "method": "spread"
+    },
+    "as-rus-kyrgyz-steppe": {
+      "routeKm": 118.589,
+      "method": "spread"
+    },
+    "as-rus-nakhchivan": {
+      "routeKm": 16.701,
+      "method": "spread"
+    },
+    "as-rus-omsk": {
+      "routeKm": 278.218,
+      "method": "spread"
+    },
+    "as-rus-osh": {
+      "routeKm": 138.639,
+      "method": "spread"
+    },
+    "as-rus-pamir": {
+      "routeKm": 6.273,
+      "method": "spread"
+    },
+    "as-rus-primorye": {
+      "routeKm": 190.433,
+      "method": "spread"
+    },
+    "as-rus-sakhalin": {
+      "routeKm": 16.155,
+      "method": "spread"
+    },
+    "as-rus-samarkand": {
+      "routeKm": 93.239,
+      "method": "spread"
+    },
+    "as-rus-semipalatinsk": {
+      "routeKm": 130.037,
+      "method": "spread"
+    },
+    "as-rus-semirechye": {
+      "routeKm": 131.701,
+      "method": "spread"
+    },
+    "as-rus-tiflis": {
+      "routeKm": 501.163,
+      "method": "spread"
+    },
+    "as-rus-tobolsk": {
+      "routeKm": 666.702,
+      "method": "spread"
+    },
+    "as-rus-tomsk": {
+      "routeKm": 799.669,
+      "method": "spread"
+    },
+    "as-rus-transbaikal": {
+      "routeKm": 227.848,
+      "method": "spread"
+    },
+    "as-rus-transcaspia": {
+      "routeKm": 233.308,
+      "method": "spread"
+    },
+    "as-rus-turgai": {
+      "routeKm": 148.633,
+      "method": "spread"
+    },
+    "as-rus-uralsk": {
+      "routeKm": 54.928,
+      "method": "spread"
+    },
+    "as-rus-uriankhai": {
+      "routeKm": 28.727,
+      "method": "spread"
+    },
+    "as-rus-uzbek-syr-darya": {
+      "routeKm": 407.114,
+      "method": "spread"
+    },
+    "as-rus-yakutsk": {
+      "routeKm": 82.183,
+      "method": "spread"
+    },
+    "as-rus-yeniseysk": {
+      "routeKm": 380.681,
+      "method": "spread"
+    },
+    "as-rus-zakatala": {
+      "routeKm": 19.949,
+      "method": "spread"
+    },
+    "as-tha-bangkok": {
+      "routeKm": 78.02,
+      "method": "spread"
+    },
+    "as-tha-chanthaburi": {
+      "routeKm": 18.072,
+      "method": "spread"
+    },
+    "as-tha-inner-cambodia": {
+      "routeKm": 17.988,
+      "method": "spread"
+    },
+    "as-tha-kedah-and-perlis": {
+      "routeKm": 10.469,
+      "method": "spread"
+    },
+    "as-tha-kelantan": {
+      "routeKm": 10.384,
+      "method": "spread"
+    },
+    "as-tha-nakhon-ratchasima": {
+      "routeKm": 85.971,
+      "method": "spread"
+    },
+    "as-tha-nakhon-sawan": {
+      "routeKm": 27.566,
+      "method": "spread"
+    },
+    "as-tha-nakhon-si-thammarat": {
+      "routeKm": 34.712,
+      "method": "spread"
+    },
+    "as-tha-phitsanulok": {
+      "routeKm": 35.557,
+      "method": "spread"
+    },
+    "as-tha-terengganu": {
+      "routeKm": 5.687,
+      "method": "spread"
+    },
+    "as-tha-xaignabouri": {
+      "routeKm": 2.271,
+      "method": "spread"
+    },
+    "aut-austrian-silesia": {
+      "routeKm": 403.73,
+      "method": "lines"
+    },
+    "aut-backa": {
+      "routeKm": 359.111,
+      "method": "spread"
+    },
+    "aut-banat": {
+      "routeKm": 368.627,
+      "method": "spread"
+    },
+    "aut-bohemia": {
+      "routeKm": 5559.038,
+      "method": "spread"
+    },
+    "aut-bosnia": {
+      "routeKm": 210.663,
+      "method": "spread"
+    },
+    "aut-burgenland": {
+      "routeKm": 517.614,
+      "method": "spread"
+    },
+    "aut-carinthia": {
+      "routeKm": 602.949,
+      "method": "spread"
+    },
+    "aut-carniola": {
+      "routeKm": 114.989,
+      "method": "spread"
+    },
+    "aut-carpathian-ruthenia": {
+      "routeKm": 279.157,
+      "method": "spread"
+    },
+    "aut-cieszyn-silesia": {
+      "routeKm": 233.288,
+      "method": "lines"
+    },
+    "aut-croatia-proper": {
+      "routeKm": 369.245,
+      "method": "spread"
+    },
+    "aut-eastern-galicia": {
+      "routeKm": 1322.362,
+      "method": "lines"
+    },
+    "aut-gorizia-gradisca": {
+      "routeKm": 136.637,
+      "method": "spread"
+    },
+    "aut-herzegovina": {
+      "routeKm": 246.642,
+      "method": "spread"
+    },
+    "aut-hultschin": {
+      "routeKm": 10.435,
+      "method": "spread"
+    },
+    "aut-hun-central-hungary": {
+      "routeKm": 1132.375,
+      "method": "spread"
+    },
+    "aut-hun-great-hungarian-plain": {
+      "routeKm": 2280.016,
+      "method": "spread"
+    },
+    "aut-hun-northern-hungary": {
+      "routeKm": 583.33,
+      "method": "spread"
+    },
+    "aut-hun-transdanubia": {
+      "routeKm": 2303.731,
+      "method": "spread"
+    },
+    "aut-istria": {
+      "routeKm": 254.611,
+      "method": "spread"
+    },
+    "aut-lower-austria": {
+      "routeKm": 1606.328,
+      "method": "spread"
+    },
+    "aut-lower-styria": {
+      "routeKm": 140.707,
+      "method": "spread"
+    },
+    "aut-moravia": {
+      "routeKm": 3253.437,
+      "method": "spread"
+    },
+    "aut-northern-bukovina": {
+      "routeKm": 252.595,
+      "method": "spread"
+    },
+    "aut-northern-dalmatia": {
+      "routeKm": 44.317,
+      "method": "spread"
+    },
+    "aut-partium": {
+      "routeKm": 507.569,
+      "method": "spread"
+    },
+    "aut-prague": {
+      "routeKm": 237.468,
+      "method": "spread"
+    },
+    "aut-salzburg": {
+      "routeKm": 408.199,
+      "method": "spread"
+    },
+    "aut-slavonia": {
+      "routeKm": 148.677,
+      "method": "spread"
+    },
+    "aut-south-tyrol": {
+      "routeKm": 402.222,
+      "method": "spread"
+    },
+    "aut-southern-bukovina": {
+      "routeKm": 165.056,
+      "method": "spread"
+    },
+    "aut-southern-dalmatia": {
+      "routeKm": 108.68,
+      "method": "spread"
+    },
+    "aut-styria": {
+      "routeKm": 1485.794,
+      "method": "spread"
+    },
+    "aut-svk-besztercebanya": {
+      "routeKm": 158.649,
+      "method": "spread"
+    },
+    "aut-svk-eperjes": {
+      "routeKm": 184.797,
+      "method": "spread"
+    },
+    "aut-svk-kassa": {
+      "routeKm": 185.572,
+      "method": "spread"
+    },
+    "aut-svk-nagyszombat": {
+      "routeKm": 133.104,
+      "method": "spread"
+    },
+    "aut-svk-nyitra": {
+      "routeKm": 171.085,
+      "method": "spread"
+    },
+    "aut-svk-pressburg": {
+      "routeKm": 147.519,
+      "method": "spread"
+    },
+    "aut-svk-trencsen": {
+      "routeKm": 139.415,
+      "method": "spread"
+    },
+    "aut-svk-turoc": {
+      "routeKm": 163.821,
+      "method": "spread"
+    },
+    "aut-syrmia": {
+      "routeKm": 36.168,
+      "method": "spread"
+    },
+    "aut-szekely-land": {
+      "routeKm": 132.382,
+      "method": "spread"
+    },
+    "aut-tarnopol": {
+      "routeKm": 505.604,
+      "method": "lines"
+    },
+    "aut-transylvania": {
+      "routeKm": 850.632,
+      "method": "spread"
+    },
+    "aut-trentino": {
+      "routeKm": 415.263,
+      "method": "spread"
+    },
+    "aut-trieste": {
+      "routeKm": 7.75,
+      "method": "spread"
+    },
+    "aut-tyrol": {
+      "routeKm": 457.651,
+      "method": "spread"
+    },
+    "aut-upper-austria": {
+      "routeKm": 1343.504,
+      "method": "spread"
+    },
+    "aut-vienna": {
+      "routeKm": 3843.862,
+      "method": "spread"
+    },
+    "aut-vorarlberg": {
+      "routeKm": 460.268,
+      "method": "spread"
+    },
+    "aut-western-galicia": {
+      "routeKm": 1501.112,
+      "method": "lines"
+    },
+    "bel-antwerp": {
+      "routeKm": 756.583,
+      "method": "spread"
+    },
+    "bel-brussels": {
+      "routeKm": 449.114,
+      "method": "spread"
+    },
+    "bel-east-flanders": {
+      "routeKm": 1035.494,
+      "method": "spread"
+    },
+    "bel-flemish-brabant": {
+      "routeKm": 586.257,
+      "method": "spread"
+    },
+    "bel-hainaut": {
+      "routeKm": 994.682,
+      "method": "spread"
+    },
+    "bel-liege": {
+      "routeKm": 695.386,
+      "method": "spread"
+    },
+    "bel-limburg": {
+      "routeKm": 233.67,
+      "method": "spread"
+    },
+    "bel-luxembourg": {
+      "routeKm": 170.167,
+      "method": "spread"
+    },
+    "bel-namur": {
+      "routeKm": 340.042,
+      "method": "spread"
+    },
+    "bel-walloon-brabant": {
+      "routeKm": 316.296,
+      "method": "spread"
+    },
+    "bel-west-flanders": {
+      "routeKm": 767.954,
+      "method": "spread"
+    },
+    "che-aargau": {
+      "routeKm": 264.021,
+      "method": "spread"
+    },
+    "che-appenzell-ausserrhoden": {
+      "routeKm": 131.594,
+      "method": "spread"
+    },
+    "che-appenzell-innerrhoden": {
+      "routeKm": 9.819,
+      "method": "spread"
+    },
+    "che-basel-landschaft": {
+      "routeKm": 237.672,
+      "method": "spread"
+    },
+    "che-basel-stadt": {
+      "routeKm": 69.718,
+      "method": "spread"
+    },
+    "che-bern": {
+      "routeKm": 617.833,
+      "method": "spread"
+    },
+    "che-fribourg": {
+      "routeKm": 144.808,
+      "method": "spread"
+    },
+    "che-geneve": {
+      "routeKm": 189.935,
+      "method": "spread"
+    },
+    "che-glarus": {
+      "routeKm": 30.166,
+      "method": "spread"
+    },
+    "che-graubunden": {
+      "routeKm": 110.759,
+      "method": "spread"
+    },
+    "che-jura": {
+      "routeKm": 64.333,
+      "method": "spread"
+    },
+    "che-lucerne": {
+      "routeKm": 164.711,
+      "method": "spread"
+    },
+    "che-neuchatel": {
+      "routeKm": 189.987,
+      "method": "spread"
+    },
+    "che-nidwalden": {
+      "routeKm": 11.165,
+      "method": "spread"
+    },
+    "che-obwalden": {
+      "routeKm": 12.906,
+      "method": "spread"
+    },
+    "che-sankt-gallen": {
+      "routeKm": 9.824,
+      "method": "spread"
+    },
+    "che-schaffhausen": {
+      "routeKm": 43.496,
+      "method": "spread"
+    },
+    "che-schwyz": {
+      "routeKm": 215.799,
+      "method": "spread"
+    },
+    "che-solothurn": {
+      "routeKm": 108.846,
+      "method": "spread"
+    },
+    "che-thurgau": {
+      "routeKm": 126.297,
+      "method": "spread"
+    },
+    "che-ticino": {
+      "routeKm": 183.866,
+      "method": "spread"
+    },
+    "che-uri": {
+      "routeKm": 15.781,
+      "method": "spread"
+    },
+    "che-valais": {
+      "routeKm": 126.804,
+      "method": "spread"
+    },
+    "che-vaud": {
+      "routeKm": 337.441,
+      "method": "spread"
+    },
+    "che-zug": {
+      "routeKm": 24.704,
+      "method": "spread"
+    },
+    "che-zurich": {
+      "routeKm": 513.48,
+      "method": "spread"
+    },
+    "deu-alsace": {
+      "routeKm": 1596.57,
+      "method": "spread"
+    },
+    "deu-baden": {
+      "routeKm": 1729.368,
+      "method": "spread"
+    },
+    "deu-bavaria": {
+      "routeKm": 4795.895,
+      "method": "spread"
+    },
+    "deu-berlin": {
+      "routeKm": 1579.629,
+      "method": "spread"
+    },
+    "deu-brandenburg": {
+      "routeKm": 1218.333,
+      "method": "spread"
+    },
+    "deu-brandenburg-lebus": {
+      "routeKm": 551.493,
+      "method": "spread"
+    },
+    "deu-bremen": {
+      "routeKm": 464.846,
+      "method": "spread"
+    },
+    "deu-danzig": {
+      "routeKm": 637.435,
+      "method": "spread"
+    },
+    "deu-east-prussia-north": {
+      "routeKm": 179.031,
+      "method": "spread"
+    },
+    "deu-east-prussia-south": {
+      "routeKm": 834.977,
+      "method": "spread"
+    },
+    "deu-eupen-malmedy": {
+      "routeKm": 64.407,
+      "method": "spread"
+    },
+    "deu-hamburg": {
+      "routeKm": 505.186,
+      "method": "spread"
+    },
+    "deu-hanover": {
+      "routeKm": 3404.142,
+      "method": "spread"
+    },
+    "deu-hesse": {
+      "routeKm": 2620.391,
+      "method": "spread"
+    },
+    "deu-hohenzollern": {
+      "routeKm": 15.653,
+      "method": "spread"
+    },
+    "deu-lorraine": {
+      "routeKm": 946.276,
+      "method": "spread"
+    },
+    "deu-lower-silesia": {
+      "routeKm": 1639.421,
+      "method": "spread"
+    },
+    "deu-mecklenburg": {
+      "routeKm": 821.07,
+      "method": "spread"
+    },
+    "deu-memel": {
+      "routeKm": 112.935,
+      "method": "spread"
+    },
+    "deu-middle-silesia": {
+      "routeKm": 557.359,
+      "method": "spread"
+    },
+    "deu-north-schleswig": {
+      "routeKm": 152.384,
+      "method": "spread"
+    },
+    "deu-palatinate": {
+      "routeKm": 651.47,
+      "method": "spread"
+    },
+    "deu-pomerania": {
+      "routeKm": 1366.527,
+      "method": "spread"
+    },
+    "deu-posen": {
+      "routeKm": 2023.589,
+      "method": "spread"
+    },
+    "deu-prussian-saxony": {
+      "routeKm": 2467.876,
+      "method": "spread"
+    },
+    "deu-rhine-province": {
+      "routeKm": 6684.723,
+      "method": "spread"
+    },
+    "deu-saar": {
+      "routeKm": 515.709,
+      "method": "spread"
+    },
+    "deu-saxony": {
+      "routeKm": 3353.961,
+      "method": "spread"
+    },
+    "deu-schleswig-holstein": {
+      "routeKm": 1401.087,
+      "method": "spread"
+    },
+    "deu-thuringia": {
+      "routeKm": 1612.675,
+      "method": "spread"
+    },
+    "deu-upper-silesia": {
+      "routeKm": 2041.39,
+      "method": "spread"
+    },
+    "deu-west-prussia": {
+      "routeKm": 1100.117,
+      "method": "spread"
+    },
+    "deu-westphalia": {
+      "routeKm": 1520.31,
+      "method": "spread"
+    },
+    "deu-wurttemberg": {
+      "routeKm": 2214.513,
+      "method": "spread"
+    },
+    "dnk-central-jutland": {
+      "routeKm": 626.147,
+      "method": "spread"
+    },
+    "dnk-copenhagen": {
+      "routeKm": 1129.36,
+      "method": "spread"
+    },
+    "dnk-north-jutland": {
+      "routeKm": 334.586,
+      "method": "spread"
+    },
+    "dnk-south-jutland": {
+      "routeKm": 496.584,
+      "method": "spread"
+    },
+    "dnk-zealand": {
+      "routeKm": 414.75,
+      "method": "spread"
+    },
+    "esp-alava": {
+      "routeKm": 63.228,
+      "method": "spread"
+    },
+    "esp-albacete": {
+      "routeKm": 166.818,
+      "method": "spread"
+    },
+    "esp-alicante": {
+      "routeKm": 354.226,
+      "method": "spread"
+    },
+    "esp-almeria": {
+      "routeKm": 259.193,
+      "method": "spread"
+    },
+    "esp-asturias": {
+      "routeKm": 452.213,
+      "method": "spread"
+    },
+    "esp-avila": {
+      "routeKm": 152.679,
+      "method": "spread"
+    },
+    "esp-badajoz": {
+      "routeKm": 371.813,
+      "method": "spread"
+    },
+    "esp-baleares": {
+      "routeKm": 225.946,
+      "method": "spread"
+    },
+    "esp-barcelona": {
+      "routeKm": 780.341,
+      "method": "spread"
+    },
+    "esp-bizkaia": {
+      "routeKm": 229.562,
+      "method": "spread"
+    },
+    "esp-burgos": {
+      "routeKm": 249.524,
+      "method": "spread"
+    },
+    "esp-caceres": {
+      "routeKm": 256.681,
+      "method": "spread"
+    },
+    "esp-cadiz": {
+      "routeKm": 332.935,
+      "method": "spread"
+    },
+    "esp-cantabria": {
+      "routeKm": 203.548,
+      "method": "spread"
+    },
+    "esp-castellon": {
+      "routeKm": 234.904,
+      "method": "spread"
+    },
+    "esp-ciudad-real": {
+      "routeKm": 236.064,
+      "method": "spread"
+    },
+    "esp-cordoba": {
+      "routeKm": 332.036,
+      "method": "spread"
+    },
+    "esp-cuenca": {
+      "routeKm": 178.225,
+      "method": "spread"
+    },
+    "esp-gerona": {
+      "routeKm": 200.036,
+      "method": "spread"
+    },
+    "esp-gipuzkoa": {
+      "routeKm": 111.337,
+      "method": "spread"
+    },
+    "esp-granada": {
+      "routeKm": 355.568,
+      "method": "spread"
+    },
+    "esp-guadalajara": {
+      "routeKm": 137.07,
+      "method": "spread"
+    },
+    "esp-huelva": {
+      "routeKm": 197.865,
+      "method": "spread"
+    },
+    "esp-huesca": {
+      "routeKm": 173.771,
+      "method": "spread"
+    },
+    "esp-jaen": {
+      "routeKm": 345.629,
+      "method": "spread"
+    },
+    "esp-la-coruna": {
+      "routeKm": 445.07,
+      "method": "spread"
+    },
+    "esp-la-rioja": {
+      "routeKm": 181.77,
+      "method": "spread"
+    },
+    "esp-las-palmas": {
+      "routeKm": 104.985,
+      "method": "spread"
+    },
+    "esp-leon": {
+      "routeKm": 273.648,
+      "method": "spread"
+    },
+    "esp-lerida": {
+      "routeKm": 202.889,
+      "method": "spread"
+    },
+    "esp-lugo": {
+      "routeKm": 331.338,
+      "method": "spread"
+    },
+    "esp-madrid": {
+      "routeKm": 593.624,
+      "method": "spread"
+    },
+    "esp-malaga": {
+      "routeKm": 364.456,
+      "method": "spread"
+    },
+    "esp-murcia": {
+      "routeKm": 383.399,
+      "method": "spread"
+    },
+    "esp-navarra": {
+      "routeKm": 178.507,
+      "method": "spread"
+    },
+    "esp-orense": {
+      "routeKm": 294.004,
+      "method": "spread"
+    },
+    "esp-palencia": {
+      "routeKm": 132.524,
+      "method": "spread"
+    },
+    "esp-pontevedra": {
+      "routeKm": 351.956,
+      "method": "spread"
+    },
+    "esp-salamanca": {
+      "routeKm": 235.27,
+      "method": "spread"
+    },
+    "esp-santa-cruz-de-tenerife": {
+      "routeKm": 132.817,
+      "method": "spread"
+    },
+    "esp-segovia": {
+      "routeKm": 94.446,
+      "method": "spread"
+    },
+    "esp-sevilla": {
+      "routeKm": 388.599,
+      "method": "spread"
+    },
+    "esp-soria": {
+      "routeKm": 105.225,
+      "method": "spread"
+    },
+    "esp-tarragona": {
+      "routeKm": 248.497,
+      "method": "spread"
+    },
+    "esp-teruel": {
+      "routeKm": 169.097,
+      "method": "spread"
+    },
+    "esp-toledo": {
+      "routeKm": 240.487,
+      "method": "spread"
+    },
+    "esp-valencia": {
+      "routeKm": 583.273,
+      "method": "spread"
+    },
+    "esp-valladolid": {
+      "routeKm": 208.383,
+      "method": "spread"
+    },
+    "esp-zamora": {
+      "routeKm": 203.196,
+      "method": "spread"
+    },
+    "esp-zaragoza": {
+      "routeKm": 308.884,
+      "method": "spread"
+    },
+    "fra-ain": {
+      "routeKm": 314.711,
+      "method": "spread"
+    },
+    "fra-aisne": {
+      "routeKm": 582.214,
+      "method": "spread"
+    },
+    "fra-allier": {
+      "routeKm": 476.488,
+      "method": "spread"
+    },
+    "fra-alpes-de-haute-provence": {
+      "routeKm": 121.46,
+      "method": "spread"
+    },
+    "fra-alpes-maritimes": {
+      "routeKm": 317.542,
+      "method": "spread"
+    },
+    "fra-ardeche": {
+      "routeKm": 432.273,
+      "method": "spread"
+    },
+    "fra-ardennes": {
+      "routeKm": 354.873,
+      "method": "spread"
+    },
+    "fra-ariege": {
+      "routeKm": 223.975,
+      "method": "spread"
+    },
+    "fra-aube": {
+      "routeKm": 302.664,
+      "method": "spread"
+    },
+    "fra-aude": {
+      "routeKm": 361.893,
+      "method": "spread"
+    },
+    "fra-aveyron": {
+      "routeKm": 435.045,
+      "method": "spread"
+    },
+    "fra-bouches-du-rhone": {
+      "routeKm": 776.766,
+      "method": "spread"
+    },
+    "fra-calvados": {
+      "routeKm": 569.984,
+      "method": "spread"
+    },
+    "fra-cantal": {
+      "routeKm": 274.74,
+      "method": "spread"
+    },
+    "fra-charente": {
+      "routeKm": 393.226,
+      "method": "spread"
+    },
+    "fra-charente-maritime": {
+      "routeKm": 486.904,
+      "method": "spread"
+    },
+    "fra-cher": {
+      "routeKm": 402.841,
+      "method": "spread"
+    },
+    "fra-correze": {
+      "routeKm": 303.532,
+      "method": "spread"
+    },
+    "fra-corse-du-sud": {
+      "routeKm": 81.818,
+      "method": "spread"
+    },
+    "fra-cote-d-or": {
+      "routeKm": 401.039,
+      "method": "spread"
+    },
+    "fra-cotes-d-armor": {
+      "routeKm": 691.739,
+      "method": "spread"
+    },
+    "fra-creuse": {
+      "routeKm": 306.133,
+      "method": "spread"
+    },
+    "fra-deux-sevres": {
+      "routeKm": 376.529,
+      "method": "spread"
+    },
+    "fra-dordogne": {
+      "routeKm": 540.909,
+      "method": "spread"
+    },
+    "fra-doubs": {
+      "routeKm": 433.231,
+      "method": "spread"
+    },
+    "fra-drome": {
+      "routeKm": 272.917,
+      "method": "spread"
+    },
+    "fra-essonne": {
+      "routeKm": 206.865,
+      "method": "spread"
+    },
+    "fra-eure": {
+      "routeKm": 387.358,
+      "method": "spread"
+    },
+    "fra-eure-et-loir": {
+      "routeKm": 325.262,
+      "method": "spread"
+    },
+    "fra-finistere": {
+      "routeKm": 831.539,
+      "method": "spread"
+    },
+    "fra-gard": {
+      "routeKm": 510.735,
+      "method": "spread"
+    },
+    "fra-gers": {
+      "routeKm": 267.555,
+      "method": "spread"
+    },
+    "fra-gironde": {
+      "routeKm": 907.241,
+      "method": "spread"
+    },
+    "fra-haute-corse": {
+      "routeKm": 102.251,
+      "method": "spread"
+    },
+    "fra-haute-garonne": {
+      "routeKm": 526.616,
+      "method": "spread"
+    },
+    "fra-haute-loire": {
+      "routeKm": 419.746,
+      "method": "spread"
+    },
+    "fra-haute-marne": {
+      "routeKm": 250.223,
+      "method": "spread"
+    },
+    "fra-haute-saone": {
+      "routeKm": 209.066,
+      "method": "spread"
+    },
+    "fra-haute-savoie": {
+      "routeKm": 301.364,
+      "method": "spread"
+    },
+    "fra-haute-vienne": {
+      "routeKm": 429.032,
+      "method": "spread"
+    },
+    "fra-hautes-alpes": {
+      "routeKm": 114.13,
+      "method": "spread"
+    },
+    "fra-hautes-pyrenees": {
+      "routeKm": 241.447,
+      "method": "spread"
+    },
+    "fra-hauts-de-seine": {
+      "routeKm": 16.606,
+      "method": "spread"
+    },
+    "fra-herault": {
+      "routeKm": 551.581,
+      "method": "spread"
+    },
+    "fra-ille-et-vilaine": {
+      "routeKm": 613.755,
+      "method": "spread"
+    },
+    "fra-indre": {
+      "routeKm": 320.957,
+      "method": "spread"
+    },
+    "fra-indre-et-loire": {
+      "routeKm": 368.398,
+      "method": "spread"
+    },
+    "fra-isere": {
+      "routeKm": 589.15,
+      "method": "spread"
+    },
+    "fra-jura": {
+      "routeKm": 289.216,
+      "method": "spread"
+    },
+    "fra-landes": {
+      "routeKm": 326.102,
+      "method": "spread"
+    },
+    "fra-loir-et-cher": {
+      "routeKm": 293.822,
+      "method": "spread"
+    },
+    "fra-loire": {
+      "routeKm": 623.278,
+      "method": "spread"
+    },
+    "fra-loire-atlantique": {
+      "routeKm": 691.773,
+      "method": "spread"
+    },
+    "fra-loiret": {
+      "routeKm": 399.348,
+      "method": "spread"
+    },
+    "fra-lot": {
+      "routeKm": 254.308,
+      "method": "spread"
+    },
+    "fra-lot-et-garonne": {
+      "routeKm": 281.296,
+      "method": "spread"
+    },
+    "fra-lozere": {
+      "routeKm": 149.204,
+      "method": "spread"
+    },
+    "fra-maine-et-loire": {
+      "routeKm": 612.368,
+      "method": "spread"
+    },
+    "fra-manche": {
+      "routeKm": 562.069,
+      "method": "spread"
+    },
+    "fra-marne": {
+      "routeKm": 457.044,
+      "method": "spread"
+    },
+    "fra-mayenne": {
+      "routeKm": 337.845,
+      "method": "spread"
+    },
+    "fra-meurthe-et-moselle": {
+      "routeKm": 609.045,
+      "method": "spread"
+    },
+    "fra-meuse": {
+      "routeKm": 312.379,
+      "method": "spread"
+    },
+    "fra-morbihan": {
+      "routeKm": 581.991,
+      "method": "spread"
+    },
+    "fra-nievre": {
+      "routeKm": 359.491,
+      "method": "spread"
+    },
+    "fra-nord": {
+      "routeKm": 2409.174,
+      "method": "spread"
+    },
+    "fra-oise": {
+      "routeKm": 444.304,
+      "method": "spread"
+    },
+    "fra-orne": {
+      "routeKm": 332.676,
+      "method": "spread"
+    },
+    "fra-paris": {
+      "routeKm": 3499.952,
+      "method": "spread"
+    },
+    "fra-pas-de-calais": {
+      "routeKm": 1049.133,
+      "method": "spread"
+    },
+    "fra-puy-de-dome": {
+      "routeKm": 593.675,
+      "method": "spread"
+    },
+    "fra-pyrenees-atlantiques": {
+      "routeKm": 518.914,
+      "method": "spread"
+    },
+    "fra-pyrenees-orientales": {
+      "routeKm": 238.469,
+      "method": "spread"
+    },
+    "fra-rhone": {
+      "routeKm": 953.723,
+      "method": "spread"
+    },
+    "fra-saone-et-loire": {
+      "routeKm": 668.326,
+      "method": "spread"
+    },
+    "fra-sarthe": {
+      "routeKm": 509.87,
+      "method": "spread"
+    },
+    "fra-savoie": {
+      "routeKm": 297.207,
+      "method": "spread"
+    },
+    "fra-seien-et-marne": {
+      "routeKm": 377.633,
+      "method": "spread"
+    },
+    "fra-seine-maritime": {
+      "routeKm": 799.234,
+      "method": "spread"
+    },
+    "fra-seine-saint-denis": {
+      "routeKm": 403.134,
+      "method": "spread"
+    },
+    "fra-somme": {
+      "routeKm": 566.614,
+      "method": "spread"
+    },
+    "fra-tarn": {
+      "routeKm": 370.655,
+      "method": "spread"
+    },
+    "fra-tarn-et-garonne": {
+      "routeKm": 229.077,
+      "method": "spread"
+    },
+    "fra-territoire-de-belfort": {
+      "routeKm": 66.925,
+      "method": "spread"
+    },
+    "fra-val-d-oise": {
+      "routeKm": 124.515,
+      "method": "spread"
+    },
+    "fra-val-de-marne": {
+      "routeKm": 316.608,
+      "method": "spread"
+    },
+    "fra-var": {
+      "routeKm": 356.624,
+      "method": "spread"
+    },
+    "fra-vaucluse": {
+      "routeKm": 263.043,
+      "method": "spread"
+    },
+    "fra-vendee": {
+      "routeKm": 516.949,
+      "method": "spread"
+    },
+    "fra-vienne": {
+      "routeKm": 391.565,
+      "method": "spread"
+    },
+    "fra-vosges": {
+      "routeKm": 484.808,
+      "method": "spread"
+    },
+    "fra-yonne": {
+      "routeKm": 356.419,
+      "method": "spread"
+    },
+    "fra-yvelines": {
+      "routeKm": 291.659,
+      "method": "spread"
+    },
+    "gbr-derbyshire-and-nottinghamshire": {
+      "routeKm": 2333.471,
+      "method": "spread"
+    },
+    "gbr-devon-and-cornwall": {
+      "routeKm": 695.348,
+      "method": "spread"
+    },
+    "gbr-east-anglia-and-essex": {
+      "routeKm": 2612.789,
+      "method": "spread"
+    },
+    "gbr-east-scotland": {
+      "routeKm": 1585.944,
+      "method": "spread"
+    },
+    "gbr-highlands-and-islands": {
+      "routeKm": 360.382,
+      "method": "spread"
+    },
+    "gbr-ie-carlow": {
+      "routeKm": 32.993,
+      "method": "spread"
+    },
+    "gbr-ie-cavan": {
+      "routeKm": 10.131,
+      "method": "spread"
+    },
+    "gbr-ie-clare": {
+      "routeKm": 70.548,
+      "method": "spread"
+    },
+    "gbr-ie-cork": {
+      "routeKm": 278.531,
+      "method": "spread"
+    },
+    "gbr-ie-donegal": {
+      "routeKm": 52.933,
+      "method": "spread"
+    },
+    "gbr-ie-dublin": {
+      "routeKm": 336.146,
+      "method": "spread"
+    },
+    "gbr-ie-galway": {
+      "routeKm": 296.124,
+      "method": "spread"
+    },
+    "gbr-ie-kerry": {
+      "routeKm": 35.966,
+      "method": "spread"
+    },
+    "gbr-ie-kildare": {
+      "routeKm": 146.394,
+      "method": "spread"
+    },
+    "gbr-ie-kilkenny": {
+      "routeKm": 52.976,
+      "method": "spread"
+    },
+    "gbr-ie-laois": {
+      "routeKm": 45.13,
+      "method": "spread"
+    },
+    "gbr-ie-leitrim": {
+      "routeKm": 4.956,
+      "method": "spread"
+    },
+    "gbr-ie-limerick": {
+      "routeKm": 70.589,
+      "method": "spread"
+    },
+    "gbr-ie-longford": {
+      "routeKm": 16.303,
+      "method": "spread"
+    },
+    "gbr-ie-louth": {
+      "routeKm": 56.299,
+      "method": "spread"
+    },
+    "gbr-ie-mayo": {
+      "routeKm": 110.585,
+      "method": "spread"
+    },
+    "gbr-ie-meath": {
+      "routeKm": 113.408,
+      "method": "spread"
+    },
+    "gbr-ie-monaghan": {
+      "routeKm": 26.634,
+      "method": "spread"
+    },
+    "gbr-ie-offaly": {
+      "routeKm": 3.701,
+      "method": "spread"
+    },
+    "gbr-ie-roscommon": {
+      "routeKm": 39.549,
+      "method": "spread"
+    },
+    "gbr-ie-sligo": {
+      "routeKm": 12.661,
+      "method": "spread"
+    },
+    "gbr-ie-tipperary": {
+      "routeKm": 56.856,
+      "method": "spread"
+    },
+    "gbr-ie-waterford": {
+      "routeKm": 44.843,
+      "method": "spread"
+    },
+    "gbr-ie-westmeath": {
+      "routeKm": 40.319,
+      "method": "spread"
+    },
+    "gbr-ie-wexford": {
+      "routeKm": 66.442,
+      "method": "spread"
+    },
+    "gbr-ie-wicklow": {
+      "routeKm": 55.523,
+      "method": "spread"
+    },
+    "gbr-lancashire-and-cheshire": {
+      "routeKm": 3186.333,
+      "method": "spread"
+    },
+    "gbr-mid-wales": {
+      "routeKm": 62.339,
+      "method": "spread"
+    },
+    "gbr-middlesex-and-london": {
+      "routeKm": 3841.108,
+      "method": "spread"
+    },
+    "gbr-ni-antrim": {
+      "routeKm": 346.587,
+      "method": "spread"
+    },
+    "gbr-ni-armagh": {
+      "routeKm": 95.757,
+      "method": "spread"
+    },
+    "gbr-ni-down": {
+      "routeKm": 326.203,
+      "method": "spread"
+    },
+    "gbr-ni-fermanagh": {
+      "routeKm": 12.885,
+      "method": "spread"
+    },
+    "gbr-ni-londonderry": {
+      "routeKm": 140.066,
+      "method": "spread"
+    },
+    "gbr-ni-tyrone": {
+      "routeKm": 117.293,
+      "method": "spread"
+    },
+    "gbr-north-east-scotland": {
+      "routeKm": 322.274,
+      "method": "spread"
+    },
+    "gbr-north-wales": {
+      "routeKm": 412.93,
+      "method": "spread"
+    },
+    "gbr-northumberland-and-durham": {
+      "routeKm": 1231.73,
+      "method": "spread"
+    },
+    "gbr-south-wales": {
+      "routeKm": 1237.003,
+      "method": "spread"
+    },
+    "gbr-south-west-scotland": {
+      "routeKm": 1493.829,
+      "method": "spread"
+    },
+    "gbr-staffordshire-and-warwickshire": {
+      "routeKm": 2500.167,
+      "method": "spread"
+    },
+    "gbr-surrey-kent-and-sussex": {
+      "routeKm": 5119.466,
+      "method": "spread"
+    },
+    "gbr-wessex": {
+      "routeKm": 1893.063,
+      "method": "spread"
+    },
+    "gbr-yorkshire": {
+      "routeKm": 2739.161,
+      "method": "spread"
+    },
+    "grc-attica": {
+      "routeKm": 497.785,
+      "method": "spread"
+    },
+    "grc-central-greece": {
+      "routeKm": 87.995,
+      "method": "spread"
+    },
+    "grc-ionian-islands": {
+      "routeKm": 54.809,
+      "method": "spread"
+    },
+    "grc-peloponnese": {
+      "routeKm": 116.873,
+      "method": "spread"
+    },
+    "grc-southern-aegean-islands": {
+      "routeKm": 16.557,
+      "method": "spread"
+    },
+    "grc-thessaly": {
+      "routeKm": 138.258,
+      "method": "spread"
+    },
+    "ita-abruzzo": {
+      "routeKm": 487.163,
+      "method": "lines"
+    },
+    "ita-aosta": {
+      "routeKm": 51.805,
+      "method": "lines"
+    },
+    "ita-apulia": {
+      "routeKm": 1019.368,
+      "method": "lines"
+    },
+    "ita-basilicata": {
+      "routeKm": 388.641,
+      "method": "lines"
+    },
+    "ita-calabria": {
+      "routeKm": 777.866,
+      "method": "lines"
+    },
+    "ita-campania": {
+      "routeKm": 984.021,
+      "method": "lines"
+    },
+    "ita-emilia-romagna": {
+      "routeKm": 1114.684,
+      "method": "lines"
+    },
+    "ita-friuli": {
+      "routeKm": 254.372,
+      "method": "lines"
+    },
+    "ita-lazio": {
+      "routeKm": 943.935,
+      "method": "lines"
+    },
+    "ita-liguria": {
+      "routeKm": 432.985,
+      "method": "lines"
+    },
+    "ita-lombardy": {
+      "routeKm": 1763.783,
+      "method": "lines"
+    },
+    "ita-marche": {
+      "routeKm": 428.935,
+      "method": "lines"
+    },
+    "ita-molise": {
+      "routeKm": 284.638,
+      "method": "lines"
+    },
+    "ita-piedmont": {
+      "routeKm": 1718.823,
+      "method": "lines"
+    },
+    "ita-sardinia": {
+      "routeKm": 1046.653,
+      "method": "lines"
+    },
+    "ita-sicily": {
+      "routeKm": 1460.353,
+      "method": "lines"
+    },
+    "ita-tuscany": {
+      "routeKm": 1235.889,
+      "method": "lines"
+    },
+    "ita-umbria": {
+      "routeKm": 422.852,
+      "method": "lines"
+    },
+    "ita-venetia": {
+      "routeKm": 988.6,
+      "method": "lines"
+    },
+    "mlt-malta": {
+      "routeKm": 12.875,
+      "method": "spread"
+    },
+    "nld-drenthe": {
+      "routeKm": 107.76,
+      "method": "spread"
+    },
+    "nld-friesland": {
+      "routeKm": 213.656,
+      "method": "spread"
+    },
+    "nld-gelderland": {
+      "routeKm": 368.994,
+      "method": "spread"
+    },
+    "nld-groningen": {
+      "routeKm": 184.372,
+      "method": "spread"
+    },
+    "nld-limburg": {
+      "routeKm": 130.73,
+      "method": "spread"
+    },
+    "nld-noord-brabant": {
+      "routeKm": 350.018,
+      "method": "spread"
+    },
+    "nld-noord-holland": {
+      "routeKm": 615.602,
+      "method": "spread"
+    },
+    "nld-overijssel": {
+      "routeKm": 222.481,
+      "method": "spread"
+    },
+    "nld-utrecht": {
+      "routeKm": 159.095,
+      "method": "spread"
+    },
+    "nld-zeeland": {
+      "routeKm": 121.91,
+      "method": "spread"
+    },
+    "nld-zuid-holland": {
+      "routeKm": 734.413,
+      "method": "spread"
+    },
+    "nor-akershus": {
+      "routeKm": 61.469,
+      "method": "spread"
+    },
+    "nor-aust-agder": {
+      "routeKm": 71.399,
+      "method": "spread"
+    },
+    "nor-buskerud": {
+      "routeKm": 117.673,
+      "method": "spread"
+    },
+    "nor-finnmark": {
+      "routeKm": 25.876,
+      "method": "spread"
+    },
+    "nor-hedmark": {
+      "routeKm": 105.926,
+      "method": "spread"
+    },
+    "nor-hordaland": {
+      "routeKm": 207.43,
+      "method": "spread"
+    },
+    "nor-m-re-og-romsdal": {
+      "routeKm": 139.952,
+      "method": "spread"
+    },
+    "nor-nord-tr-ndelag": {
+      "routeKm": 72.103,
+      "method": "spread"
+    },
+    "nor-nordland": {
+      "routeKm": 155.283,
+      "method": "spread"
+    },
+    "nor-oppland": {
+      "routeKm": 111.894,
+      "method": "spread"
+    },
+    "nor-oslo": {
+      "routeKm": 222.031,
+      "method": "spread"
+    },
+    "nor-rogaland": {
+      "routeKm": 131.681,
+      "method": "spread"
+    },
+    "nor-s-r-tr-ndelag": {
+      "routeKm": 141.136,
+      "method": "spread"
+    },
+    "nor-sogn-og-fjordane": {
+      "routeKm": 75.981,
+      "method": "spread"
+    },
+    "nor-stfold": {
+      "routeKm": 129.574,
+      "method": "spread"
+    },
+    "nor-telemark": {
+      "routeKm": 80.012,
+      "method": "spread"
+    },
+    "nor-troms": {
+      "routeKm": 61.825,
+      "method": "spread"
+    },
+    "nor-vest-agder": {
+      "routeKm": 68.947,
+      "method": "spread"
+    },
+    "nor-vestfold": {
+      "routeKm": 89.42,
+      "method": "spread"
+    },
+    "oc-aus-new-south-wales": {
+      "routeKm": 7741.209,
+      "method": "spread"
+    },
+    "oc-aus-northern-territory": {
+      "routeKm": 24.886,
+      "method": "spread"
+    },
+    "oc-aus-queensland": {
+      "routeKm": 2980.028,
+      "method": "spread"
+    },
+    "oc-aus-south-australia": {
+      "routeKm": 2042.327,
+      "method": "spread"
+    },
+    "oc-aus-tasmania": {
+      "routeKm": 1056.089,
+      "method": "spread"
+    },
+    "oc-aus-victoria": {
+      "routeKm": 7131.559,
+      "method": "spread"
+    },
+    "oc-aus-western-australia": {
+      "routeKm": 1065.564,
+      "method": "spread"
+    },
+    "oc-aut-krk-island": {
+      "routeKm": 2.583,
+      "method": "spread"
+    },
+    "oc-gap-alg-residual": {
+      "routeKm": 22.471,
+      "method": "spread"
+    },
+    "oc-gap-arg-residual": {
+      "routeKm": 110.454,
+      "method": "spread"
+    },
+    "oc-gap-aus-residual": {
+      "routeKm": 201.081,
+      "method": "spread"
+    },
+    "oc-gap-aut-residual": {
+      "routeKm": 1.432,
+      "method": "spread"
+    },
+    "oc-gap-bea-residual": {
+      "routeKm": 47.146,
+      "method": "spread"
+    },
+    "oc-gap-can-residual": {
+      "routeKm": 288.777,
+      "method": "spread"
+    },
+    "oc-gap-chn-residual": {
+      "routeKm": 3.962,
+      "method": "spread"
+    },
+    "oc-gap-gbr-residual": {
+      "routeKm": 743.857,
+      "method": "spread"
+    },
+    "oc-gap-grc-residual": {
+      "routeKm": 207.826,
+      "method": "spread"
+    },
+    "oc-gap-nzl-residual": {
+      "routeKm": 443.133,
+      "method": "spread"
+    },
+    "oc-gap-phl-residual": {
+      "routeKm": 5.574,
+      "method": "spread"
+    },
+    "oc-gap-rom-residual": {
+      "routeKm": 270.231,
+      "method": "spread"
+    },
+    "oc-gap-rus-residual": {
+      "routeKm": 550.914,
+      "method": "spread"
+    },
+    "oc-gbr-isle-of-man": {
+      "routeKm": 44.567,
+      "method": "spread"
+    },
+    "oc-nor-svalbard": {
+      "routeKm": 0.005,
+      "method": "spread"
+    },
+    "oc-nzl-auckland": {
+      "routeKm": 532.116,
+      "method": "spread"
+    },
+    "oc-nzl-bay-of-plenty": {
+      "routeKm": 432.615,
+      "method": "spread"
+    },
+    "oc-nzl-canterbury": {
+      "routeKm": 578.836,
+      "method": "spread"
+    },
+    "oc-nzl-gisborne": {
+      "routeKm": 46.015,
+      "method": "spread"
+    },
+    "oc-nzl-hawke-s-bay": {
+      "routeKm": 161.49,
+      "method": "spread"
+    },
+    "oc-nzl-manawatu-wanganui": {
+      "routeKm": 80.243,
+      "method": "spread"
+    },
+    "oc-nzl-marlborough": {
+      "routeKm": 50.053,
+      "method": "spread"
+    },
+    "oc-nzl-nelson": {
+      "routeKm": 51.936,
+      "method": "spread"
+    },
+    "oc-nzl-northland": {
+      "routeKm": 85.7,
+      "method": "spread"
+    },
+    "oc-nzl-otago": {
+      "routeKm": 221.827,
+      "method": "spread"
+    },
+    "oc-nzl-southland": {
+      "routeKm": 92.684,
+      "method": "spread"
+    },
+    "oc-nzl-stewart-island": {
+      "routeKm": 1.893,
+      "method": "spread"
+    },
+    "oc-nzl-taranaki": {
+      "routeKm": 105.034,
+      "method": "spread"
+    },
+    "oc-nzl-tasman": {
+      "routeKm": 7.791,
+      "method": "spread"
+    },
+    "oc-nzl-waikato": {
+      "routeKm": 133.932,
+      "method": "spread"
+    },
+    "oc-nzl-wellington": {
+      "routeKm": 683.113,
+      "method": "spread"
+    },
+    "oc-nzl-west-coast": {
+      "routeKm": 30.095,
+      "method": "spread"
+    },
+    "ott-adrianople": {
+      "routeKm": 693.873,
+      "method": "spread"
+    },
+    "ott-constantinople": {
+      "routeKm": 1071.761,
+      "method": "spread"
+    },
+    "ott-janina": {
+      "routeKm": 149.64,
+      "method": "spread"
+    },
+    "ott-kosovo": {
+      "routeKm": 366.083,
+      "method": "spread"
+    },
+    "ott-monastir": {
+      "routeKm": 235.944,
+      "method": "spread"
+    },
+    "ott-salonika": {
+      "routeKm": 394.006,
+      "method": "spread"
+    },
+    "ott-scutari": {
+      "routeKm": 230.132,
+      "method": "spread"
+    },
+    "prt-aveiro": {
+      "routeKm": 145.929,
+      "method": "spread"
+    },
+    "prt-beja": {
+      "routeKm": 74.604,
+      "method": "spread"
+    },
+    "prt-braga": {
+      "routeKm": 202.073,
+      "method": "spread"
+    },
+    "prt-braganca": {
+      "routeKm": 27.464,
+      "method": "spread"
+    },
+    "prt-castelo-branco": {
+      "routeKm": 93.936,
+      "method": "spread"
+    },
+    "prt-coimbra": {
+      "routeKm": 159.584,
+      "method": "spread"
+    },
+    "prt-evora": {
+      "routeKm": 54.94,
+      "method": "spread"
+    },
+    "prt-faro": {
+      "routeKm": 117.902,
+      "method": "spread"
+    },
+    "prt-guarda": {
+      "routeKm": 127.443,
+      "method": "spread"
+    },
+    "prt-leiria": {
+      "routeKm": 103.995,
+      "method": "spread"
+    },
+    "prt-lisboa": {
+      "routeKm": 172.97,
+      "method": "spread"
+    },
+    "prt-madeira": {
+      "routeKm": 112.216,
+      "method": "spread"
+    },
+    "prt-portalegre": {
+      "routeKm": 51.896,
+      "method": "spread"
+    },
+    "prt-porto": {
+      "routeKm": 256.777,
+      "method": "spread"
+    },
+    "prt-santarem": {
+      "routeKm": 132.574,
+      "method": "spread"
+    },
+    "prt-setubal": {
+      "routeKm": 234.816,
+      "method": "spread"
+    },
+    "prt-viana-do-castelo": {
+      "routeKm": 66.01,
+      "method": "spread"
+    },
+    "prt-vila-real": {
+      "routeKm": 105.7,
+      "method": "spread"
+    },
+    "prt-viseu": {
+      "routeKm": 131.346,
+      "method": "spread"
+    },
+    "rom-dobruja": {
+      "routeKm": 184.116,
+      "method": "spread"
+    },
+    "rom-moldavia": {
+      "routeKm": 722.593,
+      "method": "spread"
+    },
+    "rom-muntenia": {
+      "routeKm": 1442.784,
+      "method": "spread"
+    },
+    "rom-oltenia": {
+      "routeKm": 697.134,
+      "method": "spread"
+    },
+    "rus-alexandrovsk": {
+      "routeKm": 549.813,
+      "method": "spread"
+    },
+    "rus-arkhangelsk": {
+      "routeKm": 262.101,
+      "method": "spread"
+    },
+    "rus-astrakhan": {
+      "routeKm": 166.044,
+      "method": "spread"
+    },
+    "rus-belgorod": {
+      "routeKm": 352.718,
+      "method": "spread"
+    },
+    "rus-blr-brest": {
+      "routeKm": 122.001,
+      "method": "spread"
+    },
+    "rus-blr-gomel": {
+      "routeKm": 186.148,
+      "method": "spread"
+    },
+    "rus-blr-grodno": {
+      "routeKm": 142.129,
+      "method": "spread"
+    },
+    "rus-blr-minsk": {
+      "routeKm": 248.887,
+      "method": "spread"
+    },
+    "rus-blr-mogilev": {
+      "routeKm": 142.027,
+      "method": "spread"
+    },
+    "rus-blr-vitebsk": {
+      "routeKm": 131.443,
+      "method": "spread"
+    },
+    "rus-bryansk": {
+      "routeKm": 415.241,
+      "method": "spread"
+    },
+    "rus-chelyabinsk": {
+      "routeKm": 4083.914,
+      "method": "spread"
+    },
+    "rus-chuvash": {
+      "routeKm": 257.933,
+      "method": "spread"
+    },
+    "rus-dagestan": {
+      "routeKm": 234.517,
+      "method": "spread"
+    },
+    "rus-don": {
+      "routeKm": 670.934,
+      "method": "spread"
+    },
+    "rus-est-harju": {
+      "routeKm": 300.767,
+      "method": "spread"
+    },
+    "rus-est-jarva": {
+      "routeKm": 15.259,
+      "method": "spread"
+    },
+    "rus-est-laane": {
+      "routeKm": 15.601,
+      "method": "spread"
+    },
+    "rus-est-parnu": {
+      "routeKm": 50.473,
+      "method": "spread"
+    },
+    "rus-est-saare": {
+      "routeKm": 20.832,
+      "method": "spread"
+    },
+    "rus-est-tartu": {
+      "routeKm": 83.602,
+      "method": "spread"
+    },
+    "rus-est-viljandi": {
+      "routeKm": 56.756,
+      "method": "spread"
+    },
+    "rus-est-viru": {
+      "routeKm": 154.548,
+      "method": "spread"
+    },
+    "rus-est-voru": {
+      "routeKm": 40.658,
+      "method": "spread"
+    },
+    "rus-fin-aland": {
+      "routeKm": 9.214,
+      "method": "spread"
+    },
+    "rus-fin-finland-proper": {
+      "routeKm": 249.371,
+      "method": "spread"
+    },
+    "rus-fin-hame": {
+      "routeKm": 397.969,
+      "method": "spread"
+    },
+    "rus-fin-kuopio": {
+      "routeKm": 142.343,
+      "method": "spread"
+    },
+    "rus-fin-kymi": {
+      "routeKm": 101.719,
+      "method": "spread"
+    },
+    "rus-fin-lapland": {
+      "routeKm": 83.236,
+      "method": "spread"
+    },
+    "rus-fin-mikkeli": {
+      "routeKm": 69.404,
+      "method": "spread"
+    },
+    "rus-fin-oulu": {
+      "routeKm": 164.678,
+      "method": "spread"
+    },
+    "rus-fin-uusimaa": {
+      "routeKm": 512.491,
+      "method": "spread"
+    },
+    "rus-fin-vaasa": {
+      "routeKm": 154.276,
+      "method": "spread"
+    },
+    "rus-ivanovo": {
+      "routeKm": 341.311,
+      "method": "spread"
+    },
+    "rus-kalmykia": {
+      "routeKm": 41.65,
+      "method": "spread"
+    },
+    "rus-kaluga": {
+      "routeKm": 281.024,
+      "method": "spread"
+    },
+    "rus-kazan": {
+      "routeKm": 6295.307,
+      "method": "spread"
+    },
+    "rus-kostroma": {
+      "routeKm": 254.738,
+      "method": "spread"
+    },
+    "rus-kuban": {
+      "routeKm": 825.987,
+      "method": "spread"
+    },
+    "rus-kurgan": {
+      "routeKm": 231.604,
+      "method": "spread"
+    },
+    "rus-kursk": {
+      "routeKm": 366.838,
+      "method": "spread"
+    },
+    "rus-lipetsk": {
+      "routeKm": 330.784,
+      "method": "spread"
+    },
+    "rus-ltu-alytus": {
+      "routeKm": 43.353,
+      "method": "spread"
+    },
+    "rus-ltu-kaunas": {
+      "routeKm": 176.6,
+      "method": "spread"
+    },
+    "rus-ltu-marijampole": {
+      "routeKm": 37.566,
+      "method": "spread"
+    },
+    "rus-ltu-panevezys": {
+      "routeKm": 81.442,
+      "method": "spread"
+    },
+    "rus-ltu-siauliai": {
+      "routeKm": 92.796,
+      "method": "spread"
+    },
+    "rus-ltu-taurage": {
+      "routeKm": 26.727,
+      "method": "spread"
+    },
+    "rus-ltu-telsiai": {
+      "routeKm": 39.712,
+      "method": "spread"
+    },
+    "rus-ltu-utena": {
+      "routeKm": 43.626,
+      "method": "spread"
+    },
+    "rus-ltu-vilnius": {
+      "routeKm": 211.538,
+      "method": "spread"
+    },
+    "rus-lva-kurzeme": {
+      "routeKm": 129.342,
+      "method": "spread"
+    },
+    "rus-lva-latgale": {
+      "routeKm": 397.216,
+      "method": "spread"
+    },
+    "rus-lva-riga": {
+      "routeKm": 235.133,
+      "method": "spread"
+    },
+    "rus-lva-vidzeme": {
+      "routeKm": 300.229,
+      "method": "spread"
+    },
+    "rus-lva-zemgale": {
+      "routeKm": 203.024,
+      "method": "spread"
+    },
+    "rus-mari-el": {
+      "routeKm": 137.745,
+      "method": "spread"
+    },
+    "rus-mda-bender": {
+      "routeKm": 69.669,
+      "method": "spread"
+    },
+    "rus-mda-izmail": {
+      "routeKm": 3.984,
+      "method": "spread"
+    },
+    "rus-mda-kishinev": {
+      "routeKm": 179.83,
+      "method": "spread"
+    },
+    "rus-mordovia": {
+      "routeKm": 286.186,
+      "method": "spread"
+    },
+    "rus-moscow": {
+      "routeKm": 2098.908,
+      "method": "spread"
+    },
+    "rus-nizhny-novgorod": {
+      "routeKm": 839.266,
+      "method": "spread"
+    },
+    "rus-novgorod": {
+      "routeKm": 274.728,
+      "method": "spread"
+    },
+    "rus-olonets": {
+      "routeKm": 113.426,
+      "method": "spread"
+    },
+    "rus-orel": {
+      "routeKm": 459.605,
+      "method": "spread"
+    },
+    "rus-orenburg": {
+      "routeKm": 315.643,
+      "method": "spread"
+    },
+    "rus-penza": {
+      "routeKm": 389.219,
+      "method": "spread"
+    },
+    "rus-perm": {
+      "routeKm": 559.995,
+      "method": "spread"
+    },
+    "rus-pol-kalisz": {
+      "routeKm": 417.579,
+      "method": "spread"
+    },
+    "rus-pol-kielce": {
+      "routeKm": 642.321,
+      "method": "spread"
+    },
+    "rus-pol-lublin": {
+      "routeKm": 1064.36,
+      "method": "spread"
+    },
+    "rus-pol-odz": {
+      "routeKm": 1593.152,
+      "method": "spread"
+    },
+    "rus-pol-siedlce": {
+      "routeKm": 590.891,
+      "method": "spread"
+    },
+    "rus-pol-warsaw": {
+      "routeKm": 2435.309,
+      "method": "spread"
+    },
+    "rus-pskov": {
+      "routeKm": 369.684,
+      "method": "spread"
+    },
+    "rus-ryazan": {
+      "routeKm": 444.741,
+      "method": "spread"
+    },
+    "rus-saint-petersburg": {
+      "routeKm": 1048.564,
+      "method": "spread"
+    },
+    "rus-samara": {
+      "routeKm": 376.03,
+      "method": "spread"
+    },
+    "rus-saratov": {
+      "routeKm": 524.437,
+      "method": "spread"
+    },
+    "rus-simbirsk": {
+      "routeKm": 288.743,
+      "method": "spread"
+    },
+    "rus-smolensk": {
+      "routeKm": 458.19,
+      "method": "spread"
+    },
+    "rus-stavropol": {
+      "routeKm": 402.272,
+      "method": "spread"
+    },
+    "rus-tambov": {
+      "routeKm": 434.903,
+      "method": "spread"
+    },
+    "rus-terek": {
+      "routeKm": 500.377,
+      "method": "spread"
+    },
+    "rus-tsaritsyn": {
+      "routeKm": 400.039,
+      "method": "spread"
+    },
+    "rus-tula": {
+      "routeKm": 411.518,
+      "method": "spread"
+    },
+    "rus-tver": {
+      "routeKm": 579.541,
+      "method": "spread"
+    },
+    "rus-udmurt": {
+      "routeKm": 246.999,
+      "method": "spread"
+    },
+    "rus-ufa": {
+      "routeKm": 738.66,
+      "method": "spread"
+    },
+    "rus-ukr-chernigov": {
+      "routeKm": 291.074,
+      "method": "spread"
+    },
+    "rus-ukr-donetsk": {
+      "routeKm": 1216.297,
+      "method": "spread"
+    },
+    "rus-ukr-kharkov": {
+      "routeKm": 729.59,
+      "method": "spread"
+    },
+    "rus-ukr-kherson": {
+      "routeKm": 338.624,
+      "method": "spread"
+    },
+    "rus-ukr-kiev": {
+      "routeKm": 798.112,
+      "method": "spread"
+    },
+    "rus-ukr-odessa": {
+      "routeKm": 320.643,
+      "method": "spread"
+    },
+    "rus-ukr-podolia": {
+      "routeKm": 707.675,
+      "method": "spread"
+    },
+    "rus-ukr-poltava": {
+      "routeKm": 560.5,
+      "method": "spread"
+    },
+    "rus-ukr-taurida": {
+      "routeKm": 204.192,
+      "method": "spread"
+    },
+    "rus-ukr-volhynia": {
+      "routeKm": 311.575,
+      "method": "spread"
+    },
+    "rus-ukr-yekaterinoslav": {
+      "routeKm": 973.98,
+      "method": "spread"
+    },
+    "rus-ust-sysolsk": {
+      "routeKm": 76.004,
+      "method": "spread"
+    },
+    "rus-vladimir": {
+      "routeKm": 327.859,
+      "method": "spread"
+    },
+    "rus-vologda": {
+      "routeKm": 380.395,
+      "method": "spread"
+    },
+    "rus-voronezh": {
+      "routeKm": 629.939,
+      "method": "spread"
+    },
+    "rus-vyatka": {
+      "routeKm": 530.148,
+      "method": "spread"
+    },
+    "rus-yaroslavl": {
+      "routeKm": 378.778,
+      "method": "spread"
+    },
+    "rus-yekaterinburg": {
+      "routeKm": 609.918,
+      "method": "spread"
+    },
+    "srb-belgrade": {
+      "routeKm": 312.101,
+      "method": "spread"
+    },
+    "srb-nis": {
+      "routeKm": 93.653,
+      "method": "spread"
+    },
+    "srb-podrinje": {
+      "routeKm": 95.556,
+      "method": "spread"
+    },
+    "srb-sumadija": {
+      "routeKm": 57.333,
+      "method": "spread"
+    },
+    "srb-timok": {
+      "routeKm": 19.111,
+      "method": "spread"
+    },
+    "swe-blekinge": {
+      "routeKm": 328.039,
+      "method": "spread"
+    },
+    "swe-dalarna": {
+      "routeKm": 479.798,
+      "method": "spread"
+    },
+    "swe-gavleborg": {
+      "routeKm": 557.42,
+      "method": "spread"
+    },
+    "swe-gotland": {
+      "routeKm": 112.549,
+      "method": "spread"
+    },
+    "swe-halland": {
+      "routeKm": 313.632,
+      "method": "spread"
+    },
+    "swe-jamtland": {
+      "routeKm": 230.979,
+      "method": "spread"
+    },
+    "swe-jonkoping": {
+      "routeKm": 449.115,
+      "method": "spread"
+    },
+    "swe-kalmar": {
+      "routeKm": 525.52,
+      "method": "spread"
+    },
+    "swe-kronoberg": {
+      "routeKm": 355.107,
+      "method": "spread"
+    },
+    "swe-norrbotten": {
+      "routeKm": 268.245,
+      "method": "spread"
+    },
+    "swe-orebro": {
+      "routeKm": 460.992,
+      "method": "spread"
+    },
+    "swe-ostergotland": {
+      "routeKm": 643.46,
+      "method": "spread"
+    },
+    "swe-skane": {
+      "routeKm": 1303.013,
+      "method": "spread"
+    },
+    "swe-sodermanland": {
+      "routeKm": 364.201,
+      "method": "spread"
+    },
+    "swe-stockholm": {
+      "routeKm": 1070.642,
+      "method": "spread"
+    },
+    "swe-uppsala": {
+      "routeKm": 248.247,
+      "method": "spread"
+    },
+    "swe-varmland": {
+      "routeKm": 1091.883,
+      "method": "spread"
+    },
+    "swe-vasterbotten": {
+      "routeKm": 302.659,
+      "method": "spread"
+    },
+    "swe-vasternorrland": {
+      "routeKm": 532.786,
+      "method": "spread"
+    },
+    "swe-vastmanland": {
+      "routeKm": 322.614,
+      "method": "spread"
+    },
+    "swe-vastra-gotaland": {
+      "routeKm": 1359.224,
+      "method": "spread"
+    }
+  },
+  "notInSource": [
+    "afg-home",
+    "and-home",
+    "ang",
+    "asm",
+    "bgr-home",
+    "bhu",
+    "bsa",
+    "bso",
+    "buk",
+    "bwa",
+    "cfs",
+    "crt-home",
+    "cyp",
+    "dar-home",
+    "dgc",
+    "dwi",
+    "eri",
+    "eth-home",
+    "fca",
+    "fea",
+    "fji",
+    "fpo",
+    "fro",
+    "fso",
+    "gea",
+    "gng",
+    "goa",
+    "gpn",
+    "grl",
+    "gsa",
+    "gsw",
+    "gum",
+    "hct",
+    "hkg",
+    "isl",
+    "its",
+    "kam",
+    "khi",
+    "kor-home",
+    "kuw",
+    "lbr-home",
+    "lie-home",
+    "lux-home",
+    "mac",
+    "mar-home",
+    "mco-home",
+    "mnt-home",
+    "moz",
+    "npl-home",
+    "omn-home",
+    "pai",
+    "ptm",
+    "sah",
+    "sar",
+    "sgg",
+    "shm-home",
+    "smr-home",
+    "sok-home",
+    "sud",
+    "sur",
+    "tib",
+    "tog",
+    "ton-home",
+    "tru",
+    "twn",
+    "wad-home"
+  ],
+  "knownMissing": {
+    "note": "Railways in operation by 1900 that the source table does not list, to be sourced (the Statesman's Year-Book 1901 is the candidate). Until then these territories carry none. Unsourced, from general knowledge, for orientation only.",
+    "territories": [
+      "bgr-home",
+      "lux-home",
+      "sud",
+      "cfs",
+      "kor-home",
+      "twn",
+      "ang",
+      "moz",
+      "bwa",
+      "eri",
+      "gea",
+      "gsw"
+    ]
+  },
+  "totals": {
+    "worldKm": 815683.132,
+    "provincesWithRailway": 1278,
+    "byMethod": {
+      "lines": 337193.646,
+      "spread": 478489.486,
+      "spread by population": 0
+    }
+  }
+}
