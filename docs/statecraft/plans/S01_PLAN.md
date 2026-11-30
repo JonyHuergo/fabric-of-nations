@@ -11790,3 +11790,166 @@ construction. Only P5b's new field changes the data.
 - (b) It stays the market's 1900 price.
 
 **Recommended: (a),** for the false inflation above.
+
+**Q212 to Q214 answered (2026-11-30, "Ok, I approve your recommendations"): (a) to each.** With them
+the designer set a new direction (verbatim): "I also want each province to serve as a hub, like,
+let harbours develop or be developed so they can carry more goods through the century, let
+infrastructure in each province manage the amount of goods that pass and they price of passing
+goods through that province. Also, search railway data where it isn't. This has to apply to all
+countries and provinces." §45.23 plans it.
+
+### 45.23 Every province a hub: the province network (the plan, before any change)
+
+The designer's direction of 2026-11-30 (above). **No code or data is changed until this is
+approved.** It brings S9's infrastructure forward (`ACT_3_GROWTH.md`, S9), so it touches another
+stage, and I ask before building it (`AGENTS.md` §8).
+
+**What exists today:**
+- 1,687 provinces and 4,465 links between them: 1,315 rail, 2,343 cart and 807 sea
+  (`p2/province_transport_1900.json`). 847 provinces are coastal.
+- One hub per market (114). Prices by province are held within carriage of the hub (step 2).
+- 329 trade routes between markets run hub to hub (`trade.ts`), as shipments that take days and
+  owe their freight in transport services.
+- No infrastructure stock. A link's mode is set by a rule (rail in Europe and the contiguous US,
+  else cart), and no capacity limits what passes. One building, "Railway and Shipping Company",
+  makes the transport services that carriage is paid in.
+
+**The design.**
+1. **Every province is a node, and every coastal province with a harbour is a port.**
+   - Goods move along the province links, inside a market and across borders. Foreign trade
+     leaves from any port or land border, not only from a hub.
+   - The hub ranges of step 2 go: the hub stage of the round, the ranges, Q208's hub rule and
+     Q210's opening edges. The round is still one call per market, with buyers served from the
+     lots in their own province. Nothing is cleared per province.
+2. **Trade along links** (the dispatch of `trade.ts`, generalised from 329 hub-to-hub routes to the
+   links):
+   - A lot moves to a linked province when the price there exceeds its own by more than the cost
+     of the link: carriage, the transit charge of each province it passes (item 4), and the tariff
+     where it crosses a border.
+   - It takes the days of the journey. Its owner sells it on arrival, or ships it on the next day
+     if a further province pays more. So goods travel along price gradients, one link a day.
+   - Each province's price follows its own stock-flow rule (O4). Shipments keep neighbours within
+     the cost of their link.
+3. **Infrastructure per province** (plain typed columns, saved; schema 41):
+   - railway route length and its capacity (tonne-kilometres a day);
+   - roads, a level;
+   - a harbour's capacity (tonnes a day) in a coastal province.
+
+   A link is rail when both of its provinces have railway, sea between two harbours, else road.
+   Carriage per tonne-kilometre is set by the mode.
+4. **What passes and its price** (the designer's "manage the amount of goods that pass and the
+   price of passing goods through that province"):
+   - Every tonne shipped into, out of or through a province uses its capacity: the railway for
+     land links, the harbour for sea links.
+   - Up to capacity, the charge is the carriage (transport services, F1). When more is offered
+     than the capacity, shipments are rationed and a transit charge rises by the stock-flow rule
+     on the queue, falling again when the queue clears.
+   - The charge is income for the infrastructure's owner (the state, or a company), so money is
+     conserved.
+5. **Harbours and railways develop over the century.**
+   - They are built and enlarged by construction projects (steel, timber, construction
+     materials, labour), depreciate and need upkeep, as S9's brief writes.
+   - The state builds, or companies invest (P10's investment rule).
+   - The AI builds where the gain (price gap × tonnage) per cost is highest (S9).
+6. **Opening prices on the network:** Q212 to Q214 carry over. A good priced at the producer opens
+   at its producing provinces, a good priced at a market opens at the market's main port, and
+   every other province opens at those prices plus the carriage of its cheapest path.
+7. **Play** (handbook §8; S9's hooks):
+   - a lens for carriage cost, railways and harbour traffic;
+   - Desk cards ("Province X is cut off: bread costs 30 % more than at the port"; "The line to Y is
+     finished");
+   - Gazette events (great lines completed; a port overtakes another);
+   - the decision where to build;
+   - the AI's construction rule.
+
+**Data** (searched 2026-11-30; nothing fetched or downloaded):
+- **Railway length by country, 1900 or 1901:**
+  - The *Archiv für Eisenbahnwesen*'s world table, "Die Eisenbahnen der Erde", reprinted in the
+    *Statistisches Jahrbuch für das Deutsche Reich*. The 1903 volume's international tables
+    (page 17*) appear to compare 1895 and 1901; the OCR is garbled, so the years need confirming
+    on the scan. Digitised by the Mannheim University Library, public domain by age.
+  - Cross-checked with the *Statesman's Year-Book* 1901 (§45.17's `syb-1901`).
+- **Where the lines ran, inside a country** (licences to be checked one by one before any
+  download):
+  - United States: Atack's railroad shapefiles, 1826 to 1911 (Vanderbilt; ICPSR 36353).
+  - Italy: Ciccarelli and Groote, 1839 to 1913 (Mendeley Data); the licence field is blank in what
+    the search returned.
+  - Spain: Esteban-Oliver and Martí-Henneberg, 1848 to 2023 (CORA, CC BY 4.0).
+  - Galicia and Austrian Silesia, 1847 to 1914 (Mendeley Data).
+  - Britain: the Cambridge and Lleida GIS is restricted to its teams (the Cobb atlas's copyright).
+  - India: Fenske and co-authors reconstructed the lines by census year; their files are not
+    confirmed public.
+  - Africa: Jedwab and Moradi's line dates; replication files not confirmed.
+  - Russia, China, the Ottoman Empire, Latin America: no vector data found; scanned maps of 1900
+    exist (Harvard).
+  - **Elsewhere, S9's rule:** a country's sourced length is spread over its provinces by the people
+    and the activity there, never by potential (handbook §9).
+- **Harbours:** tonnage entered and cleared by port, where sourced (the *Statesman's Year-Book*, the
+  national abstracts; §45.17 already read 21 hubs). Elsewhere, a coastal province's harbour is set
+  by its people and trade, never by its coastline.
+- **Rivers and canals:** Q189's short list, at the lake and canal rate read in §45.17 (0.011 RUSD
+  a t-km).
+
+**Steps,** each with its own plan note and fixture first:
+- **N1, data:** railway length by country; lines placed on provinces; harbours (data v23 or v24).
+- **N2:** the infrastructure state, and links whose mode and cost follow it.
+- **N3:** trade along links, with transit time, capacity, rationing and the transit charge. The
+  hub stage, the ranges and the pooled opening go.
+- **N4:** opening prices on the network.
+- **N5:** construction, depreciation and upkeep of railways and harbours; the AI rule; the play
+  hooks.
+- Then 60 days and the year.
+
+**Cost, to be measured before it is adopted:** shipments over 4,465 links for about 40 storable
+goods a day. Today's 329 routes cost little. The round itself does not grow.
+
+**Departures from S9's brief, recorded:**
+- S9 keeps one price per territory, with a wedge. Here every province has a price (as O6 already
+  does), and the network replaces the hub.
+- S9's access bands for the cohorts (`CONTRACTS.md` §2) stay for the S2b plan.
+- Merchant tonnage by flag stays in S9 unless you bring it too.
+
+**Q215. The model.**
+- (a) **The province network as above:** trade along links, every province a node and every
+  harbour a port, prices by each province's own balance. It replaces step 2's hub ranges.
+- (b) Keep one hub per market for trade inside it, and let every harbour trade abroad directly.
+- (c) Keep the hub model.
+
+**Recommended: (a).** It is what you asked for, and it mends what one hub cannot. Coal from the
+Nord no longer reaches Paris by way of Marseille, and a neighbour's surplus feeds a neighbour.
+
+**Q216. The order.**
+- (a) **Build step 4 on today's hub model first** (approved, a small change), and measure 60 days
+  and the year. Meanwhile N1's sources are checked with you one by one. Then N2 to N5, with step
+  4's opening carried onto the network.
+- (b) Go straight to the network, and leave step 4 on the hub model unbuilt.
+
+**Recommended: (a).** It gives a measured base that the network must beat, and its producer
+openings and rebasing carry over. N1's data needs your answers source by source anyway.
+
+**Q217. The sources.** May I:
+- read the 1903 *Statistisches Jahrbuch*'s railway table and the *Statesman's Year-Book* 1901 (public
+  domain);
+- open the pages of Atack's, Ciccarelli and Groote's, the Spanish and the Galician datasets to
+  check their licences, and report before downloading any;
+- place railways elsewhere by people and activity (S9's rule)?
+
+- (a) **Yes, as listed.**
+- (b) Other sources first (name them).
+
+**Recommended: (a).** Every source is cited, and no download happens before its licence is
+reported to you.
+
+**Q218. The price of passing.**
+- (a) **Capacity rations what passes. Above capacity a transit charge rises on the queue,** paid to
+  the infrastructure's owner, and falls when the queue clears.
+- (b) Rationing only, no charge.
+
+**Recommended: (a),** your words: the infrastructure manages the amount and the price.
+
+**Q219. The play hooks.**
+- (a) **Built with the system** (N5), as handbook §8 requires: lens, cards, Gazette, the build
+  decision, the AI rule. S9 keeps merchant shipping and the access bands.
+- (b) Left to S9.
+
+**Recommended: (a).** A system the AI cannot use is not finished.
