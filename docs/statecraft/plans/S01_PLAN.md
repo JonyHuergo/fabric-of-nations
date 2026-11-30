@@ -11030,3 +11030,80 @@ and ore stays dear, with no class to revise.
 
 **Recommended: (a).** At step 1's rates interior China pays at most 15.5 % of grain's value to
 reach Shanghai, so its harvest would still drain (§45.4).
+
+**Q199 to Q203 answered (2026-11-29, "Approve as recommended"): (a) to each.**
+- Step 2 is built as §45.15. D2's band stays on the hub price, and on the provinces as an outer
+  guard whose binding days are counted (Q199).
+- Services and electricity keep one price and one pool per market in step 2 (Q200).
+- Each storable good gets its tonnes per unit (Q201).
+- Ports come from *The Statesman's Year-Book* for 1901; rail and ocean rates from the *Statistical
+  Abstract of the United States* for 1901 (Q202).
+- The interim rates have three modes: cart from Cheng (2024), and rail and sea from Q202's source.
+  The land links of the European and US markets are rail-served, flagged provisional (Q203).
+
+### 45.16 The sources of Q202 cannot be read here (2026-11-30, no code changed)
+
+**Tried:**
+- ***The Statesman's Year-Book* for 1901:**
+  - The Internet Archive holds the 1877 to 1896 editions, then 1913, 1919 and 1921. It has none
+    from 1897 to 1912.
+  - HathiTrust's catalogue answers automated requests with 403, and in the app's browser with a
+    bot check. I did not try to get past the check.
+  - Google Books' API answered 429 (rate limit).
+- **The *Statistical Abstract of the United States* for 1901:** FRASER's text of the 1901, 1900 and
+  1902 volumes stops near printed page 285. The tables needed are beyond it:
+  - No. 110 and 111, railway receipts per ton per mile (pages 396 and 397);
+  - No. 118 and 120, grain freight Chicago to New York and New York to Liverpool, and through
+    rates to Europe (pages 402 and 403).
+- **Claude in Chrome**, which would open both on HathiTrust as a reader does, is not connected.
+
+**Q204. How to read the sources.**
+- (a) **You reconnect Claude in Chrome, and I read both volumes on HathiTrust there,** the sources
+  Q202 approved.
+  - The Year-Book for each large market's chief ports.
+  - The Abstract's tables 110, 111, 118 and 120.
+  - If HathiTrust shows a check, you pass it yourself.
+- (b) **Substitutes I can read now:**
+  - **Ports:** the Year-Book's 1896 and 1913 editions on the Internet Archive. A port is a
+    market's main 1900 port when it leads in both.
+  - **Rail:** *Historical Statistics of the United States, Colonial Times to 1970* (US Census
+    Bureau, 1975, public domain), its transport chapter, a PDF on census.gov that I would fetch.
+  - **Sea:** the model's own route freight (0.5 % of a good's base value per 1,000 km, 0.002 RUSD
+    a tonne-kilometre for grain), until an ocean source is read.
+- (c) Other sources (say which).
+
+**Recommended: (a).** It keeps the approved sources, both are 1901 volumes, and it needs only the
+extension signed in.
+
+**Drafted meanwhile: each storable good's tonnes per unit (Q201 (a)).** Authored, provisional, not
+yet in the data. A unit's mass is the mass carried, so a good shipped in a concentrated form
+counts that form.
+
+| Goods | Unit | t per unit | Basis |
+|---|---|---:|---|
+| Grain, livestock, fish, cotton, wool, textiles, food products, produce, sugar, coffee-tea-cocoa, tobacco, rubber, gold, silver, silk, bast fibre | kg | 0.001 | the unit |
+| Paper, coal, crude oil, bauxite, tin, kerosene, petrol, fuel oil, steel, copper, aluminium, chemicals, plastics, construction materials, machinery, electrical equipment | t | 1 | the unit |
+| Dairy | kg milk-eq. | 0.001 | fluid milk; butter and cheese carry less (provisional) |
+| Clothing | garment | 0.0005 | a typical garment, about 0.5 kg |
+| Timber | m³ | 0.7 | sawn and round wood, 0.5 to 0.9 t a m³ |
+| Natural gas | 1,000 m³ | 0.75 | gas at standard conditions, about 0.75 kg a m³; a pipeline mode comes with S9 |
+| Iron ore | t Fe | 1.7 | ore of about 60 % Fe |
+| Copper ore | t Cu | 4 | shipped as concentrate of about 25 % Cu |
+| Nitrates | t N | 6.1 | Chilean saltpetre, NaNO₃, 16.5 % N |
+| Uranium | t U | 1.2 | ore concentrate (U₃O₈) |
+| Fertiliser | t nutrient | 4 | mixed fertiliser of about 25 % nutrient |
+| Motor vehicles | vehicle | 1.2 | a car or light lorry |
+| Aircraft | t airframe | 1 | the unit |
+| Ships | gross tonne | 0 | a ship sails itself to its buyer |
+| Armaments | equipment unit | 1.5 | a field gun with limber, at the unit's value |
+| Household goods | unit-eq. (15.7 RUSD) | 0.0015 | furniture and ironmongery, about 1.5 kg a unit |
+| Jewellery | unit-eq. (15.7 RUSD) | 0.000005 | about 5 g a unit |
+| Electronic components | unit-eq. (1 RUSD) | 0.00001 | about 10 g a unit |
+| Appliances | appliance | 0.04 | from a 5 kg iron to a 70 kg washer |
+| Radios; televisions; computers; mobile phones | device | 0.005; 0.02; 0.01; 0.0002 | typical sets of their periods |
+| Pharmaceuticals | dose-eq. | 0.000001 | about 1 g a dose |
+| Dwellings | dwelling | none | never carried (`tradeable: false`): an infinite range |
+
+The step 2 code (state, round, carriage owed, funding, trade, the stock-flow rule) does not depend
+on Q204, and I start it next either way. The data of v22 (hubs, tonnes, link modes, rates) waits
+for the sources.
