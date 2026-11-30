@@ -68,6 +68,7 @@ import {
   SILK_OPTIONAL,
   TEXTILE_CALIBRATION,
   TONNES_PER_UNIT,
+  PRICE_OBSERVED_AT_PRODUCER,
 } from "./catalogue.mjs";
 import { NOT_PLACED_1900, placeCatalogue } from "./placement.mjs";
 import { buildP6Demand, P6_COEFFICIENTS } from "../p6/demand.mjs";
@@ -410,6 +411,9 @@ function build() {
   }
 
   const technologyByKey = new Map(technology.technologies.map((entry) => [entry.key, entry]));
+  for (const key of PRICE_OBSERVED_AT_PRODUCER) {
+    if (!GOODS.some(([, goodKey]) => goodKey === key)) throw new Error(`PRICE_OBSERVED_AT_PRODUCER names an unknown good ${key}`);
+  }
   const goods = GOODS.map(([id, key, name, unitLabel, category, group, storable = true, tradeable = true, tradeTechnology = null]) => {
     const kept = goodsKept.get(key);
     let price;
@@ -434,6 +438,8 @@ function build() {
       unitLabel,
       group,
       priceBasis: priceTrace[key].basis,
+      // S1 §45.22 (Q212): where the reference price was observed (producer or market).
+      priceObservedAt: PRICE_OBSERVED_AT_PRODUCER.has(key) || priceTrace[key].basis === "1990-producer" ? "producer" : "market",
     };
     // S1 F2 (plan §11.2): the stock-cover target of `stockCover1900`, storable goods only.
     const coverTarget = storable ? stockCoverOf(key) : null;

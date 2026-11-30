@@ -22,6 +22,7 @@ import {
   GOOD_GROUPS,
   LAND_USES,
   PRICE_BASES,
+  PRICE_OBSERVATION_PLACES,
   PROFESSION_STRATA,
   type BuildingDef,
   type BuildingSector,
@@ -112,6 +113,12 @@ function assertGood(value: unknown, path: string): GoodDef {
       throw new RangeError(`${path}.priceBasis is not a price basis`);
     }
     good.priceBasis = record.priceBasis as NonNullable<GoodDef["priceBasis"]>;
+  }
+  if (record.priceObservedAt !== undefined) {
+    if (typeof record.priceObservedAt !== "string" || !(PRICE_OBSERVATION_PLACES as readonly string[]).includes(record.priceObservedAt)) {
+      throw new RangeError(`${path}.priceObservedAt must be "producer" or "market"`);
+    }
+    good.priceObservedAt = record.priceObservedAt as NonNullable<GoodDef["priceObservedAt"]>;
   }
   if (record.internationalPrice !== undefined) {
     if (typeof record.internationalPrice !== "boolean") throw new RangeError(`${path}.internationalPrice must be a boolean`);

@@ -11953,3 +11953,8 @@ reported to you.
 - (b) Left to S9.
 
 **Recommended: (a).** A system the AI cannot use is not finished.
+
+**Q215 to Q219 answered (2026-11-30, "Approved"): (a) to each.** The province network replaces the
+hub model (N1 to N5). Step 4 is built first on today's hub model and measured, while N1's sources are
+read and their licences reported before any download. Above capacity a transit charge is paid to the
+infrastructure's owner. The play hooks are built with the system.

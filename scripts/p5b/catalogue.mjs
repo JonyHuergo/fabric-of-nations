@@ -92,6 +92,28 @@ export const GOODS = [
  * PROVISIONAL: a unit's mass is the mass carried, so a good shipped in a concentrated form counts
  * that form. Goods that are never carried (electricity, services, dwellings) have none.
  */
+/**
+ * S1 §45.22 (O6 step 4, Q212 (a)): the goods whose 1900 reference price was observed at the
+ * producer (a value at the mine, the well or the works, or a national unit value), so they open
+ * from their producing provinces. The evidence is each good's price row in build-goods-1900.mjs.
+ * Goods priced from 1990 producer prices (basis "1990-producer") are producer-priced too. Every
+ * other good was priced at a market (wholesale quotations in New York, Chicago or Liverpool,
+ * import or export values, or a defined unit at wholesale) and opens from its hub.
+ */
+export const PRICE_OBSERVED_AT_PRODUCER = new Set([
+  "coal", // price-bituminous-coal-mine: value at the mine / tonnage
+  "natural-gas", // energy parity with that coal
+  "crude-oil", // price-crude-petroleum: spot value at the wells
+  "iron-ore", // price-iron-ore-mines: value at the mines
+  "bauxite", // price-bauxite-us: DS-140 unit value
+  "steel", // price-steel-billets-ds140: DS-140 unit value
+  "aluminium", // price-aluminum-pittsburg: at the works' city
+  "electricity", // price-electricity-water-stations-1902: at the stations
+  "machinery", // from steel's unit value
+  "electrical-equipment", // from steel's and copper's values (steel's unit value dominates)
+  "ships", // a cargo steamer's price at the yard (provisional)
+]);
+
 const KG = 0.001;
 export const TONNES_PER_UNIT = {
   // Goods counted in kilograms or tonnes: the unit.

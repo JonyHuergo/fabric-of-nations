@@ -53,7 +53,7 @@ import { scratchCopyF64, scratchF64, scratchI32, scratchU8, type DayScratch } fr
 import { MONETARY_STANDARDS, type BuildingDef, type EconomyDefinitions, type Market } from "./types.js";
 import { marketProvinceIds } from "./country.js";
 import { buildProvinceRoundContext, carriageOwedUnits } from "./provinceRound.js";
-import { clampToRange, steppedPrice, stockFlowImbalance } from "./provincePriceRule.js";
+import { clampToRange, producerOpeningHub, steppedPrice, stockFlowImbalance } from "./provincePriceRule.js";
 import { STOCK_GAP_HORIZON_COVER_MULTIPLE } from "./constants.js";
 
 export const M3_MARKET_TIERS = [1, 2, 3, 5, 6] as const;
@@ -735,6 +735,11 @@ export interface MarketDayColumns {
   readonly provinceOfftake: { readonly provinceIds: readonly number[]; readonly byGood: Float64Array };
   /** S1 §45.15 (Q199): province cells whose price D2's band held today (an outer guard, counted). */
   readonly provinceBandBindings: number;
+  /**
+   * S1 §45.22 (Q212): on the pooled opening, the goods priced at the producer whose hub opened
+   * from their producers, ascending good id; the day pipeline rebases them (Q214). Else empty.
+   */
+  readonly producerOpenedGoods: readonly number[];
 }
 
 /**
@@ -1839,6 +1844,9 @@ export function runMarketDay(
     // and their rows its price.
     const provinceOfftakeByGood = new Float64Array(provinceCount * goodCount);
     let provinceBandBindings = 0;
+    // S1 §45.22 (Q212, Q214): the goods whose hub opened from their producers today (the day
+    // pipeline rebases their base-period and smoothed prices).
+    const producerOpenedGoods: number[] = [];
     if (round !== null) {
       const state = world.provincePrices;
       const columns = state.goodIds.length;
@@ -1944,7 +1952,33 @@ export function runMarketDay(
         }
         const oldHub = round.price[hub * goodCount + goodId] as number;
         const hubImbalance = stockFlowImbalance(marketDemand, marketOutput, marketStock, priceReference.targetStockByGood?.[goodId] ?? 0, horizon);
-        const hubPrice = band(steppedPrice(oldHub, hubImbalance));
+        const carriedTonnes = round.viaHub[goodId] === 1 ? (round.tonnesPerUnit[goodId] as number) : Number.POSITIVE_INFINITY;
+        const carriageOf = (province: number): number =>
+          province === hub
+            ? 0
+            : Number.isFinite(carriedTonnes)
+              ? (round.carriageUnitsPerTonne[province] as number) * carriedTonnes * transportPrice
+              : Number.POSITIVE_INFINITY;
+        // S1 §45.22 (Q212): on the pooled opening a carried good priced at the producer opens from
+        // its producers: the hub at the market's 1900 price (the hub's opening price) plus the mean
+        // carriage of the selling provinces that reach it. Its province rows follow below.
+        const producerOpening = pooled && good.priceObservedAt === "producer" && round.viaHub[goodId] === 1;
+        let hubPrice: number;
+        if (producerOpening) {
+          const netSales = new Float64Array(provinceCount);
+          const carriageByProvince = new Float64Array(provinceCount);
+          for (let province = 0; province < provinceCount; province += 1) {
+            const cell = province * goodCount + goodId;
+            const sold = provinceOfftakeByGood[cell] ?? 0;
+            const bought = boughtByProvince[cell] ?? 0;
+            netSales[province] = sold - bought > tolerance(sold, bought) ? sold - bought : 0;
+            carriageByProvince[province] = carriageOf(province);
+          }
+          hubPrice = producerOpeningHub(oldHub, netSales, carriageByProvince);
+          producerOpenedGoods.push(goodId);
+        } else {
+          hubPrice = band(steppedPrice(oldHub, hubImbalance));
+        }
         market.priceRUSD[goodId] = hubPrice;
         const position = updateByGood.get(goodId);
         if (position !== undefined) {
@@ -1958,7 +1992,6 @@ export function runMarketDay(
             dailyChange: hubPrice / oldHub - 1,
           };
         }
-        const carriedTonnes = round.viaHub[goodId] === 1 ? (round.tonnesPerUnit[goodId] as number) : Number.POSITIVE_INFINITY;
         for (let province = 0; province < provinceCount; province += 1) {
           const row = stateRow[province] as number;
           if (row < 0) continue;
@@ -1971,10 +2004,10 @@ export function runMarketDay(
           const smoothed = state.offtakeObserved ? (state.offtakeSmoothed[row * columns + column] as number) : 0;
           const imbalance = stockFlowImbalance(demandByProvince[cell] ?? 0, outputByProvince[cell] ?? 0, stockByProvince[cell] ?? 0, cover * smoothed, horizon);
           const own = steppedPrice(round.price[cell] as number, imbalance);
-          const carriage = Number.isFinite(carriedTonnes)
-            ? (round.carriageUnitsPerTonne[province] as number) * carriedTonnes * transportPrice
-            : Number.POSITIVE_INFINITY;
-          let { price, edge } = clampToRange(own, hubPrice, carriage);
+          const carriage = carriageOf(province);
+          // Q212: a province of a producer-opened good that is neither seller nor buyer (nor a
+          // seller beyond the hub's reach) opens at the market's 1900 price, inside its range.
+          let { price, edge } = clampToRange(producerOpening ? oldHub : own, hubPrice, carriage);
           if (!Number.isFinite(carriage)) {
             // Q209: no range (no link, or a good never carried): the band holds it.
             price = band(price);
@@ -2103,7 +2136,7 @@ export function runMarketDay(
     };
     const provinceOfftake = { provinceIds: round === null ? [] : [...round.provinceIds], byGood: provinceOfftakeByGood };
     Object.defineProperty(result, "columns", {
-      value: { transactions, householdFulfilled, flows, carriageOwed, provinceOfftake, provinceBandBindings } satisfies MarketDayColumns,
+      value: { transactions, householdFulfilled, flows, carriageOwed, provinceOfftake, provinceBandBindings, producerOpenedGoods } satisfies MarketDayColumns,
       enumerable: false,
       writable: false,
     });

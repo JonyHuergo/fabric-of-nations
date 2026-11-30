@@ -1010,6 +1010,27 @@ interface MarketAttempt {
  * in kind to that block (up to the block's cash wage at the building).
  */
 /** S1 §45.15: add each market's carriage owed to `world.trade.freightOwed` (ascending building id). */
+/**
+ * S1 §45.22 (Q214): on the pooled opening, a good whose hub opened from its producers takes the
+ * hub's opening price as its base-period price (the price index's base and D2's reference) and its
+ * smoothed price, so the opening reads as the 1900 price level, not as a day of inflation.
+ */
+function rebaseProducerOpenedGoods(world: World, results: readonly MarketDayResult[]): void {
+  for (const result of results) {
+    const goods = result.columns?.producerOpenedGoods;
+    if (goods === undefined || goods.length === 0) continue;
+    const market = world.markets.find((entry) => entry.id === result.marketId);
+    if (market === undefined) continue;
+    const base = world.priceIndex.basePrices.find((entry) => entry.marketId === result.marketId);
+    for (const goodId of goods) {
+      const price = market.priceRUSD[goodId];
+      if (price === undefined || !Number.isFinite(price) || !(price > 0)) throw new RangeError(`market ${String(market.id)} opened good ${String(goodId)} at an invalid price`);
+      if (base !== undefined && goodId < base.prices.length) base.prices[goodId] = price;
+      if (market.priceSmoothedRUSD.length === market.priceRUSD.length) market.priceSmoothedRUSD[goodId] = price;
+    }
+  }
+}
+
 function mergeCarriageOwed(world: World, results: readonly MarketDayResult[]): void {
   let any = false;
   const owed = new Map<Id, number>();
@@ -1482,6 +1503,7 @@ export function runEconomicDay(
   recordUtilisation(world, attempt.supply);
   // P6 (D-153): bought dwellings join the buyers' stock; households read smoothed prices.
   const dwellingsBought = applyDwellingPurchases(world, demandSystem, attempt.les, attempt.fulfilledByRecord);
+  rebaseProducerOpenedGoods(world, attempt.markets);
   updateSmoothedPrices(world);
   const fallbackUsed = attempt.cappedBuildings > 0;
   const household = attempt.household;

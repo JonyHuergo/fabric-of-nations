@@ -46,3 +46,42 @@ export function clampToRange(price: number, hubPrice: number, carriage: number):
   if (price >= upper) return { price: upper, edge: 1 };
   return { price, edge: 0 };
 }
+
+/**
+ * S1 §45.22 (O6 step 4, Q212): the hub's opening price of a good priced at the producer.
+ *
+ *   H = p₁₉₀₀ + Σ nᵢ cᵢ ÷ Σ nᵢ   over the selling provinces i with cᵢ < H
+ *
+ * p₁₉₀₀: the market's 1900 price (RUSD per unit); nᵢ: province i's net sales on the pooled
+ * opening (units, > 0 for a seller; the hub's own sales count, with c = 0); cᵢ: its carriage to
+ * the hub (RUSD per unit, Infinity when unreachable). So the sellers that can reach the hub open,
+ * on average, at the 1900 price. Found by iteration from the mean over all reachable sellers: each
+ * step drops the sellers whose carriage is at or above H, which lowers H, until no more drop (the
+ * set only shrinks, so at most one step per seller). No sellers: H = p₁₉₀₀.
+ */
+export function producerOpeningHub(price1900: number, netSales: ArrayLike<number>, carriage: ArrayLike<number>): number {
+  if (!Number.isFinite(price1900) || !(price1900 > 0)) throw new RangeError("the 1900 price must be finite and positive");
+  if (netSales.length !== carriage.length) throw new RangeError("net sales and carriage must have the same length");
+  const count = netSales.length;
+  let hub = Number.POSITIVE_INFINITY;
+  let members = -1;
+  for (let step = 0; step <= count + 1; step += 1) {
+    let weight = 0;
+    let weighted = 0;
+    let inside = 0;
+    for (let index = 0; index < count; index += 1) {
+      const net = netSales[index] as number;
+      const cost = carriage[index] as number;
+      if (Number.isNaN(net) || Number.isNaN(cost) || cost < 0) throw new RangeError("net sales and carriage must be numbers, carriage non-negative");
+      if (!(net > 0) || !(cost < hub)) continue;
+      weight += net;
+      weighted += net * cost;
+      inside += 1;
+    }
+    const next = price1900 + (weight > 0 ? weighted / weight : 0);
+    if (inside === members) return hub;
+    members = inside;
+    hub = next;
+  }
+  return hub;
+}

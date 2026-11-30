@@ -115,6 +115,19 @@ describe("S1 §45.12: the 1900 province geography", () => {
     expect(tonnes("electricity")).toBeUndefined();
   });
 
+  test("§45.22 (Q212): every good says where its 1900 price was observed", () => {
+    for (const good of scenario.definitions.goods) {
+      expect([good.key, good.priceObservedAt === "producer" || good.priceObservedAt === "market"]).toEqual([good.key, true]);
+    }
+    const at = (key: string) => scenario.definitions.goods.find((good) => good.key === key)?.priceObservedAt;
+    // Values at the mine, the well or the works.
+    for (const key of ["coal", "iron-ore", "crude-oil", "steel"]) expect([key, at(key)]).toEqual([key, "producer"]);
+    // Wholesale quotations at a central market.
+    for (const key of ["grain", "food-products", "copper", "timber"]) expect([key, at(key)]).toEqual([key, "market"]);
+    // 1990 producer prices.
+    expect(at("motor-vehicles")).toBe("producer");
+  });
+
   test("the carriage table reaches every province, and interior China pays more than its coast", () => {
     if (geography === undefined) throw new Error("no geography");
     const table = computeProvinceCarriage(geography, provinces);

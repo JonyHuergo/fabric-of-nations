@@ -41,6 +41,9 @@ export type GoodGroup = (typeof GOOD_GROUPS)[number];
 /** P5b: how a good's reference price was derived (D-146 C-6). */
 export const PRICE_BASES = ["1900-wholesale", "1990-producer", "defined-unit"] as const;
 export type PriceBasis = (typeof PRICE_BASES)[number];
+/** S1 §45.22 (Q212): where a good's reference price was observed. */
+export const PRICE_OBSERVATION_PLACES = ["producer", "market"] as const;
+export type PriceObservedAt = (typeof PRICE_OBSERVATION_PLACES)[number];
 
 export interface GoodDef {
   id: Id;
@@ -91,6 +94,13 @@ export interface GoodDef {
   tradeRequiresTechnologyId?: Id | null;
   /** P5b: how the reference price was derived (provenance; no simulation rule reads it). */
   priceBasis?: PriceBasis;
+  /**
+   * S1 §45.22 (O6 step 4, Q212): where the reference price was observed. "producer": a value at
+   * the mine, the well or the works, so on the pooled opening the good opens from its producing
+   * provinces (the hub at the market's 1900 price plus their carriage). "market" or absent: a
+   * wholesale quotation at a central market, so it opens from the hub (Q210).
+   */
+  priceObservedAt?: PriceObservedAt;
   /**
    * P5b (D-149): a good whose opening price is its reference price in every market
    * (monetary gold and silver, arbitraged between mints), not the reference price x the
