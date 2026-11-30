@@ -11395,3 +11395,144 @@ definition validation and by `computeProvinceCarriage`, and no daily step calls 
 - Rebuilt: `build:libs`, `scenario:build`, the app's `build:worker` and the bench build. Both
   worker checks report current.
 - The wider suites run once at the end of step 2.
+
+### 45.20 O6 step 2, items 3 to 6 built; the first 60 days are clearly worse (2026-11-30)
+
+**Built** (fixture tests first; commits `a3b13d8`, `e1c521e`, `71329b1`, `f055a23`, and the fix below):
+- **Item 3, the round in two stages** (`economy/provinceRound.ts`, `runMarketDay`).
+  - Storable goods with a cover target are allocated in two stages:
+    - each province's buyers from the lots in their province;
+    - then the hub's buyers and those of upper-edge provinces, from the lots left at the hub
+      and in lower-edge provinces.
+  - Candidates and lots are grouped by province once per market day.
+  - The buyer pays its province's opening price. A piece that crossed provinces leaves its seller
+    owing both legs in transport services, merged into `trade.freightOwed` after settlement.
+  - A shortage blocks lower tiers only in its own province.
+  - Gold and silver (no cover target; their mints hold parity) keep one pool and one price.
+  - Worlds without province geography are unchanged.
+- **Item 4:** households and producers fund at their province's opening price. Planning still
+  reads the market's smoothed price.
+- **Item 5:** trade ships only from the hub and from lower-edge provinces. A lower-edge lot also
+  owes its leg to the hub.
+- **Item 6, the price rule** (`economy/provincePriceRule.ts`), as §45.15 item 6:
+  - The hub's row is the market's price. Each other province follows its own stock-flow rule,
+    held inside [hub − c, hub + c] at the new prices, with its edge recorded.
+  - D2's band is an outer guard, and the cells it holds are counted.
+  - H = T (`STOCK_GAP_HORIZON_COVER_MULTIPLE` = 1).
+  - Each province's offtake is smoothed at the day's end:
+    - the round's, by seller;
+    - exports, by shipper;
+    - construction and procurement, at the hub, because they take from the market's lots.
+  - Item 2's interim sync is gone.
+- **Fix, found on day 1 of the 1900 world:** settlement refused a duplicate purchase. The local
+  stage had left a filled buyer a rounding remainder beside a lot it had drawn on, and the hub
+  stage paired them again.
+  - The hub stage now takes only candidates that lack more than the round's tolerance.
+  - A regression test checks that every (buyer, seller, good, tier, pass) is unique and that
+    settlement accepts the day.
+
+**Tests:**
+- New: `economy/province-round.test.ts` (13), `economy/province-price-rule.test.ts` (7).
+- `economy/province-prices.test.ts`: my own item-2 test "the rows follow their market" is
+  replaced by "the hub's row is the market's price". No test written before step 2 was changed
+  besides §45.19's schema pins.
+- The fixture's three goods get a 60-day cover target, so they are priced by province.
+- Passing:
+  - the step 2 files, 25 of 25;
+  - with `market-clearing`, `multi-market`, `price-rule`, `supply-response` and the trade
+    suites, 120 of 120;
+  - `pnpm typecheck` and `pnpm lint`.
+- **The harvest-shock fixture**, one province, T = 60 days, demand of unit elasticity, output at
+  70 % for 60 days. Peak, trough and level after a year, as price ÷ p₀:
+
+  | Rule | Peak | Trough | After a year |
+  |---|---:|---:|---:|
+  | D1's one-day reading (H = 1) | 1.692 | 0.678 | 1.460 |
+  | H = 30 days | 1.312 | 0.979 | 1.006 |
+  | H = 60 days | 1.334 | 0.970 | 1.007 |
+  | H = 120 days | 1.358 | 0.975 | 1.006 |
+
+  - D1 cycles. The stock-flow form settles for every H.
+  - A shorter H peaks slightly lower, the opposite of what I expected.
+
+**The 1900 world, 60 days** (`yearProbe.js`, seed 20261023, alone). It runs at about the
+baseline's speed, about 2.5 to 3 s a day. Hungry, M, against §43.3's baseline:
+
+| Day | 7 | 14 | 28 | 35 | 42 | 49 | 56 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Baseline | 1.4 | 1.5 | 1.4 | 1.8 | 4.9 | 6.0 | 6.5 |
+| Step 2 | 16.1 | 18.0 | 18.1 | 24.4 | 53.7 | 60.7 | 61.0 |
+
+- **Day 0:** the world's machine works ran at 0.31 of capacity and its steel works at 0.07
+  (1.00 and 1.00 in the baseline).
+- **By the rule of §43.4, a run that leaves the world clearly worse stops the series. The year
+  runs were not started.**
+
+**Where it comes from** (`scratch/o6hungry.mjs`, day 56; instruments in scratch, never
+committed):
+1. **The hub's rule reads only the hub province's own stock and offtake, yet it prices all that
+   passes through the hub.** A port holds little stock against the trade through its lots, so its
+   price climbs to D2's cap.
+   - On day 56 grain at the hub is at 1.00 of the cap in China, British India and Russia, and
+     food products at 1.00 in British India.
+   - Hub grain stock against its target: 0.07 in Russia, 0.27 in British India.
+2. **D2's band on the provinces (Q199's guard) then holds deficit provinces below hub +
+   carriage.** They lose their upper edge and stop drawing.
+   - 18,076 province cells were held by the band on day 56.
+   - In Russia, 10.4 M of the 15.2 M hungry are in provinces inside their grain range.
+   - China's hungry funded 73 % of the grain they wanted and got 99.6 % of what they funded:
+     dear food, not empty shelves.
+3. **The opening:** every province opens at its market's price, inside its range, so on day 0
+   nothing moves between provinces. With the cart rate an interior province takes days to weeks
+   to reach an edge, at most 5 % a day.
+
+| Day 56, hungry M | Interim rates | Carriage near zero (distances × 0.0001) |
+|---|---:|---:|
+| Step 2 as built | 61.4 | 85.9 |
+| The hub follows the whole market's balance, and the band only where no range bounds the price (instrument) | 30.2 | 12.9 |
+| Baseline | 6.5 | |
+
+- With carriage near zero, step 2 as built is worse still (85.9 M), so the cause is structural,
+  not the rates.
+- With the instrument and carriage near zero, day 7 is at 1.8 M against the baseline's 1.4 M. With
+  the instrument and the interim rates, day 7 is at 12.0 M: the opening and the slow approach to
+  the edges.
+- What remains with the instrument at near-zero carriage (12.9 M, 4.9 M of it in Russia) is not
+  traced yet.
+
+**Q208. The hub's price rule.**
+- (a) **The hub follows the whole market's balance in the stock-flow form:** all its provinces'
+  funded demand, output and stock, and the market's smoothed offtake. Each other province follows
+  its own rule inside its range. This is the instrument above.
+- (b) The hub follows the pool it serves that day: the hub and the provinces at either edge. The
+  provinces inside their ranges are left out. Not measured.
+- (c) Keep item 6 as approved.
+
+**Recommended: (a).** It anchors the hub where D1 anchored the market, and it is measured. (b) is
+closer to cause but adds a day-to-day membership; it can follow if (a) shows the inside
+provinces' weight distorts the hub.
+
+**Q209. D2's band on the provinces.**
+- (a) **The band holds the hub's price, and the prices of provinces without a range** (no link,
+  and goods never carried). A province with a range is bounded by it, and the hub inside it by
+  the band.
+- (b) Keep it on every province (Q199 (a)). Then a province whose hub + carriage passes the cap
+  cannot draw.
+
+**Recommended: (a).**
+
+**Q210. The opening.**
+- (a) **Set each province's opening edges from a pooled day 0.** Day 0's round runs as one pool
+  (as today). Each province that sold more of a carried good than it bought opens the next day
+  at its lower edge (hub − carriage). One that bought more opens at its upper edge (hub +
+  carriage). The others open inside. This is a minimal part of step 4, which then replaces it
+  with opening prices by province.
+- (b) Leave the opening to step 4, and measure step 2's year with the transient.
+
+**Recommended: (a).** Without it every interior province spends its first weeks cut off, and the
+year measures the start-up rather than the rule.
+
+**Next:**
+- build the answers on a fixture;
+- run 60 days again, then trace what remains (Russia);
+- then the year runs, one at a time: the baseline routes, then J1.

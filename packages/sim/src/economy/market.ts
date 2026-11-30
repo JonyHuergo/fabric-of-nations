@@ -1337,6 +1337,11 @@ export function runMarketDay(
       for (let item = 0; item < count; item += 1) {
         const demandRow = stagedCandidates[item] as number;
         const province = buyerProvince[demandRow] as number;
+        // Only what a candidate still lacks beyond the round's tolerance: the local stage's
+        // interval arithmetic can leave a filled buyer a rounding remainder beside a lot it
+        // already drew on, and a second piece from that lot would duplicate the first.
+        const lacking = (funded[demandRow] ?? 0) - (fulfilled[demandRow] ?? 0);
+        if (!(lacking > tolerance(funded[demandRow] ?? 0, fulfilled[demandRow] ?? 0))) continue;
         if (province === hub || (round.edge[province * goodCount + goodId] === 1 && reachable(province))) {
           candidates[hubCandidates] = demandRow;
           hubCandidates += 1;

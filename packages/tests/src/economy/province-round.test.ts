@@ -14,6 +14,7 @@ import {
   lotListFromLots,
   runMarketDay,
   runTradeDispatchPhase,
+  settleMarketDays,
   tick,
   type HouseholdDemandRecord,
   type MarketDayResult,
@@ -170,6 +171,26 @@ describe("S1 §45.15 O6 step 2, item 3: the round in two stages", () => {
     const owed = world.trade.freightOwed.find((entry) => entry.buildingId === HUB_WAREHOUSE);
     expect(owed?.serviceUnits ?? 0).toBeGreaterThan(0);
     expect(() => assertAccountingIdentity(world.finance)).not.toThrow();
+  });
+
+  test("regression: a filled buyer's rounding remainder never takes a second piece from the same lot", () => {
+    // Found on day 1 of the 1900 world: the local stage's interval arithmetic left a hub buyer a
+    // remainder of ~1e-12 beside the hub lot it had drawn on, and the hub stage paired them again
+    // (settlement refused the duplicate purchase). Hub buyers with awkward fractions, the hub
+    // stage running for an upper-edge province: every (buyer, seller, good, tier, pass) is unique.
+    for (const fractions of [[0.1, 0.2, 0.3], [1 / 3, 1 / 7, 2 / 9], [0.7, 0.1, 0.2]]) {
+      const { scenario, world } = worldWith([
+        { goodId: M5_GRAIN, ownerBuildingId: HUB_WAREHOUSE, quantity: 1 },
+        { goodId: M5_GRAIN, ownerBuildingId: 1, quantity: 0.6 },
+      ]);
+      setGrainEdge(world, M5_REGION_A2, 1, grainPrice(world) + A2_CARRIAGE_UNITS_PER_KG);
+      const demands = [want(A1_BLOCK, fractions[0] ?? 0), want(1, fractions[1] ?? 0), want(A2_BLOCK, fractions[2] ?? 0)];
+      const result = day(world, scenario, demands);
+      const keys = result.reservations.map((piece) => `${piece.buyerKind}:${String(piece.buyerId)}:${String(piece.sellerBuildingId)}:${String(piece.goodId)}:${String(piece.tier)}:${piece.phase}`);
+      expect(new Set(keys).size).toBe(keys.length);
+      const other = runMarketDay(world, scenario.definitions, { dayIndex: world.dayIndex, marketId: 1, needs: scenario.population.definitions.needs, householdDemands: [], productionDemands: [] });
+      expect(() => settleMarketDays(world, scenario.definitions, [result, other])).not.toThrow();
+    }
   });
 
   test("deterministic: the same day twice gives the same result", () => {
