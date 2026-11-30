@@ -183,3 +183,27 @@ describe("S1 §45.15 O6 step 2, item 3: the round in two stages", () => {
     expect(second.columns?.carriageOwed).toEqual(first.columns?.carriageOwed);
   });
 });
+
+describe("S1 §45.15 O6 step 2, item 4: buyers fund at their province's price", () => {
+  test("a block whose province's grain is dear funds less of it; its plan (desired) is unchanged", () => {
+    const funding = (a2Price: number | null): { desired: number; funded: number; a1Ratio: number } => {
+      const scenario = provincePriceScenario();
+      const world = createEconomyWorld(scenario, { seed: 20_261_023 });
+      if (a2Price !== null) setGrainEdge(world, M5_REGION_A2, 0, a2Price);
+      const context: TickContext = { population: { definitions: scenario.population.definitions }, economy: { definitions: scenario.definitions } };
+      const result = tick(world, context);
+      const demands = result.economy?.markets.find((market) => market.marketId === 0)?.householdDemands ?? [];
+      const grain = (block: number) => demands.filter((demand) => demand.popBlockId === block && demand.goodId === M5_GRAIN);
+      const sum = (rows: ReturnType<typeof grain>, key: "desiredQuantity" | "fundedQuantity") => rows.reduce((total, row) => total + row[key], 0);
+      const a1 = grain(A1_BLOCK);
+      return { desired: sum(grain(A2_BLOCK), "desiredQuantity"), funded: sum(grain(A2_BLOCK), "fundedQuantity"), a1Ratio: sum(a1, "fundedQuantity") / sum(a1, "desiredQuantity") };
+    };
+    const base = funding(null);
+    const dear = funding(1_000);
+    expect(base.desired).toBeGreaterThan(0);
+    expect(dear.desired).toBeCloseTo(base.desired, 6);
+    expect(base.funded).toBeCloseTo(base.desired, 6);
+    expect(dear.funded).toBeLessThan(base.funded * 0.5);
+    expect(dear.a1Ratio).toBeCloseTo(1, 6);
+  });
+});

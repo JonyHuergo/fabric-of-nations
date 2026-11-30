@@ -8,7 +8,7 @@
  */
 
 import { cloneResourceState } from "./resourceState.js";
-import { cloneProvincePriceState, syncProvincePricesToMarkets } from "./provincePrices.js";
+import { cloneProvincePriceState, provincePriceReader, syncProvincePricesToMarkets } from "./provincePrices.js";
 import { cloneLabourMarketState } from "./labourState.js";
 import { extractFromDeposit, runDiscoveryPhase, type DiscoveryPhaseResult } from "./resources.js";
 import {
@@ -527,6 +527,7 @@ function buildProductionDemands(
   const freightGood = freightGoodId(definitions);
   const owedByBuilding = new Map<Id, number>();
   for (const entry of world.trade.freightOwed) owedByBuilding.set(entry.buildingId, entry.serviceUnits);
+  const provincePrice = provincePriceReader(world.provincePrices, definitions.goods.length);
 
   for (const building of inIdOrder(world.buildings)) {
     if (!building.operational) continue;
@@ -578,8 +579,9 @@ function buildProductionDemands(
       kinds.push(3);
       quantities.push(owedFreight);
     }
+    // S1 §45.15 (item 4): a producer funds its purchases at its province's opening price.
     for (let item = 0; item < goods.length; item += 1) {
-      desiredCost += (quantities[item] ?? 0) * (market.priceRUSD[goods[item] ?? 0] ?? 0);
+      desiredCost += (quantities[item] ?? 0) * provincePrice(building.provinceId, goods[item] ?? 0, market.priceRUSD);
     }
     let ratio = 1;
     if (mode === "cash") {

@@ -15,6 +15,7 @@
  * farms (P5a) is taken off its committed quantities first.
  */
 
+import { provincePriceReader } from "./provincePrices.js";
 import { daysInMonth, daysInYear, dayIndexToCivilDate } from "../calendar.js";
 import { scratchF64, scratchI32, scratchU8, type DayScratch } from "./dayScratch.js";
 import { MONEY_TOLERANCE_RUSD } from "../population/constants.js";
@@ -137,6 +138,9 @@ export function buildLesHouseholdDemand(
   const marketOfProvince = new Map(world.provinceEconomies.map((province) => [province.id, province.marketId]));
   const professionById = new Map(economyDefinitions.professions.map((profession) => [profession.id, profession]));
   const householdIds = index.ownerAccountIds("popBlock", "household-cash");
+  // S1 §45.15 (item 4): a block funds its goods at its province's opening price (what it pays).
+  // What it plans to buy still reads the market's smoothed price until step 3.
+  const provincePrice = provincePriceReader(world.provincePrices, goodCount);
   const full = detail === "full";
   // D-158: growable typed columns.
   let capacity = Math.max(1024, world.popBlocks.length * 24);
@@ -360,7 +364,7 @@ export function buildLesHouseholdDemand(
       let cost = 0;
       for (let goodId = 0; goodId < goodCount; goodId += 1) {
         const quantity = target[goodId] ?? 0;
-        if (quantity > 0) cost += quantity * (market.priceRUSD[goodId] ?? 0);
+        if (quantity > 0) cost += quantity * provincePrice(block.provinceId, goodId, market.priceRUSD);
       }
       // Dwellings (tier 6, funded last from cash above the reserve).
       let dwellingDesired = 0;
@@ -380,7 +384,7 @@ export function buildLesHouseholdDemand(
       const ratio = cost > 0 ? (spendable >= cost ? 1 : spendable / cost) : 1;
       let fundedCost = 0;
       let dwellingFunded = 0;
-      const dwellingPrice = dwellingGoodId === null ? 0 : (market.priceRUSD[dwellingGoodId] ?? 0);
+      const dwellingPrice = dwellingGoodId === null ? 0 : provincePrice(block.provinceId, dwellingGoodId, market.priceRUSD);
       if (dwellingDesired > 0 && ratio === 1 && dwellingPrice > 0) {
         const room = Math.max(0, spendable - cost - out.reserve);
         dwellingFunded = Math.min(dwellingDesired, room / dwellingPrice);
@@ -390,7 +394,7 @@ export function buildLesHouseholdDemand(
         const isDwelling = goodId === dwellingGoodId && dwellingDesired > 0;
         if (quantity > 0) {
           const funded = quantity * ratio;
-          fundedCost += funded * (market.priceRUSD[goodId] ?? 0);
+          fundedCost += funded * provincePrice(block.provinceId, goodId, market.priceRUSD);
           push(block.id, marketId, tiers[tierIndex] as HouseholdTier, labels[tierIndex] as NeedTier, goodId, quantity, funded);
         }
         if (isDwelling) {

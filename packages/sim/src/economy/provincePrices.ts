@@ -100,6 +100,29 @@ export function syncProvincePricesToMarkets(
   }
 }
 
+/**
+ * S1 §45.15 (item 4): the opening price a buyer in a province pays for a good: its province's row
+ * for a storable good, else (non-storable goods, provinces without a row, worlds without province
+ * prices) the market's price.
+ */
+export function provincePriceReader(
+  state: ProvincePriceState,
+  goodCount: number,
+): (provinceId: Id, goodId: Id, marketPrices: readonly number[]) => number {
+  if (!state.enabled) return (_provinceId, goodId, marketPrices) => marketPrices[goodId] ?? 0;
+  const columns = state.goodIds.length;
+  const columnOf = new Int32Array(goodCount).fill(-1);
+  state.goodIds.forEach((goodId, column) => {
+    if (goodId >= 0 && goodId < goodCount) columnOf[goodId] = column;
+  });
+  const rowOf = new Map(state.provinceIds.map((id, row) => [id, row]));
+  return (provinceId, goodId, marketPrices) => {
+    const column = goodId >= 0 && goodId < goodCount ? (columnOf[goodId] as number) : -1;
+    const row = column < 0 ? undefined : rowOf.get(provinceId);
+    return row === undefined ? (marketPrices[goodId] ?? 0) : (state.priceRUSD[row * columns + column] as number);
+  };
+}
+
 /** Validate the state's structure and values. Throws on the first error. */
 export function assertValidProvincePriceState(
   state: ProvincePriceState,

@@ -62,6 +62,7 @@ export {
   createProvincePriceState,
   emptyProvincePriceState,
   provincePriceGoodIds,
+  provincePriceReader,
   syncProvincePricesToMarkets,
 } from "./provincePrices.js";
 export {
