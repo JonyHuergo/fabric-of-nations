@@ -11558,3 +11558,117 @@ year measures the start-up rather than the rule.
     its lots than its buyers bought (beyond the round's tolerance) opens at hub − carriage, edge
     −1, when that is above zero. One that bought more opens at hub + carriage, edge +1. The others
     follow their own rule.
+
+### 45.21 Q208 to Q210 built (2026-11-30)
+
+**Built** (fixture tests first; `economy/market.ts`, `economy/day.ts`):
+- **Q208:** the hub's price follows the stock-flow rule on the whole market's balance. The hub's
+  demand and inflow of §45.20 are gone.
+- **Q209:** D2's band holds the hub and the cells without a range. A province with a range is
+  bounded by it. Where the range has no lower edge, the band's floor still holds the price (my
+  assumption above).
+- **Q210:** `MarketDayInput.pooledOpening`, set by the day pipeline while `offtakeObserved` is
+  false. That day the staged goods allocate in one pool with the market-wide block and owe no
+  carriage. Each province other than the hub then opens at the edge its net sales imply.
+
+**Tests:**
+- New (`economy/province-price-rule.test.ts`):
+  - Q208: the hub's update reads every province's funded demand; an interior glut lowers the
+    hub's price though the hub holds no stock.
+  - Q209: a deficit province whose hub + carriage passes D2's top still reaches its edge and
+    draws; where carriage is above the hub's price, the band's floor holds a glut.
+  - Q210: one pool on the opening day, sellers at their lower edge, buyers at their upper edge, no
+    carriage owed; without the flag the same day stays in two stages.
+- **Changed (all mine, from §45.20):**
+  - "an interior surplus falls to its lower edge, then sells through the hub": it expected more
+    than 9 of the hub buyer's 10 garments from A2. With the hub now following the whole market,
+    the hub's price falls to D2's floor while A2 catches up, so the run takes longer and C1's
+    workshop output also reaches its lower edge. The test now checks the pool's exact pro-rata
+    share, A2's lot ÷ the pooled lots: stricter than before.
+  - "a day: carriage owed joins the freight owed": the first tick is now the pooled opening. The
+    test checks that no carriage is owed that day and that A2 opens at its upper edge. It then sets
+    the hub's lot alone again (A2's farm holds its first day's grain) and ticks again, checking the
+    carriage and the accounts.
+- Passing:
+  - the province files, 31 of 31;
+  - with `market-clearing`, `multi-market`, `price-rule`, `supply-response` and the trade
+    suites, 127 of 127;
+  - `pnpm typecheck` and `pnpm lint`.
+- The commit is `74d3db7`.
+
+**The 1900 world, 60 days** (`yearProbe.js`, seed 20261023, alone, 184 s; `out/o6q208-d60`).
+Hungry, M:
+
+| Day | 7 | 14 | 28 | 35 | 42 | 49 | 56 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Baseline (§43.3) | 1.4 | 1.5 | 1.4 | 1.8 | 4.9 | 6.0 | 6.5 |
+| Step 2 as of §45.20 | 16.1 | 18.0 | 18.1 | 24.4 | 53.7 | 60.7 | 61.0 |
+| **With Q208 to Q210** | 1.9 | 3.6 | 4.9 | 11.3 | 20.2 | 24.6 | 22.9 |
+| Instrument: an edge holds while the province's balance pushes outward | 1.6 | 2.6 | 3.0 | 11.5 | 24.2 | 27.8 | 29.8 |
+| Instrument: Q208 (b), the hub on the pool it serves | 2.4 | 4.3 | 4.6 | 12.0 | 22.7 | 24.4 | 24.7 |
+
+- Day 0 is mended: the world's machine works and steel works run at 1.00 of capacity, as in the
+  baseline (0.31 and 0.07 in §45.20).
+- **Still clearly worse than the baseline (3.5 times on day 56), so by §43.4's rule the year runs
+  were not started.** Both instruments were in scratch only and are reverted.
+
+**Where it comes from** (`scratch/o6hungry.mjs`, `scratch/o6inputs.mjs`, `scratch/o6neighbour.mjs`;
+outputs in `out/o6q208-*`):
+1. **Food in China's interior.** Day 56, 23.1 M hungry by the trace's count:
+   - China 8.4 M, British India 3.7 M, French West Africa 1.9 M, Venezuela 1.1 M, Russia 1.0 M
+     (15.2 M in §45.20).
+   - In China, 5.2 M of the hungry live in provinces at the upper edge of their grain range, so
+     they pay the hub's price plus cart carriage. 3.1 M are in provinces inside their range.
+   - China's hungry funded 55 % of the grain they wanted and got all of what they funded. At the
+     hub, grain is at 0.46 of its base price, and the hub's stock is 1.11 × its target.
+2. **The bulk chain collapses.** Made a day, against the baseline:
+
+   | Day 58 | Q208 to Q210 | Baseline |
+   |---|---:|---:|
+   | Coal, k t | 246 | 1,235 |
+   | Iron ore, k t Fe | 0.2 | 23 |
+   | Steel, k t | 1.8 | 19 |
+
+   - On day 29 producers funded 15.3 k units of iron ore a day and received 1.4 k, with 2.2 M in
+     the world's stock. They funded 725 k t of coal and received 278 k, with 80 M in stock.
+   - The buyers are at their upper edge, and the stock is stranded inside the mine provinces'
+     ranges. Iron ore stock is all inside in Germany (465 k), Britain (292 k) and the US (613 k).
+   - In every large coal market but Belgium, most of the coal stock lies in provinces whose
+     carriage to the hub is at or above the hub's price: Germany 81 %, Britain 64 %, the US 44 %,
+     and all of it in France, China and Austria. Those provinces have no lower edge and can never
+     sell through the hub.
+3. **Why: the opening price, then the hub's rule.**
+   - Every province opens at its market's one 1900 price. At that price, carriage to the hub is
+     at or above the price for 66 % of Germany's coal capacity, 51 % of Russia's, 44 % of the US's,
+     and all of France's and Austria's (day 0, no tick).
+   - Coal far from the pits costs the pithead price plus carriage (I have not sourced the 1900
+     margins). One price per market cannot hold both, and that is step 4's opening prices by
+     province (§45.5 item 5).
+   - Then Q208 (a) reads the stranded stock as part of the market's stock. The hub sees a glut and
+     its price falls while the steel works go short. That widens the gap between carriage and
+     price. With the hub on its pool instead (the instrument), coal delivered doubles (562 k t
+     on day 30 against 278 k) but steel still collapses by day 58.
+4. **Trade between neighbours would not be enough.** Of the world's coal input demand at capacity
+   (day 0):
+   - 14 % has coal in its own province;
+   - 9 % can reach a producing province through the hub (both legs below the price);
+   - 12 % has a producing neighbour whose link costs less than the price;
+   - 72 % has none of these.
+
+   For iron ore the figures are 15, 36, 18 and 43 %. So I do not propose trade between
+   neighbouring provinces now. The rivers of Q189 would add cheaper links to the same graph later.
+
+**Q211. The order of O6's steps.**
+- (a) **Bring step 4's opening prices by province forward, before step 2's year.** Each market's
+  hub opens where its 1900 flows clear: producing provinces at their lower edge near their 1900
+  price, the hub at that price plus their carriage, buying provinces at the hub plus theirs.
+  - Solved in the generators as §45.5 item 5 says, with P2b's national price level as the check.
+  - The plan for it first, for your approval.
+  - Then 60 days, and the year with steps 2 and 4 together. Q208 (b) is measured again on that
+    opening.
+- (b) Measure step 2's year now, from the single opening price, accepting the collapse of the
+  bulk chain as step 2's transient.
+- (c) Step 3 (the readers of prices) first, as planned, then step 4.
+
+**Recommended: (a).** Without province opening prices, the bulk goods cannot open at the prices
+that carried them in 1900. The year would then measure that, not the rule.
