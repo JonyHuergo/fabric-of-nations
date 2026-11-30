@@ -13,6 +13,7 @@
  *   packages/data/data/map/province_population_1900.json     sourced totals where HYDE is empty (D-129)
  *   packages/data/data/map/provinces*_1900.json              names, labels, areas and borders
  *   packages/data/data/map/world_map_1900.json               the land mask (S1 §45.12 coast flag)
+ *   packages/data/data/map/market_hubs_1900.json             authored hubs of the large markets (S1 §45.17)
  *
  * Outputs (generated, committed) in packages/data/data/historical/p2/:
  *   provinces_1900.json   one economic record per province: land, urban share, infrastructure
@@ -94,6 +95,7 @@ const INPUTS = {
   geography: join(MAP, "province_geography_1900.json"),
   sourcedPopulation: join(MAP, "province_population_1900.json"),
   worldMap: join(MAP, "world_map_1900.json"),
+  marketHubs: join(MAP, "market_hubs_1900.json"),
   professions: join(DATA, "historical_professions.json"),
   buildingDefinitions: join(DATA, "historical_buildings.json"),
   ...Object.fromEntries(BUNDLES.map((bundle) => [bundle, join(MAP, `${bundle}.json`)])),
@@ -640,7 +642,12 @@ function build() {
   //   exclaves; a cluster already joined by land gets none). Land links: great circle between
   //   the provinces' places (P2's label rule), km.
   // - Hubs: each market's coastal province with the most town dwellers, else its province with
-  //   the most town dwellers (ties: more people, then the lower id).
+  //   the most town dwellers (ties: more people, then the lower id). S1 §45.17 (Q206): the large
+  //   markets listed in market_hubs_1900.json take their authored main 1900 port instead.
+  // - S1 §45.17 (Q203): each link's carriage mode. A sea link is "sea". A land link is "rail" when
+  //   both provinces are in Europe (a province key without a continent prefix), or both are
+  //   provinces of the United States on the American continent; else "cart". Provisional until
+  //   Q189's railway data.
   const transport = (() => {
     const COAST_EPS_DEGREES = 0.08;
     const COAST_MIN_VERTICES = 3;
@@ -769,11 +776,17 @@ function build() {
       return onLandCount >= 2;
     };
     const links = new Map();
+    const provinceKeyOf = new Map(provinces.map((province) => [province.id, province.key]));
+    const marketKeyOf = new Map(marketRows.flatMap((market) => market.provinceIds.map((id) => [id, market.key])));
+    const NON_EUROPEAN_PREFIXES = new Set(["as", "af", "am", "oc"]);
+    const european = (id) => !NON_EUROPEAN_PREFIXES.has(provinceKeyOf.get(id).split("-")[0]);
+    const unitedStates = (id) => marketKeyOf.get(id) === "customs-usa" && provinceKeyOf.get(id).startsWith("am-");
+    const landMode = (a, b) => ((european(a) && european(b)) || (unitedStates(a) && unitedStates(b)) ? "rail" : "cart");
     for (const border of borders) {
       if (border.b < 0) continue;
       const a = Math.min(border.a, border.b);
       const b = Math.max(border.a, border.b);
-      links.set(`${a}:${b}`, { a, b, km: linkKm(a, b), kind: "land" });
+      links.set(`${a}:${b}`, { a, b, km: linkKm(a, b), kind: "land", mode: landMode(a, b) });
     }
     for (const market of marketRows) {
       const coasts = market.provinceIds.filter((id) => coastalSet.has(id));
@@ -790,7 +803,7 @@ function build() {
         for (const { other, pair } of nearest) {
           const a = Math.min(id, other);
           const b = Math.max(id, other);
-          if (!links.has(`${a}:${b}`)) links.set(`${a}:${b}`, { a, b, km: pair.km, kind: "sea" });
+          if (!links.has(`${a}:${b}`)) links.set(`${a}:${b}`, { a, b, km: pair.km, kind: "sea", mode: "sea" });
         }
       }
     }
@@ -821,25 +834,41 @@ function build() {
           }
         }
         if (best === null) break;
-        links.set(`${best.a}:${best.b}`, { a: best.a, b: best.b, km: best.km, kind: "sea" });
+        links.set(`${best.a}:${best.b}`, { a: best.a, b: best.b, km: best.km, kind: "sea", mode: "sea" });
         parent.set(find(best.a), find(best.b));
       }
     }
     const urban = (id) => weight.get(id)?.urban ?? 0;
     const people = (id) => weight.get(id)?.total ?? 0;
+    const authored = new Map();
+    for (const entry of read(INPUTS.marketHubs).hubs) {
+      const market = marketRows.find((row) => row.key === entry.marketKey);
+      if (market === undefined) throw new Error(`market_hubs_1900.json: unknown market ${entry.marketKey}`);
+      const province = provinceByKey.get(entry.provinceKey);
+      if (province === undefined || !market.provinceIds.includes(province.id)) {
+        throw new Error(`market_hubs_1900.json: ${entry.provinceKey} is not a province of ${entry.marketKey}`);
+      }
+      if (authored.has(entry.marketKey)) throw new Error(`market_hubs_1900.json: ${entry.marketKey} listed twice`);
+      authored.set(entry.marketKey, { provinceId: province.id, port: entry.port, status: entry.status });
+    }
     const hubs = marketRows.map((market) => {
+      const listed = authored.get(market.key);
+      if (listed !== undefined) {
+        return { marketKey: market.key, provinceId: listed.provinceId, by: "authored", port: listed.port, status: listed.status };
+      }
       const coasts = market.provinceIds.filter((id) => coastalSet.has(id));
       const pool = coasts.length > 0 ? coasts : market.provinceIds;
       const hub = [...pool].sort((x, y) => urban(y) - urban(x) || people(y) - people(x) || x - y)[0];
-      return { marketKey: market.key, provinceId: hub };
+      return { marketKey: market.key, provinceId: hub, by: "rule" };
     });
     return {
       description:
-        "S1 §45.12 (O6 step 1): the province transport table. coastalProvinceIds: provinces whose border runs along the land mask's coastline, or islands; links: land borders and coastwise sea links within a market, km between the provinces' places; hubs: each market's coastal province with the most town dwellers.",
+        "S1 §45.12 (O6 step 1), §45.17 (step 2): the province transport table. coastalProvinceIds: provinces whose border runs along the land mask's coastline, or islands; links: land borders and coastwise sea links within a market, km between the provinces' places, with their carriage mode (sea; rail where both provinces are in Europe or in the contiguous United States; else cart; provisional); hubs: the authored main 1900 port of the large markets (market_hubs_1900.json), else each market's coastal province with the most town dwellers.",
       generator: "scripts/p2/build-province-scenario.mjs",
       method: { coastEpsDegrees: COAST_EPS_DEGREES, coastMinVertices: COAST_MIN_VERTICES, seaLinkNeighbours: SEA_LINK_NEIGHBOURS },
       status: "provisional",
       sourceIds: ["project-authored-p2"],
+      hubSources: read(INPUTS.marketHubs).sources,
       coastalProvinceIds: coastalIds,
       links: [...links.values()].sort((x, y) => x.a - y.a || x.b - y.b),
       hubs,
@@ -1041,6 +1070,9 @@ function build() {
       coastalProvinces: transport.coastalProvinceIds.length,
       provinceLinks: transport.links.length,
       provinceSeaLinks: transport.links.filter((link) => link.kind === "sea").length,
+      provinceRailLinks: transport.links.filter((link) => link.mode === "rail").length,
+      provinceCartLinks: transport.links.filter((link) => link.mode === "cart").length,
+      authoredHubs: transport.hubs.filter((hub) => hub.by === "authored").length,
       provincesWithPopulation: new Set(popRows.map((row) => row.provinceId)).size,
     },
     conservation: {

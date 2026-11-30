@@ -67,6 +67,7 @@ import {
   MAINTENANCE_SHARE_OF_UPKEEP,
   SILK_OPTIONAL,
   TEXTILE_CALIBRATION,
+  TONNES_PER_UNIT,
 } from "./catalogue.mjs";
 import { NOT_PLACED_1900, placeCatalogue } from "./placement.mjs";
 import { buildP6Demand, P6_COEFFICIENTS } from "../p6/demand.mjs";
@@ -441,6 +442,14 @@ function build() {
     // D-149: monetary gold and silver open at their reference price in every market.
     if (key === "gold" || key === "silver") record.internationalPrice = true;
     if (!tradeable) record.tradeable = false;
+    // S1 §45.16 (Q201): tonnes per unit, for every good carried between a province and its hub.
+    if (storable && tradeable) {
+      const tonnes = TONNES_PER_UNIT[key];
+      if (!(Number.isFinite(tonnes) && tonnes >= 0)) throw new Error(`no tonnes per unit for ${key}`);
+      record.tonnesPerUnit = tonnes;
+    } else if (TONNES_PER_UNIT[key] !== undefined) {
+      throw new Error(`${key} is never carried but has tonnes per unit`);
+    }
     if (tradeTechnology !== null) {
       const tech = technologyByKey.get(tradeTechnology);
       if (tech === undefined) throw new Error(`unknown technology ${tradeTechnology}`);

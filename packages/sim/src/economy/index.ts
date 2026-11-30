@@ -58,6 +58,7 @@ export {
 } from "./trade.js";
 export {
   assertValidProvinceGeography,
+  carriageRateOf,
   CARRIAGE_ROUTE_NONE,
   CARRIAGE_ROUTE_OWN_MARKET,
   CARRIAGE_ROUTE_THROUGH_OTHERS,

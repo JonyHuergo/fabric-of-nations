@@ -1,12 +1,14 @@
 /**
  * S1 §45.12 (O6 step 1): the carriage table, the cheapest carriage from each province to its
- * market's hub over the static province links.
+ * market's hub over the static province links. S1 §45.17 (step 2's data): each link carries a
+ * mode (rail, cart, sea) priced at its own rate.
  */
 import {
   assertValidProvinceGeography,
   CARRIAGE_ROUTE_NONE,
   CARRIAGE_ROUTE_OWN_MARKET,
   CARRIAGE_ROUTE_THROUGH_OTHERS,
+  carriageRateOf,
   computeProvinceCarriage,
   type ProvinceGeographyDefinitions,
 } from "@century/sim";
@@ -26,19 +28,19 @@ const provinces = [
 const geography: ProvinceGeographyDefinitions = {
   coastalProvinceIds: [1, 4],
   links: [
-    { a: 1, b: 2, km: 100, kind: "land" },
-    { a: 1, b: 4, km: 500, kind: "sea" },
-    { a: 2, b: 3, km: 200, kind: "land" },
-    { a: 2, b: 5, km: 100, kind: "land" },
-    { a: 3, b: 4, km: 300, kind: "land" },
-    { a: 3, b: 6, km: 100, kind: "land" },
+    { a: 1, b: 2, km: 100, kind: "land", mode: "cart" },
+    { a: 1, b: 4, km: 500, kind: "sea", mode: "sea" },
+    { a: 2, b: 3, km: 200, kind: "land", mode: "cart" },
+    { a: 2, b: 5, km: 100, kind: "land", mode: "cart" },
+    { a: 3, b: 4, km: 300, kind: "land", mode: "cart" },
+    { a: 3, b: 6, km: 100, kind: "land", mode: "cart" },
   ],
   hubs: [
     { marketId: 1, provinceId: 1 },
     { marketId: 2, provinceId: 5 },
   ],
 };
-const rates = { landPerTonneKm: 0.02, seaPerTonneKm: 0.002 };
+const rates = { railPerTonneKm: 0.005, cartPerTonneKm: 0.02, seaPerTonneKm: 0.002 };
 
 describe("S1 §45.12 O6 step 1: the carriage table", () => {
   const table = computeProvinceCarriage(geography, provinces, rates);
@@ -79,6 +81,20 @@ describe("S1 §45.12 O6 step 1: the carriage table", () => {
     expect(after.costPerTonne[row]).toBeCloseTo(6, 12);
   });
 
+  test("§45.17: each mode is priced at its own rate", () => {
+    // 2 → 3 by rail: 100 km of cart (2) and 200 km of rail (1).
+    const railed = {
+      ...geography,
+      links: geography.links.map((link) => (link.a === 2 && link.b === 3 ? { ...link, mode: "rail" as const } : link)),
+    };
+    const after = computeProvinceCarriage(railed, provinces, rates);
+    expect(after.costPerTonne[after.provinceIds.indexOf(3)]).toBeCloseTo(3, 12);
+    expect(after.costPerTonne[after.provinceIds.indexOf(4)]).toBeCloseTo(1, 12); // sea still cheaper
+    expect(carriageRateOf(rates, "rail")).toBe(0.005);
+    expect(carriageRateOf(rates, "cart")).toBe(0.02);
+    expect(carriageRateOf(rates, "sea")).toBe(0.002);
+  });
+
   test("deterministic: the same inputs in any order give the same table", () => {
     const shuffled = [...provinces].reverse();
     const again = computeProvinceCarriage(geography, shuffled, rates);
@@ -96,11 +112,19 @@ describe("S1 §45.12 O6 step 1: the carriage table", () => {
       assertValidProvinceGeography({ ...geography, links: [...geography.links].reverse() }, provinces),
     ).toThrow(/ascending/);
     expect(() =>
-      assertValidProvinceGeography({ ...geography, links: [{ a: 2, b: 1, km: 1, kind: "land" }] }, provinces),
+      assertValidProvinceGeography({ ...geography, links: [{ a: 2, b: 1, km: 1, kind: "land", mode: "cart" }] }, provinces),
     ).toThrow(/lower province id/);
+    expect(() =>
+      assertValidProvinceGeography({ ...geography, links: [{ a: 1, b: 2, km: 1, kind: "land", mode: "sea" }] }, provinces),
+    ).toThrow(/mode sea/);
+    expect(() =>
+      assertValidProvinceGeography({ ...geography, links: [{ a: 1, b: 4, km: 1, kind: "sea", mode: "rail" }] }, provinces),
+    ).toThrow(/mode sea/);
     expect(() =>
       assertValidProvinceGeography({ ...geography, coastalProvinceIds: [99] }, provinces),
     ).toThrow(/unknown province/);
-    expect(() => computeProvinceCarriage(geography, provinces, { landPerTonneKm: Number.NaN, seaPerTonneKm: 0 })).toThrow(/rates/);
+    expect(() =>
+      computeProvinceCarriage(geography, provinces, { railPerTonneKm: Number.NaN, cartPerTonneKm: 0, seaPerTonneKm: 0 }),
+    ).toThrow(/rates/);
   });
 });

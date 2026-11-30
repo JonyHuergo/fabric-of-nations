@@ -126,6 +126,15 @@ function assertGood(value: unknown, path: string): GoodDef {
   if (good.storable === false && (good.stockCoverTargetDays !== undefined || good.spoilageRatePerDay > 0)) {
     throw new RangeError(`${path}: a non-storable good has no stock-cover target or spoilage`);
   }
+  // S1 §45.16 (Q201): tonnes per unit, finite and non-negative, only on goods that are carried.
+  if (record.tonnesPerUnit !== undefined) {
+    const tonnes = requireFiniteNumber(record.tonnesPerUnit, `${path}.tonnesPerUnit`);
+    if (tonnes < 0) throw new RangeError(`${path}.tonnesPerUnit must be non-negative`);
+    if (good.storable === false || good.tradeable === false) {
+      throw new RangeError(`${path}.tonnesPerUnit: a good that is never carried has no tonnes per unit`);
+    }
+    good.tonnesPerUnit = tonnes;
+  }
   if ((M3_DEFERRED_GOOD_KEYS as readonly string[]).includes(good.key)) {
     throw new RangeError(
       `${path}.key ${JSON.stringify(good.key)} is deferred from M3 (non-storable service output)`,

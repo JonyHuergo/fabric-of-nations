@@ -87,6 +87,45 @@ export const GOODS = [
 ];
 
 /**
+ * S1 §45.16 (O6 step 2, Q201 (a)): tonnes carried per unit of each good that is carried between a
+ * province and its market's hub (storable and tradeable). Authored from the unit's definition,
+ * PROVISIONAL: a unit's mass is the mass carried, so a good shipped in a concentrated form counts
+ * that form. Goods that are never carried (electricity, services, dwellings) have none.
+ */
+const KG = 0.001;
+export const TONNES_PER_UNIT = {
+  // Goods counted in kilograms or tonnes: the unit.
+  grain: KG, livestock: KG, fish: KG, cotton: KG, wool: KG, textiles: KG, "food-products": KG,
+  produce: KG, sugar: KG, "coffee-tea-cocoa": KG, tobacco: KG, rubber: KG, gold: KG, silver: KG,
+  silk: KG, "bast-fibre": KG,
+  paper: 1, coal: 1, "crude-oil": 1, bauxite: 1, tin: 1, kerosene: 1, petrol: 1, "fuel-oil": 1,
+  steel: 1, copper: 1, aluminium: 1, chemicals: 1, plastics: 1, "construction-materials": 1,
+  machinery: 1, "electrical-equipment": 1,
+  dairy: KG, // kg of milk equivalent: fluid milk; butter and cheese carry less
+  clothing: 0.0005, // a typical garment, about 0.5 kg
+  timber: 0.7, // sawn and round wood, 0.5 to 0.9 t a cubic metre
+  "natural-gas": 0.75, // 1,000 m³ at standard conditions, about 0.75 kg a m³ (a pipeline mode comes with S9)
+  "iron-ore": 1.7, // a tonne of Fe as ore of about 60 % Fe
+  "copper-ore": 4, // a tonne of Cu as concentrate of about 25 % Cu
+  nitrates: 6.1, // a tonne of N as Chilean saltpetre, NaNO3, 16.5 % N
+  uranium: 1.2, // a tonne of U as ore concentrate (U3O8)
+  fertiliser: 4, // a tonne of nutrient as mixed fertiliser of about 25 % nutrient
+  "motor-vehicles": 1.2, // a car or light lorry
+  aircraft: 1, // a tonne of airframe
+  ships: 0, // a ship sails itself to its buyer
+  armaments: 1.5, // a field gun with limber, at the unit's value
+  "household-goods": 0.0015, // furniture and ironmongery, about 1.5 kg a unit-eq. (15.7 RUSD)
+  jewellery: 0.000005, // about 5 g a unit-eq. (15.7 RUSD)
+  "electronic-components": 0.00001, // about 10 g a unit-eq. (1 RUSD)
+  appliances: 0.04, // from a 5 kg iron to a 70 kg washer
+  radios: 0.005, // a typical set of its period
+  televisions: 0.02,
+  computers: 0.01,
+  "mobile-phones": 0.0002,
+  pharmaceuticals: 0.000001, // about 1 g a dose-eq.
+};
+
+/**
  * Maintenance of electrical plant (power stations, post and telegraph): electrical
  * equipment, the rest as the default mix (provisional; D-146 A6, D-148).
  */

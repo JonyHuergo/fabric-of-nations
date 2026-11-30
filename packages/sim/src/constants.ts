@@ -159,11 +159,13 @@ export const SAVE_FORMAT_VERSION = 2;
  * `m3-economy-v19` (plan §40.10, C23: every block's opening savings from its P7 income) and
  * `m3-economy-v20` (plan §41: the opening stock at the cover target, storage, route capacity,
  * physical maintenance, markets as price zones: a market for each large dependency, and the
- * opening's jobless relabelled to vacant jobs and family farms, O1) and
+ * opening's jobless relabelled to vacant jobs and family farms, O1),
  * `m3-economy-v21` (plan §45.12, O6 step 1: the province transport table, the true coast flag,
- * province links and market hubs, read as static geography).
+ * province links and market hubs, read as static geography) and `m3-economy-v22` (plan §45.17,
+ * O6 step 2's data: the authored hubs of the large markets, each link's carriage mode, and each
+ * carried good's tonnes per unit).
  */
-export const DEFAULT_DATA_VERSION = "m3-economy-v21";
+export const DEFAULT_DATA_VERSION = "m3-economy-v22";
 
 /** Scenario identifier used by a world created without an explicit scenario. */
 export const DEFAULT_SCENARIO_ID = "m3-empty";

@@ -79,6 +79,12 @@ export interface GoodDef {
   /** P5b: false for goods that are never shipped between markets. Absent means tradeable. */
   tradeable?: boolean;
   /**
+   * S1 §45.16 (O6 step 2, Q201): tonnes carried per unit, ≥ 0, for carriage between a province
+   * and its market's hub. Authored from the unit's definition, provisional. Absent for goods that
+   * are never carried (not storable, or not tradeable: an infinite range) and in the fixtures.
+   */
+  tonnesPerUnit?: number;
+  /**
    * P5b (C-15): a technology the shipping building's country must know before the
    * good can be shipped between markets (natural gas: pipelines). Absent or null: none.
    */
@@ -347,6 +353,10 @@ export interface EconomyDefinitions {
   geography?: ProvinceGeographyDefinitions;
 }
 
+/** S1 §45.17 (O6 step 2): how goods are carried along a province link. */
+export const PROVINCE_LINK_MODES = ["rail", "cart", "sea"] as const;
+export type ProvinceLinkMode = (typeof PROVINCE_LINK_MODES)[number];
+
 /** S1 §45.12: a link between two neighbouring provinces, lower id first. */
 export interface ProvinceLinkDef {
   readonly a: Id;
@@ -355,6 +365,12 @@ export interface ProvinceLinkDef {
   readonly km: number;
   /** "land": a shared border; "sea": coastwise shipping between coastal provinces of a market. */
   readonly kind: "land" | "sea";
+  /**
+   * S1 §45.17 (Q203): the carriage mode. A sea link is "sea"; a land link is "rail" where Q203
+   * calls it rail-served (both provinces in Europe, or both in the United States on the American
+   * continent; provisional until Q189's railway data), else "cart".
+   */
+  readonly mode: ProvinceLinkMode;
 }
 
 /** S1 §45.12: a market's hub, where its goods meet trade with other markets. */

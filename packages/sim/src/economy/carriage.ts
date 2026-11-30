@@ -1,7 +1,7 @@
 /**
  * S1 §45.12 (O6 step 1): the carriage table. The cheapest carriage from every province to its
- * market's hub over the static province links (`EconomyDefinitions.geography`), by land and by
- * sea, in base RUSD per tonne.
+ * market's hub over the static province links (`EconomyDefinitions.geography`), by rail, cart
+ * and sea (S1 §45.17), in base RUSD per tonne.
  *
  * Derived, never saved: it is recomputed from the geography and the provinces' markets whenever
  * either changes (a provincial transfer, and from S9 the transport stock). Nothing prices goods
@@ -16,20 +16,31 @@
  */
 
 import type { Id } from "../types.js";
-import { CARRIAGE_LAND_RUSD_PER_TONNE_KM, CARRIAGE_SEA_RUSD_PER_TONNE_KM } from "./constants.js";
-import type { ProvinceGeographyDefinitions } from "./types.js";
+import {
+  CARRIAGE_CART_RUSD_PER_TONNE_KM,
+  CARRIAGE_RAIL_RUSD_PER_TONNE_KM,
+  CARRIAGE_SEA_RUSD_PER_TONNE_KM,
+} from "./constants.js";
+import { PROVINCE_LINK_MODES, type ProvinceGeographyDefinitions, type ProvinceLinkMode } from "./types.js";
 
-/** Carriage rates by kind of link, base RUSD per tonne-kilometre. */
+/** Carriage rates by mode of link, base RUSD per tonne-kilometre. */
 export interface CarriageRates {
-  readonly landPerTonneKm: number;
+  readonly railPerTonneKm: number;
+  readonly cartPerTonneKm: number;
   readonly seaPerTonneKm: number;
 }
 
-/** The interim provisional rates of S1 §45.12 (constants module). */
+/** The interim provisional rates of S1 §45.17 (Q203, Q205; constants module). */
 export const INTERIM_CARRIAGE_RATES: CarriageRates = {
-  landPerTonneKm: CARRIAGE_LAND_RUSD_PER_TONNE_KM,
+  railPerTonneKm: CARRIAGE_RAIL_RUSD_PER_TONNE_KM,
+  cartPerTonneKm: CARRIAGE_CART_RUSD_PER_TONNE_KM,
   seaPerTonneKm: CARRIAGE_SEA_RUSD_PER_TONNE_KM,
 };
+
+/** The rate of a mode, base RUSD per tonne-kilometre. */
+export function carriageRateOf(rates: CarriageRates, mode: ProvinceLinkMode): number {
+  return mode === "sea" ? rates.seaPerTonneKm : mode === "rail" ? rates.railPerTonneKm : rates.cartPerTonneKm;
+}
 
 /** Where a province's cheapest path to its hub runs. */
 export const CARRIAGE_ROUTE_OWN_MARKET = 0;
@@ -69,6 +80,8 @@ export function assertValidProvinceGeography(
     if (!(link.a < link.b)) throw new RangeError(`${at} must store the lower province id first`);
     if (!Number.isFinite(link.km) || link.km < 0) throw new RangeError(`${at}.km must be finite and non-negative`);
     if (link.kind !== "land" && link.kind !== "sea") throw new RangeError(`${at}.kind must be land or sea`);
+    if (!(PROVINCE_LINK_MODES as readonly string[]).includes(link.mode)) throw new RangeError(`${at}.mode must be rail, cart or sea`);
+    if ((link.kind === "sea") !== (link.mode === "sea")) throw new RangeError(`${at}: a sea link, and only a sea link, has mode sea`);
     const key = `${String(link.a).padStart(10, "0")}:${String(link.b).padStart(10, "0")}`;
     if (key <= previousKey) throw new RangeError(`${path}.links must be strictly ascending by (a, b)`);
     previousKey = key;
@@ -147,8 +160,8 @@ export function computeProvinceCarriage(
   provinces: readonly { readonly id: Id; readonly marketId: Id | null }[],
   rates: CarriageRates = INTERIM_CARRIAGE_RATES,
 ): ProvinceCarriageTable {
-  if (!(rates.landPerTonneKm >= 0) || !(rates.seaPerTonneKm >= 0) || !Number.isFinite(rates.landPerTonneKm) || !Number.isFinite(rates.seaPerTonneKm)) {
-    throw new RangeError("carriage rates must be finite and non-negative");
+  for (const rate of [rates.railPerTonneKm, rates.cartPerTonneKm, rates.seaPerTonneKm]) {
+    if (!Number.isFinite(rate) || rate < 0) throw new RangeError("carriage rates must be finite and non-negative");
   }
   const provinceIds = provinces.map((province) => province.id).sort((left, right) => left - right);
   const row = new Map(provinceIds.map((id, index) => [id, index]));
@@ -160,7 +173,7 @@ export function computeProvinceCarriage(
     const a = row.get(link.a);
     const b = row.get(link.b);
     if (a === undefined || b === undefined) continue;
-    const rate = link.kind === "sea" ? rates.seaPerTonneKm : rates.landPerTonneKm;
+    const rate = carriageRateOf(rates, link.mode);
     neighbours[a]?.push({ to: b, cost: link.km * rate, km: link.km });
     neighbours[b]?.push({ to: a, cost: link.km * rate, km: link.km });
   }

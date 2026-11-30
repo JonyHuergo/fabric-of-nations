@@ -11237,3 +11237,124 @@ two causes in one year, and the long-distance trade is O5's.
 **Next, either way:** the step 2 code (state, round, carriage owed, funding, trade, the stock-flow
 rule), tests first on a fixture. It does not wait for these answers. Data v22 waits for Q205 and
 Q206.
+
+**Q205 to Q207 answered (2026-11-30, "Approve as recommended"): (a) to each.**
+- The interim rates are rail 0.035 and sea 0.0071 RUSD a t-km, both on grain from table 118 of the
+  1901 *Statistical Abstract*, and cart 0.28 (Cheng 2024). The land links of the European and US
+  markets are rail, flagged provisional (Q205).
+- The hubs are the 12 ranked ports of §45.17 and the 9 unranked as proposed, each unranked one
+  flagged provisional with its evidence (Q206). Russia's sea table is read on the page image before
+  Odessa is entered.
+- Trade between markets keeps its charge of 0.5 % of base value per 1,000 km in step 2; O5 prices
+  it by mass at the sourced sea rate (Q207).
+
+### 45.18 O6 step 2, item 1: data v22 (2026-11-30)
+
+Build order item 1 of §45.15: the hubs, tonnes per unit and link modes. Data `m3-economy-v21` →
+`m3-economy-v22`.
+
+**Built:**
+- **Hubs.** An authored list, `packages/data/data/map/market_hubs_1900.json`, holds 21 markets:
+  12 sourced and 9 provisional, each with its source, page and evidence (§45.17, Q206).
+  - P2 takes the list in place of the town-dweller rule. The other 93 markets keep the rule.
+  - Russia's sea table was read on the page image before Odessa was entered (p. 1011).
+    - Entered, thousand tons, Black Sea and Azov: 3,943, 4,864 and 4,636 in 1897, 1898 and 1899.
+    - The Baltic: 3,500, 3,574 and 3,721.
+- **Link modes.** Each link has a `mode`: 1,315 rail, 2,343 cart and 807 sea links.
+  - A sea link is `sea`.
+  - A land link is `rail` when both provinces are in Europe (a province key without a continent
+    prefix), or both are provinces of the United States on the American continent. Otherwise it is
+    `cart`.
+  - **Assumption:** Q203 said "the land links of the European and US markets". I read that by the
+    link's provinces rather than by their market. So the European markets' provinces in Asia and
+    Africa are cart: Siberia, Anatolia, and the British market's colonies. A link between European
+    provinces of two markets is rail. Provisional until Q189's railway data.
+- **Rates.** The constants are rail 0.035, cart 0.28 and sea 0.0071 RUSD a t-km, each with its
+  source (`economy/constants.ts`).
+  - Step 1's single land rate is gone.
+  - The carriage table prices each link at its mode's rate (`carriageRateOf`).
+  - Validation refuses a mode that disagrees with its kind.
+- **Tonnes per unit.** `GoodDef.tonnesPerUnit` holds §45.16's table, authored in
+  `scripts/p5b/catalogue.mjs`.
+  - It is on the 54 goods that are carried (storable and tradeable).
+  - The validator refuses it on any other good. P5b refuses a carried good without it.
+
+**Results are unchanged by construction.** In `packages/sim` the new fields are read only by
+definition validation and by `computeProvinceCarriage`, and no daily step calls either.
+
+**Tests changed:**
+- `trade/carriage.test.ts`:
+  - The fixture's links carry a mode (`cart` for the land links, `sea`).
+  - The rates are {rail 0.005, cart 0.02, sea 0.002}, so every expected cost is unchanged.
+  - New:
+    - each mode is priced at its own rate;
+    - two validation cases, a mode that disagrees with its kind.
+  - The NaN-rate case uses the new rate names.
+- `data/province-geography-1900.test.ts`:
+  - "Every market's hub is coastal when the market has a coast" now covers only the hubs chosen
+    by the rule. London's and Antwerp's provinces are not coastal in the map (§45.17's note,
+    approved with Q206).
+  - New:
+    - the 21 authored hubs, and two hubs kept by the rule (China, the United States);
+    - every land link's mode by the rule above;
+    - tonnes per unit on every carried good and on no other.
+- The data version string, v21 → v22, in the fixtures `m2_multi_block.json`,
+  `m2_wpp_1950_validation.json`, `m3_small_economy.json` and `m5.ts`.
+
+**Checks:**
+- **Generators:** P2 → P2b → P5 → P5b were run directly.
+  - Each `--check` reports current.
+  - Every output is unchanged except the transport table, the goods' tonnes, the build reports and
+    the version strings.
+- **Builds:** `scenario:build`, `build:libs`, the app's `build:worker` and the bench build were
+  run, in that order. `scenario:build:check` and `build:worker:check` report current.
+- `pnpm typecheck` (every package), `pnpm lint` and `check:sim-deps` pass.
+- `trade/carriage.test.ts` and `data/province-geography-1900.test.ts` pass: 14 of 14.
+- **The folders this touches** (`data`, `trade`, `serialization`, `worker`, `determinism`; alone,
+  3,647 s): 395 of 403 tests pass, in 32 of 37 suites. Every failure is on the known list (§45.14),
+  with the same values:
+  - the Q6 hash pins `perf-hash-equality` (its 60 days run), `replay`, `tick-validation` and
+    `economy-roundtrip`. The world's hash includes the data version.
+  - `data/world-1900` (Q163):
+    - cotton 0.688 of the 1900 crop;
+    - the wool clip 1.8 % off;
+    - the Russian and Italian mills 2.5 % off;
+    - the protocol-22 snapshot at 759,524 characters.
+- The full `pnpm test` was not run for this item. Nothing in the daily tick reads the new data.
+
+**How items 2 to 6 fit the code** (read for the build, before writing it):
+- **State (item 2).** One world-level block, `world.provincePrices`, holds three things.
+  - Its rows are every province that has a market, in ascending id, so a provincial transfer
+    moves no row.
+  - Per row and good: the price (RUSD per unit) and the smoothed offtake (units a day).
+  - An edge flag: −1 at the lower edge, 0 inside, +1 at the upper edge.
+  - The flag records where the last update clamped the price. The next day's round reads it, so
+    the edge needs no tolerance even after transport services' price has moved. It is saved,
+    with the prices.
+  - Non-storable goods keep one price per market (Q200). Their rows hold the market's price and
+    edge 0.
+  - Worlds without geography (the fixtures) keep the block disabled and empty.
+- **The round (item 3).** `runMarketDay` allocates each (tier, good) group with one pro-rata
+  pairing of all candidates against all lots (`allocate`).
+  - For a storable good in a world with geography, each call becomes two stages. Candidates are
+    grouped by their buyer's province, and lots are masked by their owner's province: a
+    building's province, or the hub for a lot whose owner is in another market.
+  - **Local:** per province in ascending id, that province's candidates against its lots.
+  - **Through the hub:** the candidates of the hub and of upper-edge provinces, with what they
+    still lack, against the lots left at the hub and in lower-edge provinces. That amount is
+    funded less fulfilled, `allocate`'s mode 2, which holds in Pass A and Pass B alike.
+  - Pass A2 (non-storable goods, same-day output) stays one stage.
+- **Carriage owed.** A piece bought through the hub owes the seller's leg and the buyer's leg.
+  - Each leg is the carriage table's cost per tonne × the good's tonnes per unit ÷ transport
+    services' base price, in units of transport services.
+  - It is added to the seller building's entry in `world.trade.freightOwed`, after settlement
+    has cleared that list, so it is bought the next day like F1's freight.
+- **Settlement.** Each piece is charged at the buyer's province opening price. The seller
+  receives it, so its net at the edges is its own province's price.
+- **Funding (item 4).** Households and producers fund at their province's opening price.
+- **Trade (item 5).** It ships only lots at the hub and in lower-edge provinces. A lower-edge lot
+  owes its leg to the hub.
+- **The price rule (item 6).** Per province, for storable goods:
+  - the hub's row first, which is `market.priceRUSD`;
+  - then each province, clamped to [hub − c, hub + c] at the new prices, with its edge flag set;
+  - D2's band stays as an outer guard, and the days it binds are counted.

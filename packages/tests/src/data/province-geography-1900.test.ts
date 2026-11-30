@@ -1,6 +1,7 @@
 /**
  * S1 §45.12 (O6 step 1): the 1900 world's province geography (P2's transport table): the true
  * coast flag, the province links, the market hubs, and the carriage table built on them.
+ * S1 §45.17 (step 2's data, Q205, Q206): the authored hubs, each link's mode, tonnes per unit.
  */
 import { loadM11World } from "@century/data";
 import { CARRIAGE_ROUTE_NONE, CARRIAGE_ROUTE_OWN_MARKET, computeProvinceCarriage } from "@century/sim";
@@ -28,12 +29,90 @@ describe("S1 §45.12: the 1900 province geography", () => {
     }
   });
 
-  test("every market's hub is coastal when the market has a coast", () => {
+  // §45.17 (Q206): the large markets' authored main 1900 ports. London and Antwerp lie up their
+  // estuaries, in provinces the map does not flag coastal.
+  const AUTHORED_HUBS: Readonly<Record<string, string>> = {
+    "customs-alg": "af-alg-algiers-and-the-mitidja",
+    "customs-bel": "bel-antwerp",
+    "customs-bin": "as-bin-bengal",
+    "customs-bra": "am-bra-rio-de-janeiro",
+    "customs-can": "am-can-quebec",
+    "customs-col": "am-col-atlantico",
+    "customs-dei": "as-dei-east-java",
+    "customs-deu": "deu-hamburg",
+    "customs-egy": "af-egy-alexandria-and-beheira",
+    "customs-fic": "as-fic-cochinchina",
+    "customs-fra": "fra-bouches-du-rhone",
+    "customs-gbr": "gbr-middlesex-and-london",
+    "customs-gea": "af-gea-dar-es-salaam-and-the-coast",
+    "customs-ita": "ita-liguria",
+    "customs-jpn": "as-jpn-kansai",
+    "customs-kor": "as-kor-gyeonggi",
+    "customs-mex": "am-mex-veracruz",
+    "customs-ott": "ott-constantinople",
+    "customs-prt": "prt-lisboa",
+    "customs-rom": "rom-muntenia",
+    "customs-rus": "rus-ukr-odessa",
+  };
+  const marketKeyOf = new Map((scenario.marketMeta ?? []).map((meta) => [meta.marketId, meta.key]));
+
+  test("§45.17: the large markets' hubs are their authored main ports", () => {
+    const hubKey = (marketKey: string) =>
+      keyOf.get(geography?.hubs.find((hub) => marketKeyOf.get(hub.marketId) === marketKey)?.provinceId ?? -1);
+    for (const [marketKey, provinceKey] of Object.entries(AUTHORED_HUBS)) {
+      expect([marketKey, hubKey(marketKey)]).toEqual([marketKey, provinceKey]);
+    }
+    // Markets the list leaves out keep the town-dweller rule (§45.15's hubs that looked right).
+    expect(hubKey("customs-chn")).toBe("as-chn-jiangsu");
+    expect(hubKey("customs-usa")).toBe("am-usa-new-york");
+  });
+
+  test("every hub by the rule is coastal when its market has a coast", () => {
     for (const hub of geography?.hubs ?? []) {
+      if (AUTHORED_HUBS[marketKeyOf.get(hub.marketId) ?? ""] !== undefined) continue;
       const market = scenario.markets.find((entry) => entry.id === hub.marketId);
       const hasCoast = market?.provinceIds.some((id) => coastal.has(id)) ?? false;
       if (hasCoast) expect([hub.marketId, coastal.has(hub.provinceId)]).toEqual([hub.marketId, true]);
     }
+  });
+
+  test("§45.17 (Q203): land links are rail in Europe and the United States, cart elsewhere", () => {
+    const linkOf = (x: string, y: string) => {
+      const a = Math.min(idOf.get(x) ?? -1, idOf.get(y) ?? -1);
+      const b = Math.max(idOf.get(x) ?? -1, idOf.get(y) ?? -1);
+      return geography?.links.find((link) => link.a === a && link.b === b);
+    };
+    const european = (key: string) => !["as", "af", "am", "oc"].includes(key.split("-")[0] ?? "");
+    for (const link of geography?.links ?? []) {
+      if (link.kind === "sea") {
+        expect(link.mode).toBe("sea");
+        continue;
+      }
+      const a = keyOf.get(link.a) ?? "";
+      const b = keyOf.get(link.b) ?? "";
+      const us = (key: string, id: number) => key.startsWith("am-") && marketKeyOf.get(scenario.markets.find((m) => m.provinceIds.includes(id))?.id ?? -1) === "customs-usa";
+      const rail = (european(a) && european(b)) || (us(a, link.a) && us(b, link.b));
+      expect([a, b, link.mode]).toEqual([a, b, rail ? "rail" : "cart"]);
+    }
+    expect(linkOf("as-chn-sichuan", "as-chn-hubei")?.mode).toBe("cart");
+    const counts = { rail: 0, cart: 0, sea: 0 };
+    for (const link of geography?.links ?? []) counts[link.mode] += 1;
+    expect(counts.rail).toBeGreaterThan(0);
+    expect(counts.cart).toBeGreaterThan(0);
+  });
+
+  test("§45.16 (Q201): every carried good has its tonnes per unit, and no other good has", () => {
+    for (const good of scenario.definitions.goods) {
+      const carried = good.storable !== false && good.tradeable !== false;
+      expect([good.key, carried ? Number.isFinite(good.tonnesPerUnit) : good.tonnesPerUnit === undefined]).toEqual([good.key, true]);
+    }
+    const tonnes = (key: string) => scenario.definitions.goods.find((good) => good.key === key)?.tonnesPerUnit;
+    expect(tonnes("grain")).toBe(0.001);
+    expect(tonnes("coal")).toBe(1);
+    expect(tonnes("iron-ore")).toBe(1.7);
+    expect(tonnes("ships")).toBe(0);
+    expect(tonnes("dwelling")).toBeUndefined();
+    expect(tonnes("electricity")).toBeUndefined();
   });
 
   test("the carriage table reaches every province, and interior China pays more than its coast", () => {

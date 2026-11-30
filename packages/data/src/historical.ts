@@ -2858,7 +2858,16 @@ function readProvinceGeography(
     const link = assertRecord(value, path, errors);
     const kind = link.kind === "sea" ? "sea" : link.kind === "land" ? "land" : undefined;
     if (kind === undefined) errors.push(`${path}.kind must be land or sea`);
-    return { a: numberField(link, "a", path, errors), b: numberField(link, "b", path, errors), km: numberField(link, "km", path, errors), kind: kind ?? "land" };
+    // S1 §45.17 (Q203): the carriage mode, checked against the kind by the validator below.
+    const mode = link.mode === "rail" || link.mode === "cart" || link.mode === "sea" ? link.mode : undefined;
+    if (mode === undefined) errors.push(`${path}.mode must be rail, cart or sea`);
+    return {
+      a: numberField(link, "a", path, errors),
+      b: numberField(link, "b", path, errors),
+      km: numberField(link, "km", path, errors),
+      kind: kind ?? "land",
+      mode: mode ?? "cart",
+    };
   });
   const hubDefs: MarketHubDef[] = (hubs as unknown[]).map((value, index) => {
     const path = `${file}.hubs[${String(index)}]`;

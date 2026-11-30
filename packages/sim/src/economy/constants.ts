@@ -1017,17 +1017,32 @@ export const TREASURY_DRAWDOWN_YEARS = 1;
 export const MINOR_INPUT_VALUE_SHARE = 0.05;
 
 /**
- * S1 §45.12 (O6 step 1), provisional: carriage by sea between the coastal provinces of a market,
- * base RUSD per tonne-kilometre. Today's route freight for grain (0.5 % of its base price of
- * 406 RUSD a tonne per 1,000 km). Priced through transport services from O6 step 2; recomputed
- * by method when S9's transport stock exists.
+ * S1 §45.17 (O6 step 2, Q205), provisional: carriage by sea between the coastal provinces of a
+ * market, base RUSD per tonne-kilometre. Wheat from New York to Liverpool by steamer, 3⅜ pence a
+ * bushel in 1900 (*Statistical Abstract of the United States* 1901, table 118, p. 402), over about
+ * 5,600 km, at 15.704 RUSD a 1900 dollar (D-130): $2.51 a tonne, 1.7 % of grain's base value per
+ * 1,000 km. The distance is authored (5,300 to 5,900 km gives 0.0067 to 0.0075). Recomputed by
+ * method when S9's transport stock exists.
  */
-export const CARRIAGE_SEA_RUSD_PER_TONNE_KM = 0.002;
+export const CARRIAGE_SEA_RUSD_PER_TONNE_KM = 0.0071;
 
 /**
- * S1 §45.12 (O6 step 1), provisional: carriage by land without rail, base RUSD per
- * tonne-kilometre: ten times water. Cheng (2024), LSE Economic History Working Paper 371: water
- * and land transport costs stood at about 1:10 in both the Yangtze delta and England at the end
- * of the seventeenth century. Rail and river rates wait for their sourced data (plan §45.8 Q189).
+ * S1 §45.17 (O6 step 2, Q205), provisional: carriage by rail, base RUSD per tonne-kilometre.
+ * Wheat from Chicago to New York by all rail at the export rate, 9.08 cents a bushel in 1900
+ * (*Statistical Abstract* 1901, table 118, p. 402), over about 940 miles, at 15.704 RUSD a 1900
+ * dollar: $3.34 a tonne, 8.5 % of grain's base value per 1,000 km. The distance is authored (908
+ * to 980 miles gives 0.033 to 0.036). The all-freight average of US railways, 0.729 cents a
+ * ton-mile (table 116), would give 0.078; the grain rate is used because rail and sea then rest
+ * on one good, year and table (Q205). Applies to the land links Q203 calls rail-served until
+ * Q189's railway data.
  */
-export const CARRIAGE_LAND_RUSD_PER_TONNE_KM = 0.02;
+export const CARRIAGE_RAIL_RUSD_PER_TONNE_KM = 0.035;
+
+/**
+ * S1 §45.17 (O6 step 2, Q203), provisional: carriage by cart on land without rail, base RUSD per
+ * tonne-kilometre. Cheng (2024), LSE Economic History Working Paper 371: 0.078 taels per 100 kg
+ * per 100 km, divided by that period's unskilled wage of 0.06 taels a day, at our 1900 China's
+ * labourer wage (0.499 RUSD a day) and price level (0.235): 0.065 RUSD at China's prices, 0.28 at
+ * base prices; 69 % of grain's base value per 1,000 km (plan §45.1).
+ */
+export const CARRIAGE_CART_RUSD_PER_TONNE_KM = 0.28;

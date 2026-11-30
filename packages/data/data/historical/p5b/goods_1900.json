@@ -11,7 +11,8 @@
   "unitLabel": "kg",
   "group": "food-agriculture",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 0.001
  },
  {
   "id": 1,
@@ -25,7 +26,8 @@
   "unitLabel": "kg",
   "group": "food-agriculture",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 0.001
  },
  {
   "id": 2,
@@ -39,7 +41,8 @@
   "unitLabel": "kg",
   "group": "food-agriculture",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 3
+  "stockCoverTargetDays": 3,
+  "tonnesPerUnit": 0.001
  },
  {
   "id": 3,
@@ -53,7 +56,8 @@
   "unitLabel": "kg",
   "group": "fibres-forest",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 0.001
  },
  {
   "id": 4,
@@ -67,7 +71,8 @@
   "unitLabel": "kg",
   "group": "fibres-forest",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 0.001
  },
  {
   "id": 5,
@@ -81,7 +86,8 @@
   "unitLabel": "kg",
   "group": "industrial-materials",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 0.001
  },
  {
   "id": 6,
@@ -95,7 +101,8 @@
   "unitLabel": "garment",
   "group": "consumer-manufactures",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 0.0005
  },
  {
   "id": 7,
@@ -109,7 +116,8 @@
   "unitLabel": "kg",
   "group": "food-agriculture",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 0.001
  },
  {
   "id": 8,
@@ -123,7 +131,8 @@
   "unitLabel": "kg milk-eq.",
   "group": "food-agriculture",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 3
+  "stockCoverTargetDays": 3,
+  "tonnesPerUnit": 0.001
  },
  {
   "id": 9,
@@ -137,7 +146,8 @@
   "unitLabel": "kg",
   "group": "food-agriculture",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 3
+  "stockCoverTargetDays": 3,
+  "tonnesPerUnit": 0.001
  },
  {
   "id": 10,
@@ -151,7 +161,8 @@
   "unitLabel": "kg",
   "group": "food-agriculture",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 0.001
  },
  {
   "id": 11,
@@ -165,7 +176,8 @@
   "unitLabel": "kg",
   "group": "food-agriculture",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 0.001
  },
  {
   "id": 12,
@@ -179,7 +191,8 @@
   "unitLabel": "kg",
   "group": "food-agriculture",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 0.001
  },
  {
   "id": 13,
@@ -193,7 +206,8 @@
   "unitLabel": "kg",
   "group": "fibres-forest",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 0.001
  },
  {
   "id": 14,
@@ -207,7 +221,8 @@
   "unitLabel": "m³",
   "group": "fibres-forest",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 0.7
  },
  {
   "id": 15,
@@ -221,7 +236,8 @@
   "unitLabel": "t",
   "group": "fibres-forest",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 1
  },
  {
   "id": 16,
@@ -235,7 +251,8 @@
   "unitLabel": "t",
   "group": "mining",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 1
  },
  {
   "id": 17,
@@ -249,7 +266,8 @@
   "unitLabel": "t",
   "group": "mining",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 1
  },
  {
   "id": 18,
@@ -264,6 +282,7 @@
   "group": "mining",
   "priceBasis": "1900-wholesale",
   "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 0.75,
   "tradeRequiresTechnologyId": 123
  },
  {
@@ -278,7 +297,8 @@
   "unitLabel": "t Fe",
   "group": "mining",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 1.7
  },
  {
   "id": 20,
@@ -292,7 +312,8 @@
   "unitLabel": "t Cu",
   "group": "mining",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 4
  },
  {
   "id": 21,
@@ -306,7 +327,8 @@
   "unitLabel": "t",
   "group": "mining",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 1
  },
  {
   "id": 22,
@@ -320,7 +342,8 @@
   "unitLabel": "t N",
   "group": "mining",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 6.1
  },
  {
   "id": 23,
@@ -334,7 +357,8 @@
   "unitLabel": "t U",
   "group": "mining",
   "priceBasis": "1990-producer",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 1.2
  },
  {
   "id": 24,
@@ -348,7 +372,8 @@
   "unitLabel": "t",
   "group": "mining",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 1
  },
  {
   "id": 25,
@@ -362,7 +387,8 @@
   "unitLabel": "kg",
   "group": "mining",
   "priceBasis": "1900-wholesale",
-  "internationalPrice": true
+  "internationalPrice": true,
+  "tonnesPerUnit": 0.001
  },
  {
   "id": 26,
@@ -376,7 +402,8 @@
   "unitLabel": "kg",
   "group": "mining",
   "priceBasis": "1900-wholesale",
-  "internationalPrice": true
+  "internationalPrice": true,
+  "tonnesPerUnit": 0.001
  },
  {
   "id": 27,
@@ -390,7 +417,8 @@
   "unitLabel": "t",
   "group": "energy",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 1
  },
  {
   "id": 28,
@@ -404,7 +432,8 @@
   "unitLabel": "t",
   "group": "energy",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 1
  },
  {
   "id": 29,
@@ -418,7 +447,8 @@
   "unitLabel": "t",
   "group": "energy",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 1
  },
  {
   "id": 30,
@@ -447,7 +477,8 @@
   "unitLabel": "t",
   "group": "industrial-materials",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 1
  },
  {
   "id": 32,
@@ -461,7 +492,8 @@
   "unitLabel": "t",
   "group": "industrial-materials",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 1
  },
  {
   "id": 33,
@@ -475,7 +507,8 @@
   "unitLabel": "t",
   "group": "industrial-materials",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 1
  },
  {
   "id": 34,
@@ -489,7 +522,8 @@
   "unitLabel": "t",
   "group": "industrial-materials",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 1
  },
  {
   "id": 35,
@@ -503,7 +537,8 @@
   "unitLabel": "t nutrient",
   "group": "industrial-materials",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 4
  },
  {
   "id": 36,
@@ -517,7 +552,8 @@
   "unitLabel": "t",
   "group": "industrial-materials",
   "priceBasis": "1990-producer",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 1
  },
  {
   "id": 37,
@@ -531,7 +567,8 @@
   "unitLabel": "t",
   "group": "industrial-materials",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 1
  },
  {
   "id": 38,
@@ -545,7 +582,8 @@
   "unitLabel": "t",
   "group": "capital-equipment",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 1
  },
  {
   "id": 39,
@@ -559,7 +597,8 @@
   "unitLabel": "t",
   "group": "capital-equipment",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 1
  },
  {
   "id": 40,
@@ -573,7 +612,8 @@
   "unitLabel": "unit-eq.",
   "group": "capital-equipment",
   "priceBasis": "defined-unit",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 0.00001
  },
  {
   "id": 41,
@@ -587,7 +627,8 @@
   "unitLabel": "vehicle",
   "group": "capital-equipment",
   "priceBasis": "1990-producer",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 1.2
  },
  {
   "id": 42,
@@ -601,7 +642,8 @@
   "unitLabel": "t airframe",
   "group": "capital-equipment",
   "priceBasis": "1990-producer",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 1
  },
  {
   "id": 43,
@@ -615,7 +657,8 @@
   "unitLabel": "gross tonne",
   "group": "capital-equipment",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 0
  },
  {
   "id": 44,
@@ -629,7 +672,8 @@
   "unitLabel": "equipment unit",
   "group": "capital-equipment",
   "priceBasis": "defined-unit",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 1.5
  },
  {
   "id": 45,
@@ -643,7 +687,8 @@
   "unitLabel": "unit-eq.",
   "group": "consumer-manufactures",
   "priceBasis": "defined-unit",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 0.0015
  },
  {
   "id": 46,
@@ -657,7 +702,8 @@
   "unitLabel": "appliance",
   "group": "consumer-manufactures",
   "priceBasis": "1990-producer",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 0.04
  },
  {
   "id": 47,
@@ -671,7 +717,8 @@
   "unitLabel": "device",
   "group": "consumer-manufactures",
   "priceBasis": "1990-producer",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 0.005
  },
  {
   "id": 48,
@@ -685,7 +732,8 @@
   "unitLabel": "device",
   "group": "consumer-manufactures",
   "priceBasis": "1990-producer",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 0.02
  },
  {
   "id": 49,
@@ -699,7 +747,8 @@
   "unitLabel": "device",
   "group": "consumer-manufactures",
   "priceBasis": "1990-producer",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 0.01
  },
  {
   "id": 50,
@@ -713,7 +762,8 @@
   "unitLabel": "device",
   "group": "consumer-manufactures",
   "priceBasis": "1990-producer",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 0.0002
  },
  {
   "id": 51,
@@ -727,7 +777,8 @@
   "unitLabel": "dose-eq.",
   "group": "consumer-manufactures",
   "priceBasis": "defined-unit",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 0.000001
  },
  {
   "id": 52,
@@ -816,7 +867,8 @@
   "unitLabel": "unit-eq.",
   "group": "consumer-manufactures",
   "priceBasis": "defined-unit",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 0.000005
  },
  {
   "id": 58,
@@ -830,7 +882,8 @@
   "unitLabel": "kg",
   "group": "fibres-forest",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 0.001
  },
  {
   "id": 59,
@@ -859,6 +912,7 @@
   "unitLabel": "kg",
   "group": "fibres-forest",
   "priceBasis": "1900-wholesale",
-  "stockCoverTargetDays": 60
+  "stockCoverTargetDays": 60,
+  "tonnesPerUnit": 0.001
  }
 ]
