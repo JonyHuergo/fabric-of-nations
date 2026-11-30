@@ -13,6 +13,7 @@ import {
   createEconomyWorld,
   lotListFromLots,
   runMarketDay,
+  runTradeDispatchPhase,
   tick,
   type HouseholdDemandRecord,
   type MarketDayResult,
@@ -205,5 +206,46 @@ describe("S1 §45.15 O6 step 2, item 4: buyers fund at their province's price", 
     expect(base.funded).toBeCloseTo(base.desired, 6);
     expect(dear.funded).toBeLessThan(base.funded * 0.5);
     expect(dear.a1Ratio).toBeCloseTo(1, 6);
+  });
+});
+
+describe("S1 §45.15 O6 step 2, item 5: trade ships from the hub and lower-edge provinces", () => {
+  const dispatch = (owner: number, edge: -1 | 0 | 1): World => {
+    const base = provincePriceScenario();
+    const scenario = {
+      ...base,
+      tradeRoutes: [{ marketAId: 0, marketBId: 1, distanceUnits: 1, baseCapacityRUSDPerDay: 1e9 }],
+      markets: base.markets.map((market) =>
+        market.id === 1 ? { ...market, priceRUSD: market.priceRUSD.map((price, goodId) => (goodId === M5_GRAIN ? 1 : price)) } : market,
+      ),
+    };
+    const world = createEconomyWorld(scenario, { seed: 20_261_023 });
+    const market = world.markets.find((entry) => entry.id === 0);
+    if (market === undefined) throw new Error("no market 0");
+    market.stockLots = lotListFromLots([{ goodId: M5_GRAIN, ownerBuildingId: owner, quantity: 100 }]);
+    setGrainEdge(world, M5_REGION_A2, edge, edge === -1 ? grainPrice(world) / 2 : grainPrice(world));
+    runTradeDispatchPhase(world, scenario.definitions, world.dayIndex);
+    return world;
+  };
+  const shipped = (world: World, seller: number): number =>
+    world.trade.shipments.filter((shipment) => shipment.sellerBuildingId === seller).reduce((sum, shipment) => sum + shipment.quantity, 0);
+
+  test("a province inside its range does not export", () => {
+    expect(shipped(dispatch(A2_WAREHOUSE, 0), A2_WAREHOUSE)).toBe(0);
+  });
+
+  test("a province at its lower edge exports and owes its leg to the hub", () => {
+    const world = dispatch(A2_WAREHOUSE, -1);
+    const quantity = shipped(world, A2_WAREHOUSE);
+    expect(quantity).toBeGreaterThan(0);
+    const owed = world.trade.freightOwed.find((entry) => entry.buildingId === A2_WAREHOUSE)?.serviceUnits ?? 0;
+    // The route's own freight is nothing in this fixture (transportCostPerUnit 0).
+    expect(owed).toBeCloseTo(quantity * A2_CARRIAGE_UNITS_PER_KG, 9);
+  });
+
+  test("the hub exports and owes no leg", () => {
+    const world = dispatch(HUB_WAREHOUSE, 0);
+    expect(shipped(world, HUB_WAREHOUSE)).toBeGreaterThan(0);
+    expect(world.trade.freightOwed.find((entry) => entry.buildingId === HUB_WAREHOUSE)).toBeUndefined();
   });
 });

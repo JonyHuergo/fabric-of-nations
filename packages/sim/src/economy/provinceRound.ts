@@ -132,3 +132,59 @@ export function carriageOwedUnits(context: ProvinceRoundContext, sellerIndex: nu
   if (!Number.isFinite(legs)) return 0;
   return legs * (context.tonnesPerUnit[goodId] as number) * quantity;
 }
+
+/**
+ * S1 §45.15 (item 5): which lots trade may ship, and the carriage they owe to the hub. A market
+ * exports from its hub and from provinces at the lower edge of their range for the good (they owe
+ * their leg to the hub, in transport-service units per unit). Null without province prices:
+ * every domestic lot may ship, owing nothing.
+ */
+export interface HubAccess {
+  readonly mayShip: (provinceId: Id, goodId: Id) => boolean;
+  readonly legUnitsPerUnit: (provinceId: Id, goodId: Id) => number;
+}
+
+export function hubAccess(world: World, definitions: EconomyDefinitions): HubAccess | null {
+  const geography = definitions.geography;
+  const state = world.provincePrices;
+  if (geography === undefined || !state.enabled) return null;
+  const goodCount = definitions.goods.length;
+  const freight = freightGoodId(definitions);
+  const freightBase = freight === null ? 1 : (definitions.goods[freight]?.basePrice1900RUSD ?? 1);
+  const table = carriageTableFor(world, geography);
+  const tableRow = new Map(table.provinceIds.map((id, row) => [id, row]));
+  const hubOf = new Map(geography.hubs.map((hub) => [hub.marketId, hub.provinceId]));
+  const marketOf = new Map(world.provinceEconomies.map((province) => [province.id, province.marketId]));
+  const columns = state.goodIds.length;
+  const columnOf = new Int32Array(goodCount).fill(-1);
+  state.goodIds.forEach((goodId, column) => {
+    if (goodId >= 0 && goodId < goodCount) columnOf[goodId] = column;
+  });
+  const rowOf = new Map(state.provinceIds.map((id, row) => [id, row]));
+  const isHub = (provinceId: Id): boolean => {
+    const marketId = marketOf.get(provinceId) ?? null;
+    return marketId !== null && hubOf.get(marketId) === provinceId;
+  };
+  const viaHub = (goodId: Id): boolean => {
+    const good = definitions.goods[goodId];
+    return good !== undefined && good.storable !== false && good.tradeable !== false && good.tonnesPerUnit !== undefined;
+  };
+  const reachableLeg = (provinceId: Id): number => {
+    const row = tableRow.get(provinceId);
+    return row === undefined || table.route[row] === CARRIAGE_ROUTE_NONE ? Number.POSITIVE_INFINITY : (table.costPerTonne[row] as number) / freightBase;
+  };
+  return {
+    mayShip: (provinceId, goodId) => {
+      if (!viaHub(goodId) || isHub(provinceId)) return true;
+      const row = rowOf.get(provinceId);
+      const column = goodId >= 0 && goodId < goodCount ? (columnOf[goodId] as number) : -1;
+      if (row === undefined || column < 0) return false;
+      return state.edge[row * columns + column] === -1 && Number.isFinite(reachableLeg(provinceId));
+    },
+    legUnitsPerUnit: (provinceId, goodId) => {
+      if (freight === null || !viaHub(goodId) || isHub(provinceId)) return 0;
+      const leg = reachableLeg(provinceId);
+      return Number.isFinite(leg) ? leg * (definitions.goods[goodId]?.tonnesPerUnit ?? 0) : 0;
+    },
+  };
+}

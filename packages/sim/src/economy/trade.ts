@@ -19,6 +19,7 @@
  * movement is stock leaving one market and entering another once.
  */
 
+import { hubAccess } from "./provinceRound.js";
 import { dayIndexToCivilDate } from "../calendar.js";
 import { freightGoodId } from "./purchaseGoods.js";
 import { MONEY_TOLERANCE_RUSD, QUANTITY_TOLERANCE } from "../population/constants.js";
@@ -506,6 +507,9 @@ function dispatchTrade(
   }
   /** Candidate lot indices by market and good. */
   const exportCandidates = new Map<Id, Map<Id, number[]>>();
+  // S1 §45.15 (item 5): with province prices a market ships only from its hub and from provinces
+  // at the lower edge of their range for the good, which owe their leg to the hub.
+  const access = hubAccess(world, definitions);
   for (const market of world.markets) {
     const lots = market.stockLots;
     const provinces = provincesByMarket.get(market.id);
@@ -516,6 +520,7 @@ function dispatchTrade(
       // (owned by a foreign building) are sold locally; re-export/entrepôt trade is not
       // modeled in E6a.
       if (provinces?.has(building.provinceId) !== true) continue;
+      if (access !== null && !access.mayShip(building.provinceId, lots.good[index] ?? 0)) continue;
       let byGood = exportCandidates.get(market.id);
       if (byGood === undefined) {
         byGood = new Map();
@@ -726,7 +731,10 @@ function dispatchTrade(
             const country = countryById.get(countryId);
             if (country !== undefined && country.trade.exportRestricted[goodId] === true) continue;
           }
-          const costPerUnit = freightPerUnit + dutyPerUnit;
+          // S1 §45.15: a lot from a lower-edge province also owes its carriage to the hub.
+          const legUnitsPerUnit = access === null ? 0 : access.legUnitsPerUnit(building.provinceId, goodId);
+          const legPerUnit = legUnitsPerUnit * freightPrice;
+          const costPerUnit = freightPerUnit + legPerUnit + dutyPerUnit;
           const buildingCash = cashOf(building.id);
           const owner = ownerFundingFor(world, building);
           const ownerCash = cashOfAccount(owner.cashAccountId);
@@ -747,7 +755,7 @@ function dispatchTrade(
             continue;
           }
           const cargoValue = lotQuantity * originPrice;
-          const freightCost = lotQuantity * freightPerUnit;
+          const freightCost = lotQuantity * (freightPerUnit + legPerUnit);
           const dutyCost = lotQuantity * dutyPerUnit;
           const totalCost = freightCost + dutyCost;
           if (totalCost > availableCash + MONEY_TOLERANCE_RUSD * Math.max(1, availableCash)) {
@@ -840,7 +848,7 @@ function dispatchTrade(
           // S1 F1: nothing is paid for freight now; the shipper owes the services and buys
           // them tomorrow (the cash for them stays committed in this dispatch's funding).
           if (freightCost > 0 && freightGood !== null) {
-            owedByBuilding.set(building.id, (owedByBuilding.get(building.id) ?? 0) + lotQuantity * freightUnitsPerUnit);
+            owedByBuilding.set(building.id, (owedByBuilding.get(building.id) ?? 0) + lotQuantity * (freightUnitsPerUnit + legUnitsPerUnit));
           }
           if (dutyCost > 0 && destinationCountry !== undefined) {
             entries.push({
