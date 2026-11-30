@@ -18,13 +18,14 @@ import {
   type World,
 } from "@century/sim";
 
-import { M5_CLOTHING, M5_REGION_A2 } from "../fixtures/m5.js";
+import { M5_CLOTHING, M5_REGION_A2, M5_REGION_C1 } from "../fixtures/m5.js";
 import { provincePriceScenario } from "../fixtures/provincePrices.js";
 
 const HUB_WAREHOUSE = 2;
 const A2_WAREHOUSE = 4;
 const A1_BLOCK = 0;
 const A2_BLOCK = 2;
+const C1_BLOCK = 5;
 const A2_CARRIAGE_PER_GARMENT = 84 * 0.0005;
 
 describe("S1 §45.15 item 6: the rule's parts", () => {
@@ -110,14 +111,30 @@ describe("S1 §45.15 item 6: the province rule over days", () => {
     const a2 = clothingCell(world, M5_REGION_A2);
     expect(a2.edge).toBe(-1);
     expect(a2.price).toBeCloseTo(hubClothing(world) - A2_CARRIAGE_PER_GARMENT, 12);
+    // The hub's pool: the lots at the hub (A1, buildings 0-2) and in provinces at their lower edge
+    // (A2, buildings 3-4; C1, buildings 7-9, whose workshop output may also sit at its lower edge,
+    // 400 km away by sea). The hub's buyer draws on them in proportion to their quantities.
+    const lots = world.markets.find((entry) => entry.id === 0)?.stockLots;
+    if (lots === undefined) throw new Error("no market 0");
+    const c1AtLowerEdge = clothingCell(world, M5_REGION_C1).edge === -1;
+    let pooled = 0;
+    let fromA2Warehouse = 0;
+    for (let index = 0; index < lots.count; index += 1) {
+      if (lots.good[index] !== M5_CLOTHING) continue;
+      const owner = lots.owner[index] ?? -1;
+      const quantity = lots.quantity[index] ?? 0;
+      if (owner <= 4 || (c1AtLowerEdge && owner >= 7 && owner <= 9)) pooled += quantity;
+      if (owner === A2_WAREHOUSE) fromA2Warehouse = quantity;
+      // No clothing at the hub, so its buyer finds nothing in the local stage.
+      expect(owner <= 2).toBe(false);
+    }
     const next = marketDay(world, scenario, [wantClothing(A1_BLOCK, 10)]);
-    // The hub's buyer is served from the hub's pool, chiefly A2's lots (C1's workshop output may
-    // also sit at its lower edge, 400 km away by sea).
     const total = next.reservations
       .filter((piece) => piece.buyerKind === "household" && piece.buyerId === A1_BLOCK && piece.goodId === M5_CLOTHING)
       .reduce((sum, piece) => sum + piece.quantity, 0);
     expect(total).toBeCloseTo(10, 9);
-    expect(clothingFrom(next, A1_BLOCK, A2_WAREHOUSE)).toBeGreaterThan(9);
+    expect(clothingFrom(next, A1_BLOCK, A2_WAREHOUSE)).toBeCloseTo((10 * fromA2Warehouse) / pooled, 9);
+    expect(clothingFrom(next, A1_BLOCK, A2_WAREHOUSE)).toBeGreaterThan(0);
     expect(next.columns?.carriageOwed.buildingId).toContain(A2_WAREHOUSE);
   });
 
@@ -191,5 +208,99 @@ describe("S1 §45.15 item 6: a 30 % harvest shock, for each horizon H", () => {
       const run = path(horizon);
       expect([horizon, run.peak < 1.4, run.trough > 0.95, Math.abs(run.last - 1) < 0.02]).toEqual([horizon, true, true, true]);
     }
+  });
+});
+
+describe("S1 §45.20 Q208: the hub's price follows the whole market's balance", () => {
+  test("the hub's update reads every province's funded demand, not only its own", () => {
+    const { scenario, world } = worldWith([{ goodId: M5_CLOTHING, ownerBuildingId: HUB_WAREHOUSE, quantity: 100_000 }]);
+    const result = marketDay(world, scenario, [wantClothing(A1_BLOCK, 10), wantClothing(A2_BLOCK, 7), wantClothing(C1_BLOCK, 5)]);
+    const update = result.priceUpdates.find((entry) => entry.goodId === M5_CLOTHING);
+    expect(update?.fundedDemand).toBeCloseTo(22, 9);
+  });
+
+  test("an interior glut lowers the hub's price though the hub holds no stock", () => {
+    const { scenario, world } = worldWith([{ goodId: M5_CLOTHING, ownerBuildingId: A2_WAREHOUSE, quantity: 100_000 }]);
+    const before = hubClothing(world);
+    marketDay(world, scenario, [wantClothing(A1_BLOCK, 10)]);
+    // 100,000 garments against a demand of 10: the imbalance is near −1, so the step is −δ.
+    expect(hubClothing(world)).toBeCloseTo(before * 0.95, 12);
+  });
+});
+
+/** The fixture with A2's cart link stretched so its carriage is `carriagePerGarment` RUSD a garment. */
+function farA2(scenario: ReturnType<typeof provincePriceScenario>, carriagePerGarment: number): ReturnType<typeof provincePriceScenario>["definitions"] {
+  const geography = scenario.definitions.geography;
+  if (geography === undefined) throw new Error("no geography");
+  const km = carriagePerGarment / 0.0005 / 0.28; // cart 0.28 RUSD a t-km, transport services at 1 RUSD
+  return { ...scenario.definitions, geography: { ...geography, links: geography.links.map((link) => (link.b === M5_REGION_A2 || link.a === M5_REGION_A2 ? { ...link, km } : link)) } };
+}
+
+describe("S1 §45.20 Q209: D2's band holds the hub and the cells without a range", () => {
+  test("a deficit province whose hub + carriage passes the band's top still reaches its edge and draws", () => {
+    const { scenario, world } = worldWith([{ goodId: M5_CLOTHING, ownerBuildingId: HUB_WAREHOUSE, quantity: 100_000 }]);
+    const definitions = farA2(scenario, 8);
+    const day = (): MarketDayResult =>
+      runMarketDay(world, definitions, { dayIndex: world.dayIndex, marketId: 0, needs: scenario.population.definitions.needs, householdDemands: [wantClothing(A2_BLOCK, 10)], productionDemands: [] });
+    for (let count = 0; count < 200 && clothingCell(world, M5_REGION_A2).edge !== 1; count += 1) day();
+    const a2 = clothingCell(world, M5_REGION_A2);
+    expect(a2.edge).toBe(1);
+    expect(a2.price).toBeCloseTo(hubClothing(world) + 8, 9);
+    // Above D2's top (4 × the 1900 price of 1 RUSD): the range, not the band, bounds it.
+    expect(a2.price).toBeGreaterThan(4);
+    // The hub's own price stays inside the band.
+    expect(hubClothing(world)).toBeGreaterThanOrEqual(0.25 - 1e-12);
+    // A2 holds no clothing, so all it gets comes through the hub (from the hub's lot and any C1
+    // workshop output at its lower edge), and the hub's warehouse owes the carriage of A2's leg.
+    const next = day();
+    const received = next.reservations
+      .filter((piece) => piece.buyerKind === "household" && piece.buyerId === A2_BLOCK && piece.goodId === M5_CLOTHING)
+      .reduce((sum, piece) => sum + piece.quantity, 0);
+    expect(received).toBeCloseTo(10, 9);
+    expect(clothingFrom(next, A2_BLOCK, HUB_WAREHOUSE)).toBeGreaterThan(0);
+    expect(next.columns?.carriageOwed.buildingId).toContain(HUB_WAREHOUSE);
+  });
+
+  test("where carriage is above the hub's price (no lower edge), the band's floor holds a glut", () => {
+    const { scenario, world } = worldWith([{ goodId: M5_CLOTHING, ownerBuildingId: A2_WAREHOUSE, quantity: 100_000 }]);
+    const definitions = farA2(scenario, 8);
+    let last: MarketDayResult | undefined;
+    for (let count = 0; count < 200; count += 1) {
+      last = runMarketDay(world, definitions, { dayIndex: world.dayIndex, marketId: 0, needs: scenario.population.definitions.needs, householdDemands: [], productionDemands: [] });
+    }
+    const a2 = clothingCell(world, M5_REGION_A2);
+    expect(a2.edge).toBe(0);
+    expect(a2.price).toBeCloseTo(0.25, 12);
+    expect(last?.columns?.provinceBandBindings ?? 0).toBeGreaterThan(0);
+  });
+});
+
+describe("S1 §45.20 Q210: the pooled opening", () => {
+  const C1_CARRIAGE_PER_GARMENT = 2.84 * 0.0005;
+
+  test("one pool on the opening day; sellers open at their lower edge, buyers at their upper edge; no carriage owed", () => {
+    const { scenario, world } = worldWith([{ goodId: M5_CLOTHING, ownerBuildingId: A2_WAREHOUSE, quantity: 1_000 }]);
+    const result = runMarketDay(world, scenario.definitions, {
+      dayIndex: world.dayIndex,
+      marketId: 0,
+      needs: scenario.population.definitions.needs,
+      householdDemands: [wantClothing(A1_BLOCK, 10), wantClothing(C1_BLOCK, 10)],
+      productionDemands: [],
+      pooledOpening: true,
+    });
+    // The hub's and C1's buyers are served from A2's lots in the one pool.
+    expect(clothingFrom(result, A1_BLOCK, A2_WAREHOUSE)).toBeCloseTo(10, 9);
+    expect(clothingFrom(result, C1_BLOCK, A2_WAREHOUSE)).toBeCloseTo(10, 9);
+    expect(result.columns?.carriageOwed.buildingId).toEqual([]);
+    const hub = hubClothing(world);
+    expect(clothingCell(world, M5_REGION_A2)).toEqual({ price: expect.closeTo(hub - A2_CARRIAGE_PER_GARMENT, 12) as number, edge: -1 });
+    expect(clothingCell(world, M5_REGION_C1)).toEqual({ price: expect.closeTo(hub + C1_CARRIAGE_PER_GARMENT, 12) as number, edge: 1 });
+  });
+
+  test("without the flag the same day stays in two stages (the hub's buyer finds nothing at the hub)", () => {
+    const { scenario, world } = worldWith([{ goodId: M5_CLOTHING, ownerBuildingId: A2_WAREHOUSE, quantity: 1_000 }]);
+    const result = marketDay(world, scenario, [wantClothing(A1_BLOCK, 10), wantClothing(C1_BLOCK, 10)]);
+    expect(clothingFrom(result, A1_BLOCK, A2_WAREHOUSE)).toBe(0);
+    expect(clothingCell(world, M5_REGION_A2).edge).toBe(0);
   });
 });

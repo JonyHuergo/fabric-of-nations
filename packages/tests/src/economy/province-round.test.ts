@@ -166,7 +166,17 @@ describe("S1 §45.15 O6 step 2, item 3: the round in two stages", () => {
     const market = world.markets.find((entry) => entry.id === 0);
     if (market === undefined) throw new Error("no market 0");
     market.stockLots = lotListFromLots([{ goodId: M5_GRAIN, ownerBuildingId: HUB_WAREHOUSE, quantity: 1_000_000 }]);
-    setGrainEdge(world, M5_REGION_A2, 1, grainPrice(world) + A2_CARRIAGE_UNITS_PER_KG);
+    // S1 §45.20 (Q210): the first day is the pooled opening. No carriage is owed, and A2, which
+    // bought grain and sold none, opens at its upper edge.
+    tick(world, context);
+    expect(world.trade.freightOwed.find((entry) => entry.buildingId === HUB_WAREHOUSE)).toBeUndefined();
+    const state = world.provincePrices;
+    expect(state.edge[state.provinceIds.indexOf(M5_REGION_A2) * state.goodIds.length + state.goodIds.indexOf(M5_GRAIN)]).toBe(1);
+    // A2's farm now holds its first day's grain; set the hub's lot alone again, so A2 draws
+    // through the hub (the day replaced the market object).
+    const opened = world.markets.find((entry) => entry.id === 0);
+    if (opened === undefined) throw new Error("no market 0");
+    opened.stockLots = lotListFromLots([{ goodId: M5_GRAIN, ownerBuildingId: HUB_WAREHOUSE, quantity: 1_000_000 }]);
     tick(world, context);
     const owed = world.trade.freightOwed.find((entry) => entry.buildingId === HUB_WAREHOUSE);
     expect(owed?.serviceUnits ?? 0).toBeGreaterThan(0);

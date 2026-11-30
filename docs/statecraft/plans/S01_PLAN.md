@@ -11536,3 +11536,25 @@ year measures the start-up rather than the rule.
 - build the answers on a fixture;
 - run 60 days again, then trace what remains (Russia);
 - then the year runs, one at a time: the baseline routes, then J1.
+
+**Q208 to Q210 answered (2026-11-30, "I approve"): (a) to each.** How they are built:
+- **Q208, the hub's rule.** The hub's price follows the stock-flow rule on the whole market's
+  balance for each staged good: the funded demand of all its provinces' buyers, the output of all
+  its producers, the opening stock of all its lots, and a target of T × the market's smoothed
+  offtake (D1's target). Draws through the hub and lower-edge sales into it are transfers inside
+  the market, so they drop out; item 6's hub-only demand and inflow go.
+- **Q209, the band.** D2's band holds the hub's price and the cells without a range (provinces no
+  link reaches, staged goods never carried). A province with a range is bounded by its range only.
+  - **My assumption (minor, reversible):** where the carriage is above the hub's price, the range
+    has no lower edge. There the band's floor still holds the price, so a remote glut cannot fall
+    without limit over a century (a price that falls 5 % a day reaches the limits of a double in
+    about 40 years). Counted with the band's bindings.
+- **Q210, the opening.** The day pipeline marks the first market day of a world with province
+  prices (`offtakeObserved` still false) as the pooled opening, and `runMarketDay` takes it as an
+  input flag. A direct call without the flag, as the fixtures make, is unchanged.
+  - That day the staged goods allocate in one pool, with the market-wide block as before step 2,
+    and no carriage is owed: the pool pairs buyers and lots pro rata, not by route.
+  - At the price rule, for each carried good, a province other than the hub that sold more from
+    its lots than its buyers bought (beyond the round's tolerance) opens at hub − carriage, edge
+    −1, when that is above zero. One that bought more opens at hub + carriage, edge +1. The others
+    follow their own rule.

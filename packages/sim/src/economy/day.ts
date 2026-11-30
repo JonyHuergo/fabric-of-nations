@@ -1195,6 +1195,8 @@ function runMarketAttempt(
   const fulfilledByRecord = scratchF64(scratch, "attempt.fulfilledByRecord", household.count, Number.NaN);
   // D-149: the mints' standing offers enter their home markets' price formation.
   const mintOffers = mintStandingOffers(world, definitions);
+  // S1 §45.20 (Q210): the first market day of a world with province prices is the pooled opening.
+  const pooledOpening = world.provincePrices.enabled && !world.provincePrices.offtakeObserved;
   for (const market of [...world.markets].sort((left, right) => left.id - right.id)) {
     const offers = mintOffers.get(market.id);
     const result = runMarketDay(
@@ -1210,6 +1212,7 @@ function runMarketAttempt(
         ),
         householdColumns: householdColumnsOf(market.id),
         ...(offers === undefined ? {} : { mintOffers: offers }),
+        ...(pooledOpening ? { pooledOpening: true } : {}),
       },
       { validateWorld: false, lookups, detail, trustedInput: true, ...(scratch === undefined ? {} : { scratch }) },
     );
