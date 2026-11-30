@@ -1007,6 +1007,28 @@ interface MarketAttempt {
  * keyed by building, with the owner block that kept it. Settlement pays it as a wage
  * in kind to that block (up to the block's cash wage at the building).
  */
+/** S1 §45.15: add each market's carriage owed to `world.trade.freightOwed` (ascending building id). */
+function mergeCarriageOwed(world: World, results: readonly MarketDayResult[]): void {
+  let any = false;
+  const owed = new Map<Id, number>();
+  for (const result of results) {
+    const carriage = result.columns?.carriageOwed;
+    if (carriage === undefined) continue;
+    for (let index = 0; index < carriage.buildingId.length; index += 1) {
+      const units = carriage.serviceUnits[index] ?? 0;
+      if (!(units > 0)) continue;
+      const buildingId = carriage.buildingId[index] ?? 0;
+      owed.set(buildingId, (owed.get(buildingId) ?? 0) + units);
+      any = true;
+    }
+  }
+  if (!any) return;
+  for (const entry of world.trade.freightOwed) owed.set(entry.buildingId, (owed.get(entry.buildingId) ?? 0) + entry.serviceUnits);
+  world.trade.freightOwed = [...owed]
+    .sort((left, right) => left[0] - right[0])
+    .map(([buildingId, serviceUnits]) => ({ buildingId, serviceUnits }));
+}
+
 function inKindWageValues(
   world: World,
   plan: OwnConsumptionPlan,
@@ -1214,6 +1236,9 @@ function runMarketAttempt(
     domesticBoardRUSDPerDay: domesticBoardByMarket(world, demandSystem),
     ...(scratch === undefined ? {} : { scratch }),
   });
+  // S1 §45.15 (O6 step 2): the carriage today's pieces owe through the hub joins the freight
+  // owed (settlement has just cleared yesterday's), bought tomorrow as F1's freight.
+  mergeCarriageOwed(world, results);
   // S1 §45.18 (interim, until item 6's price rule): the province rows follow their market.
   syncProvincePricesToMarkets(world.provincePrices, world.provinceEconomies, world.markets);
   return {

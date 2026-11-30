@@ -52,6 +52,7 @@ import { attachProductionColumns, mergeProductionColumns, productionBuildingObje
 import { scratchCopyF64, scratchF64, scratchI32, scratchU8, type DayScratch } from "./dayScratch.js";
 import { MONETARY_STANDARDS, type BuildingDef, type EconomyDefinitions, type Market } from "./types.js";
 import { marketProvinceIds } from "./country.js";
+import { buildProvinceRoundContext, carriageOwedUnits } from "./provinceRound.js";
 
 export const M3_MARKET_TIERS = [1, 2, 3, 5, 6] as const;
 export type MarketTier = (typeof M3_MARKET_TIERS)[number];
@@ -711,6 +712,12 @@ export interface MarketDayColumns {
   readonly householdFulfilled: Float64Array;
   /** D-158: the day's money flows of this market. */
   readonly flows: MarketFlowColumns;
+  /**
+   * S1 §45.15 (O6 step 2): transport services each seller owes for today's pieces that went
+   * through the hub (both legs), by seller building id ascending; bought the next day as F1's
+   * freight. Empty without province prices.
+   */
+  readonly carriageOwed: { readonly buildingId: readonly number[]; readonly serviceUnits: readonly number[] };
 }
 
 /**
@@ -831,6 +838,9 @@ export function runMarketDay(
   const detail = options.detail ?? "full";
   const trusted = options.trustedInput === true;
   const scratch = options.scratch;
+  // S1 §45.15 (O6 step 2): the market's provinces, their opening prices and edges, and their
+  // carriage to the hub; null without province prices (every buyer then pays the market price).
+  const round = buildProvinceRoundContext(world, definitions, market, openingPrices, lookups.production.provinceIdsByMarket.get(market.id));
 
   // Demand columns: household records first, then production records (input order).
   const householdColumns = input.householdColumns;
@@ -874,6 +884,34 @@ export function runMarketDay(
     desired[index] = demand.desiredQuantity;
     funded[index] = demand.fundedQuantity;
   }
+  // S1 §45.15: each demand row's province (its index in the round context; the hub when unknown).
+  const provinceCount = round === null ? 0 : round.provinceIds.length;
+  const buyerProvince = scratchI32(scratch, "market.buyerProvince", demandCount);
+  if (round !== null) {
+    for (let index = 0; index < demandCount; index += 1) {
+      const provinceId =
+        index < householdCount
+          ? lookups.blockById.get(buyer[index] ?? 0)?.provinceId
+          : lookups.production.buildingById.get(buyer[index] ?? 0)?.provinceId;
+      buyerProvince[index] = (provinceId === undefined ? undefined : round.indexOfProvince.get(provinceId)) ?? round.hubIndex;
+    }
+  }
+  /** The opening price a demand row pays for a good: its province's (S1 §45.15) or the market's. */
+  const priceForRow = (index: number, goodId: number): number =>
+    round === null ? (openingPrices[goodId] ?? 0) : (round.price[(buyerProvince[index] ?? 0) * goodCount + goodId] ?? 0);
+  /** S1 §45.15: a building's or a block's province index in the round (the hub when not in this market). */
+  const buildingProvince = (buildingId: number): number => {
+    if (round === null) return 0;
+    const building = lookups.production.buildingById.get(buildingId);
+    return (building === undefined ? undefined : round.indexOfProvince.get(building.provinceId)) ?? round.hubIndex;
+  };
+  const blockProvince = (blockId: number): number => {
+    if (round === null) return 0;
+    const block = lookups.blockById.get(blockId);
+    return (block === undefined ? undefined : round.indexOfProvince.get(block.provinceId)) ?? round.hubIndex;
+  };
+  const priceAt = (province: number, goodId: number): number =>
+    round === null ? (openingPrices[goodId] ?? 0) : (round.price[province * goodCount + goodId] ?? 0);
   // D-158: demand indices grouped by (tier, good), each group in demand order, by one stable
   // counting sort; group = tier position (M3_MARKET_TIERS order) × goods + good. A tier's
   // groups are contiguous, so a tier is one range too.
@@ -1029,6 +1067,9 @@ export function runMarketDay(
     goodId: number,
     lots: LotTable,
     phase: 0 | 1,
+    // S1 §45.15: only these owner slots' lots (a province's, or the hub's pool); null: every lot.
+    slots: Int32Array | null = null,
+    slotsCount = 0,
   ): { readonly totalFunded: number; readonly fulfilled: number } => {
     let relevantCount = 0;
     for (let item = 0; item < count; item += 1) {
@@ -1058,7 +1099,9 @@ export function runMarketDay(
     const reservedByLot = scratch.reserved;
     let lotCount = 0;
     let available = 0;
-    for (let slot = 0; slot < ownerCount; slot += 1) {
+    const scanned = slots === null ? ownerCount : slotsCount;
+    for (let item = 0; item < scanned; item += 1) {
+      const slot = slots === null ? item : (slots[item] as number);
       const quantity = lots.quantity[base + slot] ?? 0;
       if (lots.present[base + slot] === 1 && quantity > 0) {
         lotSlots[lotCount] = slot;
@@ -1113,7 +1156,14 @@ export function runMarketDay(
           const household = kind[demand] === 0;
           if (household) {
             const cell = base + (lotSlots[lotIndex] ?? 0);
-            const amount = quantity * (openingPrices[goodId] ?? 0);
+            // S1 §45.15: the buyer pays its province's opening price; a piece that crossed
+            // provinces through the hub leaves its seller owing the carriage of both legs.
+            const amount = quantity * priceForRow(demand, goodId);
+            if (round !== null) {
+              const slot = lotSlots[lotIndex] ?? 0;
+              const units = carriageOwedUnits(round, slotProvince[slot] ?? 0, buyerProvince[demand] ?? 0, goodId, quantity);
+              if (units > 0) carriageBySlot[slot] = (carriageBySlot[slot] ?? 0) + units;
+            }
             householdTakenByCell[cell] = (householdTakenByCell[cell] ?? 0) + quantity;
             householdTakenByGood[goodId] = (householdTakenByGood[goodId] ?? 0) + quantity;
             householdReceiptByCell[cell] = (householdReceiptByCell[cell] ?? 0) + amount;
@@ -1173,6 +1223,119 @@ export function runMarketDay(
     }
     return lotScratch;
   };
+  // S1 §45.15: each owner slot's province (a building's province; the hub for an owner in another
+  // market: an import waits at the hub), the slots grouped by province, and the carriage owed.
+  const slotProvince = scratchI32(scratch, "market.slotProvince", ownerCount);
+  const slotStart = new Int32Array(provinceCount + 1);
+  const slotList = scratchI32(scratch, "market.slotList", ownerCount);
+  const carriageBySlot = new Float64Array(ownerCount);
+  if (round !== null) {
+    for (let slot = 0; slot < ownerCount; slot += 1) {
+      const building = lookups.production.buildingById.get(opening.owners[slot] ?? -1);
+      const index = building === undefined ? undefined : round.indexOfProvince.get(building.provinceId);
+      const province = index ?? round.hubIndex;
+      slotProvince[slot] = province;
+      slotStart[province + 1] = (slotStart[province + 1] ?? 0) + 1;
+    }
+    for (let index = 0; index < provinceCount; index += 1) slotStart[index + 1] = (slotStart[index + 1] ?? 0) + (slotStart[index] ?? 0);
+    const fill = slotStart.slice(0, provinceCount);
+    for (let slot = 0; slot < ownerCount; slot += 1) {
+      const province = slotProvince[slot] as number;
+      slotList[fill[province] as number] = slot;
+      fill[province] = (fill[province] as number) + 1;
+    }
+  }
+  /**
+   * S1 §45.15 (O6 step 2): one (tier, good) allocation in two stages for a storable good.
+   * Local: each province's candidates (ascending province id) against the lots in that province.
+   * Through the hub (tradeable goods with tonnes): the candidates of the hub and of provinces at
+   * their upper edge, with what they still lack (funded less fulfilled), against the lots left
+   * at the hub and in provinces at their lower edge. A province no link reaches stays local.
+   * Other goods (and worlds without province prices) allocate in one stage, as before.
+   */
+  const stagedCandidates = scratchI32(scratch, "market.stagedCandidates", largestGroup);
+  const candidateList = scratchI32(scratch, "market.candidateList", largestGroup);
+  const candidateStart = new Int32Array(provinceCount + 1);
+  const candidateFill = new Int32Array(provinceCount);
+  const hubSlots = scratchI32(scratch, "market.hubSlots", ownerCount);
+  const reachable = (index: number): boolean => round !== null && Number.isFinite(round.carriageUnitsPerTonne[index] as number);
+  const allocateStaged = (
+    count: number,
+    mode: 0 | 1,
+    goodId: number,
+    lots: LotTable,
+    phase: 0 | 1,
+  ): { readonly totalFunded: number; readonly fulfilled: number } => {
+    if (round === null || round.staged[goodId] !== 1) return allocate(count, mode, goodId, lots, phase);
+    let totalFunded = 0;
+    for (let item = 0; item < count; item += 1) {
+      const index = candidates[item] as number;
+      const amount = mode === 0 ? (funded[index] ?? 0) : (funded[index] ?? 0) - (passA[index] ?? 0);
+      if (amount > 0) totalFunded += amount;
+    }
+    if (totalFunded <= tolerance(totalFunded)) return { totalFunded: 0, fulfilled: 0 };
+    stagedCandidates.set(candidates.subarray(0, count));
+    candidateStart.fill(0);
+    for (let item = 0; item < count; item += 1) {
+      const province = buyerProvince[stagedCandidates[item] as number] as number;
+      candidateStart[province + 1] = (candidateStart[province + 1] ?? 0) + 1;
+    }
+    for (let index = 0; index < provinceCount; index += 1) candidateStart[index + 1] = (candidateStart[index + 1] ?? 0) + (candidateStart[index] ?? 0);
+    candidateFill.set(candidateStart.subarray(0, provinceCount));
+    for (let item = 0; item < count; item += 1) {
+      const demandRow = stagedCandidates[item] as number;
+      const province = buyerProvince[demandRow] as number;
+      candidateList[candidateFill[province] as number] = demandRow;
+      candidateFill[province] = (candidateFill[province] as number) + 1;
+    }
+    let fulfilledTotal = 0;
+    for (let province = 0; province < provinceCount; province += 1) {
+      const from = candidateStart[province] as number;
+      const to = candidateStart[province + 1] as number;
+      const slotsFrom = slotStart[province] as number;
+      const slotsTo = slotStart[province + 1] as number;
+      if (from === to || slotsFrom === slotsTo) continue;
+      for (let item = from; item < to; item += 1) candidates[item - from] = candidateList[item] as number;
+      fulfilledTotal += allocate(to - from, mode, goodId, lots, phase, slotList.subarray(slotsFrom, slotsTo), slotsTo - slotsFrom).fulfilled;
+    }
+    if (round.viaHub[goodId] === 1) {
+      const hub = round.hubIndex;
+      let hubCandidates = 0;
+      for (let item = 0; item < count; item += 1) {
+        const demandRow = stagedCandidates[item] as number;
+        const province = buyerProvince[demandRow] as number;
+        if (province === hub || (round.edge[province * goodCount + goodId] === 1 && reachable(province))) {
+          candidates[hubCandidates] = demandRow;
+          hubCandidates += 1;
+        }
+      }
+      if (hubCandidates > 0) {
+        let pooled = 0;
+        for (let province = 0; province < provinceCount; province += 1) {
+          if (province !== hub && !(round.edge[province * goodCount + goodId] === -1 && reachable(province))) continue;
+          for (let item = slotStart[province] as number; item < (slotStart[province + 1] as number); item += 1) {
+            hubSlots[pooled] = slotList[item] as number;
+            pooled += 1;
+          }
+        }
+        if (pooled > 0) fulfilledTotal += allocate(hubCandidates, 2, goodId, lots, phase, hubSlots, pooled).fulfilled;
+      }
+    }
+    candidates.set(stagedCandidates.subarray(0, count));
+    return { totalFunded, fulfilled: fulfilledTotal };
+  };
+  /** S1 §45.15: a province is blocked for a staged good once a candidate of it went unfilled. */
+  const markUnfilled = (count: number, goodId: number, target: Uint8Array): void => {
+    for (let item = 0; item < count; item += 1) {
+      const index = candidates[item] as number;
+      if ((funded[index] ?? 0) - (fulfilled[index] ?? 0) > tolerance(funded[index] ?? 0, fulfilled[index] ?? 0)) {
+        target[(buyerProvince[index] as number) * goodCount + goodId] = 1;
+      }
+    }
+  };
+  const stagedGood = (goodId: number): boolean => round !== null && round.staged[goodId] === 1;
+  const provinceBlocked = (target: Uint8Array, index: number, goodId: number): boolean =>
+    stagedGood(goodId) && target[(buyerProvince[index] as number) * goodCount + goodId] === 1;
   /** D-158: household takings by lot cell (good × owner slot) and by good, in piece order. */
   const householdTakenByCell = scratchF64(scratch, "market.householdTakenByCell", goodCount * ownerCount);
   const householdTakenByGood = new Float64Array(goodCount);
@@ -1185,6 +1348,9 @@ export function runMarketDay(
     // Pass A: opening stock, tiers 1, 2, 3, 5, 6.
     const remaining = copyLotTable(opening, scratch, "market.remaining");
     const blockedGoods = new Uint8Array(goodCount);
+    // S1 §45.15: for a staged good the block is per province (a shortage in one province does not
+    // stop another's lower tiers).
+    const blockedProvinceA = new Uint8Array(provinceCount * goodCount);
     for (const tier of M3_MARKET_TIERS) {
       refreshTotals();
       // Every good of a tier is classified before the tier allocates (as before).
@@ -1203,14 +1369,16 @@ export function runMarketDay(
         let count = 0;
         for (let item = groupStart[group] ?? 0; item < (groupStart[group + 1] ?? 0); item += 1) {
           const index = groupOrder[item] ?? 0;
-          if (eligible[index] === 1 && (funded[index] ?? 0) > 0) {
+          if (eligible[index] === 1 && (funded[index] ?? 0) > 0 && !provinceBlocked(blockedProvinceA, index, goodId)) {
             candidates[count] = index;
             count += 1;
           }
         }
         if (count === 0) continue;
-        const allocation = allocate(count, 0, goodId, remaining, 0);
-        if (
+        const allocation = allocateStaged(count, 0, goodId, remaining, 0);
+        if (stagedGood(goodId)) {
+          markUnfilled(count, goodId, blockedProvinceA);
+        } else if (
           allocation.totalFunded - allocation.fulfilled >
           tolerance(allocation.totalFunded, allocation.fulfilled)
         ) {
@@ -1356,17 +1524,25 @@ export function runMarketDay(
 
     const inputCriticalUnmet = new Uint8Array(goodCount);
     const inputRemainingUnmet = new Uint8Array(goodCount);
+    // S1 §45.15: for a staged good, producers' unmet inputs hold back only their own province.
+    const criticalUnmetInProvince = new Uint8Array(provinceCount * goodCount);
+    const remainingUnmetInProvince = new Uint8Array(provinceCount * goodCount);
     for (let index = householdCount; index < demandCount; index += 1) {
       if ((funded[index] ?? 0) - (fulfilled[index] ?? 0) <= tolerance(funded[index] ?? 0, fulfilled[index] ?? 0)) {
         continue;
       }
       const goodId = goodOf[index] ?? 0;
-      if (tierOf[index] === 2) inputCriticalUnmet[goodId] = 1;
+      if (stagedGood(goodId)) {
+        const cell = (buyerProvince[index] as number) * goodCount + goodId;
+        if (tierOf[index] === 2) criticalUnmetInProvince[cell] = 1;
+        else if (tierOf[index] === 5) remainingUnmetInProvince[cell] = 1;
+      } else if (tierOf[index] === 2) inputCriticalUnmet[goodId] = 1;
       else if (tierOf[index] === 5) inputRemainingUnmet[goodId] = 1;
     }
 
     // Pass B: households only, tiers 1, 3, 6, from same-day output.
     const passBBlocked = new Uint8Array(goodCount);
+    const blockedProvinceB = new Uint8Array(provinceCount * goodCount);
     for (const tier of [1, 3, 6] as const) {
       // Pass A eligibility reflects opening stock only. Pass B may fill a lower
       // tier from same-day production, so recompute eligibility after each
@@ -1397,15 +1573,20 @@ export function runMarketDay(
           if (
             kind[index] === 0 &&
             eligible[index] === 1 &&
-            (funded[index] ?? 0) - (passA[index] ?? 0) > tolerance(funded[index] ?? 0, passA[index] ?? 0)
+            (funded[index] ?? 0) - (passA[index] ?? 0) > tolerance(funded[index] ?? 0, passA[index] ?? 0) &&
+            !provinceBlocked(blockedProvinceB, index, goodId) &&
+            !(tier === 3 && provinceBlocked(criticalUnmetInProvince, index, goodId)) &&
+            !(tier === 6 && (provinceBlocked(criticalUnmetInProvince, index, goodId) || provinceBlocked(remainingUnmetInProvince, index, goodId)))
           ) {
             candidates[count] = index;
             count += 1;
           }
         }
         if (count === 0) continue;
-        const allocation = allocate(count, 1, goodId, passBLots, 1);
-        if (
+        const allocation = allocateStaged(count, 1, goodId, passBLots, 1);
+        if (stagedGood(goodId)) {
+          markUnfilled(count, goodId, blockedProvinceB);
+        } else if (
           allocation.totalFunded - allocation.fulfilled >
           tolerance(allocation.totalFunded, allocation.fulfilled)
         ) {
@@ -1506,7 +1687,7 @@ export function runMarketDay(
         if (resKind[index] !== 0) continue;
         const goodId = resGood[index] ?? 0;
         const quantity = resQuantity[index] ?? 0;
-        const unitPrice = openingPrices[goodId] ?? 0;
+        const unitPrice = priceAt(blockProvince(resBuyer[index] ?? 0), goodId);
         transactions.kind.push(0);
         transactions.buyer.push(resBuyer[index] ?? 0);
         transactions.seller.push(resSeller[index] ?? 0);
@@ -1519,6 +1700,12 @@ export function runMarketDay(
       }
     }
     const uses = productionCore.uses;
+    // S1 §45.15: carriage owed by seller building id (households' pieces, by lot slot, first).
+    const carriageBySeller = new Map<number, number>();
+    for (let slot = 0; slot < ownerCount; slot += 1) {
+      const units = carriageBySlot[slot] ?? 0;
+      if (units > 0) carriageBySeller.set(opening.owners[slot] ?? 0, units);
+    }
     const inputBuyer: number[] = [];
     const inputSeller: number[] = [];
     const inputAmount: number[] = [];
@@ -1531,12 +1718,20 @@ export function runMarketDay(
       const tier = inputTier.get(buyerId * goodCount + goodId);
       if (tier === undefined) throw new RangeError("production input use has no matching reservation");
       const sellerId = uses.seller[index] ?? 0;
+      // S1 §45.15: the producer pays its province's opening price; an input that crossed
+      // provinces through the hub leaves its seller owing both legs' carriage.
+      const buyerIndex = buildingProvince(buyerId);
+      const unitPriceOfUse = priceAt(buyerIndex, goodId);
+      if (round !== null) {
+        const units = carriageOwedUnits(round, buildingProvince(sellerId), buyerIndex, goodId, used);
+        if (units > 0) carriageBySeller.set(sellerId, (carriageBySeller.get(sellerId) ?? 0) + units);
+      }
       inputBuyer.push(buyerId);
       inputSeller.push(sellerId);
-      inputAmount.push(used * (openingPrices[goodId] ?? 0));
+      inputAmount.push(used * unitPriceOfUse);
       inputGood.push(goodId);
       if (storeHouseholdPieces) {
-        const unitPrice = openingPrices[goodId] ?? 0;
+        const unitPrice = unitPriceOfUse;
         transactions.kind.push(1);
         transactions.buyer.push(buyerId);
         transactions.seller.push(sellerId);
@@ -1689,13 +1884,19 @@ export function runMarketDay(
       inputAmount,
       inputGood,
     };
+    const carriageSellers = [...carriageBySeller.keys()].sort((left, right) => left - right);
+    const carriageOwed = {
+      buildingId: carriageSellers,
+      serviceUnits: carriageSellers.map((id) => carriageBySeller.get(id) ?? 0),
+    };
     Object.defineProperty(result, "columns", {
-      value: { transactions, householdFulfilled, flows } satisfies MarketDayColumns,
+      value: { transactions, householdFulfilled, flows, carriageOwed } satisfies MarketDayColumns,
       enumerable: false,
       writable: false,
     });
     if (detail === "full") {
       fillFullDetail(result, {
+        householdPrice: (blockId: number, goodId: number) => priceAt(blockProvince(blockId), goodId),
         householdCount,
         kind,
         buyer,
@@ -1734,6 +1935,8 @@ export function runMarketDay(
 function fillFullDetail(
   result: MarketDayResult,
   data: {
+    /** S1 §45.15: the opening price a household block pays for a good (its province's). */
+    readonly householdPrice: (blockId: number, goodId: number) => number;
     readonly householdCount: number;
     readonly kind: Uint8Array;
     readonly buyer: Float64Array;
@@ -1825,7 +2028,7 @@ function fillFullDetail(
     };
     reservations.push(reservation);
     if (reservation.buyerKind === "household") {
-      const unitPrice = result.openingPrices[reservation.goodId] ?? 0;
+      const unitPrice = data.householdPrice(reservation.buyerId, reservation.goodId);
       householdPurchases.push({
         popBlockId: reservation.buyerId,
         tier: reservation.tier as HouseholdTier,
