@@ -11107,3 +11107,133 @@ counts that form.
 The step 2 code (state, round, carriage owed, funding, trade, the stock-flow rule) does not depend
 on Q204, and I start it next either way. The data of v22 (hubs, tonnes, link modes, rates) waits
 for the sources.
+
+**Q204 answered (2026-11-30, "I'll reconnect Chrome"): (a).** Both sources were read on
+HathiTrust through Claude in Chrome. Its check cleared by itself.
+
+### 45.17 The sources read: the rates and the ports (2026-11-30, no code changed)
+
+**What was read:**
+- *The Statesman's Year-Book* for 1901, 38th edition (HathiTrust `hvd.32044024471880`, public
+  domain).
+- The 1902 edition (`hvd.32044105224216`, public domain), only where the 1901 edition gives no
+  ranking. It reports the year 1900.
+- The *Statistical Abstract of the United States* for 1901, No. 24 (`chi.76148508`, public domain,
+  Google-digitized).
+  - Google asks that its scans and their text not be re-hosted or used commercially.
+  - Nothing of either is kept in the repository: only figures enter the data, each cited by page.
+
+**The rates.** Converted at 15.704 RUSD a 1900 US dollar, the factor of every base price (D-130).
+Units: a bushel of wheat is 60 lb (27.2 kg), a short ton-mile is 1.460 t-km, and £1 is $4.8665.
+
+| Mode | The 1900 figure | 1900 US$ a t-km | RUSD a t-km, base prices | Share of grain's value per 1,000 km | Step 1 |
+|---|---|---:|---:|---:|---:|
+| Rail, grain | 9.08 cents a bushel, Chicago to New York by all rail, the export rate (table 118, p. 402) | 0.00221 | **0.035** | 8.5 % | land 0.02 |
+| Rail, all freight | 0.729 cents a ton-mile, US railways' revenue, year to 30 June 1900 (table 116, p. 401, from the Interstate Commerce Commission) | 0.00499 | 0.078 | 19.3 % | |
+| Sea, grain | 3⅜ pence a bushel, New York to Liverpool by steamer (table 118, p. 402; the fraction read on the page image) | 0.00045 | **0.0071** | 1.7 % | 0.002 |
+| Cart | Cheng (2024), through China's 1900 wage and price level (§45.1, Q203) | | **0.28** | 69 % | |
+
+- **The distances are mine, not the source's.**
+  - Chicago to New York by rail: 908 miles (Pennsylvania) to 980 (New York Central). That gives
+    0.033 to 0.036; the table uses 940 miles.
+  - New York to Liverpool: about 5,600 km by the steamer track. 5,300 to 5,900 km gives 0.0067
+    to 0.0075.
+- **Checks:**
+  - Table 120 (p. 403) gives grain from Chicago to Liverpool, through by rail and steamer, at
+    $0.2948 per 100 lb in 1900 ($6.50 a tonne).
+    - Less the rail leg ($3.34 a tonne), that leaves $3.16 for the ocean and the transfer at New
+      York: 0.0089 RUSD a t-km.
+    - That is 26 % above table 118's rate, which leaves the transfer out.
+  - Lake and canal, Chicago to New York, cost 4.42 cents a bushel (table 118): 0.011 RUSD a t-km,
+    a third of rail. Rivers and canals are not in step 2 (§45.15).
+- Grain's value is our 1900 base, 406 RUSD a tonne (§45.1: 95.4 at China's level of 0.235).
+
+**Proposed rates: rail 0.035 and sea 0.0071, both on grain, with cart 0.28 as approved.**
+- Cart, rail and sea are then 40 : 4.9 : 1.
+- Rail and sea come from one table and one year on one good, so their ratio is like for like.
+- The all-freight average (0.078) is 2.3 times the grain rate.
+  - It mixes in short hauls, whose terminal costs weigh heavily per kilometre.
+  - It mixes in goods charged by their value rather than their mass.
+  - Inside a market, the haul to the hub runs hundreds to thousands of kilometres, as the grain
+    rate's 1,500 km does.
+- Against step 1: rail is 1.75 times its land rate, and sea is 3.5 times its sea rate.
+
+**A consequence:** trade between markets still pays 0.5 % of a good's base value per 1,000 km
+(S1 F1).
+- For grain that is 0.002 RUSD a t-km, a quarter of the sourced sea rate. Per tonne-kilometre, a
+  coastwise haul to the hub would then cost 3.5 times a voyage abroad.
+- For a good dear by its mass the route charge is far higher than its mass would cost, and for
+  one cheap by its mass far lower (Q207).
+
+**The ports.** Of the 21 doubtful hubs of §45.15, the Year-Book ranks the main port of 12.
+
+| Market | The rule's hub | Main port, its province | The evidence |
+|---|---|---|---|
+| British India | Madras | Calcutta, **Bengal** | Trade by port, 1899–1900: Calcutta Rs 79.2 crore, Bombay 56.5, Rangoon 12.2, Karachi 10.6, Madras 9.7 (p. 157) |
+| Germany | Hanover | Hamburg, **Hamburg** | Entered 1898: Hamburg 7.45 M net tons; Bremen and Stettin far below (p. 644) |
+| Japan | Chubu | Kobe, **Kansai** | Entered 1900: Kobe 2.82 M tons, Nagasaki 1.97 M, Yokohama 1.85 M (1902 ed., p. 838). The 1901 edition puts Nagasaki first for 1899, a coaling port (p. 821) |
+| United Kingdom | Surrey, Kent and Sussex | London, **Middlesex and London** | Entered and cleared 1899: London 16.5 M tons, Cardiff 13.4 M (p. 91) |
+| France | Pas-de-Calais | Marseille, **Bouches-du-Rhône** | First in the ports' general trade, 1898: 2,254 M francs, Le Havre 1,906 M, as the scan's text reads (p. 568) |
+| Italy | Campania | Genoa, **Liguria** | Entered 1899: Genoa 4.56 M tons, Naples 3.07 M (p. 797) |
+| Ottoman Empire | Hüdavendigar | Constantinople, **Constantinople** | Entered and cleared 1899: 10.3 M tons (p. 1140); Smyrna's trade £6.3 M (p. 1139) |
+| Mexico | Jalisco | Vera Cruz, **Veracruz** | 1899–1900: Vera Cruz $22.0 M gold imports and $25.4 M silver exports; Tampico $10.4 M and $40.0 M. At about two silver dollars to one gold, Vera Cruz carries more (p. 840) |
+| Egypt | Gharbia and Menufia | Alexandria, **Alexandria and Beheira** | £E9.9 M of the imports and £E15.1 M of the exports passed through Alexandria (p. 1167) |
+| German East Africa | Lindi | Dar-es-Salaam, **Dar es Salaam and the Coast** | First of the chief seaports (p. 654) |
+| Canada | Ontario | Montreal, **Quebec** | First in the leading ports' trade, 1899: imports $62.6 M (p. 248) |
+| Colombia | Antioquia | Barranquilla, **Atlántico** | Entered 1898 at Barranquilla and Sabanilla: 442 k tons (p. 501). Panama's and Colón's tonnage is mostly transit across the isthmus |
+
+**Not ranked by either edition** (9): it gives a national total, or one port only. My proposals:
+
+| Market | The rule's hub | Proposed | What the Year-Book says |
+|---|---|---|---|
+| Russia | Donetsk | **Odessa** | Shipping by sea only. As the scan's text reads, the Black Sea and Azov ports cleared more tonnage than the Baltic, with fewer vessels (p. 1011); the table is garbled, and I read it on the page image before entering it. Grain, the chief export, left that way. St Petersburg is the alternative, for the imports |
+| Brazil | São Paulo | **Rio de Janeiro** | Rio entered 1.92 M tons in 1899 and took 41 % of its imports from Britain (pp. 466–467). The coffee table by port (Rio, Santos) is garbled in the scan's text |
+| French Indochina | Tonkin | **Cochinchina** | Saigon cleared 770 k tons in 1900. Cochin-China's chief export, rice, was 608 k tons in 1900, milled at Saigon and Cholon (1902 ed., p. 597). Haiphong has no figure |
+| Belgium | West Flanders | **Antwerp** | All Belgian ports entered 8.63 M tons in 1899 (p. 448). Antwerp is the second town and the chief arsenal (pp. 438, 442) |
+| Portugal | Porto | **Lisboa** | All ports entered and cleared 17.1 M tons in 1899 (p. 937). Lisbon had 301 k people, Oporto 139 k (p. 929) |
+| Algeria | Constantine and the East | **Algiers and the Mitidja** | "now the most important coaling station in the Mediterranean" (p. 588) |
+| Korea | Gyeongsang | **Gyeonggi** | Chemulpo is named first of the open ports, and its railway runs to Seoul (p. 827) |
+| Romania | Romanian residual | **Muntenia** | All ports entered 5.70 M tons in 1899 (p. 951). The residual is not a province of 1900. Muntenia holds Brăila and the capital |
+| Dutch East Indies | East Java | **East Java (kept)** | Batavia, Samarang and Soerabaya are named, not ranked (pp. 882, 888). The rule's Surabaya is itself one of them |
+
+**Notes:**
+- **The ten hubs that looked right were not checked against the Year-Book:** China Jiangsu, the
+  United States New York, Austria-Hungary Istria, Spain Barcelona, Netherlands Zuid-Holland,
+  Argentina Buenos Aires, Philippines Manila, Siam Bangkok, Congo Bas-Congo, French West Africa
+  Senegal.
+- **Middlesex and London, and Antwerp, are not coastal in the map.** Their provinces reach the sea
+  over land through the next province, a few tens of kilometres. No change proposed.
+- **One hub per market.** Russia exported grain by the Black Sea and imported by the Baltic, and
+  British India traded through Calcutta and Bombay. With one hub, the other gateway's goods owe
+  carriage to it. A second gateway is a later design question, not step 2's.
+- **The town-dweller rule stays for the small markets** (Q198 (a)).
+
+**Q205. The interim rates.**
+- (a) **Rail 0.035 and sea 0.0071 RUSD a t-km, on grain, from table 118; cart 0.28.** The land
+  links of the European and US markets are rail, flagged provisional (Q203).
+- (b) Rail at the all-freight average, 0.078; sea 0.0071; cart 0.28.
+
+**Recommended: (a).** Rail and sea are then on the same good, year and table, and the grain rate's
+haul is as long as the hauls to a hub.
+
+**Q206. The hubs.**
+- (a) **The 12 ranked ports, and the 9 unranked as proposed.** Each unranked one is flagged
+  provisional in the data, with its evidence.
+- (b) The 12 ranked ports; the 9 unranked keep the rule until their own 1900 returns are read.
+- (c) Read each of the 9 countries' own 1900 returns first (Q202's fallback), then decide.
+
+**Recommended: (a).** Each proposal is the port the Year-Book describes as the gateway. The rule's
+picks for Russia and Romania are not main ports, and for Belgium, Portugal and Algeria they are
+minor ones.
+
+**Q207. Trade's freight in step 2.**
+- (a) **Keep it at 0.5 % of base value per 1,000 km.** O5 prices it by mass at the sourced sea rate
+  when it resumes on O6's build.
+- (b) Price it by mass at the sourced sea rate in step 2.
+
+**Recommended: (a).** Step 2 changes the market round. Changing trade's charge as well would mix
+two causes in one year, and the long-distance trade is O5's.
+
+**Next, either way:** the step 2 code (state, round, carriage owed, funding, trade, the stock-flow
+rule), tests first on a fixture. It does not wait for these answers. Data v22 waits for Q205 and
+Q206.
