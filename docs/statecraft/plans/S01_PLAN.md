@@ -11672,3 +11672,121 @@ outputs in `out/o6q208-*`):
 
 **Recommended: (a).** Without province opening prices, the bulk goods cannot open at the prices
 that carried them in 1900. The year would then measure that, not the rule.
+
+**Q211 answered (2026-11-30, "I approve your recommendation"): (a).** Step 4's opening prices by
+province come before step 2's year. Its plan comes first, for your approval; then 60 days and the
+year with steps 2 and 4 together, with Q208 (b) measured again on that opening.
+
+### 45.22 O6 step 4: opening prices by province (the plan, before any change)
+
+Assigned by Q211 (a). **No code or data is changed until this is approved.** The figures below
+were taken without a tick (`scratch/o6open.mjs`).
+
+**What the code and data do today** (read for this plan):
+- Each market opens at one price per good: the good's 1900 base price × the market's P2b price
+  level (`historical.ts`, line 2645; gold and silver at the world price). Every province opens at
+  that price (`createProvincePriceState`). The pooled opening of Q210 then sets each province's
+  edge from day 0's net sales, around a hub price that follows Q208's rule.
+- The base-period prices (`priceIndex.basePrices`) are the market's opening prices, taken at
+  creation. Three things read them:
+  - the consumer price index, at the hub's price (`territoryPriceIndex`), which wages follow;
+  - D2's band, around the market's own 1900 price;
+  - the price index's coverage.
+- **Where each 1900 price was observed** (P5b, `build-goods-1900.mjs`):
+  - **at the producer** (value at the mine, the well or the works, or a national unit value):
+    coal (bituminous, value at the mine ÷ tonnage), natural gas (energy parity with that coal),
+    crude oil (spot value at the wells), iron ore (value at the mines), bauxite and steel (DS-140
+    unit values), aluminium (at Pittsburgh), electricity (water stations), machinery and
+    electrical equipment (from steel's unit value);
+  - **at a market** (wholesale quotations in New York, Chicago or Liverpool, or import and export
+    values): grain and the other farm goods (NBER wholesale), dairy, sugar, tobacco, silk, fibres,
+    rubber, timber, paper, copper and copper ore, tin, nitrates, kerosene, petrol, chemicals,
+    construction materials and the rest.
+  - The catalogue records all of them as `1900-wholesale`, so this split is new.
+
+**The design.**
+1. **A good priced at the producer opens from its producers.** On the pooled opening day, for each
+   market and each such good that is carried:
+   - The sellers are the provinces whose lots sold more than their buyers bought (Q210).
+   - The hub opens at H = the market's 1900 price + the sellers' mean carriage to the hub,
+     weighted by their net sales. Only sellers with a lower edge (carriage below H) count, found
+     by iteration from the mean of all sellers. So the sellers that can reach the hub open, on
+     average, at the market's 1900 price.
+   - Sellers open at H − carriage (edge −1), buyers at H + carriage (edge +1). The others open at
+     the market's 1900 price, held inside their range.
+2. **A good priced at a market opens from its hub,** as Q210 does today: the hub at the market's
+   1900 price, sellers at the lower edge and buyers at the upper edge.
+3. **The base-period price of a good opened from its producers becomes the hub's opening price**,
+   for the price index and D2's band, and so does its smoothed price. Otherwise the coal hub opens
+   at up to 3.7 times its base: a false inflation that wages would follow, with D2's top near.
+4. **Data:** each good's price basis (producer or market) in P5b's catalogue, with its price row
+   as evidence, written to `goods_1900.json` and validated (data v23).
+5. **Where it is solved:** in the sim, on the pooled opening day (Q213 below).
+
+**Measured** (day 0, no tick; net position = output at full staffing − producers' input,
+households left out; carriage at the interim rates):
+
+| Coal | US | Britain | Germany | Austria | France | Russia | British India |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Hub ÷ the market's 1900 price | 1.57 | 1.61 | 2.03 | 2.70 | 3.27 | 1.36 | 1.00 |
+| Sellers' output with a lower edge, today | 63 % | 100 % | 34 % | 0 % | 0 % | 43 % | 29 % |
+| … with this opening | 75 % | 100 % | 100 % | 100 % | 100 % | 43 % | 29 % |
+| Buyers' mean price ÷ the 1900 price | 3.31 | 1.91 | 3.08 | 3.96 | 4.56 | 21.6 | 36.8 |
+
+| Iron ore | US | Germany | Britain | France | Russia |
+|---|---:|---:|---:|---:|---:|
+| Hub ÷ the market's 1900 price | 1.39 | 1.72 | 1.29 | 1.78 | 1.24 |
+| Sellers' output with a lower edge, today / with this opening | 71 / 92 % | 100 / 100 % | 100 / 100 % | 100 / 100 % | 33 / 33 % |
+
+- Steel and crude oil change little: their hubs open at 1.01 to 1.07 of the 1900 price in Europe
+  and the US, crude oil at 1.18 to 1.30.
+- Counting every seller, not only those that reach the hub, Russia's coal hub would open at 52
+  times its 1900 price and British India's at 15 times (their remote producers are on cart
+  links). Hence the iteration.
+
+**What this does not mend** (known limits, recorded):
+- **One hub per market:** a buyer pays both legs through the hub even when a producer is near.
+  France's hub is Marseille, so coal from the Nord reaches Paris by way of Marseille, and France's
+  coal buyers pay 4.56 times the 1900 price on average.
+- **Cart outside Europe and the US until Q189's railways:** the coal buyers of British India pay
+  36.8 times, Russia's 21.6 times.
+- **The readers of prices (step 3):** planners still read the hub's smoothed price, so a coal
+  mine plans at H though it nets H − carriage.
+- **§45.5 item 5's world price ± freight for the hubs of traded goods** is not in this part. P2b's
+  national price levels stay as the markets' 1900 prices.
+
+**Tests** (fixture first):
+- A good priced at the producer, with a near seller and a far one beyond the hub's reach: the hub
+  opens at the 1900 price + the near seller's carriage, and the far seller is left out of the
+  anchor. Sellers open at their lower edge, buyers at their upper edge.
+- Its base-period and smoothed prices become the hub's opening price. A good priced at a market
+  opens as today.
+- Data: every good has a basis, and coal's is the producer. Determinism and the save round trip
+  on the fixture.
+
+**Then:** 60 days and the trace; Q208 (b) measured again on this opening; the year runs only if
+the first 60 days are not clearly worse. Then a note, and I stop for you.
+
+**Q212. Which goods open from their producers.**
+- (a) **By where the 1900 price was observed:** the producer-priced goods listed above open from
+  their producers, the rest from their hub.
+- (b) Every good from its producers, as Q211's wording reads.
+- (c) Every good from its hub (Q210 as it is).
+
+**Recommended: (a).** A sourced price says where it was paid. Grain's is a New York wholesale
+price, close to the hub. Coal's is a value at the mine.
+
+**Q213. Where the opening is solved.**
+- (a) **In the sim, on the pooled opening day,** from that day's net sales.
+- (b) In the generators, from a static estimate of demand by province (§45.5 item 5 and Q211's
+  wording), written as a data file of opening prices by province.
+
+**Recommended: (a).** It uses the day-0 round's own flows, so the opening and the round agree by
+construction. Only P5b's new field changes the data.
+
+**Q214. The base-period price of a good opened from its producers.**
+- (a) **It becomes the hub's opening price** (for the price index and D2's band), and the smoothed
+  price too.
+- (b) It stays the market's 1900 price.
+
+**Recommended: (a),** for the false inflation above.
