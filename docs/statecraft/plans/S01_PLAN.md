@@ -11958,3 +11958,106 @@ reported to you.
 hub model (N1 to N5). Step 4 is built first on today's hub model and measured, while N1's sources are
 read and their licences reported before any download. Above capacity a transit charge is paid to the
 infrastructure's owner. The play hooks are built with the system.
+
+### 45.24 Step 4 built and measured; N1's sources (2026-11-30)
+
+**Built** (`fc36d8e`, fixture tests first):
+- Each good records where its 1900 price was observed (`priceObservedAt`, P5b's catalogue with its
+  price row as evidence; data v23). Producer: coal, natural gas, crude oil, iron ore, bauxite,
+  steel, aluminium, electricity, machinery, electrical equipment, ships, and the goods priced from
+  1990 producer prices. Market: the rest.
+- On the pooled opening a carried good priced at the producer opens from its producers
+  (`producerOpeningHub`). Sellers open at their lower edge, buyers at their upper edge, the rest at
+  the 1900 price inside their range.
+- The day pipeline sets those goods' base-period and smoothed prices to the opened hub (Q214).
+- Tests:
+  - new: `economy/province-opening.test.ts` (8) and a data test (every good has its place of
+    observation);
+  - the province, market and trade suites, 143 of 143; `pnpm typecheck` and `pnpm lint` pass;
+  - generators P2, P2b, P5 and P5b each pass `--check`;
+  - the `data`, `money` and `architecture` folders were cut off at 30 minutes. Each failure that
+    ran is on the known list with the same values: the Q6 hash pin in `naming-audits`, and
+    `world-1900`'s cotton 0.688, wool 1.8 %, mills 2.5 % and protocol-22 snapshot 759,524. The
+    full suite was not run.
+- **A test of my own corrected on the fixture:** I had expected a lone seller beyond the hub's reach
+  to be left out. The rule gives the hub 1900 price + that seller's carriage, so the lone seller
+  nets the 1900 price. A seller is left out only when nearer sellers hold the hub below its
+  carriage. The test now checks that.
+
+**60 days of the 1900 world** (seed 20261023, alone). Hungry, M, and the bulk chain:
+
+| | Day 28 | Day 42 | Day 56 | Coal used, k t a day, day 30 / 58 | Iron ore used, day 30 / 58 | Steel made, day 30 / 58 |
+|---|---:|---:|---:|---:|---:|---:|
+| Baseline (§43.3) | 1.4 | 4.9 | 6.5 | 745 / 764 | 19.0 / 18.2 | 20.1 / 19.2 |
+| Q208 to Q210 (§45.21) | 4.9 | 20.2 | 22.9 | 278 / 283 | 1.4 / 1.0 | 1.9 / 1.8 |
+| **With step 4** | 5.2 | 23.9 | 27.2 | 429 / 298 | 5.4 / 1.9 | 5.7 / 2.6 |
+| Step 4 + Q208 (b), instrument | 4.7 | 24.9 | 27.3 | 594 / 536 | 11.7 / 2.5 | 12.4 / 2.7 |
+
+- Step 4 opens the bulk goods where they can move, but under Q208 (a) the hub's price then falls
+  on the stranded stock. Within weeks the lower edges close again.
+- With the hub on its pool (Q208 (b)) coal holds at 70 to 80 % of the baseline, and iron ore and
+  steel at about 60 % for a month. Then the steel works stop on their margins and the machine works
+  on cash.
+- Hunger does not follow the bulk chain. It is food in the interior of China and British India, as
+  §45.21 found.
+- **The hub model stays clearly worse, so by §43.4's rule the year runs were not started.** The
+  network (Q215) is the change that reaches both faults: a neighbour's surplus feeds a neighbour,
+  and an interior province is not routed through a distant port. Q208 (b) is not adopted; the
+  hub rule goes with the network (N3).
+
+**N1's sources so far** (Q217; read only, nothing downloaded):
+- **Railway length by country: the *Statistical Year-Book of Canada* 1902, pp. 384–385** (Statistics
+  Canada's historical collection, public domain). Miles of railway in about 1900–1901, "compiled
+  from a variety of sources", for 76 countries and colonies of every continent:
+  - United States 197,237; Russia and Finland 36,526 (4,706 of them in Asia); Germany 31,933;
+    France 26,904; India 25,525; Austria-Hungary and Bosnia 22,917; the United Kingdom 22,078;
+    Canada 18,868; Australia 13,821; Argentina 10,412; Italy 9,821; Mexico 9,597; Brazil 9,195;
+    Spain 8,300; Japan 4,750; China 401.
+  - Transcribed to `scratch/notes/railways_syb_canada_1902.md`. Two readings to check: New
+    Zealand's figure, and Hong Kong's 297 miles, since the Kowloon line opened only in 1910.
+- The Mannheim scan of the *Statistisches Jahrbuch* refuses automated readers (HTTP 403 in the
+  built-in browser too). The *Statesman's Year-Book* 1901 is the cross-check, through HathiTrust's
+  plaintext as in §45.17.
+- **Where the lines ran** (landing pages read):
+  - Italy, Ciccarelli and Groote, 1839–1913 (Mendeley Data): **CC BY 4.0**. Cite their two articles.
+  - Galicia and Austrian Silesia, Kaim and co-authors, 1847–1914 (Mendeley Data): **CC BY 4.0**.
+  - United States, Atack, 1826–1911 (Vanderbilt): **no licence stated**. The page asks for a
+    suggested citation. ICPSR's copy refused the reader (HTTP 403).
+  - Spain, Esteban-Oliver and Martí-Henneberg (CORA): the page refused the reader. The search
+    result gave CC BY 4.0, unconfirmed.
+
+**N1's plan** (data only; nothing in the tick reads it until N2):
+- `railways_1900.json`:
+  - each country's route length from the Canadian table, miles to km, with its source row;
+  - each province's route-km, with its method:
+    - "lines": a licensed line dataset cut by P1's province polygons;
+    - "spread": the country's sourced length shared over its provinces in proportion to the
+      people and the activity there (town dwellers plus non-farm jobs, from the data), never by
+      potential (S9, handbook §9; my proposed weight, provisional).
+- Country totals hold exactly by construction. The data test checks each against its source row.
+- A grouped entry ("Russia and Finland", "Algiers and Tunis", "Reunion, Senegal, &c.") is split by
+  the same weights and flagged.
+- Generator: P2 reads it. Then P2b, P5, P5b and the checks; data v24.
+- Harbours (tonnage entered and cleared by port) follow as N1b, with their own sources.
+
+**Q220. The US lines (Atack): no licence is stated.**
+- (a) Use them with the requested citation, the missing licence recorded.
+- (b) **Do not use them for now. The US is placed by the spread rule** like every country without
+  licensed lines, and you may ask the author for permission.
+- (c) Use them only in development, never in a release.
+
+**Recommended: (b).** Data without a licence is not ours to ship. The spread is S9's rule
+anyway, and licensed lines can replace it later.
+
+**Q221. May I download the Italian and the Galician line datasets** (CC BY 4.0, cited in the
+data's sources and the credits), and read Spain's licence by other means before downloading it?
+- (a) **Yes.**
+- (b) No, the spread rule everywhere at first.
+
+**Recommended: (a).**
+
+**Q222. N1's plan as above,** with the spread weight (town dwellers plus non-farm jobs)?
+- (a) **Approve.**
+- (b) Another weight (name it).
+
+**Recommended: (a).** It uses only people and activity already in the data.
