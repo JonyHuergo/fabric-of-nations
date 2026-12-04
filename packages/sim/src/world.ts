@@ -79,8 +79,9 @@ import {
 } from "./validation.js";
 import { recordWorldValidation } from "./validationStats.js";
 import { assertValidLabourMarketState, emptyLabourMarketState } from "./economy/labourState.js";
-import type { LabourMarketState, ProvincePriceState } from "./economy/types.js";
+import type { LabourMarketState, ProvinceInfrastructureState, ProvincePriceState } from "./economy/types.js";
 import { assertValidProvincePriceState, emptyProvincePriceState } from "./economy/provincePrices.js";
+import { assertValidInfrastructureState, emptyInfrastructureState } from "./economy/infrastructure.js";
 
 /** Diagnostic counters and bounded buffers. None of these affect game outcomes. */
 export interface SimulationDiagnostics {
@@ -190,6 +191,11 @@ export interface World {
    * storable good (schema 40). Disabled and empty in worlds without province geography.
    */
   provincePrices: ProvincePriceState;
+  /**
+   * S1 §45.25 (N2): each province's railway route length and road level (schema 41). Disabled and
+   * empty in worlds whose geography carries no railway data.
+   */
+  infrastructure: ProvinceInfrastructureState;
   diagnostics: SimulationDiagnostics;
 }
 
@@ -329,6 +335,7 @@ export function createInitialWorld(options: CreateWorldOptions = {}): World {
     demography: emptyDemographyReport(),
     resources: emptyResourceState(),
     provincePrices: emptyProvincePriceState(),
+    infrastructure: emptyInfrastructureState(),
     labourMarket: emptyLabourMarketState(),
     diagnostics: {
       invariantFailureCount: 0,
@@ -464,6 +471,7 @@ export function assertValidWorld(
     null,
   );
   assertValidProvincePriceState(world.provincePrices, world.provinceEconomies);
+  assertValidInfrastructureState(world.infrastructure, world.provinceEconomies);
   assertValidLabourMarketState(world.labourMarket, {
     marketIds: world.markets.map((market) => market.id),
     provinceMarket: new Map(world.provinceEconomies.map((province) => [province.id, province.marketId])),

@@ -9,6 +9,7 @@
 
 import { cloneResourceState } from "./resourceState.js";
 import { cloneProvincePriceState, provincePriceReader, updateProvinceOfftake } from "./provincePrices.js";
+import { cloneInfrastructureState } from "./infrastructure.js";
 import { cloneLabourMarketState } from "./labourState.js";
 import { extractFromDeposit, runDiscoveryPhase, type DiscoveryPhaseResult } from "./resources.js";
 import {
@@ -326,6 +327,7 @@ export function cloneWorld(
     resources: cloneResourceState(source.resources),
     labourMarket: cloneLabourMarketState(source.labourMarket),
     provincePrices: cloneProvincePriceState(source.provincePrices),
+    infrastructure: cloneInfrastructureState(source.infrastructure),
     priceIndex: {
       ...source.priceIndex,
       basket: source.priceIndex.basket.map((item) => ({ ...item })),

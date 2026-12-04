@@ -22,6 +22,7 @@ import {
   CARRIAGE_SEA_RUSD_PER_TONNE_KM,
 } from "./constants.js";
 import { PROVINCE_LINK_MODES, type ProvinceGeographyDefinitions, type ProvinceLinkMode } from "./types.js";
+import { assertValidRailData } from "./infrastructure.js";
 
 /** Carriage rates by mode of link, base RUSD per tonne-kilometre. */
 export interface CarriageRates {
@@ -86,6 +87,7 @@ export function assertValidProvinceGeography(
     if (key <= previousKey) throw new RangeError(`${path}.links must be strictly ascending by (a, b)`);
     previousKey = key;
   });
+  assertValidRailData(geography.railRouteKm, provinces, `${path}.railRouteKm`);
   let previousMarket = -1;
   for (const hub of geography.hubs) {
     if (!(hub.marketId > previousMarket)) throw new RangeError(`${path}.hubs must be strictly ascending by market id`);

@@ -1039,6 +1039,22 @@ export const CARRIAGE_SEA_RUSD_PER_TONNE_KM = 0.0071;
 export const CARRIAGE_RAIL_RUSD_PER_TONNE_KM = 0.035;
 
 /**
+ * S1 §45.25 (N2): the 1900 traffic density of US railways, tonne-kilometres a day per km of line.
+ * 141.6 billion revenue ton-miles in 1900 (NBER Macrohistory, FRED series A033CAUSA239NNBR) over
+ * 197,237 miles of line (Statistical Year-Book of Canada 1902, p. 385, the US row N1 uses), a
+ * year of 365 days, a short ton of 0.90718 t: 141.6e9 / 197,237 / 365 × 0.90718 = 1,784.
+ * Units: t-km per route-km per day. Status: calibrated (sourced, one country, one year).
+ */
+export const RAIL_TRAFFIC_DENSITY_1900_TKM_PER_ROUTE_KM_PER_DAY = (141.6e9 / 197_237 / 365) * 0.90718;
+
+/**
+ * S1 §45.25 (N2): a railway's capacity as a multiple of the 1900 average traffic density: room for
+ * the harvest peak and for the trunk lines, which ran far denser than the average. Dimensionless.
+ * Status: provisional (no source; N3 measures what it binds).
+ */
+export const RAIL_CAPACITY_HEADROOM = 2;
+
+/**
  * S1 §45.17 (O6 step 2, Q203), provisional: carriage by cart on land without rail, base RUSD per
  * tonne-kilometre. Cheng (2024), LSE Economic History Working Paper 371: 0.078 taels per 100 kg
  * per 100 km, divided by that period's unskilled wage of 0.06 taels a day, at our 1900 China's

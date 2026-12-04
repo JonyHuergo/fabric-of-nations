@@ -1,10 +1,17 @@
 /**
  * S1 §45.12 (O6 step 1): the 1900 world's province geography (P2's transport table): the true
  * coast flag, the province links, the market hubs, and the carriage table built on them.
- * S1 §45.17 (step 2's data, Q205, Q206): the authored hubs, each link's mode, tonnes per unit.
+ * S1 §45.17 (step 2's data, Q205, Q206): the authored hubs, tonnes per unit.
+ * S1 §45.25 (N2): each province's railway route length, and land links that follow it.
  */
+import { readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
 import { loadM11World } from "@century/data";
 import { CARRIAGE_ROUTE_NONE, CARRIAGE_ROUTE_OWN_MARKET, computeProvinceCarriage } from "@century/sim";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
 
 describe("S1 §45.12: the 1900 province geography", () => {
   const scenario = loadM11World();
@@ -76,29 +83,34 @@ describe("S1 §45.12: the 1900 province geography", () => {
     }
   });
 
-  test("§45.17 (Q203): land links are rail in Europe and the United States, cart elsewhere", () => {
-    const linkOf = (x: string, y: string) => {
-      const a = Math.min(idOf.get(x) ?? -1, idOf.get(y) ?? -1);
-      const b = Math.max(idOf.get(x) ?? -1, idOf.get(y) ?? -1);
-      return geography?.links.find((link) => link.a === a && link.b === b);
-    };
-    const european = (key: string) => !["as", "af", "am", "oc"].includes(key.split("-")[0] ?? "");
+  // §45.25 (N2, Q224) replaces §45.17's rule (rail in Europe and the contiguous United States).
+  test("§45.25 (N2): a land link is rail when both its provinces have railway (N1), else cart", () => {
+    const railKm = new Map((geography?.railRouteKm ?? []).map((entry) => [entry.provinceId, entry.km]));
+    const hasRail = (id: number) => (railKm.get(id) ?? 0) > 0;
     for (const link of geography?.links ?? []) {
       if (link.kind === "sea") {
         expect(link.mode).toBe("sea");
         continue;
       }
-      const a = keyOf.get(link.a) ?? "";
-      const b = keyOf.get(link.b) ?? "";
-      const us = (key: string, id: number) => key.startsWith("am-") && marketKeyOf.get(scenario.markets.find((m) => m.provinceIds.includes(id))?.id ?? -1) === "customs-usa";
-      const rail = (european(a) && european(b)) || (us(a, link.a) && us(b, link.b));
-      expect([a, b, link.mode]).toEqual([a, b, rail ? "rail" : "cart"]);
+      const rail = hasRail(link.a) && hasRail(link.b);
+      expect([keyOf.get(link.a), keyOf.get(link.b), link.mode]).toEqual([keyOf.get(link.a), keyOf.get(link.b), rail ? "rail" : "cart"]);
     }
-    expect(linkOf("as-chn-sichuan", "as-chn-hubei")?.mode).toBe("cart");
+    const linkOf = (x: string, y: string) => {
+      const a = Math.min(idOf.get(x) ?? -1, idOf.get(y) ?? -1);
+      const b = Math.max(idOf.get(x) ?? -1, idOf.get(y) ?? -1);
+      return geography?.links.find((link) => link.a === a && link.b === b);
+    };
+    expect(linkOf("am-usa-illinois", "am-usa-indiana")?.mode).toBe("rail");
     const counts = { rail: 0, cart: 0, sea: 0 };
     for (const link of geography?.links ?? []) counts[link.mode] += 1;
     expect(counts.rail).toBeGreaterThan(0);
     expect(counts.cart).toBeGreaterThan(0);
+  });
+
+  test("§45.25 (N2): the geography carries N1's railway route length of every province", () => {
+    const n1 = JSON.parse(readFileSync(join(ROOT, "packages/data/data/historical/n1/railways_1900.json"), "utf8")) as { provinces: Record<string, { routeKm: number }> };
+    const fromN1 = Object.entries(n1.provinces).map(([key, entry]) => ({ provinceId: idOf.get(key) ?? -1, km: entry.routeKm })).sort((x, y) => x.provinceId - y.provinceId);
+    expect(geography?.railRouteKm).toEqual(fromN1);
   });
 
   test("§45.16 (Q201): every carried good has its tonnes per unit, and no other good has", () => {

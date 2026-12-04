@@ -12164,3 +12164,79 @@ that follow the state, roads at level 1, harbours as N1b)?
 - (b) Change it (say how).
 
 **Recommended: (a).**
+
+**Q223 and Q224 answered (2026-12-04, "Approve as recommended"): (a) to each.** Spain stays spread
+until its folders are downloaded by hand; N2 is built as planned.
+
+### 45.26 N2 built: the infrastructure state, and links that follow it (2026-12-04)
+
+**Built** (fixture tests first):
+- **State** (`economy/infrastructure.ts`; `World.infrastructure`, schema 41): each province's railway
+  route length (km) and road level (1 everywhere at the opening). Typed columns, saved and restored
+  exactly, validated, cloned with the world. Disabled and empty in worlds whose geography has no
+  railway data (the fixtures), which keep their links' data modes.
+- **Links** (S9's rule, Q224): a land link is rail when both its provinces have railway, else road
+  (cart); a sea link stays sea. `carriageTableFor` derives the modes from the state, and its memo
+  keys on which provinces have railway, so the table is recomputed only when that changes.
+- **Capacity** (derived, read from N3): route-km × 1,784 t-km a day per km of line × 2.
+  - 1,784 is the 1900 US traffic density: 141.6 billion revenue ton-miles (NBER Macrohistory, FRED
+    A033CAUSA239NNBR) over N1's 197,237 route-miles, in tonnes. Calibrated.
+  - The headroom of 2 is provisional.
+- **Data v24:** P2 reads N1's railway file, writes each province's route length into the transport
+  table, and sets each land link's mode by the same rule. The loader reads it into the geography.
+  - Harbours are not in the state yet: N1b's sources wait for Chrome. Their field joins the state
+    with that data (schema 42). This is a deviation from N2's plan, recorded here.
+- **Tests:**
+  - new `economy/province-infrastructure.test.ts` (7) and a data test (the geography carries N1's
+    lengths);
+  - changed: `data/province-geography-1900`'s §45.17 test of the old rule (rail in Europe and the
+    contiguous US), replaced by the N2 rule's test;
+  - the schema pins 40 → 41 in `architecture/naming-audits`, `money/local-currency-display` and
+    `money/money-calibration` (foreseen by N2's plan);
+  - the province, trade and data files touched: 85 of 85; `pnpm typecheck` and `pnpm lint` pass;
+  - every generator and N1 script passes `--check`; scenario, libs, worker and bench rebuilt.
+
+**What the rule does with the spread** (`scratch/n2links.mjs`): the spread gives a little railway to
+most provinces of a country, and the rule makes any link between two such provinces rail. Land links
+that are rail:
+
+| Market | Land links | The rule as approved | Each province ≥ half the link's length of railway |
+|---|---:|---:|---:|
+| China | 68 | 68 | 0 |
+| British India | 49 | 47 | 37 |
+| Russia | 314 | 310 | 206 |
+| United States | 101 | 101 | 100 |
+| Britain | 106 | 106 | 75 |
+| Ottoman Empire | 80 | 69 | 14 |
+| Between markets | 829 | 397 | 77 |
+| All | 3,658 | 2,835 (1,315 before N2) | 1,498 |
+
+China had 401 miles of railway in about 1900 (the table). The approved rule gives its
+whole interior rail carriage, at an eighth of the cart rate.
+
+**60 days of the 1900 world** (seed 20261023, alone; `out/n2-d60`, instrument `out/n2-half-d60`):
+
+| | Hungry, day 28 / 42 / 56, M | Coal used, k t a day, day 28 / 56 | Iron ore used, day 28 / 56 |
+|---|---:|---:|---:|
+| Baseline (§43.3) | 1.4 / 4.9 / 6.5 | 745 / 759 | 19.1 / 15.6 |
+| Step 4 (§45.24) | 5.2 / 23.9 / 27.2 | 433 / 427 | 5.4 / 2.6 |
+| **N2, the rule as approved** | 3.0 / 11.5 / 17.9 | 486 / 334 | 5.1 / 2.4 |
+| N2 with the half-link rule (instrument) | 5.0 / 21.4 / 25.8 | 453 / 319 | 5.1 / 1.7 |
+
+- Most of N2's gain in hunger comes from rail carriage in the interior of China and the other
+  markets where the spread put a little track in every province. The half-link instrument, which
+  keeps China on carts, loses most of it.
+- Coal is a little better early and no better late; iron ore still collapses. The hub model's faults stay until N3.
+- The full suite was not run yet. It runs before N3, as planned.
+
+**Q225. When is a land link rail?**
+- (a) The rule as approved: both provinces have any railway.
+- (b) **Both provinces have railway at least half the link's length:** enough track in each to run
+  from the border to its centre. It keeps China's 1900 interior on carts, as it was. China's few
+  lines then need their provinces authored from the sources, since the spread puts only 42 km
+  in Zhili.
+- (c) The rule as approved, but only where the railway is placed by line data. Spread countries
+  stay on carts until their lines are sourced.
+
+**Recommended: (b).** The rule then follows the amount of track, not its mere presence. China's
+hunger has a remedy that is true to 1900 in N3: neighbours feeding neighbours, and rivers.

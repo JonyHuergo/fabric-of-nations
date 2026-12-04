@@ -96,6 +96,9 @@ const INPUTS = {
   sourcedPopulation: join(MAP, "province_population_1900.json"),
   worldMap: join(MAP, "world_map_1900.json"),
   marketHubs: join(MAP, "market_hubs_1900.json"),
+  // S1 §45.25 (N2): N1's railway route length by province (built after P5b from its people and
+  // buildings, which the transport table does not change).
+  railways: join(DATA, "historical/n1/railways_1900.json"),
   professions: join(DATA, "historical_professions.json"),
   buildingDefinitions: join(DATA, "historical_buildings.json"),
   ...Object.fromEntries(BUNDLES.map((bundle) => [bundle, join(MAP, `${bundle}.json`)])),
@@ -777,11 +780,18 @@ function build() {
     };
     const links = new Map();
     const provinceKeyOf = new Map(provinces.map((province) => [province.id, province.key]));
-    const marketKeyOf = new Map(marketRows.flatMap((market) => market.provinceIds.map((id) => [id, market.key])));
-    const NON_EUROPEAN_PREFIXES = new Set(["as", "af", "am", "oc"]);
-    const european = (id) => !NON_EUROPEAN_PREFIXES.has(provinceKeyOf.get(id).split("-")[0]);
-    const unitedStates = (id) => marketKeyOf.get(id) === "customs-usa" && provinceKeyOf.get(id).startsWith("am-");
-    const landMode = (a, b) => ((european(a) && european(b)) || (unitedStates(a) && unitedStates(b)) ? "rail" : "cart");
+    // S1 §45.25 (N2, Q224): a land link is rail when both its provinces have railway (N1), else
+    // cart; the sim derives the same rule from its infrastructure state.
+    const idOfKey = new Map(provinces.map((province) => [province.key, province.id]));
+    const railKm = new Map(
+      Object.entries(read(INPUTS.railways).provinces).map(([key, entry]) => {
+        const id = idOfKey.get(key);
+        if (id === undefined) throw new Error(`railways_1900.json names unknown province ${key}`);
+        return [id, entry.routeKm];
+      }),
+    );
+    const hasRail = (id) => (railKm.get(id) ?? 0) > 0;
+    const landMode = (a, b) => (hasRail(a) && hasRail(b) ? "rail" : "cart");
     for (const border of borders) {
       if (border.b < 0) continue;
       const a = Math.min(border.a, border.b);
@@ -863,7 +873,7 @@ function build() {
     });
     return {
       description:
-        "S1 §45.12 (O6 step 1), §45.17 (step 2): the province transport table. coastalProvinceIds: provinces whose border runs along the land mask's coastline, or islands; links: land borders and coastwise sea links within a market, km between the provinces' places, with their carriage mode (sea; rail where both provinces are in Europe or in the contiguous United States; else cart; provisional); hubs: the authored main 1900 port of the large markets (market_hubs_1900.json), else each market's coastal province with the most town dwellers.",
+        "S1 §45.12 (O6 step 1), §45.17 (step 2): the province transport table. coastalProvinceIds: provinces whose border runs along the land mask's coastline, or islands; links: land borders and coastwise sea links within a market, km between the provinces' places, with their carriage mode (sea; rail where both provinces have railway in 1900, N1; else cart); railRouteKm: each province's 1900 railway route length, km (N1, historical/n1/railways_1900.json); hubs: the authored main 1900 port of the large markets (market_hubs_1900.json), else each market's coastal province with the most town dwellers.",
       generator: "scripts/p2/build-province-scenario.mjs",
       method: { coastEpsDegrees: COAST_EPS_DEGREES, coastMinVertices: COAST_MIN_VERTICES, seaLinkNeighbours: SEA_LINK_NEIGHBOURS },
       status: "provisional",
@@ -872,6 +882,7 @@ function build() {
       coastalProvinceIds: coastalIds,
       links: [...links.values()].sort((x, y) => x.a - y.a || x.b - y.b),
       hubs,
+      railRouteKm: [...railKm].filter(([, km]) => km > 0).sort(([x], [y]) => x - y).map(([provinceId, km]) => ({ provinceId, km })),
     };
   })();
 
@@ -1072,6 +1083,7 @@ function build() {
       provinceSeaLinks: transport.links.filter((link) => link.kind === "sea").length,
       provinceRailLinks: transport.links.filter((link) => link.mode === "rail").length,
       provinceCartLinks: transport.links.filter((link) => link.mode === "cart").length,
+      provincesWithRailway: transport.railRouteKm.length,
       authoredHubs: transport.hubs.filter((hub) => hub.by === "authored").length,
       provincesWithPopulation: new Set(popRows.map((row) => row.provinceId)).size,
     },

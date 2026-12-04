@@ -13,6 +13,7 @@ import { refreshLabourEmployment } from "./labourMarket.js";
 import { normaliseFarmTechniques } from "./agriculture.js";
 import { assertValidResourceState, createResourceState } from "./resourceState.js";
 import { createProvincePriceState } from "./provincePrices.js";
+import { createInfrastructureState } from "./infrastructure.js";
 import { calibrateDemographyForCountries } from "./demographyFactors.js";
 import { assertValidDayIndex } from "../calendar.js";
 import {
@@ -1532,6 +1533,8 @@ export function createEconomyWorld(
   // S1 §45.15 (O6 step 2): province prices, opening at each market's price (step 4 brings
   // opening prices by province); enabled only where the definitions carry province geography.
   world.provincePrices = createProvincePriceState(world.provinceEconomies, world.markets, scenario.definitions);
+  // S1 §45.25 (N2): each province's railway and road, from the geography's opening railway data.
+  world.infrastructure = createInfrastructureState(world.provinceEconomies, scenario.definitions);
   assertValidBuildingJobMixes(world.buildings, scenario.definitions);
   assertValidHydroBuildings(world.buildings, world.provinceEconomies, scenario.definitions);
 

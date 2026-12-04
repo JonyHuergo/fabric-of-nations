@@ -12,6 +12,7 @@
     "sourcedPopulation": "a2824b8ce44e00db725ca23dd0ff07561354e1f60bb857fbec3229ffe2380b20",
     "worldMap": "eacf535de75b7c44392c8e91e092b0e3bf9c553b58d17bc81cb5657762798389",
     "marketHubs": "60e6db1dae042d7332eb59c9d81404d1b2b5d158d7114daa47e4e9b3136c73a1",
+    "railways": "397256f0b7c67e45e1107365394787f5953a9c775db64a1a025e108a8998dce4",
     "professions": "da52e8a5b74b1b0e08547f0359e609d00ffb0a53ea5c265d7db8b31c7510a71f",
     "buildingDefinitions": "7683e994533ae6309edeb982091093e4ea4ddb261c9ba1f72cdcf2364fe369b3",
     "provinces_1900": "946169009f95cb32523dd02cd497faadb6fcd9439c04fd18491722be66006f0a",
@@ -27,7 +28,7 @@
     "countries_1900.json": "8f2bbdb5198548e98594e8776244b29a3e8ba820f6ccd2886912a21542a37321",
     "markets_1900.json": "535e6e0102b6739640f4807af62eb108e81dc2a870575caec1dcf16cc8e7964b",
     "trade_routes_1900.json": "390836703e0f232b7f45308f89ed19d6d7890a06a647b2f8b9c3e7a4cb9d14df",
-    "province_transport_1900.json": "21212e7dd0530d3814c9fb5bf89707374509a11fc8afb4fb85da10dc12476c7c",
+    "province_transport_1900.json": "bbb5912f09d3349cd4a661f6d9eb3ae403371886ab115c340025bfdbdba276c5",
     "employment_1900.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
   },
   "counts": {
@@ -40,8 +41,9 @@
     "coastalProvinces": 847,
     "provinceLinks": 4465,
     "provinceSeaLinks": 807,
-    "provinceRailLinks": 1315,
-    "provinceCartLinks": 2343,
+    "provinceRailLinks": 2835,
+    "provinceCartLinks": 823,
+    "provincesWithRailway": 1278,
     "authoredHubs": 21,
     "provincesWithPopulation": 1627
   },

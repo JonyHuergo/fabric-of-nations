@@ -2877,11 +2877,26 @@ function readProvinceGeography(
     if (marketId === undefined) errors.push(`${path}.marketKey ${JSON.stringify(marketKey)} is not a market`);
     return { marketId: marketId ?? -1, provinceId: numberField(hub, "provinceId", path, errors) };
   });
+  // S1 §45.25 (N2): each province's 1900 railway route length (N1), when present.
+  const rail = record.railRouteKm;
+  let railDefs: { provinceId: number; km: number }[] | undefined;
+  if (rail !== undefined) {
+    if (!Array.isArray(rail)) {
+      errors.push(`${file}.railRouteKm must be an array`);
+    } else {
+      railDefs = rail.map((value, index) => {
+        const path = `${file}.railRouteKm[${String(index)}]`;
+        const entry = assertRecord(value, path, errors);
+        return { provinceId: numberField(entry, "provinceId", path, errors), km: numberField(entry, "km", path, errors) };
+      });
+    }
+  }
   if (errors.length > 0) throw new HistoricalDataError(errors);
   const geography: ProvinceGeographyDefinitions = {
     coastalProvinceIds: [...(coastal as number[])],
     links: linkDefs,
     hubs: hubDefs.sort((left, right) => left.marketId - right.marketId),
+    ...(railDefs === undefined ? {} : { railRouteKm: railDefs }),
   };
   try {
     assertValidProvinceGeography(geography, provinces, file);

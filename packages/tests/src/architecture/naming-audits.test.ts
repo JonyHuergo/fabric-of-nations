@@ -215,8 +215,9 @@ describe("M14 monetary equivalence and determinism", () => {
     // P6 (D-153) 34, P7 (D-154) 35; the P7 close (D-169) 36: the monthly labour report by country.
     // Statecraft S1 (F1) 37: freight owed and the armaments good id; no system reserve.
     // Statecraft S1 (F4) 38: the private expansions and the buildings' runs of profit.
-    // Statecraft S1 §41 39: the wage curves' anchors; S1 §45.15 (O6 step 2) 40: province prices.
-    expect(envelope.schemaVersion).toBe(40);
+    // Statecraft S1 §41 39: the wage curves' anchors; S1 §45.15 (O6 step 2) 40: province prices;
+    // S1 §45.25 (N2) 41: the province infrastructure.
+    expect(envelope.schemaVersion).toBe(41);
     expect(hasLegacyMonetaryKey(envelope.payload)).toBe(false);
     expect(save).toContain("balanceRUSD");
     expect(save).not.toMatch(/SUSD|Susd|susd/);

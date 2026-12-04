@@ -154,7 +154,8 @@ import { accountRecords, accountTableFromRecords, type AccountTable } from "./ec
 import { populationFields, populationTableFromRecords, type PopBlockRecord } from "./population/blockTable.js";
 import { lotListFromLots, lotRecords } from "./economy/lotList.js";
 import { emptyProvincePriceState } from "./economy/provincePrices.js";
-import type { ProvincePriceState } from "./economy/types.js";
+import { emptyInfrastructureState } from "./economy/infrastructure.js";
+import type { ProvinceInfrastructureState, ProvincePriceState } from "./economy/types.js";
 /** Maximum accepted length of one encoded typed array. */
 export const MAX_TYPED_ARRAY_LENGTH = 10_000_000;
 
@@ -1071,6 +1072,7 @@ export type SerializedWorld = {
   readonly labourMarket?: SerializedLabourMarket;
   /** S1 §45.15 (schema 40): written only when province prices are enabled; absent means disabled. */
   readonly provincePrices?: SerializedProvincePriceState;
+  readonly infrastructure?: SerializedInfrastructureState;
   readonly military: SerializedMilitaryState;
   /** M12a provincial ownership/control state; definitions and geometry are static. */
   readonly provinces: SerializedProvinceState;
@@ -1246,6 +1248,32 @@ function decodeProvincePriceState(value: unknown, path: string): ProvincePriceSt
     offtakeObserved: record.offtakeObserved,
     edge,
   };
+}
+
+/** S1 §45.25 (schema 41): the save encoding of the infrastructure state. */
+export interface SerializedInfrastructureState {
+  readonly provinceIds: readonly number[];
+  readonly railRouteKm: EncodedTypedArray;
+  readonly roadLevel: EncodedTypedArray;
+}
+
+function encodeInfrastructureState(state: ProvinceInfrastructureState): SerializedInfrastructureState {
+  return { provinceIds: [...state.provinceIds], railRouteKm: encodeTypedArray(state.railRouteKm), roadLevel: encodeTypedArray(state.roadLevel) };
+}
+
+/** Absent means disabled; the structure is validated with the world (`assertValidWorld`). */
+function decodeInfrastructureState(value: unknown, path: string): ProvinceInfrastructureState {
+  if (value === undefined) return emptyInfrastructureState();
+  const record = requireRecord(value, path);
+  const provinceIds = requireArray(record.provinceIds, `${path}.provinceIds`).map((entry, index) =>
+    requireInteger(entry, `${path}.provinceIds[${String(index)}]`, 0, 0xffff_ffff),
+  );
+  const railRouteKm = decodeTypedArray(record.railRouteKm);
+  const roadLevel = decodeTypedArray(record.roadLevel);
+  if (!(railRouteKm instanceof Float64Array) || !(roadLevel instanceof Uint8Array)) {
+    throw new SaveFormatError(`${path}: railRouteKm must be Float64Array, roadLevel Uint8Array`);
+  }
+  return { enabled: true, provinceIds, railRouteKm, roadLevel };
 }
 
 /** Decode and validate a tagged typed array from untrusted save data. */
@@ -1952,6 +1980,7 @@ export function encodeWorld(world: World): SerializedWorld {
     resources: encodeResourceState(world.resources),
     ...(world.labourMarket.enabled ? { labourMarket: encodeLabourMarket(world.labourMarket) } : {}),
     ...(world.provincePrices.enabled ? { provincePrices: encodeProvincePriceState(world.provincePrices) } : {}),
+    ...(world.infrastructure.enabled ? { infrastructure: encodeInfrastructureState(world.infrastructure) } : {}),
     priceIndex: {
       basket: [...world.priceIndex.basket]
         .sort((left, right) => left.goodId - right.goodId)
@@ -4578,6 +4607,7 @@ function decodeWorldPayload(value: unknown): World {
     throw new SaveFormatError(errorMessage(error));
   }
   const provincePrices = decodeProvincePriceState(payload.provincePrices, "save payload.provincePrices");
+  const infrastructure = decodeInfrastructureState(payload.infrastructure, "save payload.infrastructure");
   const monetary = decodeMonetaryState(payload.monetary, "save payload.monetary");
   const military = decodeMilitaryState(payload.military, "save payload.military");
   const provinces = decodeProvinceState(payload.provinces);
@@ -4625,6 +4655,7 @@ function decodeWorldPayload(value: unknown): World {
     resources,
     labourMarket,
     provincePrices,
+    infrastructure,
     diagnostics: {
       invariantFailureCount,
       invalidActionCount,

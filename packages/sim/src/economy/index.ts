@@ -79,6 +79,17 @@ export {
   type ProvinceCarriageTable,
 } from "./carriage.js";
 export {
+  assertValidInfrastructureState,
+  assertValidRailData,
+  cloneInfrastructureState,
+  createInfrastructureState,
+  emptyInfrastructureState,
+  linksFollowingInfrastructure,
+  railCapacityTkmPerDay,
+  railSignature,
+} from "./infrastructure.js";
+export { carriageTableFor } from "./provinceRound.js";
+export {
   applyMonetaryPolicy,
   assertValidMonetaryState,
   assertValidPriceIndexState,

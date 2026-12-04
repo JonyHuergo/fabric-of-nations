@@ -16,6 +16,7 @@ import type { Id } from "../types.js";
 import type { World } from "../world.js";
 import { CARRIAGE_ROUTE_NONE, computeProvinceCarriage, type ProvinceCarriageTable } from "./carriage.js";
 import { freightGoodId } from "./purchaseGoods.js";
+import { linksFollowingInfrastructure, railSignature } from "./infrastructure.js";
 import type { EconomyDefinitions, Market, ProvinceGeographyDefinitions } from "./types.js";
 
 export interface ProvinceRoundContext {
@@ -41,15 +42,19 @@ export interface ProvinceRoundContext {
   readonly freightGoodId: Id | null;
 }
 
-/** The carriage table of the day's province markets, recomputed only when they change. */
+/**
+ * The carriage table of the day's province markets, recomputed only when they change: the
+ * provinces' markets, or (S1 §45.25, N2) which provinces have railway, since a land link is rail
+ * only when both its provinces have it.
+ */
 const carriageMemo = new WeakMap<ProvinceGeographyDefinitions, { readonly key: string; readonly table: ProvinceCarriageTable }>();
 
 export function carriageTableFor(world: World, geography: ProvinceGeographyDefinitions): ProvinceCarriageTable {
   const provinces = world.provinceEconomies.map((province) => ({ id: province.id, marketId: province.marketId }));
-  const key = provinces.map((province) => `${String(province.id)}:${String(province.marketId)}`).join(",");
+  const key = `${provinces.map((province) => `${String(province.id)}:${String(province.marketId)}`).join(",")}|${railSignature(world.infrastructure)}`;
   const cached = carriageMemo.get(geography);
   if (cached !== undefined && cached.key === key) return cached.table;
-  const table = computeProvinceCarriage(geography, provinces);
+  const table = computeProvinceCarriage(linksFollowingInfrastructure(geography, world.infrastructure), provinces);
   carriageMemo.set(geography, { key, table });
   return table;
 }

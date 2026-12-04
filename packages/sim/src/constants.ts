@@ -123,8 +123,10 @@ export const SIM_VERSION = "0.35.0";
  * Statecraft S1 §45.15 (schema 40, O6 step 2): `World.provincePrices`, each province's price,
  * smoothed offtake and range edge of each storable good, written when enabled. Schema-39 saves
  * are rejected.
+ * Statecraft S1 §45.25 (schema 41, N2): `World.infrastructure`, each province's railway route
+ * length and road level, written when enabled. Schema-40 saves are rejected.
  */
-export const WORLD_SCHEMA_VERSION = 40;
+export const WORLD_SCHEMA_VERSION = 41;
 
 /** Version of the save envelope itself. */
 export const SAVE_FORMAT_VERSION = 2;
@@ -166,10 +168,12 @@ export const SAVE_FORMAT_VERSION = 2;
  * `m3-economy-v21` (plan §45.12, O6 step 1: the province transport table, the true coast flag,
  * province links and market hubs, read as static geography), `m3-economy-v22` (plan §45.17,
  * O6 step 2's data: the authored hubs of the large markets, each link's carriage mode, and each
- * carried good's tonnes per unit) and `m3-economy-v23` (plan §45.22, O6 step 4: where each good's
- * 1900 price was observed, at the producer or at a market).
+ * carried good's tonnes per unit), `m3-economy-v23` (plan §45.22, O6 step 4: where each good's
+ * 1900 price was observed, at the producer or at a market) and `m3-economy-v24` (plan §45.25, N2:
+ * each province's 1900 railway route length, and land links that are rail where both provinces
+ * have railway).
  */
-export const DEFAULT_DATA_VERSION = "m3-economy-v23";
+export const DEFAULT_DATA_VERSION = "m3-economy-v24";
 
 /** Scenario identifier used by a world created without an explicit scenario. */
 export const DEFAULT_SCENARIO_ID = "m3-empty";

@@ -397,6 +397,32 @@ export interface ProvinceGeographyDefinitions {
   readonly links: readonly ProvinceLinkDef[];
   /** One hub per market, ascending market id. */
   readonly hubs: readonly MarketHubDef[];
+  /**
+   * S1 §45.25 (N2): the opening railway route length of each province, km (N1's data), ascending
+   * province id. Present: the world keeps an infrastructure state and its land links follow it.
+   * Absent (the fixtures): no infrastructure state; links keep their data modes.
+   */
+  readonly railRouteKm?: readonly ProvinceRailDef[];
+}
+
+/** S1 §45.25 (N2): a province's opening railway route length, km (finite, ≥ 0). */
+export interface ProvinceRailDef {
+  readonly provinceId: Id;
+  readonly km: number;
+}
+
+/**
+ * S1 §45.25 (N2, schema 41): the transport infrastructure of each province. Rows are every
+ * province of the world, ascending id. Plain data (typed arrays); changed only by construction
+ * (N5). Disabled and empty in worlds whose geography carries no railway data.
+ */
+export interface ProvinceInfrastructureState {
+  enabled: boolean;
+  provinceIds: Id[];
+  /** Railway route length, km, ≥ 0. Capacity is derived from it (`railCapacityTkmPerDay`). */
+  railRouteKm: Float64Array;
+  /** Road level, ≥ 1: level 1 is the cart road of 1900 (the cart rate). */
+  roadLevel: Uint8Array;
 }
 
 export interface BuildingInstance {

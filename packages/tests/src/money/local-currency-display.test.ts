@@ -574,8 +574,8 @@ describe("P3 month-end closing valuations", () => {
     // report by country); the closing valuations are unchanged.
     // Statecraft S1 (F1) to 37; S1 (F4) to 38 (the private expansions and the buildings'
     // runs of profit); S1 §41 to 39 (the wage curves' anchors); S1 §45.15 to 40 (province
-    // prices).
-    expect(WORLD_SCHEMA_VERSION).toBe(40);
+    // prices); S1 §45.25 to 41 (the province infrastructure).
+    expect(WORLD_SCHEMA_VERSION).toBe(41);
     const { world } = runToFirstClose();
     const summary = world.finance.periodSummaries[0];
     expect(summary?.closingValuations).toEqual([
