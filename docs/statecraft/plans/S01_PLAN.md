@@ -12267,3 +12267,146 @@ provinces from a source, not spread.
   - the touched files 85 of 85; `typecheck` and `lint` pass.
 - **60 days** (`out/n2b-d60`): hungry 1.9 / 5.0 / 21.4 / 25.8 M on days 7 / 28 / 42 / 56, the same as
   the instrument of §45.26 (the baseline: 1.4 / 1.4 / 4.9 / 6.5). The hub model's faults wait for N3.
+
+### 45.28 The full suite after N2 (2026-12-04)
+
+`pnpm test` from the root, alone on the machine, at `4729b92`: **11 of 134 suites failed, 15 of
+1,782 tests, 7,071 s.** By cause:
+
+- **On the known list, unchanged:**
+  - the six hash pins left for Q6: `determinism/perf-hash-equality`, `architecture/naming-audits`,
+    `determinism/replay`, `population/calibration`, `determinism/tick-validation` and
+    `serialization/economy-roundtrip`;
+  - `data/world-1900` (Q163), with the same values: cotton 0.688 of the 1900 crop, the wool clip
+    1.8 % off, the Russian and Italian mills 2.5 % off, and the protocol-22 snapshot 759,524
+    characters.
+- **Fixed in code: the app's save schema.** `app/src/storage/saveStorage.ts` still declared
+  schema 39 (`SUPPORTED_SAVE_SCHEMA_VERSION`). The app would have refused to store or offer this
+  build's saves on every platform. I missed it at schema 40 (§45.19) and again at schema 41
+  (§45.26). It is now 41. `ui-shell/save-library`, `save-storage-adapter` and `app-wiring` pass,
+  34 of 34.
+- **New, left failing: `money/money-calibration`, "runs a week and prices follow their goods'
+  balance (D-136)".**
+  - The test requires every daily price change in the US market to stay within the 5 % daily
+    bound and to follow the sign of that day's imbalance.
+  - On the first day, the five goods priced at the producer open (step 4, Q212): coal +51.5 %,
+    iron ore +32.7 %, crude oil +18.8 %, steel +2.9 % and machinery +0.9 %, each against a
+    negative imbalance. Days 2 and 3 keep the rule (`scratch/d136probe.mjs`).
+  - The opening is not a daily change, but the price record shows it as one.
+  - Step 4's test runs cut the `money` folder off at 30 minutes (§45.24), so this was not seen
+    then. Q229 decides it.
+
+### 45.29 N3's plan: trade along the province links (the plan, before any change)
+
+Assigned by Q215 to Q219 (a). **No code is changed until this is approved.**
+
+**What the code does today** (read for this plan):
+- A lot has no location. It counts as being in its owner building's province, and an import counts
+  as being at the hub. A market's lot table has one slot per owner (`inventory.ts`); 54 places read
+  `stockLots`. The opening lots are authored per owner building.
+- The round serves each buyer from its own province's lots, then lets the hub and upper-edge
+  provinces draw on the hub and lower-edge provinces (step 2). Prices are held in ranges around the
+  hub (Q208 to Q210, step 4). On the first day the whole market is pooled (Q210).
+- Trade (`trade.ts`) runs on 329 routes between market hubs. A shipment takes days, owes its
+  freight in transport services (F1) and pays duty at the border. It ships all the exportable stock
+  the margin allows, up to the route's capacity in RUSD a day.
+
+**The design:**
+1. **A lot has a location** (schema 42):
+   - `LotList` gains each lot's province, and a lot is one (owner, good, province).
+   - The lot table's slots become (owner, province) pairs.
+   - A building's output and its purchases sit in its own province; a shipment arrives at its
+     destination province.
+2. **The round serves each buyer from the lots in its own province.** Nothing else changes in the
+   round (tiers, pairing, settlement). The hub stage, the ranges and edges, Q208's hub rule,
+   Q210's edge-setting and the pooled first day go.
+3. **Each province's price follows its own stock-flow rule** (O4), within D2's band around its own
+   opening price. The market's price (`market.priceRUSD`) is its main port's price, for the readers
+   until step 3 and for the sea routes. The market's price record reports the main port's update.
+4. **Shipments along links** (a daily phase after settlement, generalised from `trade.ts`):
+   - A lot in province i ships to a linked province j when
+     p_j > p_i + carriage of the link + the transit charges + the duty at a border, plus the
+     shippers' margin of 5 % (`TRADE_MIN_MARGIN_RATE`).
+   - **How much, the destination's stock gap over H:** j takes at most
+     (T × ŝ_j − stock_j − already on the way to j) ÷ H a day, shared over its cheapest origins,
+     and no more than the lot. Before j's offtake is observed, its funded demand today. This is
+     the stock-flow form of the price rule, so the flows settle instead of swinging.
+   - **Transit:** the link's length at the mode's speed. Provisional: rail 400 km a day, cart 30,
+     sea 450. On arrival the lot is in j. The next day it may ship on, so goods travel one link at
+     a time along the price gradient.
+   - Freight is owed in transport services (F1), as today.
+   - **Across borders:** the 829 land links between markets join the network, with duty and the
+     convertibility rule. Sea trade between markets keeps today's routes between the hubs until the
+     harbours (N1b) let any port ship.
+5. **Capacity and the transit charge** (Q218 (a)):
+   - Each tonne-km shipped uses the capacity of the provinces at either end of the link, half the
+     link in each: railway capacity for rail links (N2), harbour capacity for sea links (N1b), and
+     unlimited for cart roads at level 1.
+   - When more is offered than the capacity, the day's shipments are rationed pro rata.
+   - The province's transit charge (RUSD a t-km) rises by the stock-flow rule on the refused tonnage
+     and falls when none is refused. It is paid to the infrastructure's owner (Q227), so money is
+     conserved.
+6. **The opening, when the world is made** (Q229 (a)):
+   - Goods priced at a market open at the market's 1900 price in every province.
+   - Goods priced at the producer open at the 1900 price in the provinces that make them.
+     Elsewhere they open at the 1900 price + the carriage of the cheapest path from a producing
+     province (one Dijkstra run from all producers, over the links as N2 sets them), within D2's
+     band. This needs only where the producers are, not a day's sales.
+   - The market's base and smoothed prices start at its main port's opening price. Step 4's
+     rebasing (Q214) goes with the pooled first day.
+   - **The opening stock sits where it will be used:** each opening lot is shared over its market's
+     provinces in proportion to their use of the good at the opening (the households' basket by
+     population, and producers' inputs at full staffing). Its owner is unchanged. Every province
+     then opens near its own stock target, as the pooled first day gave the hub model. Without
+     this every province without a producer would wait for its first cart.
+7. **Play** (N5): carried with construction, where the build decision and the AI's rule come.
+   N3 exposes the indicators: each province's traffic, its capacity used and its transit charge.
+
+**Tests** (fixture first):
+- a chain of three provinces: goods move one link at a time down the price gradient and stop when
+  the gap falls below the cost;
+- the stock gap limits the flow, and no overshoot occurs over 60 days;
+- capacity rations a day's shipments, and the charge rises, is paid to the owner, and falls;
+- across a border: duty, the convertibility rule;
+- the opening: producer goods by path from producers; the opening stock placed by use;
+- goods and money are conserved; determinism; the save round trip with lot locations;
+- `money/money-calibration`'s D-136 test passes unchanged (Q229 (a)).
+
+**Cost:** about 40 storable goods × about 1,000 provinces with stock × their links, about 5 each:
+about 200,000 checks a day, measured before adoption. The round does not grow.
+
+**Then:** 60 days, and the year only if the 60 days are not clearly worse. Then a note, and I stop
+for you.
+
+**Tests that will change:** step 2's round and rule tests (`province-round`, `province-price-rule`,
+`province-opening`, the trade fixture's hub access), which test the hub model this replaces, and
+the schema pins, 41 → 42. Each change is listed with its reason.
+
+**Q226. N3's plan as above?**
+- (a) **Approve.**
+- (b) Change it (say how).
+
+**Q227. Who earns the transit charge in 1900?**
+- (a) **The province's state** (its treasury) for railways and roads alike. Private railway companies
+  come with construction and firms (N5, S10).
+- (b) The "Railway and Shipping Company" buildings in the province.
+
+**Recommended: (a).** It needs no new owners, and most of Europe's lines were state-run or
+state-regulated. The United States, Britain and others, whose lines were private, follow with S10.
+
+**Q228. The transit speeds,** rail 400, cart 30 and sea 450 km a day, provisional until sourced?
+- (a) **Approve as provisional.**
+- (b) Source them first.
+
+**Recommended: (a).** They decide only when goods arrive, not what they cost.
+
+**Q229. The D-136 test and the first day's opening** (§45.28):
+- (a) **N3 opens every province when the world is made** (item 6), so the first day is an ordinary
+  day and the test passes unchanged. The pooled first day and step 4's rebasing go with the hub
+  model. Until N3 lands, the test stays failing, on the known list.
+- (b) Mark the opening in the price record now: a producer-opened good's update on its opening day
+  says so. The test applies the daily rule to every other update and checks the opening ones
+  against Q212. The test is restated.
+
+**Recommended: (a).** The test keeps its words and the code meets it. (b) restates a test for a
+rule that N3 removes.
