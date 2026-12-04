@@ -12410,3 +12410,62 @@ state-regulated. The United States, Britain and others, whose lines were private
 
 **Recommended: (a).** The test keeps its words and the code meets it. (b) restates a test for a
 rule that N3 removes.
+
+**Q226 to Q229 answered (2026-12-04, "Approve as recommended"): (a) each.** N3 is built as planned.
+The transit charge is paid to the province's state. The transit speeds are provisional: rail 400,
+cart 30 and sea 450 km a day. The opening is set when the world is made, and the D-136 test stays
+failing until N3 lands, then passes unchanged.
+
+### 45.30 N3 in progress: the planned shipment rule cannot feed a far province (2026-12-04)
+
+**Built so far** (not committed; `typecheck` of the simulation passes; 8 days of the 1900 world run
+without an error, about 4 s a day, 1.4 M hungry on day 7):
+- lots with a location, and lot-table slots of (owner, location) (schema 42);
+- the round serving each buyer from the lots in its own province only;
+- each province's own stock-flow price rule within D2's band around its own opening price, the
+  market's price its main port's;
+- the opening when the world is made, and the opening stock placed on the first day by funded
+  demand;
+- the goods in transit, the shipments phase as item 4 states it, railway capacity and the transit
+  charge (accounts and postings to the province's state);
+- sea trade between markets from the hub only, and only between markets with no land border.
+Tests are not yet written or changed.
+
+**The finding.** Item 4 sizes a destination's daily take as its stock gap ÷ H, from linked
+provinces whose stock lies above their own target. A model of that rule alone shows it cannot work
+(scratch, not committed). The model is a line: a producer, a middle province M and a far province C,
+links of 10 days, T = H = 60 days, run for 365 days.
+
+| Rule | M served | C served | Stock + transit, days of use |
+|---|---:|---:|---:|
+| Item 4 as planned: gap ÷ H | 87 % | 0 % | – |
+| Plus the day's use (a flow term) | 100 % | 0 % | – |
+| One link at a time, M forwarding C's unmet want | 100 % | 77–86 % | 21–42 |
+| Direct along the cheapest path, plus the day's use | 100 % | 100 % | 60 |
+
+- **No flow term.** Gap ÷ H closes a gap but does not replace what is used. A province's stock
+  settles near zero, it gets less than its use, and its price climbs to the band's top. The price
+  rule itself has the flow term (wanted = D + gap ÷ H); item 4 left it out.
+- **No pass-through.** A middle province's take is its own need. The far province's need never
+  reaches the producer, so nothing passes the middle. Forwarding the need one link at a time
+  delivers late and short.
+
+**Q230. How do goods reach a province that is not next to a producer?**
+- (a) **Direct, along the cheapest path.**
+  - A province short of its target takes, each day, (its use today − its output today + its stock
+    gap ÷ H), from the cheapest province with stock above its own target.
+  - The source may be anywhere it can reach: its market, and across the land borders. The price
+    test is the same: its price must exceed the source's plus carriage, charges and duty by 5 %.
+  - The consignment travels the whole path. It arrives after the sum of its links' days.
+  - It uses the railway capacity of every province it passes through, half of each link at each
+    end, and pays each one's transit charge.
+  - Cost: the cheapest paths between all provinces, recomputed when the railways change (about
+    1,700 Dijkstra runs), and for each good, each short province scans the provinces with stock to
+    spare. Measured before adoption.
+- (b) **One link at a time,** as planned, with the flow term, and each province forwards its
+  neighbours' unmet needs as its own. Goods stop in every province on the way.
+- (c) Something else (say what).
+
+**Recommended: (a).** It is the only rule that serves the far province in the model. It is also
+what you asked for: goods pass through provinces, and each province's railways limit and price
+what passes. The flow term belongs to (a) and (b) alike.
