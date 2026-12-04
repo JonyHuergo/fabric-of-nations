@@ -83,16 +83,16 @@ describe("S1 §45.12: the 1900 province geography", () => {
     }
   });
 
-  // §45.25 (N2, Q224) replaces §45.17's rule (rail in Europe and the contiguous United States).
-  test("§45.25 (N2): a land link is rail when both its provinces have railway (N1), else cart", () => {
+  // §45.25 (N2, Q224, Q225 (b)) replaces §45.17's rule (rail in Europe and the contiguous US).
+  test("§45.25 (N2): a land link is rail when both its provinces have railway at least half its length", () => {
     const railKm = new Map((geography?.railRouteKm ?? []).map((entry) => [entry.provinceId, entry.km]));
-    const hasRail = (id: number) => (railKm.get(id) ?? 0) > 0;
+    const railFor = (id: number, km: number) => (railKm.get(id) ?? 0) > 0 && (railKm.get(id) ?? 0) >= km / 2;
     for (const link of geography?.links ?? []) {
       if (link.kind === "sea") {
         expect(link.mode).toBe("sea");
         continue;
       }
-      const rail = hasRail(link.a) && hasRail(link.b);
+      const rail = railFor(link.a, link.km) && railFor(link.b, link.km);
       expect([keyOf.get(link.a), keyOf.get(link.b), link.mode]).toEqual([keyOf.get(link.a), keyOf.get(link.b), rail ? "rail" : "cart"]);
     }
     const linkOf = (x: string, y: string) => {
@@ -101,6 +101,8 @@ describe("S1 §45.12: the 1900 province geography", () => {
       return geography?.links.find((link) => link.a === a && link.b === b);
     };
     expect(linkOf("am-usa-illinois", "am-usa-indiana")?.mode).toBe("rail");
+    // China's railway lies in Zhili and Jiangsu (§45.26): its interior stays on carts.
+    expect(linkOf("as-chn-sichuan", "as-chn-hubei")?.mode).toBe("cart");
     const counts = { rail: 0, cart: 0, sea: 0 };
     for (const link of geography?.links ?? []) counts[link.mode] += 1;
     expect(counts.rail).toBeGreaterThan(0);

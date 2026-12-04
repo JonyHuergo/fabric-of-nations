@@ -6,9 +6,10 @@
  *   province of the world, ascending id. Created from the geography's opening railway data
  *   (N1); changed only by construction (N5). Disabled and empty when the geography carries no
  *   railway data (the fixtures).
- * - Links (S9's rule): a land link is rail when both its provinces have railway, else road
- *   (level 1: the cart rate); a sea link stays sea. Recomputed only when the state's railway
- *   flags change (the carriage table's memo keys on them).
+ * - Links (S9's rule, Q225 (b)): a land link is rail when both its provinces have railway at
+ *   least half the link's length (enough track in each to run from the border to its centre),
+ *   else road (level 1: the cart rate); a sea link stays sea. Recomputed only when the state
+ *   changes (the carriage table's memo keys on the railway lengths).
  * - Capacity (derived, read from N3): railway route-km × the 1900 US traffic density × the
  *   headroom, tonne-kilometres a day.
  */
@@ -106,18 +107,15 @@ export function railCapacityTkmPerDay(routeKm: number): number {
   return routeKm * RAIL_TRAFFIC_DENSITY_1900_TKM_PER_ROUTE_KM_PER_DAY * RAIL_CAPACITY_HEADROOM;
 }
 
-/** The provinces that have railway, as a string key for the carriage memo ("" when disabled). */
+/** Every province's railway length, as an exact string key for the carriage memo ("" when disabled). */
 export function railSignature(state: ProvinceInfrastructureState): string {
-  if (!state.enabled) return "";
-  let key = "";
-  for (let index = 0; index < state.provinceIds.length; index += 1) key += (state.railRouteKm[index] as number) > 0 ? "1" : "0";
-  return key;
+  return state.enabled ? state.railRouteKm.join(",") : "";
 }
 
 /**
  * The geography with each land link's mode following the state: rail when both provinces have
- * railway, else cart (road level 1). Sea links and everything else unchanged. The geography
- * itself when the state is disabled.
+ * railway at least half the link's length (Q225 (b)), else cart (road level 1). Sea links and
+ * everything else unchanged. The geography itself when the state is disabled.
  */
 export function linksFollowingInfrastructure(
   geography: ProvinceGeographyDefinitions,
@@ -125,12 +123,12 @@ export function linksFollowingInfrastructure(
 ): ProvinceGeographyDefinitions {
   if (!state.enabled) return geography;
   const row = new Map(state.provinceIds.map((id, index) => [id, index]));
-  const hasRail = (id: Id): boolean => {
+  const railOf = (id: Id): number => {
     const index = row.get(id);
-    return index !== undefined && (state.railRouteKm[index] as number) > 0;
+    return index === undefined ? 0 : (state.railRouteKm[index] as number);
   };
   const links: ProvinceLinkDef[] = geography.links.map((link) =>
-    link.kind === "sea" ? link : { ...link, mode: hasRail(link.a) && hasRail(link.b) ? "rail" : "cart" },
+    link.kind === "sea" ? link : { ...link, mode: railOf(link.a) > 0 && railOf(link.a) >= link.km / 2 && railOf(link.b) > 0 && railOf(link.b) >= link.km / 2 ? "rail" : "cart" },
   );
   return { ...geography, links };
 }

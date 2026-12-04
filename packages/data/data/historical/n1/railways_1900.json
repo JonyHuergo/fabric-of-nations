@@ -5,6 +5,7 @@
     "weight": "town dwellers (population × urban share) + non-farm jobs (every building outside agriculture: level × reference throughput × workers per throughput unit)"
   },
   "sources": {
+    "syb-1899": "The Statesman's Year-Book 1899 (American edition), p. 407, China, communications: the railways open and building. Wikisource transcription of the djvu, https://en.wikisource.org/wiki/Page:Statesman%27s_Year-Book_1899_American_Edition.djvu/823 (not proofread; facts only); public domain.",
     "syb-canada-1902": "Statistical Year-Book of Canada for 1902 (Department of Agriculture, Ottawa, 1903), pp. 384-385, 'Steam railways in the British Empire' and 'Railways in foreign countries', miles of railway, 'compiled from a variety of sources'. Statistics Canada historical collection, https://www66.statcan.gc.ca/eng/1902/190203980384_p.%20384.pdf and 190203990385_p.%20385.pdf; public domain.",
     "atack-2016": "Jeremy Atack, \"Historical Geographic Information Systems (GIS) database of U.S. Railroads for 1826-1911\" (May 2016; revised 31 Oct 2023), file RR1826-1911Modified103123, https://my.vanderbilt.edu/jeremyatack/data-downloads/. No licence stated; used with the author's suggested citation (designer, Q220 (a), 2026-11-30).",
     "ciccarelli-groote-2020": "Carlo Ciccarelli and Peter Groote, \"GIS dataset of Italian railway development, 1839-1913\", Mendeley Data V1, DOI 10.17632/rjwccjgy7z.1, CC BY 4.0; see Ciccarelli and Groote (2017), Rivista di Storia Economica, and (2018), Scienze Regionali. Layer ItalyRailways of the authors' ArcGIS Online feature service.",
@@ -318,12 +319,20 @@
       "provinces": 30
     },
     {
-      "row": "China",
+      "row": "China: Shanghai-Woosung",
       "page": 384,
-      "miles": 401,
-      "km": 645.347,
-      "method": "spread",
-      "provinces": 30
+      "miles": 12,
+      "km": 19.312,
+      "method": "placed",
+      "provinces": 1
+    },
+    {
+      "row": "China: the northern lines",
+      "page": 384,
+      "miles": 389,
+      "km": 626.035,
+      "method": "placed",
+      "provinces": 1
     },
     {
       "row": "Dutch Possessions, Java and Sumatra",
@@ -2821,121 +2830,13 @@
       "routeKm": 164.994,
       "method": "spread"
     },
-    "as-chn-anhui": {
-      "routeKm": 28.792,
-      "method": "spread"
-    },
-    "as-chn-eastern-and-gobi-mongolia": {
-      "routeKm": 0.482,
-      "method": "spread"
-    },
-    "as-chn-fengtian": {
-      "routeKm": 17.973,
-      "method": "spread"
-    },
-    "as-chn-fujian": {
-      "routeKm": 13.561,
-      "method": "spread"
-    },
-    "as-chn-gansu": {
-      "routeKm": 15.129,
-      "method": "spread"
-    },
-    "as-chn-guangdong": {
-      "routeKm": 44.637,
-      "method": "spread"
-    },
-    "as-chn-guangxi": {
-      "routeKm": 20.803,
-      "method": "spread"
-    },
-    "as-chn-guizhou": {
-      "routeKm": 15.569,
-      "method": "spread"
-    },
-    "as-chn-heilongjiang": {
-      "routeKm": 10.975,
-      "method": "spread"
-    },
-    "as-chn-henan": {
-      "routeKm": 44.663,
-      "method": "spread"
-    },
-    "as-chn-hubei": {
-      "routeKm": 31.473,
-      "method": "spread"
-    },
-    "as-chn-hunan": {
-      "routeKm": 36.222,
-      "method": "spread"
-    },
-    "as-chn-inner-mongolia": {
-      "routeKm": 9.88,
-      "method": "spread"
-    },
     "as-chn-jiangsu": {
-      "routeKm": 56.989,
-      "method": "spread"
-    },
-    "as-chn-jiangxi": {
-      "routeKm": 17.124,
-      "method": "spread"
-    },
-    "as-chn-jilin": {
-      "routeKm": 15.22,
-      "method": "spread"
-    },
-    "as-chn-khalkha-mongolia": {
-      "routeKm": 0.904,
-      "method": "spread"
-    },
-    "as-chn-qinghai": {
-      "routeKm": 1.784,
-      "method": "spread"
-    },
-    "as-chn-rehe": {
-      "routeKm": 8.243,
-      "method": "spread"
-    },
-    "as-chn-shaanxi": {
-      "routeKm": 15.923,
-      "method": "spread"
-    },
-    "as-chn-shandong": {
-      "routeKm": 56.347,
-      "method": "spread"
-    },
-    "as-chn-shanxi": {
-      "routeKm": 18.139,
-      "method": "spread"
-    },
-    "as-chn-sichuan": {
-      "routeKm": 67.995,
-      "method": "spread"
-    },
-    "as-chn-western-mongolia": {
-      "routeKm": 0.228,
-      "method": "spread"
-    },
-    "as-chn-xing-an": {
-      "routeKm": 1.951,
-      "method": "spread"
-    },
-    "as-chn-xinjiang": {
-      "routeKm": 5.737,
-      "method": "spread"
-    },
-    "as-chn-yunnan": {
-      "routeKm": 16.393,
-      "method": "spread"
-    },
-    "as-chn-zhejiang": {
-      "routeKm": 26.309,
-      "method": "spread"
+      "routeKm": 19.312,
+      "method": "placed"
     },
     "as-chn-zhili": {
-      "routeKm": 41.941,
-      "method": "spread"
+      "routeKm": 626.035,
+      "method": "placed"
     },
     "as-dei-aceh": {
       "routeKm": 37.326,
@@ -5029,10 +4930,6 @@
       "routeKm": 288.777,
       "method": "spread"
     },
-    "oc-gap-chn-residual": {
-      "routeKm": 3.962,
-      "method": "spread"
-    },
     "oc-gap-gbr-residual": {
       "routeKm": 743.857,
       "method": "spread"
@@ -5881,10 +5778,11 @@
   },
   "totals": {
     "worldKm": 815683.132,
-    "provincesWithRailway": 1278,
+    "provincesWithRailway": 1250,
     "byMethod": {
       "lines": 337193.646,
-      "spread": 478489.486,
+      "placed": 645.347,
+      "spread": 477844.139,
       "spread by population": 0
     }
   }

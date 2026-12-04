@@ -6,6 +6,7 @@
     "kmPerMile": 1.609344
   },
   "sources": {
+    "syb-1899": "The Statesman's Year-Book 1899 (American edition), p. 407, China, communications: the railways open and building. Wikisource transcription of the djvu, https://en.wikisource.org/wiki/Page:Statesman%27s_Year-Book_1899_American_Edition.djvu/823 (not proofread; facts only); public domain.",
     "syb-canada-1902": "Statistical Year-Book of Canada for 1902 (Department of Agriculture, Ottawa, 1903), pp. 384-385, 'Steam railways in the British Empire' and 'Railways in foreign countries', miles of railway, 'compiled from a variety of sources'. Statistics Canada historical collection, https://www66.statcan.gc.ca/eng/1902/190203980384_p.%20384.pdf and 190203990385_p.%20385.pdf; public domain."
   },
   "rows": [
@@ -48,7 +49,8 @@
     { "row": "Switzerland", "page": 384, "miles": 2458, "territories": ["che-home"] },
     { "row": "Turkey in Europe", "page": 384, "miles": 1952, "territories": ["ott-home"], "excludePrefixes": ["af-", "as-", "oc-"] },
     { "row": "Asiatic Turkey", "page": 384, "miles": 1715, "territories": ["ott-home"], "includePrefixes": ["as-"] },
-    { "row": "China", "page": 384, "miles": 401, "territories": ["chn-home"] },
+    { "row": "China: Shanghai-Woosung", "page": 384, "miles": 12, "provinces": ["as-chn-jiangsu"], "placedBy": "syb-1899", "note": "the table's 401 miles for China, placed by the 1899 Year-Book (p. 407): the Shanghai-Woosung railway, 12 miles, opened August 1898" },
+    { "row": "China: the northern lines", "page": 384, "miles": 389, "provinces": ["as-chn-zhili"], "placedBy": "syb-1899", "note": "the rest of the table's 401 miles: every other line the 1899 Year-Book (p. 407) names as open lies in Zhili (Tientsin-Peking, 73 miles, June 1897; the K'ai-p'ing mines line by Petang and Taku to Tientsin and Lin-si, being carried on to Shan-hai-kwan); the Niuchwang extension into Fengtian was only conceded" },
     { "row": "Dutch Possessions, Java and Sumatra", "page": 384, "miles": 1335, "territories": ["dei"] },
     { "row": "Japan", "page": 384, "miles": 4750, "territories": ["jpn-home"] },
     { "row": "Persia", "page": 384, "miles": 34, "territories": ["per-home"] },

@@ -26,6 +26,8 @@
  *    share) + non-farm jobs (level × reference throughput × workers per throughput unit, every
  *    building outside agriculture). Never by potential. A row whose provinces all weigh nothing
  *    is spread by population.
+ *  - "placed": a row a source places on named provinces (`placedBy`; China's lines, §45.26) is
+ *    shared over them by the same weights (all of it when there is one).
  *  - A territory with no row has no railway in this source.
  *
  * Usage: node scripts/n1/build-railways-1900.mjs [--check]
@@ -165,7 +167,12 @@ for (const row of table.rows) {
       method = "spread by population";
     }
     if (shares === null) throw new Error(`${row.row}: its provinces have no people`);
-    for (const [key, value] of shares) add(key, value, method === "spread" ? "spread" : "spread by population");
+    // A row placed on named provinces by a source (China's lines, §45.26) is "placed".
+    if (row.placedBy !== undefined) {
+      if (table.sources[row.placedBy] === undefined) throw new Error(`${row.row}: unknown source ${row.placedBy}`);
+      method = "placed";
+    }
+    for (const [key, value] of shares) add(key, value, method);
   }
   rows.push({ row: row.row, page: row.page, miles: row.miles, km: Math.round(km * 1000) / 1000, method, provinces: keys.length, ...(row.check === undefined ? {} : { check: row.check }) });
 }
@@ -196,7 +203,7 @@ const output = {
   totals: {
     worldKm: round([...routeKm.values()].reduce((sum, value) => sum + value, 0)),
     provincesWithRailway: routeKm.size,
-    byMethod: Object.fromEntries(["lines", "spread", "spread by population"].map((method) => [method, round([...routeKm].filter(([key]) => methodOf.get(key) === method).reduce((sum, [, km]) => sum + km, 0))])),
+    byMethod: Object.fromEntries(["lines", "placed", "spread", "spread by population"].map((method) => [method, round([...routeKm].filter(([key]) => methodOf.get(key) === method).reduce((sum, [, km]) => sum + km, 0))])),
   },
 };
 const text = `${JSON.stringify(output, null, 2)}\n`;

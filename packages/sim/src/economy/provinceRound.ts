@@ -44,8 +44,8 @@ export interface ProvinceRoundContext {
 
 /**
  * The carriage table of the day's province markets, recomputed only when they change: the
- * provinces' markets, or (S1 §45.25, N2) which provinces have railway, since a land link is rail
- * only when both its provinces have it.
+ * provinces' markets, or (S1 §45.25, N2) the provinces' railway lengths, which decide which land
+ * links are rail (Q225 (b)).
  */
 const carriageMemo = new WeakMap<ProvinceGeographyDefinitions, { readonly key: string; readonly table: ProvinceCarriageTable }>();
 

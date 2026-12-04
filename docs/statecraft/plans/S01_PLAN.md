@@ -12240,3 +12240,30 @@ whole interior rail carriage, at an eighth of the cart rate.
 
 **Recommended: (b).** The rule then follows the amount of track, not its mere presence. China's
 hunger has a remedy that is true to 1900 in N3: neighbours feeding neighbours, and rivers.
+
+**Q225 answered (2026-12-04, "(b) Half the link's length"): (b).** A land link is rail when both its
+provinces have railway at least half the link's length. China's few 1900 lines are placed on their
+provinces from a source, not spread.
+
+### 45.27 Q225 (b) built (2026-12-04)
+
+- **The rule:** a land link is rail when both its provinces have railway at least half the link's
+  length (`linksFollowingInfrastructure`, and P2 for the data). The carriage memo now keys on every
+  province's exact railway length, so any change of the state recomputes the table.
+- **China:** the table's 401 miles are placed by the 1899 *Statesman's Year-Book* (p. 407, Wikisource
+  transcription, public domain).
+  - 12 miles in Jiangsu: the Shanghai-Woosung line, opened 1898.
+  - The other 389 miles in Zhili: every other line it names as open lies there (Tientsin-Peking,
+    73 miles, opened 1897; the K'ai-p'ing line by Petang and Taku to Tientsin and Lin-si, being
+    carried on to Shan-hai-kwan). The Niuchwang extension into Fengtian was only conceded.
+  - Placed rows carry the method "placed" in `railways_1900.json`.
+- **Data v25.** Rail links 1,498 (2,835 under the rule as first approved; 1,315 before N2), cart
+  2,160. China has no rail link. Every generator and N1 script passes `--check`.
+- **Tests:**
+  - changed, all mine from §45.25 and §45.26: the fixture's railway lengths and expectations in
+    `province-infrastructure.test.ts` (the half-link rule, the memo on lengths); the rule in
+    `province-geography-1900`'s N2 test, with Sichuan–Hubei on carts; the cited sources in
+    `railways-1900.test.ts` (adds `syb-1899`);
+  - the touched files 85 of 85; `typecheck` and `lint` pass.
+- **60 days** (`out/n2b-d60`): hungry 1.9 / 5.0 / 21.4 / 25.8 M on days 7 / 28 / 42 / 56, the same as
+  the instrument of §45.26 (the baseline: 1.4 / 1.4 / 4.9 / 6.5). The hub model's faults wait for N3.

@@ -91,7 +91,7 @@ describe("S1 §45.24 (N1): railway route length by province, 1900", () => {
     for (const [key, entry] of Object.entries(built.provinces)) {
       expect([key, known.has(key), entry.routeKm > 0]).toEqual([key, true, true]);
     }
-    expect(Object.keys(built.sources).sort()).toEqual(["atack-2016", "ciccarelli-groote-2020", "kaim-2020", "syb-canada-1902"]);
+    expect(Object.keys(built.sources).sort()).toEqual(["atack-2016", "ciccarelli-groote-2020", "kaim-2020", "syb-1899", "syb-canada-1902"]);
     expect(lines.sources["atack-2016"]).toMatch(/No licence stated/);
   });
 });

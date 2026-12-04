@@ -780,8 +780,9 @@ function build() {
     };
     const links = new Map();
     const provinceKeyOf = new Map(provinces.map((province) => [province.id, province.key]));
-    // S1 §45.25 (N2, Q224): a land link is rail when both its provinces have railway (N1), else
-    // cart; the sim derives the same rule from its infrastructure state.
+    // S1 §45.25 (N2, Q224, Q225 (b)): a land link is rail when both its provinces have railway
+    // (N1) at least half the link's length, else cart; the sim derives the same rule from its
+    // infrastructure state.
     const idOfKey = new Map(provinces.map((province) => [province.key, province.id]));
     const railKm = new Map(
       Object.entries(read(INPUTS.railways).provinces).map(([key, entry]) => {
@@ -790,13 +791,14 @@ function build() {
         return [id, entry.routeKm];
       }),
     );
-    const hasRail = (id) => (railKm.get(id) ?? 0) > 0;
-    const landMode = (a, b) => (hasRail(a) && hasRail(b) ? "rail" : "cart");
+    const railFor = (id, km) => (railKm.get(id) ?? 0) > 0 && (railKm.get(id) ?? 0) >= km / 2;
+    const landMode = (a, b, km) => (railFor(a, km) && railFor(b, km) ? "rail" : "cart");
     for (const border of borders) {
       if (border.b < 0) continue;
       const a = Math.min(border.a, border.b);
       const b = Math.max(border.a, border.b);
-      links.set(`${a}:${b}`, { a, b, km: linkKm(a, b), kind: "land", mode: landMode(a, b) });
+      const km = linkKm(a, b);
+      links.set(`${a}:${b}`, { a, b, km, kind: "land", mode: landMode(a, b, km) });
     }
     for (const market of marketRows) {
       const coasts = market.provinceIds.filter((id) => coastalSet.has(id));
@@ -873,7 +875,7 @@ function build() {
     });
     return {
       description:
-        "S1 §45.12 (O6 step 1), §45.17 (step 2): the province transport table. coastalProvinceIds: provinces whose border runs along the land mask's coastline, or islands; links: land borders and coastwise sea links within a market, km between the provinces' places, with their carriage mode (sea; rail where both provinces have railway in 1900, N1; else cart); railRouteKm: each province's 1900 railway route length, km (N1, historical/n1/railways_1900.json); hubs: the authored main 1900 port of the large markets (market_hubs_1900.json), else each market's coastal province with the most town dwellers.",
+        "S1 §45.12 (O6 step 1), §45.17 (step 2): the province transport table. coastalProvinceIds: provinces whose border runs along the land mask's coastline, or islands; links: land borders and coastwise sea links within a market, km between the provinces' places, with their carriage mode (sea; rail where both provinces have railway in 1900 (N1) at least half the link's length; else cart); railRouteKm: each province's 1900 railway route length, km (N1, historical/n1/railways_1900.json); hubs: the authored main 1900 port of the large markets (market_hubs_1900.json), else each market's coastal province with the most town dwellers.",
       generator: "scripts/p2/build-province-scenario.mjs",
       method: { coastEpsDegrees: COAST_EPS_DEGREES, coastMinVertices: COAST_MIN_VERTICES, seaLinkNeighbours: SEA_LINK_NEIGHBOURS },
       status: "provisional",

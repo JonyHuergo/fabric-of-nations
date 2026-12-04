@@ -169,11 +169,12 @@ export const SAVE_FORMAT_VERSION = 2;
  * province links and market hubs, read as static geography), `m3-economy-v22` (plan §45.17,
  * O6 step 2's data: the authored hubs of the large markets, each link's carriage mode, and each
  * carried good's tonnes per unit), `m3-economy-v23` (plan §45.22, O6 step 4: where each good's
- * 1900 price was observed, at the producer or at a market) and `m3-economy-v24` (plan §45.25, N2:
+ * 1900 price was observed, at the producer or at a market), `m3-economy-v24` (plan §45.25, N2:
  * each province's 1900 railway route length, and land links that are rail where both provinces
- * have railway).
+ * have railway) and `m3-economy-v25` (plan §45.26, Q225 (b): rail only where both provinces have
+ * railway at least half the link's length; China's lines placed by the 1899 Year-Book).
  */
-export const DEFAULT_DATA_VERSION = "m3-economy-v24";
+export const DEFAULT_DATA_VERSION = "m3-economy-v25";
 
 /** Scenario identifier used by a world created without an explicit scenario. */
 export const DEFAULT_SCENARIO_ID = "m3-empty";
